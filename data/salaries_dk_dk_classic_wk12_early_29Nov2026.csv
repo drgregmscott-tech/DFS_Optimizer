@@ -1,0 +1,312 @@
+Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame,Status,name,site,salary,normalized_name,normalized_team,position_upper,slate_format,player_id,match_method,match_confidence
+WR,Ja'Marr Chase (45083539),Ja'Marr Chase,45083539,WR/FLEX,8900,NO@CIN 11/29/2026 01:00PM ET,CIN,21.1,,Ja'Marr Chase,dk,8900,jamarr chase,CIN,WR,classic,00-0036900,auto_exact,high
+WR,Justin Jefferson (45083541),Justin Jefferson,45083541,WR/FLEX,7800,ATL@MIN 11/29/2026 01:00PM ET,MIN,14.0,,Justin Jefferson,dk,7800,justin jefferson,MIN,WR,classic,00-0036322,auto_exact,high
+QB,Joe Burrow (45083360),Joe Burrow,45083360,QB,7700,NO@CIN 11/29/2026 01:00PM ET,CIN,27.1,,Joe Burrow,dk,7700,joe burrow,CIN,QB,classic,00-0036442,auto_exact,high
+RB,Bijan Robinson (45083401),Bijan Robinson,45083401,RB/FLEX,7700,ATL@MIN 11/29/2026 01:00PM ET,ATL,20.7,,Bijan Robinson,dk,7700,bijan robinson,ATL,RB,classic,00-0038542,auto_exact,high
+WR,Tee Higgins (45083543),Tee Higgins,45083543,WR/FLEX,7600,NO@CIN 11/29/2026 01:00PM ET,CIN,19.3,Q,Tee Higgins,dk,7600,tee higgins,CIN,WR,classic,00-0036410,auto_exact,high
+WR,Malik Nabers (45083545),Malik Nabers,45083545,WR/FLEX,7400,NYG@IND 11/29/2026 01:00PM ET,NYG,16.9,,Malik Nabers,dk,7400,malik nabers,NYG,WR,classic,00-0039337,auto_exact,high
+RB,Bhayshul Tuten (45083403),Bhayshul Tuten,45083403,RB/FLEX,7300,TEN@JAX 11/29/2026 01:00PM ET,JAX,15.9,OUT,Bhayshul Tuten,dk,7300,bhayshul tuten,JAX,RB,classic,00-0040719,auto_exact,high
+WR,Zay Flowers (45083547),Zay Flowers,45083547,WR/FLEX,7200,BAL@HOU 11/29/2026 01:00PM ET,BAL,16.5,,Zay Flowers,dk,7200,zay flowers,BAL,WR,classic,00-0039064,auto_exact,high
+WR,Nico Collins (45083549),Nico Collins,45083549,WR/FLEX,7100,BAL@HOU 11/29/2026 01:00PM ET,HOU,16.7,,Nico Collins,dk,7100,nico collins,HOU,WR,classic,00-0036554,auto_exact,high
+WR,Parker Washington (45083551),Parker Washington,45083551,WR/FLEX,7000,TEN@JAX 11/29/2026 01:00PM ET,JAX,16.5,OUT,Parker Washington,dk,7000,parker washington,JAX,WR,classic,00-0038606,auto_exact,high
+RB,Jonathan Taylor (45083405),Jonathan Taylor,45083405,RB/FLEX,6900,NYG@IND 11/29/2026 01:00PM ET,IND,16.1,,Jonathan Taylor,dk,6900,jonathan taylor,IND,RB,classic,00-0036223,auto_exact,high
+WR,Chris Olave (45083553),Chris Olave,45083553,WR/FLEX,6900,NO@CIN 11/29/2026 01:00PM ET,NO,17.9,,Chris Olave,dk,6900,chris olave,NO,WR,classic,00-0037239,auto_exact,high
+QB,Trevor Lawrence (45083361),Trevor Lawrence,45083361,QB,6700,TEN@JAX 11/29/2026 01:00PM ET,JAX,20.7,,Trevor Lawrence,dk,6700,trevor lawrence,JAX,QB,classic,00-0036971,auto_exact,high
+RB,Derrick Henry (45083407),Derrick Henry,45083407,RB/FLEX,6700,BAL@HOU 11/29/2026 01:00PM ET,BAL,17.1,,Derrick Henry,dk,6700,derrick henry,BAL,RB,classic,00-0032764,auto_exact,high
+QB,C.J. Stroud (45083362),C.J. Stroud,45083362,QB,6500,BAL@HOU 11/29/2026 01:00PM ET,HOU,22.3,,C.J. Stroud,dk,6500,cj stroud,HOU,QB,classic,00-0039163,auto_exact,high
+RB,Tony Pollard (45083409),Tony Pollard,45083409,RB/FLEX,6500,TEN@JAX 11/29/2026 01:00PM ET,TEN,16.0,,Tony Pollard,dk,6500,tony pollard,TEN,RB,classic,00-0035261,auto_exact,high
+RB,Chase Brown (45083411),Chase Brown,45083411,RB/FLEX,6400,NO@CIN 11/29/2026 01:00PM ET,CIN,14.0,,Chase Brown,dk,6400,chase brown,CIN,RB,classic,00-0038597,auto_exact,high
+WR,Garrett Wilson (45083555),Garrett Wilson,45083555,WR/FLEX,6400,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,14.6,,Garrett Wilson,dk,6400,garrett wilson,NYJ,WR,classic,00-0037740,auto_exact,high
+WR,Drake London (45083557),Drake London,45083557,WR/FLEX,6300,ATL@MIN 11/29/2026 01:00PM ET,ATL,14.8,,Drake London,dk,6300,drake london,ATL,WR,classic,00-0037238,auto_exact,high
+RB,Cam Skattebo (45083413),Cam Skattebo,45083413,RB/FLEX,6100,NYG@IND 11/29/2026 01:00PM ET,NYG,12.0,,Cam Skattebo,dk,6100,cam skattebo,NYG,RB,classic,00-0040715,auto_exact,high
+RB,Breece Hall (45083415),Breece Hall,45083415,RB/FLEX,6000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,15.2,,Breece Hall,dk,6000,breece hall,NYJ,RB,classic,00-0038120,auto_exact,high
+TE,Isaiah Likely (45083771),Isaiah Likely,45083771,TE/FLEX,5900,NYG@IND 11/29/2026 01:00PM ET,NYG,16.4,,Isaiah Likely,dk,5900,isaiah likely,NYG,TE,classic,00-0037838,auto_exact,high
+QB,Kirk Cousins (45083363),Kirk Cousins,45083363,QB,5800,ATL@MIN 11/29/2026 01:00PM ET,MIN,19.2,,Kirk Cousins,dk,5800,kirk cousins,MIN,QB,classic,00-0029604,auto_exact,high
+RB,Ollie Gordon II (45083417),Ollie Gordon II,45083417,RB/FLEX,5800,NYJ@MIA 11/29/2026 01:00PM ET,MIA,11.0,,Ollie Gordon II,dk,5800,ollie gordon,MIA,RB,classic,00-0040198,auto_exact,high
+QB,Tyler Shough (45083364),Tyler Shough,45083364,QB,5700,NO@CIN 11/29/2026 01:00PM ET,NO,18.5,,Tyler Shough,dk,5700,tyler shough,NO,QB,classic,00-0040743,auto_exact,high
+RB,David Montgomery (45083419),David Montgomery,45083419,RB/FLEX,5700,BAL@HOU 11/29/2026 01:00PM ET,HOU,10.7,,David Montgomery,dk,5700,david montgomery,HOU,RB,classic,00-0035685,auto_exact,high
+WR,Carnell Tate (45083559),Carnell Tate,45083559,WR/FLEX,5700,TEN@JAX 11/29/2026 01:00PM ET,TEN,12.0,,Carnell Tate,dk,5700,carnell tate,TEN,WR,classic,00-0041438,auto_exact,high
+QB,Cam Ward (45083365),Cam Ward,45083365,QB,5600,TEN@JAX 11/29/2026 01:00PM ET,TEN,15.3,,Cam Ward,dk,5600,cam ward,TEN,QB,classic,00-0040676,auto_exact,high
+QB,J.J. McCarthy (45083366),J.J. McCarthy,45083366,QB,5400,NYG@IND 11/29/2026 01:00PM ET,NYG,11.2,,J.J. McCarthy,dk,5400,jj mccarthy,NYG,QB,classic,00-0039923,auto_exact,high
+RB,Aaron Jones Sr. (45083421),Aaron Jones Sr.,45083421,RB/FLEX,5400,ATL@MIN 11/29/2026 01:00PM ET,MIN,11.4,,Aaron Jones Sr.,dk,5400,aaron jones,MIN,RB,classic,00-0033293,auto_exact,high
+RB,Woody Marks (45083423),Woody Marks,45083423,RB/FLEX,5400,BAL@HOU 11/29/2026 01:00PM ET,HOU,8.7,,Woody Marks,dk,5400,woody marks,HOU,RB,classic,00-0040583,auto_exact,high
+WR,Omar Cooper Jr. (45083561),Omar Cooper Jr.,45083561,WR/FLEX,5400,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,11.4,OUT,Omar Cooper Jr.,dk,5400,omar cooper,NYJ,WR,classic,00-0041511,auto_exact,high
+RB,Chris Rodriguez Jr. (45083425),Chris Rodriguez Jr.,45083425,RB/FLEX,5300,TEN@JAX 11/29/2026 01:00PM ET,JAX,6.0,,Chris Rodriguez Jr.,dk,5300,chris rodriguez,JAX,RB,classic,00-0038611,auto_exact,high
+RB,Travis Etienne Jr. (45083427),Travis Etienne Jr.,45083427,RB/FLEX,5300,NO@CIN 11/29/2026 01:00PM ET,NO,9.0,,Travis Etienne Jr.,dk,5300,travis etienne,NO,RB,classic,00-0036973,auto_exact,high
+QB,Geno Smith (45083367),Geno Smith,45083367,QB,5200,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,14.9,,Geno Smith,dk,5200,geno smith,NYJ,QB,classic,00-0030565,auto_exact,high
+RB,Justice Hill (45083429),Justice Hill,45083429,RB/FLEX,5200,BAL@HOU 11/29/2026 01:00PM ET,BAL,8.0,,Justice Hill,dk,5200,justice hill,BAL,RB,classic,00-0034975,auto_exact,high
+WR,Jordyn Tyson (45083563),Jordyn Tyson,45083563,WR/FLEX,5200,NO@CIN 11/29/2026 01:00PM ET,NO,9.0,,Jordyn Tyson,dk,5200,jordyn tyson,NO,WR,classic,00-0041029,auto_exact,high
+QB,Jacoby Brissett (45083368),Jacoby Brissett,45083368,QB,5100,BAL@HOU 11/29/2026 01:00PM ET,BAL,14.9,,Jacoby Brissett,dk,5100,jacoby brissett,BAL,QB,classic,00-0033119,auto_exact,high
+QB,Joe Flacco (45083369),Joe Flacco,45083369,QB,5000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Joe Flacco,dk,5000,joe flacco,CIN,QB,classic,00-0026158,auto_exact,high
+RB,Jordan Mason (45083431),Jordan Mason,45083431,RB/FLEX,5000,ATL@MIN 11/29/2026 01:00PM ET,MIN,6.3,,Jordan Mason,dk,5000,jordan mason,MIN,RB,classic,00-0037525,auto_exact,high
+RB,Braelon Allen (45083433),Braelon Allen,45083433,RB/FLEX,5000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,11.8,,Braelon Allen,dk,5000,braelon allen,NYJ,RB,classic,00-0039794,auto_exact,high
+QB,Michael Penix Jr. (45083370),Michael Penix Jr.,45083370,QB,4900,ATL@MIN 11/29/2026 01:00PM ET,ATL,14.6,,Michael Penix Jr.,dk,4900,michael penix,ATL,QB,classic,00-0039917,auto_exact,high
+RB,Seth McGowan (45083435),Seth McGowan,45083435,RB/FLEX,4900,NYG@IND 11/29/2026 01:00PM ET,IND,4.4,OUT,Seth McGowan,dk,4900,seth mcgowan,IND,RB,classic,00-0041125,auto_exact,high
+WR,Adonai Mitchell (45083565),Adonai Mitchell,45083565,WR/FLEX,4900,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,9.3,,Adonai Mitchell,dk,4900,adonai mitchell,NYJ,WR,classic,00-0039890,auto_exact,high
+QB,Anthony Richardson Sr. (45083371),Anthony Richardson Sr.,45083371,QB,4800,NYG@IND 11/29/2026 01:00PM ET,IND,0.5,,Anthony Richardson Sr.,dk,4800,anthony richardson,IND,QB,classic,00-0039164,auto_exact,high
+RB,Alvin Kamara (45083437),Alvin Kamara,45083437,RB/FLEX,4800,NO@CIN 11/29/2026 01:00PM ET,NO,10.8,,Alvin Kamara,dk,4800,alvin kamara,NO,RB,classic,00-0033906,auto_exact,high
+RB,Emari Demercado (45083439),Emari Demercado,45083439,RB/FLEX,4700,BAL@HOU 11/29/2026 01:00PM ET,HOU,2.5,,Emari Demercado,dk,4700,emari demercado,HOU,RB,classic,00-0038705,auto_exact,high
+WR,Devaughn Vele (45083567),Devaughn Vele,45083567,WR/FLEX,4700,NO@CIN 11/29/2026 01:00PM ET,NO,10.8,,Devaughn Vele,dk,4700,devaughn vele,NO,WR,classic,00-0039424,auto_exact,high
+TE,Tyler Warren (45083773),Tyler Warren,45083773,TE/FLEX,4700,NYG@IND 11/29/2026 01:00PM ET,IND,10.0,,Tyler Warren,dk,4700,tyler warren,IND,TE,classic,00-0040128,auto_exact,high
+RB,Devin Singletary (45083441),Devin Singletary,45083441,RB/FLEX,4500,NYG@IND 11/29/2026 01:00PM ET,NYG,6.0,,Devin Singletary,dk,4500,devin singletary,NYG,RB,classic,00-0035250,auto_exact,high
+WR,Jakobi Meyers (45083569),Jakobi Meyers,45083569,WR/FLEX,4500,TEN@JAX 11/29/2026 01:00PM ET,JAX,9.5,,Jakobi Meyers,dk,4500,jakobi meyers,JAX,WR,classic,00-0034960,auto_exact,high
+WR,Caleb Douglas (45083571),Caleb Douglas,45083571,WR/FLEX,4500,NYJ@MIA 11/29/2026 01:00PM ET,MIA,10.8,,Caleb Douglas,dk,4500,caleb douglas,MIA,WR,classic,00-0041523,auto_exact,high
+QB,Kyle McCord (45083372),Kyle McCord,45083372,QB,4400,NYJ@MIA 11/29/2026 01:00PM ET,MIA,8.9,,Kyle McCord,dk,4400,kyle mccord,MIA,QB,classic,00-0040014,auto_exact,high
+RB,DJ Giddens (45083443),DJ Giddens,45083443,RB/FLEX,4400,NYG@IND 11/29/2026 01:00PM ET,IND,2.3,,DJ Giddens,dk,4400,dj giddens,IND,RB,classic,00-0040179,auto_exact,high
+RB,Samaje Perine (45083445),Samaje Perine,45083445,RB/FLEX,4400,NO@CIN 11/29/2026 01:00PM ET,CIN,7.3,,Samaje Perine,dk,4400,samaje perine,CIN,RB,classic,00-0033526,auto_exact,high
+WR,Malik Washington (45083573),Malik Washington,45083573,WR/FLEX,4400,NYJ@MIA 11/29/2026 01:00PM ET,MIA,9.7,,Malik Washington,dk,4400,malik washington,MIA,WR,classic,00-0039880,auto_exact,high
+WR,Tank Dell (45083575),Tank Dell,45083575,WR/FLEX,4400,BAL@HOU 11/29/2026 01:00PM ET,HOU,10.0,,Tank Dell,dk,4400,tank dell,HOU,WR,classic,00-0038977,auto_exact,high
+RB,LeQuint Allen Jr. (45083447),LeQuint Allen Jr.,45083447,RB/FLEX,4300,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.4,,LeQuint Allen Jr.,dk,4300,lequint allen,JAX,RB,classic,00-0040238,auto_exact,high
+RB,Jaylen Wright (45083449),Jaylen Wright,45083449,RB/FLEX,4300,NYJ@MIA 11/29/2026 01:00PM ET,MIA,1.1,,Jaylen Wright,dk,4300,jaylen wright,MIA,RB,classic,00-0039874,auto_exact,high
+WR,Jordan Addison (45083577),Jordan Addison,45083577,WR/FLEX,4300,ATL@MIN 11/29/2026 01:00PM ET,MIN,7.7,OUT,Jordan Addison,dk,4300,jordan addison,MIN,WR,classic,00-0038994,auto_exact,high
+TE,T.J. Hockenson (45083775),T.J. Hockenson,45083775,TE/FLEX,4300,ATL@MIN 11/29/2026 01:00PM ET,MIN,11.1,,T.J. Hockenson,dk,4300,tj hockenson,MIN,TE,classic,00-0035229,auto_exact,high
+RB,Khalil Herbert (45083451),Khalil Herbert,45083451,RB/FLEX,4200,ATL@MIN 11/29/2026 01:00PM ET,ATL,3.0,,Khalil Herbert,dk,4200,khalil herbert,ATL,RB,classic,00-0036906,auto_exact,high
+WR,Elic Ayomanor (45083579),Elic Ayomanor,45083579,WR/FLEX,4200,TEN@JAX 11/29/2026 01:00PM ET,TEN,5.9,,Elic Ayomanor,dk,4200,elic ayomanor,TEN,WR,classic,00-0040170,auto_exact,high
+WR,Marvin Harrison Jr. (45083581),Marvin Harrison Jr.,45083581,WR/FLEX,4200,BAL@HOU 11/29/2026 01:00PM ET,HOU,5.4,,Marvin Harrison Jr.,dk,4200,marvin harrison,HOU,WR,classic,00-0039849,auto_exact,high
+TE,Mark Andrews (45083777),Mark Andrews,45083777,TE/FLEX,4200,BAL@HOU 11/29/2026 01:00PM ET,BAL,7.2,,Mark Andrews,dk,4200,mark andrews,BAL,TE,classic,00-0034753,auto_exact,high
+RB,Audric Estime (45083453),Audric Estime,45083453,RB/FLEX,4100,NO@CIN 11/29/2026 01:00PM ET,NO,8.2,,Audric Estime,dk,4100,audric estime,NO,RB,classic,00-0039373,manual_override,high
+WR,Xavier Hutchinson (45083583),Xavier Hutchinson,45083583,WR/FLEX,4100,BAL@HOU 11/29/2026 01:00PM ET,HOU,8.5,,Xavier Hutchinson,dk,4100,xavier hutchinson,HOU,WR,classic,00-0038618,auto_exact,high
+TE,Brenton Strange (45083779),Brenton Strange,45083779,TE/FLEX,4100,TEN@JAX 11/29/2026 01:00PM ET,JAX,8.5,,Brenton Strange,dk,4100,brenton strange,JAX,TE,classic,00-0038935,auto_exact,high
+QB,Quinn Ewers (45083373),Quinn Ewers,45083373,QB,4000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.2,,Quinn Ewers,dk,4000,quinn ewers,JAX,QB,classic,00-0040234,auto_exact,high
+QB,Nick Mullens (45083374),Nick Mullens,45083374,QB,4000,TEN@JAX 11/29/2026 01:00PM ET,JAX,-0.3,,Nick Mullens,dk,4000,nick mullens,JAX,QB,classic,00-0033319,auto_exact,high
+QB,Mitchell Trubisky (45083375),Mitchell Trubisky,45083375,QB,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Mitchell Trubisky,dk,4000,mitchell trubisky,TEN,QB,classic,00-0033869,auto_exact,high
+QB,Hendon Hooker (45083376),Hendon Hooker,45083376,QB,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Hendon Hooker,dk,4000,hendon hooker,TEN,QB,classic,00-0038550,auto_exact,high
+QB,Kyler Murray (45083377),Kyler Murray,45083377,QB,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,12.8,,Kyler Murray,dk,4000,kyler murray,MIN,QB,classic,00-0035228,auto_exact,high
+QB,Carson Wentz (45083378),Carson Wentz,45083378,QB,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,6.7,,Carson Wentz,dk,4000,carson wentz,MIN,QB,classic,00-0032950,auto_exact,high
+QB,Max Brosmer (45083379),Max Brosmer,45083379,QB,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,2.3,,Max Brosmer,dk,4000,max brosmer,MIN,QB,classic,00-0040494,auto_exact,high
+QB,Tua Tagovailoa (45083380),Tua Tagovailoa,45083380,QB,4000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.4,,Tua Tagovailoa,dk,4000,tua tagovailoa,ATL,QB,classic,00-0036212,auto_exact,high
+QB,Andy Dalton (45083381),Andy Dalton,45083381,QB,4000,ATL@MIN 11/29/2026 01:00PM ET,ATL,-1.0,,Andy Dalton,dk,4000,andy dalton,ATL,QB,classic,00-0027973,auto_exact,high
+QB,Jack Strand (45083382),Jack Strand,45083382,QB,4000,ATL@MIN 11/29/2026 01:00PM ET,ATL,2.0,,Jack Strand,dk,4000,jack strand,ATL,QB,classic,00-0041194,auto_exact,high
+QB,Cade Klubnik (45083383),Cade Klubnik,45083383,QB,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,7.1,,Cade Klubnik,dk,4000,cade klubnik,NYJ,QB,classic,00-0041056,auto_exact,high
+QB,Will Levis (45083384),Will Levis,45083384,QB,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Will Levis,dk,4000,will levis,NYJ,QB,classic,00-0039152,auto_exact,high
+QB,Brady Cook (45083385),Brady Cook,45083385,QB,4000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Brady Cook,dk,4000,brady cook,MIA,QB,classic,00-0040398,auto_exact,high
+QB,Malik Willis (45083386),Malik Willis,45083386,QB,4000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,14.3,IR,Malik Willis,dk,4000,malik willis,MIA,QB,classic,00-0038128,auto_exact,high
+QB,Jameis Winston (45083387),Jameis Winston,45083387,QB,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,9.9,,Jameis Winston,dk,4000,jameis winston,NYG,QB,classic,00-0031503,auto_exact,high
+QB,Jaxson Dart (45083388),Jaxson Dart,45083388,QB,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,13.7,IR,Jaxson Dart,dk,4000,jaxson dart,NYG,QB,classic,00-0040691,auto_exact,high
+QB,Jake Haener (45083389),Jake Haener,45083389,QB,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,,Jake Haener,dk,4000,jake haener,NYG,QB,classic,00-0038998,auto_exact,high
+QB,Riley Leonard (45083390),Riley Leonard,45083390,QB,4000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Riley Leonard,dk,4000,riley leonard,IND,QB,classic,00-0040206,auto_exact,high
+QB,Joe Fagnano (45083391),Joe Fagnano,45083391,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,1.8,,Joe Fagnano,dk,4000,joe fagnano,BAL,QB,classic,00-0040981,auto_exact,high
+QB,Kedon Slovis (45083392),Kedon Slovis,45083392,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,,Kedon Slovis,dk,4000,kedon slovis,BAL,QB,classic,00-0039577,auto_fallback_team_mismatch,medium
+QB,Lamar Jackson (45083393),Lamar Jackson,45083393,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,16.8,IR,Lamar Jackson,dk,4000,lamar jackson,BAL,QB,classic,00-0034796,auto_exact,high
+QB,Tyler Huntley (45083394),Tyler Huntley,45083394,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,11.3,IR,Tyler Huntley,dk,4000,tyler huntley,BAL,QB,classic,00-0035993,auto_exact,high
+QB,Skylar Thompson (45083395),Skylar Thompson,45083395,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,IR,Skylar Thompson,dk,4000,skylar thompson,BAL,QB,classic,00-0037327,auto_exact,high
+QB,Davis Mills (45083396),Davis Mills,45083396,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.1,,Davis Mills,dk,4000,davis mills,HOU,QB,classic,00-0036898,auto_exact,high
+QB,Graham Mertz (45083397),Graham Mertz,45083397,QB,4000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,IR,Graham Mertz,dk,4000,graham mertz,HOU,QB,classic,00-0040211,auto_exact,high
+QB,Spencer Rattler (45083398),Spencer Rattler,45083398,QB,4000,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Spencer Rattler,dk,4000,spencer rattler,NO,QB,classic,00-0039376,auto_exact,high
+QB,Zach Wilson (45083399),Zach Wilson,45083399,QB,4000,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Zach Wilson,dk,4000,zach wilson,NO,QB,classic,00-0037013,auto_exact,high
+QB,Sean Clifford (45083400),Sean Clifford,45083400,QB,4000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Sean Clifford,dk,4000,sean clifford,CIN,QB,classic,00-0038391,auto_exact,high
+RB,Ameer Abdullah (45083455),Ameer Abdullah,45083455,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,JAX,1.1,,Ameer Abdullah,dk,4000,ameer abdullah,JAX,RB,classic,00-0032104,auto_exact,high
+RB,J'Mari Taylor (45083457),J'Mari Taylor,45083457,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,J'Mari Taylor,dk,4000,jmari taylor,JAX,RB,classic,00-0041217,auto_exact,high
+RB,Julius Chestnut (45083459),Julius Chestnut,45083459,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Julius Chestnut,dk,4000,julius chestnut,TEN,RB,classic,00-0037594,auto_exact,high
+RB,Nick Singleton (45083461),Nick Singleton,45083461,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.2,,Nick Singleton,dk,4000,nick singleton,TEN,RB,classic,00-0040886,manual_override,high
+RB,Tyjae Spears (45083463),Tyjae Spears,45083463,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,4.6,IR,Tyjae Spears,dk,4000,tyjae spears,TEN,RB,classic,00-0039032,auto_exact,high
+RB,Michael Carter (45083465),Michael Carter,45083465,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,1.1,,Michael Carter,dk,4000,michael carter,TEN,RB,classic,00-0036924,auto_exact,high
+RB,Kalel Mullings (45083467),Kalel Mullings,45083467,RB/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.2,,Kalel Mullings,dk,4000,kalel mullings,TEN,RB,classic,00-0040205,auto_exact,high
+RB,DeeJay Dallas (45083469),DeeJay Dallas,45083469,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,1.2,,DeeJay Dallas,dk,4000,deejay dallas,MIN,RB,classic,00-0036425,auto_exact,high
+RB,Demond Claiborne (45083471),Demond Claiborne,45083471,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,1.0,IR,Demond Claiborne,dk,4000,demond claiborne,MIN,RB,classic,00-0041104,auto_exact,high
+RB,Max Bredeson (45083473),Max Bredeson,45083473,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,Max Bredeson,dk,4000,max bredeson,MIN,RB,classic,00-0041081,auto_exact,high
+RB,Damon Bankston (45083475),Damon Bankston,45083475,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,Damon Bankston,dk,4000,damon bankston,MIN,RB,classic,00-0041139,auto_exact,high
+RB,Brian Robinson Jr. (45083477),Brian Robinson Jr.,45083477,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,ATL,8.9,IR,Brian Robinson Jr.,dk,4000,brian robinson,ATL,RB,classic,00-0037746,auto_exact,high
+RB,Trey Sermon (45083479),Trey Sermon,45083479,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,IR,Trey Sermon,dk,4000,trey sermon,ATL,RB,classic,00-0036984,auto_exact,high
+RB,Jam Miller (45083481),Jam Miller,45083481,RB/FLEX,4000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,,Jam Miller,dk,4000,jam miller,ATL,RB,classic,00-0041129,auto_exact,high
+RB,Isaiah Davis (45083483),Isaiah Davis,45083483,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,1.5,,Isaiah Davis,dk,4000,isaiah davis,NYJ,RB,classic,00-0039798,auto_exact,high
+RB,Kene Nwangwu (45083485),Kene Nwangwu,45083485,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Kene Nwangwu,dk,4000,kene nwangwu,NYJ,RB,classic,00-0036842,auto_exact,high
+RB,Andrew Beck (45083487),Andrew Beck,45083487,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Andrew Beck,dk,4000,andrew beck,NYJ,RB,classic,00-0034959,manual_override,high
+RB,Chip Trayanum (45083489),Chip Trayanum,45083489,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,IR,Chip Trayanum,dk,4000,chip trayanum,NYJ,RB,classic,00-0041239,auto_exact,high
+RB,Al-Jay Henderson (45083491),Al-Jay Henderson,45083491,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Al-Jay Henderson,dk,4000,al jay henderson,NYJ,RB,classic,,,
+RB,Kaytron Allen (45083493),Kaytron Allen,45083493,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,1.1,,Kaytron Allen,dk,4000,kaytron allen,MIA,RB,classic,00-0041096,auto_exact,high
+RB,De'Von Achane (45083495),De'Von Achane,45083495,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,8.2,IR,De'Von Achane,dk,4000,devon achane,MIA,RB,classic,00-0039040,auto_exact,high
+RB,Carlos Washington Jr. (45083497),Carlos Washington Jr.,45083497,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.9,,Carlos Washington Jr.,dk,4000,carlos washington,MIA,RB,classic,00-0038930,auto_exact,high
+RB,DJ Herman (45083499),DJ Herman,45083499,RB/FLEX,4000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.7,,DJ Herman,dk,4000,dj herman,MIA,RB,classic,00-0041436,auto_exact,high
+RB,Gregory Desrosiers (45083501),Gregory Desrosiers,45083501,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,1.0,,Gregory Desrosiers,dk,4000,gregory desrosiers,NYG,RB,classic,00-0041376,auto_exact,high
+RB,Tyrone Tracy Jr. (45083503),Tyrone Tracy Jr.,45083503,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,4.7,IR,Tyrone Tracy Jr.,dk,4000,tyrone tracy,NYG,RB,classic,00-0039384,auto_exact,high
+RB,Patrick Ricard (45083505),Patrick Ricard,45083505,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.1,,Patrick Ricard,dk,4000,patrick ricard,NYG,RB,classic,00-0033376,auto_exact,high
+RB,Grant Finley (45083507),Grant Finley,45083507,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,,Grant Finley,dk,4000,grant finley,NYG,RB,classic,00-0041585,auto_exact,high
+RB,Phil Mafah (45083509),Phil Mafah,45083509,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,,Phil Mafah,dk,4000,phil mafah,NYG,RB,classic,00-0040021,auto_exact,high
+RB,Davon Booth (45083511),Davon Booth,45083511,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Davon Booth,dk,4000,davon booth,IND,RB,classic,00-0041277,auto_exact,high
+RB,Eric Gray (45083513),Eric Gray,45083513,RB/FLEX,4000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Eric Gray,dk,4000,eric gray,IND,RB,classic,00-0038396,auto_exact,high
+RB,Rasheen Ali (45083515),Rasheen Ali,45083515,RB/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.2,,Rasheen Ali,dk,4000,rasheen ali,BAL,RB,classic,00-0039796,auto_exact,high
+RB,Adam Randall (45083517),Adam Randall,45083517,RB/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,,Adam Randall,dk,4000,adam randall,BAL,RB,classic,00-0040888,auto_exact,high
+RB,Lucas Scott (45083519),Lucas Scott,45083519,RB/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,,Lucas Scott,dk,4000,lucas scott,BAL,RB,classic,00-0040637,auto_exact,high
+RB,British Brooks (45083521),British Brooks,45083521,RB/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,IR,British Brooks,dk,4000,british brooks,HOU,RB,classic,00-0039603,auto_exact,high
+RB,Joshua Pitsenberger (45083523),Joshua Pitsenberger,45083523,RB/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,,Joshua Pitsenberger,dk,4000,joshua pitsenberger,HOU,RB,classic,00-0041307,auto_exact,high
+RB,Dare Ogunbowale (45083525),Dare Ogunbowale,45083525,RB/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.6,,Dare Ogunbowale,dk,4000,dare ogunbowale,HOU,RB,classic,00-0033854,auto_exact,high
+RB,CJ Donaldson (45083527),CJ Donaldson,45083527,RB/FLEX,4000,NO@CIN 11/29/2026 01:00PM ET,NO,2.1,,CJ Donaldson,dk,4000,cj donaldson,NO,RB,classic,00-0041326,auto_exact,high
+RB,Ty Chandler (45083529),Ty Chandler,45083529,RB/FLEX,4000,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,IR,Ty Chandler,dk,4000,ty chandler,NO,RB,classic,00-0037276,auto_exact,high
+RB,Zamir White (45083531),Zamir White,45083531,RB/FLEX,4000,NO@CIN 11/29/2026 01:00PM ET,NO,0.5,,Zamir White,dk,4000,zamir white,NO,RB,classic,00-0038040,auto_exact,high
+RB,Tahj Brooks (45083533),Tahj Brooks,45083533,RB/FLEX,4000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.2,,Tahj Brooks,dk,4000,tahj brooks,CIN,RB,classic,00-0040208,auto_exact,high
+RB,Kentrel Bullock (45083535),Kentrel Bullock,45083535,RB/FLEX,4000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Kentrel Bullock,dk,4000,kentrel bullock,CIN,RB,classic,00-0041241,auto_exact,high
+RB,Kendall Milton (45083537),Kendall Milton,45083537,RB/FLEX,4000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Kendall Milton,dk,4000,kendall milton,CIN,RB,classic,00-0039266,auto_exact,high
+WR,Calvin Ridley (45083585),Calvin Ridley,45083585,WR/FLEX,4000,TEN@JAX 11/29/2026 01:00PM ET,TEN,3.7,,Calvin Ridley,dk,4000,calvin ridley,TEN,WR,classic,00-0034837,auto_exact,high
+WR,Kayshon Boutte (45083587),Kayshon Boutte,45083587,WR/FLEX,4000,BAL@HOU 11/29/2026 01:00PM ET,HOU,7.8,OUT,Kayshon Boutte,dk,4000,kayshon boutte,HOU,WR,classic,00-0038608,auto_exact,high
+DST,Jaguars (45083911),Jaguars,45083911,DST,4000,TEN@JAX 11/29/2026 01:00PM ET,JAX,7.9,,Jaguars,dk,4000,jaguars,JAX,DST,classic,DST_JAX,team_defense,high
+QB,Shane Buechele (45114407),Shane Buechele,45114407,QB,4000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Shane Buechele,dk,4000,shane buechele,IND,QB,classic,00-0036679,auto_exact,high
+WR,Jauan Jennings (45083589),Jauan Jennings,45083589,WR/FLEX,3800,ATL@MIN 11/29/2026 01:00PM ET,MIN,2.3,,Jauan Jennings,dk,3800,jauan jennings,MIN,WR,classic,00-0036259,auto_exact,high
+WR,Malachi Fields (45083591),Malachi Fields,45083591,WR/FLEX,3800,NYG@IND 11/29/2026 01:00PM ET,NYG,6.8,,Malachi Fields,dk,3800,malachi fields,NYG,WR,classic,00-0041042,auto_exact,high
+WR,Dohnte Meyers (45083593),Dohnte Meyers,45083593,WR/FLEX,3800,NO@CIN 11/29/2026 01:00PM ET,CIN,5.4,,Dohnte Meyers,dk,3800,dohnte meyers,CIN,WR,classic,00-0040785,auto_exact,high
+TE,Kyle Pitts Sr. (45083781),Kyle Pitts Sr.,45083781,TE/FLEX,3800,ATL@MIN 11/29/2026 01:00PM ET,ATL,7.9,,Kyle Pitts Sr.,dk,3800,kyle pitts,ATL,TE,classic,00-0036970,auto_exact,high
+WR,Brian Thomas Jr. (45083595),Brian Thomas Jr.,45083595,WR/FLEX,3700,TEN@JAX 11/29/2026 01:00PM ET,JAX,4.8,,Brian Thomas Jr.,dk,3700,brian thomas,JAX,WR,classic,00-0039893,auto_exact,high
+WR,Chimere Dike (45083597),Chimere Dike,45083597,WR/FLEX,3700,TEN@JAX 11/29/2026 01:00PM ET,TEN,4.5,,Chimere Dike,dk,3700,chimere dike,TEN,WR,classic,00-0040705,auto_exact,high
+WR,Ja'Kobi Lane (45083599),Ja'Kobi Lane,45083599,WR/FLEX,3700,BAL@HOU 11/29/2026 01:00PM ET,BAL,3.9,,Ja'Kobi Lane,dk,3700,jakobi lane,BAL,WR,classic,00-0040870,auto_exact,high
+TE,Juwan Johnson (45083783),Juwan Johnson,45083783,TE/FLEX,3700,NO@CIN 11/29/2026 01:00PM ET,NO,8.5,OUT,Juwan Johnson,dk,3700,juwan johnson,NO,TE,classic,00-0036040,auto_exact,high
+DST,Bengals (45083912),Bengals,45083912,DST,3700,NO@CIN 11/29/2026 01:00PM ET,CIN,6.9,,Bengals,dk,3700,bengals,CIN,DST,classic,DST_CIN,team_defense,high
+WR,Andrei Iosivas (45083601),Andrei Iosivas,45083601,WR/FLEX,3600,NO@CIN 11/29/2026 01:00PM ET,CIN,2.5,Q,Andrei Iosivas,dk,3600,andrei iosivas,CIN,WR,classic,00-0038619,auto_exact,high
+TE,Mike Gesicki (45083785),Mike Gesicki,45083785,TE/FLEX,3600,NO@CIN 11/29/2026 01:00PM ET,CIN,9.5,,Mike Gesicki,dk,3600,mike gesicki,CIN,TE,classic,00-0034829,auto_exact,high
+WR,Sterling Shepard (45083603),Sterling Shepard,45083603,WR/FLEX,3500,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,6.6,,Sterling Shepard,dk,3500,sterling shepard,NYJ,WR,classic,00-0032385,auto_exact,high
+WR,Laquon Treadwell (45083605),Laquon Treadwell,45083605,WR/FLEX,3500,NYG@IND 11/29/2026 01:00PM ET,IND,4.4,,Laquon Treadwell,dk,3500,laquon treadwell,IND,WR,classic,00-0032951,auto_exact,high
+TE,Dalton Schultz (45083787),Dalton Schultz,45083787,TE/FLEX,3500,BAL@HOU 11/29/2026 01:00PM ET,HOU,8.5,,Dalton Schultz,dk,3500,dalton schultz,HOU,TE,classic,00-0034383,auto_exact,high
+DST,Vikings (45083913),Vikings,45083913,DST,3500,ATL@MIN 11/29/2026 01:00PM ET,MIN,10.4,,Vikings,dk,3500,vikings,MIN,DST,classic,DST_MIN,team_defense,high
+WR,Josh Cameron (45083607),Josh Cameron,45083607,WR/FLEX,3400,TEN@JAX 11/29/2026 01:00PM ET,JAX,5.6,,Josh Cameron,dk,3400,josh cameron,JAX,WR,classic,00-0041100,auto_exact,high
+WR,Jahan Dotson (45083609),Jahan Dotson,45083609,WR/FLEX,3400,ATL@MIN 11/29/2026 01:00PM ET,ATL,7.3,OUT,Jahan Dotson,dk,3400,jahan dotson,ATL,WR,classic,00-0037741,auto_exact,high
+WR,Isaiah Williams (45083611),Isaiah Williams,45083611,WR/FLEX,3400,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,5.0,,Isaiah Williams,dk,3400,isaiah williams,NYJ,WR,classic,00-0039451,auto_exact,high
+WR,Rashod Bateman (45083613),Rashod Bateman,45083613,WR/FLEX,3400,BAL@HOU 11/29/2026 01:00PM ET,BAL,7.0,,Rashod Bateman,dk,3400,rashod bateman,BAL,WR,classic,00-0036550,auto_exact,high
+DST,Giants (45083914),Giants,45083914,DST,3400,NYG@IND 11/29/2026 01:00PM ET,NYG,6.2,,Giants,dk,3400,giants,NYG,DST,classic,DST_NYG,team_defense,high
+WR,Tai Felton (45083615),Tai Felton,45083615,WR/FLEX,3300,ATL@MIN 11/29/2026 01:00PM ET,MIN,2.4,,Tai Felton,dk,3300,tai felton,MIN,WR,classic,00-0040154,auto_exact,high
+WR,Ashton Dulin (45083617),Ashton Dulin,45083617,WR/FLEX,3300,NYG@IND 11/29/2026 01:00PM ET,IND,4.0,,Ashton Dulin,dk,3300,ashton dulin,IND,WR,classic,00-0035021,auto_exact,high
+TE,Gunnar Helm (45083789),Gunnar Helm,45083789,TE/FLEX,3300,TEN@JAX 11/29/2026 01:00PM ET,TEN,4.7,,Gunnar Helm,dk,3300,gunnar helm,TEN,TE,classic,00-0040584,auto_exact,high
+DST,Texans (45083915),Texans,45083915,DST,3300,BAL@HOU 11/29/2026 01:00PM ET,HOU,7.1,,Texans,dk,3300,texans,HOU,DST,classic,DST_HOU,team_defense,high
+WR,Travis Hunter (45083619),Travis Hunter,45083619,WR/FLEX,3200,TEN@JAX 11/29/2026 01:00PM ET,JAX,2.6,,Travis Hunter,dk,3200,travis hunter,JAX,WR,classic,00-0040718,auto_fallback_name_only_position_mismatch,low
+WR,Darnell Mooney (45083621),Darnell Mooney,45083621,WR/FLEX,3200,NYG@IND 11/29/2026 01:00PM ET,NYG,3.4,,Darnell Mooney,dk,3200,darnell mooney,NYG,WR,classic,00-0036309,auto_exact,high
+WR,Deion Burks (45083623),Deion Burks,45083623,WR/FLEX,3200,NYG@IND 11/29/2026 01:00PM ET,IND,1.3,,Deion Burks,dk,3200,deion burks,IND,WR,classic,00-0041132,auto_exact,high
+TE,Noah Fant (45083791),Noah Fant,45083791,TE/FLEX,3200,NO@CIN 11/29/2026 01:00PM ET,NO,4.8,Q,Noah Fant,dk,3200,noah fant,NO,TE,classic,00-0035644,auto_exact,high
+WR,Anthony Gould (45083625),Anthony Gould,45083625,WR/FLEX,3100,NYG@IND 11/29/2026 01:00PM ET,IND,1.8,,Anthony Gould,dk,3100,anthony gould,IND,WR,classic,00-0039816,auto_exact,high
+WR,Devontez Walker (45083627),Devontez Walker,45083627,WR/FLEX,3100,BAL@HOU 11/29/2026 01:00PM ET,BAL,2.8,,Devontez Walker,dk,3100,devontez walker,BAL,WR,classic,00-0039792,auto_exact,high
+DST,Jets (45083916),Jets,45083916,DST,3100,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,4.6,,Jets,dk,3100,jets,NYJ,DST,classic,DST_NYJ,team_defense,high
+WR,CJ Williams (45083629),CJ Williams,45083629,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,CJ Williams,dk,3000,cj williams,JAX,WR,classic,00-0041106,auto_exact,high
+WR,Michael Wortham (45083631),Michael Wortham,45083631,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,Michael Wortham,dk,3000,michael wortham,JAX,WR,classic,00-0041220,auto_exact,high
+WR,Tim Jones (45083633),Tim Jones,45083633,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,Tim Jones,dk,3000,tim jones,JAX,WR,classic,00-0036497,auto_exact,high
+WR,Austin Trammell (45083635),Austin Trammell,45083635,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,Austin Trammell,dk,3000,austin trammell,JAX,WR,classic,00-0036841,auto_exact,high
+WR,Trebor Pena (45083637),Trebor Pena,45083637,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,Trebor Pena,dk,3000,trebor pena,JAX,WR,classic,00-0041216,auto_exact,high
+WR,Xavier Restrepo (45083639),Xavier Restrepo,45083639,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,TEN,2.5,,Xavier Restrepo,dk,3000,xavier restrepo,TEN,WR,classic,00-0040522,auto_exact,high
+WR,Wan'Dale Robinson (45083641),Wan'Dale Robinson,45083641,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,TEN,9.1,IR,Wan'Dale Robinson,dk,3000,wandale robinson,TEN,WR,classic,00-0038117,auto_exact,high
+WR,Jason Brownlee (45083643),Jason Brownlee,45083643,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Jason Brownlee,dk,3000,jason brownlee,TEN,WR,classic,00-0038492,auto_exact,high
+WR,Jamari Thrash (45083645),Jamari Thrash,45083645,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Jamari Thrash,dk,3000,jamari thrash,TEN,WR,classic,00-0039379,auto_exact,high
+WR,Tyren Montgomery (45083647),Tyren Montgomery,45083647,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Tyren Montgomery,dk,3000,tyren montgomery,TEN,WR,classic,00-0040919,auto_exact,high
+WR,K.J. Osborn (45083649),K.J. Osborn,45083649,WR/FLEX,3000,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,K.J. Osborn,dk,3000,kj osborn,TEN,WR,classic,00-0036345,auto_exact,high
+WR,Myles Price (45083651),Myles Price,45083651,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,MIN,3.5,,Myles Price,dk,3000,myles price,MIN,WR,classic,00-0040506,auto_exact,high
+WR,Jeshaun Jones (45083653),Jeshaun Jones,45083653,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,MIN,1.5,,Jeshaun Jones,dk,3000,jeshaun jones,MIN,WR,classic,00-0039710,auto_exact,high
+WR,Dillon Bell (45083655),Dillon Bell,45083655,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,Dillon Bell,dk,3000,dillon bell,MIN,WR,classic,00-0041342,auto_exact,high
+WR,D'Wayne Eskridge (45083657),D'Wayne Eskridge,45083657,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,D'Wayne Eskridge,dk,3000,dwayne eskridge,MIN,WR,classic,00-0036620,manual_override,high
+WR,Odell Beckham Jr. (45083659),Odell Beckham Jr.,45083659,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,Odell Beckham Jr.,dk,3000,odell beckham,MIN,WR,classic,00-0031235,auto_exact,high
+WR,Olamide Zaccheaus (45083661),Olamide Zaccheaus,45083661,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,1.4,,Olamide Zaccheaus,dk,3000,olamide zaccheaus,ATL,WR,classic,00-0035208,auto_exact,high
+WR,Zachariah Branch (45083663),Zachariah Branch,45083663,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,2.2,OUT,Zachariah Branch,dk,3000,zachariah branch,ATL,WR,classic,00-0041044,auto_exact,high
+WR,Beaux Collins (45083665),Beaux Collins,45083665,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,,Beaux Collins,dk,3000,beaux collins,ATL,WR,classic,00-0040432,auto_exact,high
+WR,Chris Blair (45083667),Chris Blair,45083667,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.7,,Chris Blair,dk,3000,chris blair,ATL,WR,classic,00-0036463,auto_exact,high
+WR,Antwane Wells Jr. (45083669),Antwane Wells Jr.,45083669,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,,Antwane Wells Jr.,dk,3000,antwane wells,ATL,WR,classic,00-0040438,auto_exact,high
+WR,Vinny Anthony II (45083671),Vinny Anthony II,45083671,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,,Vinny Anthony II,dk,3000,vinny anthony,ATL,WR,classic,00-0041185,auto_exact,high
+WR,Dylan Drummond (45083673),Dylan Drummond,45083673,WR/FLEX,3000,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,,Dylan Drummond,dk,3000,dylan drummond,ATL,WR,classic,00-0038953,auto_exact,high
+WR,Tim Patrick (45083675),Tim Patrick,45083675,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,2.2,,Tim Patrick,dk,3000,tim patrick,NYJ,WR,classic,00-0033375,auto_exact,high
+WR,Malik McClain (45083677),Malik McClain,45083677,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Malik McClain,dk,3000,malik mcclain,NYJ,WR,classic,00-0041267,auto_exact,high
+WR,Arian Smith (45083679),Arian Smith,45083679,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,IR,Arian Smith,dk,3000,arian smith,NYJ,WR,classic,00-0040582,auto_exact,high
+WR,Joseph Manjack (45083681),Joseph Manjack,45083681,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Joseph Manjack,dk,3000,joseph manjack,NYJ,WR,classic,00-0041294,auto_exact,high
+WR,Jamaal Pritchett (45083683),Jamaal Pritchett,45083683,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.0,,Jamaal Pritchett,dk,3000,jamaal pritchett,NYJ,WR,classic,00-0040405,auto_exact,high
+WR,Chris Bell (45083685),Chris Bell,45083685,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,3.4,,Chris Bell,dk,3000,chris bell,MIA,WR,classic,00-0041525,auto_exact,high
+WR,Kevin Coleman Jr. (45083687),Kevin Coleman Jr.,45083687,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,3.1,,Kevin Coleman Jr.,dk,3000,kevin coleman,MIA,WR,classic,00-0041529,auto_exact,high
+WR,Jalen Tolbert (45083689),Jalen Tolbert,45083689,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,3.4,,Jalen Tolbert,dk,3000,jalen tolbert,MIA,WR,classic,00-0037666,auto_exact,high
+WR,Jared Wayne (45083691),Jared Wayne,45083691,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,1.5,OUT,Jared Wayne,dk,3000,jared wayne,MIA,WR,classic,00-0038728,auto_exact,high
+WR,Will Sheppard (45083693),Will Sheppard,45083693,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Will Sheppard,dk,3000,will sheppard,MIA,WR,classic,00-0040753,auto_exact,high
+WR,Jalen Reagor (45083695),Jalen Reagor,45083695,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Jalen Reagor,dk,3000,jalen reagor,MIA,WR,classic,00-0036387,auto_exact,high
+WR,AJ Henning (45083697),AJ Henning,45083697,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,AJ Henning,dk,3000,aj henning,MIA,WR,classic,00-0040302,auto_exact,high
+WR,Brady Boyd (45083699),Brady Boyd,45083699,WR/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Brady Boyd,dk,3000,brady boyd,MIA,WR,classic,00-0041205,auto_exact,high
+WR,Jalin Hyatt (45083701),Jalin Hyatt,45083701,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.4,,Jalin Hyatt,dk,3000,jalin hyatt,NYG,WR,classic,00-0038938,auto_exact,high
+WR,Xavier Gipson (45083703),Xavier Gipson,45083703,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,1.6,,Xavier Gipson,dk,3000,xavier gipson,NYG,WR,classic,00-0038496,auto_exact,high
+WR,Calvin Austin III (45083705),Calvin Austin III,45083705,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,IR,Calvin Austin III,dk,3000,calvin austin,NYG,WR,classic,00-0037837,auto_exact,high
+WR,Braxton Berrios (45083707),Braxton Berrios,45083707,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,IR,Braxton Berrios,dk,3000,braxton berrios,NYG,WR,classic,00-0034419,auto_exact,high
+WR,Gunner Olszewski (45083709),Gunner Olszewski,45083709,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,IR,Gunner Olszewski,dk,3000,gunner olszewski,NYG,WR,classic,00-0035645,auto_exact,high
+WR,Dontae Fleming (45083711),Dontae Fleming,45083711,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,,Dontae Fleming,dk,3000,dontae fleming,NYG,WR,classic,00-0040498,auto_exact,high
+WR,Dalen Cambre (45083713),Dalen Cambre,45083713,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,,Dalen Cambre,dk,3000,dalen cambre,NYG,WR,classic,00-0040431,auto_exact,high
+WR,Charlie Jones (45083715),Charlie Jones,45083715,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,NYG,1.1,,Charlie Jones,dk,3000,charlie jones,NYG,WR,classic,00-0038576,auto_exact,high
+WR,Nick Westbrook-Ikhine (45083717),Nick Westbrook-Ikhine,45083717,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Nick Westbrook-Ikhine,dk,3000,nick westbrook ikhine,IND,WR,classic,00-0036182,auto_exact,high
+WR,Quez Watkins (45083719),Quez Watkins,45083719,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,IND,3.6,,Quez Watkins,dk,3000,quez watkins,IND,WR,classic,00-0036271,auto_exact,high
+WR,Alec Pierce (45083721),Alec Pierce,45083721,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,IND,6.1,IR,Alec Pierce,dk,3000,alec pierce,IND,WR,classic,00-0037664,auto_exact,high
+WR,D.J. Montgomery (45083723),D.J. Montgomery,45083723,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,IR,D.J. Montgomery,dk,3000,dj montgomery,IND,WR,classic,00-0035045,auto_exact,high
+WR,Samori Toure (45083725),Samori Toure,45083725,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Samori Toure,dk,3000,samori toure,IND,WR,classic,00-0037098,auto_exact,high
+WR,Mecole Hardman Jr. (45083727),Mecole Hardman Jr.,45083727,WR/FLEX,3000,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Mecole Hardman Jr.,dk,3000,mecole hardman,IND,WR,classic,00-0035140,auto_exact,high
+WR,LaJohntay Wester (45083729),LaJohntay Wester,45083729,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.8,,LaJohntay Wester,dk,3000,lajohntay wester,BAL,WR,classic,00-0040075,auto_exact,high
+WR,Elijah Sarratt (45083731),Elijah Sarratt,45083731,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,BAL,2.3,,Elijah Sarratt,dk,3000,elijah sarratt,BAL,WR,classic,00-0040876,auto_exact,high
+WR,Chris Moore (45083733),Chris Moore,45083733,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,BAL,3.1,,Chris Moore,dk,3000,chris moore,BAL,WR,classic,00-0032398,auto_exact,high
+WR,Gage Larvadain (45083735),Gage Larvadain,45083735,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,,Gage Larvadain,dk,3000,gage larvadain,BAL,WR,classic,00-0040259,auto_exact,high
+WR,Nikko Remigio (45083737),Nikko Remigio,45083737,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,HOU,-0.1,,Nikko Remigio,dk,3000,nikko remigio,HOU,WR,classic,00-0038519,auto_exact,high
+WR,Jayden Higgins (45083739),Jayden Higgins,45083739,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,IR,Jayden Higgins,dk,3000,jayden higgins,HOU,WR,classic,00-0040130,auto_exact,high
+WR,Jaylin Noel (45083741),Jaylin Noel,45083741,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,HOU,10.0,IR,Jaylin Noel,dk,3000,jaylin noel,HOU,WR,classic,00-0040138,auto_exact,high
+WR,Bryce Oliver (45083743),Bryce Oliver,45083743,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,,Bryce Oliver,dk,3000,bryce oliver,HOU,WR,classic,00-0039650,auto_exact,high
+WR,Lewis Bond (45083745),Lewis Bond,45083745,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,,Lewis Bond,dk,3000,lewis bond,HOU,WR,classic,00-0041467,auto_exact,high
+WR,Josh Kelly (45083747),Josh Kelly,45083747,WR/FLEX,3000,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.0,,Josh Kelly,dk,3000,josh kelly,HOU,WR,classic,00-0040049,auto_exact,high
+WR,Bryce Lance (45083749),Bryce Lance,45083749,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,NO,2.3,,Bryce Lance,dk,3000,bryce lance,NO,WR,classic,00-0041067,auto_exact,high
+WR,Barion Brown (45083751),Barion Brown,45083751,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,NO,1.7,,Barion Brown,dk,3000,barion brown,NO,WR,classic,00-0041099,auto_exact,high
+WR,Mason Tipton (45083753),Mason Tipton,45083753,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,OUT,Mason Tipton,dk,3000,mason tipton,NO,WR,classic,00-0039623,auto_exact,high
+WR,Jalen Cropper (45083755),Jalen Cropper,45083755,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Jalen Cropper,dk,3000,jalen cropper,NO,WR,classic,00-0038740,manual_override,high
+WR,Cedric Tillman (45083757),Cedric Tillman,45083757,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Cedric Tillman,dk,3000,cedric tillman,NO,WR,classic,00-0038979,auto_exact,high
+WR,Kevin Austin Jr. (45083759),Kevin Austin Jr.,45083759,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,NO,0.4,,Kevin Austin Jr.,dk,3000,kevin austin,NO,WR,classic,00-0037231,auto_exact,high
+WR,Colbie Young (45083761),Colbie Young,45083761,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,CIN,1.3,,Colbie Young,dk,3000,colbie young,CIN,WR,classic,00-0041069,auto_exact,high
+WR,Mitch Tinsley (45083763),Mitch Tinsley,45083763,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,CIN,1.8,,Mitch Tinsley,dk,3000,mitch tinsley,CIN,WR,classic,00-0038839,manual_override,high
+WR,Jordan Moore (45083765),Jordan Moore,45083765,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Jordan Moore,dk,3000,jordan moore,CIN,WR,classic,00-0040375,auto_exact,high
+WR,Ke'Shawn Williams (45083767),Ke'Shawn Williams,45083767,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,CIN,-1.0,,Ke'Shawn Williams,dk,3000,keshawn williams,CIN,WR,classic,00-0040534,auto_exact,high
+WR,Noah Thomas (45083769),Noah Thomas,45083769,WR/FLEX,3000,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Noah Thomas,dk,3000,noah thomas,CIN,WR,classic,00-0041248,auto_exact,high
+TE,Mason Taylor (45083793),Mason Taylor,45083793,TE/FLEX,3000,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,6.4,,Mason Taylor,dk,3000,mason taylor,NYJ,TE,classic,00-0040736,auto_exact,high
+TE,Greg Dulcich (45083795),Greg Dulcich,45083795,TE/FLEX,2900,NYJ@MIA 11/29/2026 01:00PM ET,MIA,5.6,,Greg Dulcich,dk,2900,greg dulcich,MIA,TE,classic,00-0037252,auto_exact,high
+TE,Gavin Bartholomew (45083797),Gavin Bartholomew,45083797,TE/FLEX,2800,ATL@MIN 11/29/2026 01:00PM ET,MIN,2.7,,Gavin Bartholomew,dk,2800,gavin bartholomew,MIN,TE,classic,00-0040215,auto_exact,high
+TE,Kenyon Sadiq (45083799),Kenyon Sadiq,45083799,TE/FLEX,2800,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,6.0,,Kenyon Sadiq,dk,2800,kenyon sadiq,NYJ,TE,classic,00-0041032,auto_exact,high
+TE,Oscar Delp (45083801),Oscar Delp,45083801,TE/FLEX,2700,NO@CIN 11/29/2026 01:00PM ET,NO,0.8,,Oscar Delp,dk,2700,oscar delp,NO,TE,classic,00-0041041,auto_exact,high
+TE,Drew Sample (45083803),Drew Sample,45083803,TE/FLEX,2600,NO@CIN 11/29/2026 01:00PM ET,CIN,3.0,,Drew Sample,dk,2600,drew sample,CIN,TE,classic,00-0035631,auto_exact,high
+DST,Dolphins (45083917),Dolphins,45083917,DST,2600,NYJ@MIA 11/29/2026 01:00PM ET,MIA,4.2,,Dolphins,dk,2600,dolphins,MIA,DST,classic,DST_MIA,team_defense,high
+TE,Nate Boerkircher (45083805),Nate Boerkircher,45083805,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,JAX,3.8,,Nate Boerkircher,dk,2500,nate boerkircher,JAX,TE,classic,00-0041503,auto_exact,high
+TE,Quintin Morris (45083807),Quintin Morris,45083807,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.2,,Quintin Morris,dk,2500,quintin morris,JAX,TE,classic,00-0036590,auto_exact,high
+TE,Tanner Koziol (45083809),Tanner Koziol,45083809,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.9,,Tanner Koziol,dk,2500,tanner koziol,JAX,TE,classic,00-0041084,auto_exact,high
+TE,Brenden Bates (45083811),Brenden Bates,45083811,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,JAX,0.0,,Brenden Bates,dk,2500,brenden bates,JAX,TE,classic,00-0039458,auto_exact,high
+TE,Daniel Bellinger (45083813),Daniel Bellinger,45083813,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,TEN,2.6,,Daniel Bellinger,dk,2500,daniel bellinger,TEN,TE,classic,00-0038115,auto_exact,high
+TE,David Martin-Robinson (45083815),David Martin-Robinson,45083815,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,David Martin-Robinson,dk,2500,david martin robinson,TEN,TE,classic,00-0039648,auto_exact,high
+TE,Kylen Granson (45083817),Kylen Granson,45083817,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Kylen Granson,dk,2500,kylen granson,TEN,TE,classic,00-0036876,auto_exact,high
+TE,Jaren Kanak (45083819),Jaren Kanak,45083819,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,IR,Jaren Kanak,dk,2500,jaren kanak,TEN,TE,classic,00-0040901,auto_exact,high
+TE,Joel Wilson (45083821),Joel Wilson,45083821,TE/FLEX,2500,TEN@JAX 11/29/2026 01:00PM ET,TEN,0.0,,Joel Wilson,dk,2500,joel wilson,TEN,TE,classic,00-0039023,auto_exact,high
+TE,Ben Yurosek (45083823),Ben Yurosek,45083823,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,MIN,1.2,,Ben Yurosek,dk,2500,ben yurosek,MIN,TE,classic,00-0040509,auto_exact,high
+TE,Josh Oliver (45083825),Josh Oliver,45083825,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,MIN,2.5,IR,Josh Oliver,dk,2500,josh oliver,MIN,TE,classic,00-0035249,auto_exact,high
+TE,Devin Culp (45083827),Devin Culp,45083827,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,Devin Culp,dk,2500,devin culp,MIN,TE,classic,00-0039754,auto_exact,high
+TE,Andrew DePaola (45083829),Andrew DePaola,45083829,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,MIN,0.0,,Andrew DePaola,dk,2500,andrew depaola,MIN,TE,classic,00-0029714,auto_fallback_name_only_position_mismatch,low
+TE,Charlie Woerner (45083831),Charlie Woerner,45083831,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,ATL,1.2,,Charlie Woerner,dk,2500,charlie woerner,ATL,TE,classic,00-0036429,auto_exact,high
+TE,Austin Hooper (45083833),Austin Hooper,45083833,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,ATL,2.4,,Austin Hooper,dk,2500,austin hooper,ATL,TE,classic,00-0032392,auto_exact,high
+TE,Nick Muse (45083835),Nick Muse,45083835,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.8,,Nick Muse,dk,2500,nick muse,ATL,TE,classic,00-0037317,auto_exact,high
+TE,E.J. Jenkins (45083837),E.J. Jenkins,45083837,TE/FLEX,2500,ATL@MIN 11/29/2026 01:00PM ET,ATL,0.0,,E.J. Jenkins,dk,2500,ej jenkins,ATL,TE,classic,00-0038498,auto_exact,high
+TE,Jeremy Ruckert (45083839),Jeremy Ruckert,45083839,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,1.7,,Jeremy Ruckert,dk,2500,jeremy ruckert,NYJ,TE,classic,00-0037805,auto_exact,high
+TE,Jelani Woods (45083841),Jelani Woods,45083841,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,NYJ,0.9,,Jelani Woods,dk,2500,jelani woods,NYJ,TE,classic,00-0037755,auto_exact,high
+TE,Will Kacmarek (45083843),Will Kacmarek,45083843,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.9,,Will Kacmarek,dk,2500,will kacmarek,MIA,TE,classic,00-0041524,auto_exact,high
+TE,Seydou Traore (45083845),Seydou Traore,45083845,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Seydou Traore,dk,2500,seydou traore,MIA,TE,classic,00-0041579,auto_exact,high
+TE,Justin Joly (45083847),Justin Joly,45083847,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Justin Joly,dk,2500,justin joly,MIA,TE,classic,00-0041077,auto_exact,high
+TE,Cole Turner (45083849),Cole Turner,45083849,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,IR,Cole Turner,dk,2500,cole turner,MIA,TE,classic,00-0037078,auto_exact,high
+TE,Tre Watson (45083851),Tre Watson,45083851,TE/FLEX,2500,NYJ@MIA 11/29/2026 01:00PM ET,MIA,0.0,,Tre Watson,dk,2500,tre watson,MIA,TE,classic,00-0040094,auto_exact,high
+TE,Theo Johnson (45083853),Theo Johnson,45083853,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,NYG,2.5,,Theo Johnson,dk,2500,theo johnson,NYG,TE,classic,00-0039847,auto_exact,high
+TE,Chris Manhertz (45083855),Chris Manhertz,45083855,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,NYG,0.2,,Chris Manhertz,dk,2500,chris manhertz,NYG,TE,classic,00-0031484,auto_exact,high
+TE,Thomas Fidone II (45083857),Thomas Fidone II,45083857,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,NYG,1.3,,Thomas Fidone II,dk,2500,thomas fidone,NYG,TE,classic,00-0040225,auto_exact,high
+TE,Ben Mann (45083859),Ben Mann,45083859,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,NYG,0.0,,Ben Mann,dk,2500,ben mann,NYG,TE,classic,00-0041143,auto_fallback_name_only_position_mismatch,low
+TE,Will Mallory (45083861),Will Mallory,45083861,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,1.3,OUT,Will Mallory,dk,2500,will mallory,IND,TE,classic,00-0038394,auto_exact,high
+TE,Drew Ogletree (45083863),Drew Ogletree,45083863,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,0.6,Q,Drew Ogletree,dk,2500,drew ogletree,IND,TE,classic,00-0037292,manual_override,high
+TE,Pharaoh Brown (45083865),Pharaoh Brown,45083865,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,0.4,,Pharaoh Brown,dk,2500,pharaoh brown,IND,TE,classic,00-0033439,auto_exact,high
+TE,Mo Alie-Cox (45083867),Mo Alie-Cox,45083867,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,1.5,IR,Mo Alie-Cox,dk,2500,mo alie cox,IND,TE,classic,00-0033217,auto_exact,high
+TE,Carson Towt (45083869),Carson Towt,45083869,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,IR,Carson Towt,dk,2500,carson towt,IND,TE,classic,00-0040853,auto_exact,high
+TE,Harrison Bryant (45083871),Harrison Bryant,45083871,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Harrison Bryant,dk,2500,harrison bryant,IND,TE,classic,00-0036232,auto_exact,high
+TE,Matt Hibner (45083873),Matt Hibner,45083873,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,BAL,2.3,,Matt Hibner,dk,2500,matt hibner,BAL,TE,classic,00-0040879,manual_override,high
+TE,Josh Cuevas (45083875),Josh Cuevas,45083875,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,BAL,3.4,,Josh Cuevas,dk,2500,josh cuevas,BAL,TE,classic,00-0040887,auto_exact,high
+TE,Durham Smythe (45083877),Durham Smythe,45083877,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.4,IR,Durham Smythe,dk,2500,durham smythe,BAL,TE,classic,00-0034798,auto_exact,high
+TE,Nick Vannett (45083879),Nick Vannett,45083879,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,,Nick Vannett,dk,2500,nick vannett,BAL,TE,classic,00-0032394,auto_exact,high
+TE,Ty Pezza (45083881),Ty Pezza,45083881,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,BAL,0.0,,Ty Pezza,dk,2500,ty pezza,BAL,TE,classic,00-0040986,auto_fallback_name_only_position_mismatch,low
+TE,Foster Moreau (45083883),Foster Moreau,45083883,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,HOU,3.8,,Foster Moreau,dk,2500,foster moreau,HOU,TE,classic,00-0034981,auto_exact,high
+TE,Brevin Jordan (45083885),Brevin Jordan,45083885,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.5,OUT,Brevin Jordan,dk,2500,brevin jordan,HOU,TE,classic,00-0036556,auto_exact,high
+TE,Marlin Klein (45083887),Marlin Klein,45083887,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,HOU,2.5,,Marlin Klein,dk,2500,marlin klein,HOU,TE,classic,00-0041472,auto_exact,high
+TE,Cade Stover (45083889),Cade Stover,45083889,TE/FLEX,2500,BAL@HOU 11/29/2026 01:00PM ET,HOU,0.8,,Cade Stover,dk,2500,cade stover,HOU,TE,classic,00-0039359,auto_exact,high
+TE,Moliki Matavao (45083891),Moliki Matavao,45083891,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,IR,Moliki Matavao,dk,2500,moliki matavao,NO,TE,classic,00-0040244,auto_exact,high
+TE,Zach Wood (45083893),Zach Wood,45083893,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Zach Wood,dk,2500,zach wood,NO,TE,classic,00-0033063,auto_fallback_name_only_position_mismatch,low
+TE,Treyton Welch (45083895),Treyton Welch,45083895,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Treyton Welch,dk,2500,treyton welch,NO,TE,classic,00-0039518,auto_exact,high
+TE,Matt Lauter (45083897),Matt Lauter,45083897,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Matt Lauter,dk,2500,matt lauter,NO,TE,classic,00-0041001,auto_exact,high
+TE,Cam Grandy (45083899),Cam Grandy,45083899,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Cam Grandy,dk,2500,cam grandy,CIN,TE,classic,00-0039631,auto_exact,high
+TE,Jack Endries (45083901),Jack Endries,45083901,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,CIN,2.5,,Jack Endries,dk,2500,jack endries,CIN,TE,classic,00-0041116,auto_exact,high
+TE,Erick All Jr. (45083903),Erick All Jr.,45083903,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,CIN,2.3,IR,Erick All Jr.,dk,2500,erick all,CIN,TE,classic,00-0039814,auto_exact,high
+TE,Tanner Hudson (45083905),Tanner Hudson,45083905,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,CIN,4.1,IR,Tanner Hudson,dk,2500,tanner hudson,CIN,TE,classic,00-0034613,auto_exact,high
+TE,William Wagner (45083907),William Wagner,45083907,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,William Wagner,dk,2500,william wagner,CIN,TE,classic,00-0040379,auto_fallback_name_only_position_mismatch,low
+TE,Caden Prieskorn (45083909),Caden Prieskorn,45083909,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,CIN,0.0,,Caden Prieskorn,dk,2500,caden prieskorn,CIN,TE,classic,00-0040392,auto_exact,high
+DST,Falcons (45083918),Falcons,45083918,DST,2500,ATL@MIN 11/29/2026 01:00PM ET,ATL,4.3,,Falcons,dk,2500,falcons,ATL,DST,classic,DST_ATL,team_defense,high
+TE,Patrick Murtagh (45114408),Patrick Murtagh,45114408,TE/FLEX,2500,NO@CIN 11/29/2026 01:00PM ET,NO,0.0,,Patrick Murtagh,dk,2500,patrick murtagh,NO,TE,classic,00-0039231,auto_exact,high
+TE,Sean McKeon (45114410),Sean McKeon,45114410,TE/FLEX,2500,NYG@IND 11/29/2026 01:00PM ET,IND,0.0,,Sean McKeon,dk,2500,sean mckeon,IND,TE,classic,00-0036032,auto_exact,high
+DST,Colts (45083919),Colts,45083919,DST,2400,NYG@IND 11/29/2026 01:00PM ET,IND,4.0,,Colts,dk,2400,colts,IND,DST,classic,DST_IND,team_defense,high
+DST,Ravens (45083920),Ravens,45083920,DST,2300,BAL@HOU 11/29/2026 01:00PM ET,BAL,4.0,,Ravens,dk,2300,ravens,BAL,DST,classic,DST_BAL,team_defense,high
+DST,Saints (45083921),Saints,45083921,DST,2100,NO@CIN 11/29/2026 01:00PM ET,NO,5.3,,Saints,dk,2100,saints,NO,DST,classic,DST_NO,team_defense,high
+DST,Titans (45083922),Titans,45083922,DST,2000,TEN@JAX 11/29/2026 01:00PM ET,TEN,4.6,,Titans,dk,2000,titans,TEN,DST,classic,DST_TEN,team_defense,high
