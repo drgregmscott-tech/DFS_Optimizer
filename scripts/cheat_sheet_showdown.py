@@ -959,7 +959,8 @@ def matchup_info(row: pd.Series, display_matchup: dict, depth_matchup: dict, dst
         tier = _matchup_tier(mf)
         tier_display = depth_tier.replace("2_3", "2/3")
         note = "; small numbers, swings a lot" if depth_tier == "TE2_3" else ""
-        return f"Matchup ({tier_display}): {opp} allows {mf:.2f}x league-avg ({tier}{note})", tier
+        gloss = "top target earner this slate" if depth_tier.endswith("1") else f"other {pos}s this slate"
+        return f"Matchup ({tier_display} = {gloss}): {opp} allows {mf:.2f}x league-avg ({tier}{note})", tier
     # RB
     mf_rush = round(float(depth_matchup.get((opp, "RB_rush"), 1.0)), 2)
     mf_rec = round(float(depth_matchup.get((opp, "RB_rec"), 1.0)), 2)

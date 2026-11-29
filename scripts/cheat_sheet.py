@@ -908,7 +908,8 @@ def matchup_bullet_split(row: pd.Series, split: dict) -> str:
                 f"{split['rec']:.2f}x receiving pts ({split['rec_tier']}) to RBs")
     disp = split["label"].replace("2_3", "2/3")
     note = "; small numbers, swings a lot" if split["label"] == "TE2_3" else ""
-    return f"Matchup ({disp}): {opp} allows {split['factor']:.2f}x league-avg ({split['tier']}{note})"
+    gloss = "top target earner this slate" if split["label"].endswith("1") else f"other {row['position']}s this slate"
+    return f"Matchup ({disp} = {gloss}): {opp} allows {split['factor']:.2f}x league-avg ({split['tier']}{note})"
 
 
 def matchup_chip(row: pd.Series, split) -> tuple:
