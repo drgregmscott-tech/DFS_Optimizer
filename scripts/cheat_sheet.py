@@ -1,5 +1,5 @@
 """
-cheat_sheet.py  (v4, 2026-11-24; v3 behavior preserved behind TIERED_LISTS=False / --no-tiers)
+cheat_sheet.py  (v5, 2026-11-29; v4 tiers kept; v3 behavior preserved behind TIERED_LISTS=False / --no-tiers)
 ================================
 
 v4 (owner request, 2026-11-24): (1) every row gets a color-coded tag bar (`tag_bar` column,
@@ -10,6 +10,16 @@ point and is not just a re-sort of the projections. Value Candidate rows retire 
 minimums replace them). Fixed list sizes: QB 6 / RB 15 / WR 20 / TE 10 / DST 6. Columns 1-20
 are unchanged; new columns are appended. Ownership never enters ranking. Tier cutoffs are
 fixed dollars, "reasoned, not fitted" (analysis/nfl_cheat_sheet_v4/PLAN.md section 2d).
+
+v5 (owner request, 2026-11-29; showdown parity): WR, TE and RB matchup text now uses the same
+depth-tier split the showdown sheet uses (projections_matchup_showdown.py, same weekly stats).
+WR1 / TE1 = the team's top target earner for that slate, read against the defense's factor for
+that tier; WR2_3 / TE2_3 = everyone else. RB reads rushing points allowed and receiving points
+allowed separately (tier from a carry/target-weighted blend). QB and DST keep the aggregate
+factor. The rationale bullet and the matchup tag chip show the split. Five columns are appended
+(matchup_split, matchup_split_tier, matchup_split_factor, matchup_rush_factor, matchup_rec_factor);
+columns 1-20 are unchanged. Ranking (Q) still reads the aggregate matchup_tier, so list membership
+and order do not change in v5, and --no-tiers output is byte-identical to v4.
 
 Weekly "top plays" cheat sheet -- a ranked list per position (v4 sizes QB 6 / RB 15 /
 WR 20 / TE 10 / DST 6; v3 --no-tiers sizes QB 5 / RB 10 / WR 15 / TE 5 / DST 5) for the
@@ -131,6 +141,12 @@ TIER_MAX = {
     "DST": {"Premium": 4, "Value": 5},
 }
 VALUE_TIER_PTSK_PCTILE = 0.75   # "x.x pts/$1K" chip is green at/above this percentile of the position's startable pool
+
+# ---- v5: WR/TE/RB matchup split (showdown parity, 2026-11-29) -----------------
+# Depth-tier defense factors come from projections_matchup_showdown.py (same weekly stats file as the
+# aggregate). They feed the rationale bullet, the matchup tag chip and the appended split columns only.
+# compute_quality() (Q, ranking) still reads the aggregate _m_tier, so membership and order do not change.
+DEPTH_TIER_POSITIONS = {"WR", "TE"}
 
 FACTOR_WEIGHTS = {
     "value": 1.0,
@@ -834,6 +850,79 @@ def compute_quality(scored: pd.DataFrame) -> pd.DataFrame:
 # Bullets
 # =============================================================================
 
+def load_split_matchup_factors(site: str, season: int, week: int) -> dict:
+    """{(team, tier): matchup_factor} for WR1 / WR2_3 / TE1 / TE2_3 / RB_rush / RB_rec. Computed in memory by
+    projections_matchup_showdown.build_matchup_factors_showdown(), the same function the showdown sheet's
+    file comes from, so classic slates need no extra output file and FD gets its own receiving scoring.
+    Any failure degrades to {} (NOTE on stderr) and the rationale keeps the aggregate wording."""
+    try:
+        scripts_dir = str(Path(__file__).resolve().parent)
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from projections_matchup_showdown import build_matchup_factors_showdown
+        mf = build_matchup_factors_showdown(site, season, week)
+    except Exception as exc:  # noqa: BLE001
+        print(f"NOTE: depth-tier matchup split unavailable ({type(exc).__name__}: {exc}) -- WR/TE/RB "
+              f"matchup text falls back to the aggregate factor.", file=sys.stderr)
+        return {}
+    return {(r["team"], r["tier"]): r["matchup_factor"] for _, r in mf.iterrows()}
+
+
+def split_matchup(row: pd.Series, split: dict):
+    """v5 split for one row, or None (QB and DST keep the aggregate; a missing factor also falls back).
+    WR/TE: WR1 / TE1 = this slate's top target earner among the team's WRs / TEs (the showdown rule,
+    from _team_pos_rank), otherwise WR2_3 / TE2_3. RB: rushing and receiving factors, with the tier
+    from a carry/target-weighted blend of the two."""
+    pos, opp = row["position"], row["opponent"]
+    if pos in DEPTH_TIER_POSITIONS:
+        label = f"{pos}1" if _num(row, "_team_pos_rank") == 1 else f"{pos}2_3"
+        if (opp, label) not in split:
+            return None
+        mf = round(float(split[(opp, label)]), 2)
+        return {"label": label, "tier": _matchup_tier(mf), "factor": mf, "rush": np.nan, "rec": np.nan,
+                "rush_tier": "", "rec_tier": ""}
+    if pos == "RB":
+        if (opp, "RB_rush") not in split or (opp, "RB_rec") not in split:
+            return None
+        rush = round(float(split[(opp, "RB_rush")]), 2)
+        rec = round(float(split[(opp, "RB_rec")]), 2)
+        ra, tg = _num(row, "proj_rush_att", 0.0), _num(row, "proj_targets", 0.0)
+        blended = (ra * rush + tg * rec) / (ra + tg) if (ra + tg) > 0 else 1.0
+        return {"label": "RB", "tier": _matchup_tier(blended), "factor": np.nan, "rush": rush, "rec": rec,
+                "rush_tier": _matchup_tier(rush), "rec_tier": _matchup_tier(rec)}
+    return None
+
+
+def _split_of(row):
+    """The row's v5 split dict, or None (--no-tiers, QB, DST, or no split available)."""
+    sp = row.get("_split") if hasattr(row, "get") else None
+    return sp if isinstance(sp, dict) else None
+
+
+def matchup_bullet_split(row: pd.Series, split: dict) -> str:
+    """v5 wording, matching the showdown sheet. WR/TE: the depth tier against the defense's factor for that
+    tier. RB: rushing points and receiving points allowed, each with its own tier word."""
+    opp = row["opponent"]
+    if row["position"] == "RB":
+        return (f"Matchup: {opp} allows {split['rush']:.2f}x league-avg rushing pts ({split['rush_tier']}), "
+                f"{split['rec']:.2f}x receiving pts ({split['rec_tier']}) to RBs")
+    disp = split["label"].replace("2_3", "2/3")
+    note = "; small numbers, swings a lot" if split["label"] == "TE2_3" else ""
+    return f"Matchup ({disp}): {opp} allows {split['factor']:.2f}x league-avg ({split['tier']}{note})"
+
+
+def matchup_chip(row: pd.Series, split) -> tuple:
+    """(tier word, chip text) for the tag bar's matchup chip. A split row shows the same number its
+    rationale bullet shows; otherwise the v4 aggregate chip."""
+    if split is None:
+        mt = row["_m_tier"]
+        return mt, f"{_cap(mt)} matchup ({float(row['_display_matchup']):.2f}x)"
+    if row["position"] == "RB":
+        return split["tier"], f"{_cap(split['tier'])} matchup (rush {split['rush']:.2f}x, rec {split['rec']:.2f}x)"
+    disp = split["label"].replace("2_3", "2/3")
+    return split["tier"], f"{_cap(split['tier'])} matchup, {disp} ({split['factor']:.2f}x)"
+
+
 def matchup_bullet(row: pd.Series) -> str:
     # _display_matchup is the REAL defense-vs-position signal, NOT the
     # neutralized ranking column -- see module docstring.
@@ -944,11 +1033,12 @@ def setup_bullet(row: pd.Series) -> str:
 
 
 def build_rationale(row: pd.Series, avg_implied_total: float, team_implied_total: dict,
-                    dst_miss: float) -> tuple:
+                    dst_miss: float, split: dict = None) -> tuple:
     history_line, has_history = history_bullet(row)
     is_dst = row["position"] == "DST"
+    matchup = matchup_bullet_split(row, split) if split is not None else matchup_bullet(row)
     bullets = [
-        matchup_bullet(row),
+        matchup,
         env_bullet(row, avg_implied_total, team_implied_total),
         history_line,
         setup_bullet(row) if is_dst else usage_bullet(row),
@@ -972,6 +1062,10 @@ OUTPUT_COLUMNS = [
 V4_EXTRA_COLUMNS = [
     "price_tier", "tier_rank", "tier_band", "matchup_tier", "matchup_factor_display",
     "env_tier", "value_per_k", "history_trend", "setup_tier", "tag_bar",
+]
+# v5 (appended after V4): WR/TE/RB depth-tier split. Blank / NaN for QB, DST and --no-tiers.
+V5_EXTRA_COLUMNS = [
+    "matchup_split", "matchup_split_tier", "matchup_split_factor", "matchup_rush_factor", "matchup_rec_factor",
 ]
 
 
@@ -1084,8 +1178,8 @@ def _tag_bar(row: pd.Series, tier: str, ptsk_p75: float, team_implied_total: dic
     """'tone:text' items joined by ';'. Every number comes from the same field the rationale uses."""
     pos = row["position"]
     items = [(TAG_TIER_TONE[tier], tier)]
-    mt = row["_m_tier"]
-    items.append((TAG_MATCHUP_TONE.get(mt, "neu"), f"{_cap(mt)} matchup ({float(row['_display_matchup']):.2f}x)"))
+    mt_word, mt_text = matchup_chip(row, _split_of(row))
+    items.append((TAG_MATCHUP_TONE.get(mt_word, "neu"), mt_text))
     et = row["_env_tier"]
     tot = team_implied_total.get(row["opponent"]) if pos == "DST" else row["implied_total"]
     items.append((TAG_ENV_TONE.get(et, "neu"),
@@ -1144,7 +1238,8 @@ def _build_row(pos: str, row: pd.Series, rank, is_bonus: bool, base_badges: list
                avg_implied_total: float, team_implied_total: dict, dst_miss: float,
                conf_cap: int = None, site: str = "dk", tiered: bool = False,
                tier_rank=None, ptsk_p75: float = np.inf, fragile_fill: bool = False) -> dict:
-    top_factors, rationale = build_rationale(row, avg_implied_total, team_implied_total, dst_miss)
+    sp = _split_of(row) if tiered else None
+    top_factors, rationale = build_rationale(row, avg_implied_total, team_implied_total, dst_miss, split=sp)
     tier = price_tier(site, pos, row["salary"])
     badge = ", ".join(list(base_badges) + _risk_badges(row, base_badges, value_tier_row=tiered and tier == "Value",
                                                                 fragile_fill=fragile_fill, ptsk_p75=ptsk_p75))
@@ -1160,6 +1255,11 @@ def _build_row(pos: str, row: pd.Series, rank, is_bonus: bool, base_badges: list
         "history_trend": _history_trend(row),
         "setup_tier": row["_setup_tier"] if is_dst else "",
         "tag_bar": _tag_bar(row, tier, ptsk_p75, team_implied_total) if tiered else "",
+        "matchup_split": sp["label"] if sp else "",
+        "matchup_split_tier": sp["tier"] if sp else "",
+        "matchup_split_factor": sp["factor"] if sp and pos != "RB" else np.nan,
+        "matchup_rush_factor": sp["rush"] if sp and pos == "RB" else np.nan,
+        "matchup_rec_factor": sp["rec"] if sp and pos == "RB" else np.nan,
         "position": pos,
         "rank": rank,
         "player_id": row["player_id"],
@@ -1186,7 +1286,7 @@ def _build_row(pos: str, row: pd.Series, rank, is_bonus: bool, base_badges: list
 def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
                       tiered: bool = None) -> pd.DataFrame:
     tiered = TIERED_LISTS if tiered is None else tiered
-    cols = OUTPUT_COLUMNS + V4_EXTRA_COLUMNS if tiered else OUTPUT_COLUMNS
+    cols = OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + V5_EXTRA_COLUMNS if tiered else OUTPUT_COLUMNS
     df_full = read_final_projections(site, slate_id)
     df = df_full[df_full["final_projection"] > 0].copy()
     team_implied_total = df.drop_duplicates("team").set_index("team")["implied_total"].to_dict()
@@ -1214,6 +1314,13 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
         lambda r: _matchup_tier(round(float(r["_display_matchup"]), 2), r["position"] == "DST"), axis=1)
     scored_df["_env_tier"] = scored_df.apply(
         lambda r: env_tier(r, avg_implied_total, team_implied_total), axis=1)
+    # v5: WR/TE/RB depth-tier split for the rationale and tag chip (tiered lists only; ranking untouched)
+    if tiered:
+        split_factors = load_split_matchup_factors(site, season, week)
+        scored_df["_split"] = pd.Series([split_matchup(r, split_factors) for _, r in scored_df.iterrows()],
+                                        index=scored_df.index, dtype=object)
+    else:
+        scored_df["_split"] = None
 
     # Role security / bust risk (skill) and upside setup (DST)
     snaps = load_snap_recent(season, week)
