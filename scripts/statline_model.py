@@ -3113,15 +3113,31 @@ _SNAP_TEAMFIX = {"JAC": "JAX", "LAR": "LA", "OAK": "LV", "SD": "LAC", "STL": "LA
 _SNAP_FIRST_SEASON = 2021  # first season the snap files are ingested for (and the fit's first season)
 
 
+def _snap_missing_games(sc: pd.DataFrame | None, season: int, week: int) -> set[tuple[int, str]]:
+    """(week, team) games before `week` that have REG stat rows but no snap row at all for that team: the snap data
+    was not published yet (e.g. a Monday game when the cache was pulled). Unknown, NOT zero snaps."""
+    stats_path = DATA_DIR / f"weekly_stats_{season}.parquet"
+    if not stats_path.exists():
+        return set()
+    S = pd.read_parquet(stats_path)
+    stc = "season_type" if "season_type" in S.columns else "game_type"
+    S = S[(S[stc] == "REG") & (S["week"] < week)]
+    played = set(zip(S["week"].astype(int), S["team"].replace(_SNAP_TEAMFIX)))
+    if sc is None:
+        return played
+    c = sc[sc["game_type"] == "REG"]
+    return played - set(zip(c["week"].astype(int), c["team"].replace(_SNAP_TEAMFIX)))
+
+
 def _load_snap_counts(season: int, week: int) -> pd.DataFrame | None:
-    """data/snap_counts_{season}.parquet (nflverse_fetch.import_snap_counts). When the file is missing, or it is the
-    season being built and it stops before week-1, re-pull it through nflverse (current-week data at build time).
-    A failed pull keeps whatever is cached (loud warning); None when nothing is available at all."""
+    """data/snap_counts_{season}.parquet (nflverse_fetch.import_snap_counts). When the file is missing, stops before
+    week-1, or lacks any team's game that already has stats, re-pull it through nflverse (current-week data at build
+    time). A failed pull keeps whatever is cached (loud warning); None when nothing is available at all."""
     path = DATA_DIR / f"snap_counts_{season}.parquet"
     sc = pd.read_parquet(path) if path.exists() else None
     reg_max = (int(sc.loc[sc["game_type"] == "REG", "week"].max())
                if sc is not None and (sc["game_type"] == "REG").any() else 0)
-    if sc is None or reg_max < week - 1:
+    if sc is None or reg_max < week - 1 or _snap_missing_games(sc, season, week):
         try:
             import nflverse_fetch
             fresh = nflverse_fetch.import_snap_counts([season], save_dir=DATA_DIR)
@@ -3142,7 +3158,8 @@ def build_snap_role_features(season: int, week: int) -> pd.DataFrame | None:
     attach(); usage share = stacked_signal_interaction/build_frame.load_stats):
       snap      = PFR offense_pct (max per player-game; REG; snap position RB/WR/TE/FB; pfr->gsis mapped)
       use       = WR/TE targets / team targets, RB (carries+targets) / team (carries+targets) (team totals over ALL
-                  positions, from weekly_stats). A stat row with no snap match gets snap 0; a snap row with no stat
+                  positions, from weekly_stats). A stat row with no snap match gets snap 0 (but a game where the
+                  whole team has no snap rows is dropped -- see _snap_missing_games); a snap row with no stat
                   row (0 touches) counts as an appearance with use 0 if the player has any RB/WR/TE stat row since
                   2021 (as in the research frame).
       x_l1 = last appearance, x_l3 = mean of last <= 3, x_jump = x_l1 - mean(appearances 2..4 back) (NaN if none).
@@ -3169,6 +3186,14 @@ def build_snap_role_features(season: int, week: int) -> pd.DataFrame | None:
     S["player_id"] = S["player_id"].astype(str)
     S["use"] = np.where(S["position"] == "RB", (S["carries"] + S["targets"]) / (S["tcar"] + S["ttgt"]).clip(lower=1),
                         S["targets"] / S["ttgt"].clip(lower=1))
+    missing = _snap_missing_games(sc, season, week)
+    if missing:
+        # Still unpublished after the re-pull: leave those games out of the lags rather than scoring 0 snaps.
+        print("WARNING: no snap data for " + ", ".join(f"{t} wk{w}" for w, t in sorted(missing))
+              + "; those games are skipped in the snap-role adjustment.", file=sys.stderr)
+        S = S[[(int(w), t) not in missing for w, t in zip(S["week"], S["team"])]]
+        if S.empty:
+            return None
     sc = sc[(sc["game_type"] == "REG") & sc["position"].isin(["RB", "WR", "TE", "FB"]) & (sc["week"] < week)].copy()
     sc["player_id"] = sc["player_id"].astype(str)
     SN = sc.groupby(["season", "week", "player_id"], as_index=False).agg(snap=("offense_pct", "max"))

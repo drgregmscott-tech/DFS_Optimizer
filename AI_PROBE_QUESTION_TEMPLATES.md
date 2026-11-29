@@ -30,7 +30,16 @@ ONE directly against that exact player's own data in
 `output/final_projections_*.csv` — never against exposure:
 - Beneficiary/usage claims → `probe_team_usage_rank.py` (real trailing
   target/carry share).
-- Production/over-under claims → `season_avg` / `recent_form`.
+- Production/over-under claims → real DK points per game from
+  `scripts/probe_actuals.py --week N --slate-file <slate.csv> "Player" ...`
+  (season, last 4, last 3, and a game-by-game line), compared with
+  `final_projection`. **Correction, 2026-11-29: never use `season_avg` or
+  `recent_form` for this.** Despite the names, neither is an actual result.
+  `season_avg` = `final_projection` / market (Vegas) factor and
+  `recent_form` = `season_avg` x `usage_trend_ratio`
+  (`build_projections_statline.py`, "Decision #1" and the WK9 Item D block
+  after it), so the comparison is circular. Weigh the sample too: say how
+  many games there are, and whether one outlier game drives the average.
 - Matchup-trap claims → **correction, 2026-10-31, check this per
   POSITION, not slate-wide**: `matchup_factor` is exactly 1.0 for every
   QB/RB/WR/TE (deliberate, tested — `build_projections_statline.py:1155`
@@ -58,9 +67,9 @@ session must end with exactly these three lists (empty lists are fine —
 write "none" rather than omitting the heading):
 
 **Thumbs up:** [player — one-line reason, e.g. "disagree-underprojected:
-recent_form trending up, probe's usage-trend claim checks out"]
+game logs show usage trending up, probe's usage-trend claim checks out"]
 **Thumbs down:** [player — one-line reason, e.g.
-"disagree-overprojected: season_avg running well below our projection"]
+"disagree-overprojected: actual DK points per game running well below our projection"]
 **Exclude (high-risk trap):** [player — one-line reason, e.g.
 "trap-confirmed: vegas_factor shows game script works against him"]
 
@@ -151,7 +160,9 @@ code, not assumed from the postmortem summary:
   `build_projections_statline.py` line ~1502) — but it's scoped to RB
   carry-share reallocation specifically (the who-replaces-whom mechanism),
   validated 10/10 LOSO. `recent_form` itself is also no longer a duplicate
-  of `season_avg` (same commit), but it's explicitly NOT wired into ranking
+  of `season_avg` (same commit; but see the 2026-11-29 correction above --
+  both are derived from our own projection, not actual results), and it's
+  explicitly NOT wired into ranking
   anywhere — display/future-use only, not something to cite as "the model
   already knows this." For RB role-trend questions, D1's answer can now be
   checked against real signal; for QB/WR/TE, there is still no equivalent
@@ -244,10 +255,12 @@ RB-vacancy reallocation mechanism specifically. It is NOT general-purpose
 usage-trend tracking for every RB, and it is NOT wired in for QB/WR/TE at
 all — for any player/position outside that one RB-vacancy mechanism, this
 question is still fully probe-driven with nothing in our own data to check
-it against beyond the bare `season_avg` vs. `recent_form` gap (and
-`recent_form` is now a genuine signal, not a duplicate — see the
-2026-11-09 correction note above — but it's display-only, not a trend
-mechanism in its own right).
+it against in our model. Check it against the real game-by-game
+carries, targets and target share from `scripts/probe_actuals.py` (snap
+share is in `data/snap_counts_<season>.parquet`). **Correction,
+2026-11-29:** the `season_avg` vs. `recent_form` gap is only
+`usage_trend_ratio` from our own engine, display-only and not independent
+evidence.
 
 D2. "Has [TEAM]'s offensive game plan or play-calling tendency shifted
 recently (more pass-heavy, more up-tempo, new OC influence, etc.) in a way
@@ -414,7 +427,8 @@ combinatorics (see the exposure correction above). But "did the solver
 actually roster him anywhere in a real build" is a legitimate way to
 answer the first question, and it's membership-only (yes/no), never a
 count or percentage. The verdict itself still comes only from
-season_avg/recent_form/matchup_factor/vegas_factor, exactly as before.
+actual game results (`probe_actuals.py`), `matchup_factor` and
+`vegas_factor` (see the 2026-11-29 correction on `season_avg`/`recent_form`).
 
 Requires the 100-lineup build to already exist for this slate -- if
 `lineups_multi_<slate>_*.csv` isn't there yet, this section is skipped

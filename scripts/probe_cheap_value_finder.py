@@ -185,8 +185,8 @@ def build_pool_candidates(lineup_csv_path: str, site: str,
     never decide a verdict. But "did the solver actually use him anywhere
     in a real build" is a different question -- it only decides who gets
     ASKED about, never whether the answer is correct. That's still judged
-    purely from season_avg/recent_form/matchup_factor/vegas_factor, same
-    as every other candidate.
+    from actual game results (probe_actuals.py), trailing usage and
+    vegas_factor, same as every other candidate.
     """
     with open(lineup_csv_path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
