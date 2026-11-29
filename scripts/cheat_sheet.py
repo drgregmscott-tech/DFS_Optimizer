@@ -879,8 +879,18 @@ def split_matchup(row: pd.Series, split: dict):
         if (opp, label) not in split:
             return None
         mf = round(float(split[(opp, label)]), 2)
+        other_label = f"{pos}2_3" if label == f"{pos}1" else f"{pos}1"
+        other_mf = np.nan
+        if (opp, other_label) in split:
+            try:
+                other_mf = round(float(split[(opp, other_label)]), 2)
+            except (TypeError, ValueError):
+                other_mf = np.nan
+        other_ok = other_mf == other_mf  # not NaN
         return {"label": label, "tier": _matchup_tier(mf), "factor": mf, "rush": np.nan, "rec": np.nan,
-                "rush_tier": "", "rec_tier": ""}
+                "rush_tier": "", "rec_tier": "",
+                "other_label": other_label if other_ok else "", "other_factor": other_mf,
+                "other_tier": _matchup_tier(other_mf) if other_ok else ""}
     if pos == "RB":
         if (opp, "RB_rush") not in split or (opp, "RB_rec") not in split:
             return None
@@ -901,7 +911,8 @@ def _split_of(row):
 
 def matchup_bullet_split(row: pd.Series, split: dict) -> str:
     """v5 wording, matching the showdown sheet. WR/TE: the depth tier against the defense's factor for that
-    tier. RB: rushing points and receiving points allowed, each with its own tier word."""
+    tier, followed by a "teammates at <other tier>" segment giving the same defense's factor for the other
+    WR/TE tier (omitted if unavailable). RB: rushing points and receiving points allowed, each with its own tier word."""
     opp = row["opponent"]
     if row["position"] == "RB":
         return (f"Matchup: {opp} allows {split['rush']:.2f}x league-avg rushing pts ({split['rush_tier']}), "
@@ -909,7 +920,13 @@ def matchup_bullet_split(row: pd.Series, split: dict) -> str:
     disp = split["label"].replace("2_3", "2/3")
     note = "; small numbers, swings a lot" if split["label"] == "TE2_3" else ""
     gloss = "top target earner this slate" if split["label"].endswith("1") else f"other {row['position']}s this slate"
-    return f"Matchup ({disp} = {gloss}): {opp} allows {split['factor']:.2f}x league-avg ({split['tier']}{note})"
+    other = ""
+    if split.get("other_label") and split.get("other_factor") == split.get("other_factor"):
+        o_note = "; small numbers, swings a lot" if split["other_label"] == "TE2_3" else ""
+        other = (f"; teammates at {split['other_label'].replace('2_3', '2/3')}: "
+                 f"{split['other_factor']:.2f}x ({split['other_tier']}{o_note})")
+    return (f"Matchup ({disp} = {gloss}): {opp} allows {split['factor']:.2f}x league-avg "
+            f"({split['tier']}{note}){other}")
 
 
 def matchup_chip(row: pd.Series, split) -> tuple:
