@@ -6174,3 +6174,7 @@ timestamp_utc,trigger_type,site,step,status
 2026-11-30T00:23:05.397475+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,status_apply,success
 2026-11-30T00:23:05.397475+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,pivot_finder,skipped
 2026-11-30T00:23:05.397475+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,cheat_sheet,skipped
+2026-11-30T23:53:09.150761+00:00,injury_refresh_scheduled,dk,dk_showdown_wk12_CAR_TB_30Nov2026,build_projections,failure
+2026-11-30T23:53:09.150761+00:00,injury_refresh_scheduled,dk,dk_showdown_wk12_CAR_TB_30Nov2026,status_apply,success
+2026-11-30T23:53:09.150761+00:00,injury_refresh_scheduled,dk,dk_showdown_wk12_CAR_TB_30Nov2026,pivot_finder,skipped
+2026-11-30T23:53:09.150761+00:00,injury_refresh_scheduled,dk,dk_showdown_wk12_CAR_TB_30Nov2026,cheat_sheet,skipped
