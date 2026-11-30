@@ -1,132 +1,132 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar
-QB,1,1,00-0033537,Deshaun Watson,CLE,LV,10400,16.818621958529643,46.29316090620792,8,16.818621958529643,"matchup, game environment, history, usage, value, range, captain","• Matchup: LV allows 1.12x league-avg to QBs (favorable)
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+QB,1,1,00-0033537,Deshaun Watson,CLE,LV,10400,17.10854506444479,53.35918482571708,8,17.10854506444479,"matchup, game environment, history, usage, value, range, captain","• Matchup: LV allows 1.12x league-avg to QBs (favorable)
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 17.3 pts/game season avg, 9 games (in line with average)
-• Usage: 33.2 pass att + 4.8 rush att projected; 38.3 pass att/game last 3 (actual), 98% of snaps last 3 games (locked-in role)
-• Value: 1.62 pts/$1K (fair for this slate)
-• Range: 6.6–29.5 pts (low bust risk; under half his average in 0 of 9 games)
-• Captain: $15,600, 25.2 pts, 28.7% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,89.5,locked-in role,low bust risk,,0.794,15600,25.227932937794463,28.665819524948382,1.62,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.0);pos:Locked-in role (90);pos:Low bust risk;neu:1.6 pts/$1K (fair for this slate)
-DST,1,2,DST_CLE,Browns,CLE,LV,4400,8.916946904500001,26.282104047057206,6,8.916946904500001,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.10x vs 0.90x; relative to tonight's other defense only)
-• Game environment: opponent LV implied 16.0 (elite; league average is 22.3), game total 38.0 (very low)
-• History: 5.9 pts/game season avg (projection running above average)
-• Upside setup: strong — LV implied only 16.0, 6.3 below the league average; favored by 6.0; low game total 38.0; rookie QB Fernando Mendoza (3 games this season); weather: rain 0.8 mm/hr
-• Value: 2.03 pts/$1K (cheap for this slate)
-• Range: about 5–13 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $6,600, 13.4 pts, 9.9% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no LV skill players, so it rarely makes a build",,False,,,,7.0,0.646,6600,13.375420356750002,9.865660264478054,2.03,,elite,Proj above avg (+3.0),strong,pos:Elite env (opp 16.0);pos:Setup strong;pos:2.0 pts/$1K (cheap for this slate);neu:Proj above avg (+3.0)
-TE,1,3,00-0040663,Harold Fannin Jr.,CLE,LV,8400,12.07205661457838,39.97969606794689,6,12.07205661457838,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): LV allows 0.95x league-avg (neutral); teammates at TE2/3: 1.77x (smash spot; small numbers, swings a lot)
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+• Usage: 32.9 pass att + 4.9 rush att projected; 38.3 pass att/game last 3 (actual), 98% of snaps last 3 games (locked-in role)
+• Value: 1.65 pts/$1K (fair for this slate)
+• Range: 6.7–29.9 pts (low bust risk; under half his average in 0 of 9 games)
+• Captain: $15,600, 25.7 pts, 24.0% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,88.2,locked-in role,low bust risk,,0.796,15600,25.662817596667185,24.011773396907454,1.65,favorable,middling,,,pos:Favorable matchup;neu:Middling env (21.7);pos:Locked-in role (88);pos:Low bust risk;neu:1.6 pts/$1K (fair for this slate)
+TE,1,2,00-0040663,Harold Fannin Jr.,CLE,LV,8400,12.491212418103876,62.07614324298292,7,12.491212418103876,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): LV allows 0.95x league-avg (neutral); teammates at TE2/3: 1.77x (smash spot; small numbers, swings a lot)
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 12.3 pts/game season avg, 10 games (in line with average)
-• Usage: 6.2 targets projected (19% of team targets); 7.7 targets/game last 3 (actual), 86% of snaps last 3 games (solid role; usage dipping)
-• Value: 1.44 pts/$1K (fair for this slate)
-• Range: 3.0–24.8 pts (moderate bust risk; under half his average in 3 of 10 games)
-• Captain: $12,600, 18.1 pts, 10.9% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",,False,77.4,solid role,moderate bust risk,,0.633,12600,18.10808492186757,10.935451868732772,1.44,neutral,middling,,,neu:Neutral matchup;neu:Middling env (22.0);neu:Solid role (77);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate)
-WR,1,4,00-0041547,KC Concepcion Jr.,CLE,LV,8000,10.79376127059148,37.62199657258552,6,10.79376127059148,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): LV allows 0.97x league-avg (neutral); teammates at WR2/3: 1.11x (favorable)
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+• Usage: 6.3 targets projected (24% of team targets); 7.7 targets/game last 3 (actual), 86% of snaps last 3 games (solid role; usage dipping)
+• Value: 1.49 pts/$1K (fair for this slate)
+• Range: 3.1–25.9 pts (moderate bust risk; under half his average in 3 of 10 games)
+• Captain: $12,600, 18.7 pts, 13.3% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",,False,84.9,solid role,moderate bust risk,,0.668,12600,18.736818627155813,13.310795944051176,1.49,neutral,middling,,,neu:Neutral matchup;neu:Middling env (21.7);neu:Solid role (85);neu:Moderate bust risk;neu:1.5 pts/$1K (fair for this slate)
+DST,1,3,DST_CLE,Browns,CLE,LV,4400,9.1978269325,36.09386647271379,6,9.1978269325,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.11x vs 0.89x; relative to tonight's other defense only)
+• Game environment: opponent LV implied 15.5 (elite; league average is 22.3), game total 37.2 (very low)
+• History: 5.9 pts/game season avg (projection running above average)
+• Upside setup: strong — LV implied only 15.5, 6.8 below the league average; favored by 6.2; low game total 37.2; rookie QB Fernando Mendoza (3 games this season); LV missing Brock Bowers; weather: rain 0.9 mm/hr
+• Value: 2.09 pts/$1K (cheap for this slate)
+• Range: about 5–14 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
+• Captain: $6,600, 13.8 pts, 11.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no LV skill players, so it rarely makes a build",,False,,,,8.0,0.652,6600,13.79674039875,11.313653419159609,2.09,,elite,Proj above avg (+3.3),strong,pos:Elite env (opp 15.5);pos:Setup strong;pos:2.1 pts/$1K (cheap for this slate);neu:Proj above avg (+3.3)
+WR,1,4,00-0041547,KC Concepcion Jr.,CLE,LV,8000,10.12562164415898,30.256052782905822,5,10.12562164415898,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): LV allows 0.97x league-avg (neutral); teammates at WR2/3: 1.11x (favorable)
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 10.4 pts/game season avg, 10 games (in line with average)
-• Usage: 5.8 targets projected (18% of team targets); 6.0 targets/game last 3 (actual), 85% of snaps last 3 games (solid role)
-• Value: 1.35 pts/$1K (fair for this slate)
-• Range: 2.6–23.2 pts (moderate bust risk; under half his average in 2 of 10 games)
-• Captain: $12,000, 16.2 pts, 4.7% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",,False,70.7,solid role,moderate bust risk,,0.58,12000,16.19064190588722,4.6848597731046,1.35,neutral,middling,,,neu:Neutral matchup;neu:Middling env (22.0);neu:Solid role (71);neu:Moderate bust risk;neu:1.3 pts/$1K (fair for this slate)
-RB,1,5,00-0040784,Quinshon Judkins,CLE,LV,8600,9.664409455606584,28.103477871161623,5,9.664409455606584,"matchup, game environment, history, usage, value, range, captain","• Matchup: LV allows 1.34x league-avg rushing pts (smash spot), 0.85x receiving pts (below average) to RBs
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+• Usage: 5.4 targets projected (20% of team targets); 6.0 targets/game last 3 (actual), 85% of snaps last 3 games (solid role)
+• Value: 1.27 pts/$1K (fair for this slate)
+• Range: 2.4–21.4 pts (moderate bust risk; under half his average in 2 of 10 games)
+• Captain: $12,000, 15.2 pts, 5.3% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",,False,71.3,solid role,moderate bust risk,,0.568,12000,15.188432466238469,5.315606646315143,1.27,neutral,middling,,,neu:Neutral matchup;neu:Middling env (21.7);neu:Solid role (71);neu:Moderate bust risk;neu:1.3 pts/$1K (fair for this slate)
+RB,1,5,00-0040784,Quinshon Judkins,CLE,LV,8600,9.666358529613907,33.002448876463966,5,9.666358529613907,"matchup, game environment, history, usage, value, range, captain","• Matchup: LV allows 1.34x league-avg rushing pts (smash spot), 0.85x receiving pts (below average) to RBs
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 12.0 pts/game season avg, 9 games (in line with average)
-• Usage: 13.2 touches projected (10.9 carries + 2.3 targets, 68% of RB carries); 14.7 touches/game last 3 (actual), 40% of snaps last 3 games (partial role)
-• Value: 1.12 pts/$1K (fair for this slate)
-• Range: 1.8–21.7 pts (moderate bust risk; under half his average in 1 of 9 games)
-• Captain: $12,900, 14.5 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,64.7,partial role,moderate bust risk,,0.559,12900,14.496614183409877,0.6623123357324501,1.12,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (22.0);warn:Partial role (65);neu:Moderate bust risk;neu:1.1 pts/$1K (fair for this slate)
-RB,2,6,00-0040122,Ashton Jeanty,LV,CLE,9000,12.27406363612268,47.20200997154519,5,12.27406363612268,"matchup, game environment, history, usage, value, range, captain","• Matchup: CLE allows 1.09x league-avg rushing pts (favorable), 0.74x receiving pts (tough) to RBs
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
+• Usage: 13.2 touches projected (10.9 carries + 2.3 targets, 67% of RB carries); 14.7 touches/game last 3 (actual), 40% of snaps last 3 games (partial role)
+• Value: 1.12 pts/$1K (pricey for this slate)
+• Range: 1.8–21.3 pts (moderate bust risk; under half his average in 1 of 9 games)
+• Captain: $12,900, 14.5 pts, 3.9% owned as CPT; RB captain is fine; the builds don't require a partner",,False,64.6,partial role,moderate bust risk,,0.559,12900,14.499537794420863,3.932532321692037,1.12,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (21.7);warn:Partial role (65);neu:Moderate bust risk;neg:1.1 pts/$1K (pricey for this slate)
+RB,2,6,00-0040122,Ashton Jeanty,LV,CLE,9000,12.110700632697778,47.8798957027273,5,12.110700632697778,"matchup, game environment, history, usage, value, range, captain","• Matchup: CLE allows 1.09x league-avg rushing pts (favorable), 0.74x receiving pts (tough) to RBs
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
 • History: 16.4 pts/game season avg, 11 games (projection running below average)
-• Usage: 13.0 touches projected (7.3 carries + 5.7 targets, 43% of RB carries); 15.0 touches/game last 3 (actual), 73% of snaps last 3 games (solid role; usage trending up)
-• Value: 1.36 pts/$1K (fair for this slate)
-• Range: 4.2–23.4 pts (low bust risk; under half his average in 1 of 11 games)
-• Captain: $13,500, 18.4 pts, 7.4% owned as CPT; RB captain is fine; the builds don't require a partner",,False,70.0,solid role,low bust risk,,0.538,13500,18.41109545418402,7.357047722288386,1.36,below average,bottom-tier,Proj below avg (-4.1),,neg:Below average matchup;neg:Bottom-tier env (16.0);neu:Solid role (70);pos:Low bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Proj below avg (-4.1)
-QB,2,7,00-0041562,Fernando Mendoza,LV,CLE,10000,11.1616496511192,28.48793725207695,5,11.1616496511192,"matchup, game environment, history, usage, value, range, captain","• Matchup: CLE allows 0.92x league-avg to QBs (below average)
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
+• Usage: 13.0 touches projected (7.3 carries + 5.8 targets, 43% of RB carries); 15.0 touches/game last 3 (actual), 73% of snaps last 3 games (solid role; usage trending up)
+• Value: 1.35 pts/$1K (fair for this slate)
+• Range: 4.3–23.1 pts (low bust risk; under half his average in 1 of 11 games)
+• Captain: $13,500, 18.2 pts, 7.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,70.0,solid role,low bust risk,,0.534,13500,18.166050949046667,7.660047135511258,1.35,below average,bottom-tier,Proj below avg (-4.3),,neg:Below average matchup;neg:Bottom-tier env (15.5);neu:Solid role (70);pos:Low bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Proj below avg (-4.3)
+QB,2,7,00-0041562,Fernando Mendoza,LV,CLE,10000,10.9867701542198,38.511140648907,5,10.9867701542198,"matchup, game environment, history, usage, value, range, captain","• Matchup: CLE allows 0.92x league-avg to QBs (below average)
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
 • History: 13.3 pts/game season avg, 3 games (in line with average)
-• Usage: 32.4 pass att + 3.1 rush att projected; 24.7 pass att/game last 3 (actual), 72% of snaps last 3 games (solid role; only 3 games this season; usage trending up)
-• Value: 1.12 pts/$1K (fair for this slate)
-• Range: 3.8–20.0 pts (low bust risk; under half his average in 1 of 3 games)
-• Captain: $15,000, 16.7 pts, 5.1% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,70.3,solid role,low bust risk,,0.535,15000,16.7424744766788,5.105343489148606,1.12,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (16.0);neu:Solid role (70);pos:Low bust risk;neu:1.1 pts/$1K (fair for this slate)
-WR,2,8,00-0041037,Denzel Boston,CLE,LV,7600,9.757806997075743,35.31750680855929,4,9.757806997075743,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LV allows 1.11x league-avg (favorable); teammates at WR1: 0.97x (neutral)
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
-• History: 10.5 pts/game season avg, 10 games (in line with average)
-• Usage: 5.1 targets projected (16% of team targets); 6.7 targets/game last 3 (actual), 87% of snaps last 3 games (partial role; usage trending down; questionable)
-• Value: 1.28 pts/$1K (fair for this slate)
-• Range: 2.3–21.8 pts (elevated bust risk; under half his average in 2 of 10 games)
-• Captain: $11,400, 14.6 pts, 5.5% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",,False,46.8,partial role,elevated bust risk,,0.486,11400,14.636710495613617,5.509120010011836,1.28,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.0);warn:Partial role (47);warn:Elevated bust risk;neu:1.3 pts/$1K (fair for this slate)
-WR,3,9,00-0038563,Tre Tucker,LV,CLE,6200,8.90219338462748,30.773813045095736,4,8.90219338462748,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): CLE allows 0.94x league-avg (below average); teammates at WR2/3: 1.04x (neutral)
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
+• Usage: 32.1 pass att + 3.1 rush att projected; 24.7 pass att/game last 3 (actual), 72% of snaps last 3 games (solid role; only 3 games this season; usage trending up)
+• Value: 1.10 pts/$1K (pricey for this slate)
+• Range: 3.5–20.0 pts (moderate bust risk; under half his average in 1 of 3 games)
+• Captain: $15,000, 16.5 pts, 4.9% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,69.1,solid role,moderate bust risk,,0.527,15000,16.480155231329704,4.877805342559272,1.1,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (15.5);neu:Solid role (69);neu:Moderate bust risk;neg:1.1 pts/$1K (pricey for this slate)
+WR,2,8,00-0038563,Tre Tucker,LV,CLE,6200,8.788923415648748,33.39328721201997,5,8.788923415648748,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): CLE allows 0.94x league-avg (below average); teammates at WR2/3: 1.04x (neutral)
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
 • History: 11.3 pts/game season avg, 11 games (in line with average)
-• Usage: 6.1 targets projected (20% of team targets); 6.7 targets/game last 3 (actual), 77% of snaps last 3 games (solid role)
-• Value: 1.44 pts/$1K (fair for this slate)
-• Range: 2.2–19.3 pts (moderate bust risk; under half his average in 3 of 11 games)
-• Captain: $9,300, 13.4 pts, 5.1% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,69.9,solid role,moderate bust risk,,0.483,9300,13.35329007694122,5.105343489148606,1.44,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (16.0);neu:Solid role (70);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate)
-RB,3,10,00-0040162,Dylan Sampson,CLE,LV,5600,10.150140835969584,61.494443792676144,4,10.150140835969584,"matchup, game environment, history, usage, value, range, captain","• Matchup: LV allows 1.34x league-avg rushing pts (smash spot), 0.85x receiving pts (below average) to RBs
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+• Usage: 6.1 targets projected (24% of team targets); 6.7 targets/game last 3 (actual), 77% of snaps last 3 games (solid role)
+• Value: 1.42 pts/$1K (fair for this slate)
+• Range: 2.1–18.4 pts (moderate bust risk; under half his average in 3 of 11 games)
+• Captain: $9,300, 13.2 pts, 3.4% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,75.5,solid role,moderate bust risk,,0.499,9300,13.183385123473125,3.411101057758356,1.42,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (15.5);neu:Solid role (75);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate)
+RB,3,9,00-0040162,Dylan Sampson,CLE,LV,5600,10.508779946984774,38.511140648907,4,10.508779946984774,"matchup, game environment, history, usage, value, range, captain","• Matchup: LV allows 1.34x league-avg rushing pts (smash spot), 0.85x receiving pts (below average) to RBs
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 7.8 pts/game season avg, 5 games (in line with average)
-• Usage: 8.7 touches projected (4.0 carries + 4.7 targets, 25% of RB carries); 11.0 touches/game last 3 (actual), 57% of snaps last 3 games (part-time role; usage trending up)
-• Value: 1.81 pts/$1K (cheap for this slate)
-• Range: 3.1–19.5 pts (moderate bust risk; under half his average in 0 of 4 games)
-• Captain: $8,400, 15.2 pts, 6.6% owned as CPT; RB captain is fine; the builds don't require a partner",Fragile Chalk,False,43.1,part-time role,moderate bust risk,,0.482,8400,15.225211253954376,6.64538202588749,1.81,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.0);warn:Part-time role (43);neu:Moderate bust risk;pos:1.8 pts/$1K (cheap for this slate)
-K,1,11,00-0038428,Andre Szmyt,CLE,LV,5000,7.826687499999999,27.22042549944473,4,7.826687499999999,"game environment, history, kicker usage, value, range, captain","• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+• Usage: 8.8 touches projected (4.0 carries + 4.7 targets, 25% of RB carries); 11.0 touches/game last 3 (actual), 57% of snaps last 3 games (part-time role; usage trending up)
+• Value: 1.88 pts/$1K (cheap for this slate)
+• Range: 3.1–21.0 pts (moderate bust risk; under half his average in 0 of 4 games)
+• Captain: $8,400, 15.8 pts, 11.4% owned as CPT; RB captain is fine; the builds don't require a partner",Fragile Chalk,False,43.3,part-time role,moderate bust risk,,0.491,8400,15.76316992047716,11.385827566244542,1.88,favorable,middling,,,pos:Favorable matchup;neu:Middling env (21.7);warn:Part-time role (43);neu:Moderate bust risk;pos:1.9 pts/$1K (cheap for this slate)
+K,1,10,00-0038428,Andre Szmyt,CLE,LV,5000,7.743579374999999,28.153427166873325,4,7.743579374999999,"game environment, history, kicker usage, value, range, captain","• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 9.2 pts/game season avg (in line with average)
-• Kicker usage: 2.7 FG attempts + 1.3 extra-point attempts per game, last 3 games; wind 10 mph, weather could cut into kicks
-• Value: 1.57 pts/$1K (fair for this slate)
+• Kicker usage: 2.7 FG attempts + 1.3 extra-point attempts per game, last 3 games; wind 11 mph, weather could cut into kicks
+• Value: 1.55 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 11.7 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.476,7500,11.74003125,0.2326015176825674,1.57,,middling,,,neu:Middling env (22.0);neu:1.6 pts/$1K (fair for this slate)
-K,2,12,00-0035269,Matt Gay,LV,CLE,4600,7.8639355,19.21441799960804,4,7.8639355,"game environment, history, kicker usage, value, range, captain","• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
+• Captain: $7,500, 11.6 pts, 1.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.474,7500,11.6153690625,1.2265256463485794,1.55,,middling,,,neu:Middling env (21.7);neu:1.5 pts/$1K (fair for this slate)
+K,2,11,00-0035269,Matt Gay,LV,CLE,4600,7.780431855000001,19.873007411910585,4,7.780431855000001,"game environment, history, kicker usage, value, range, captain","• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
 • History: 9.5 pts/game season avg (in line with average)
-• Kicker usage: 1.3 FG attempts + 2.0 extra-point attempts per game, last 3 games; wind 10 mph, weather could cut into kicks
-• Value: 1.71 pts/$1K (cheap for this slate)
+• Kicker usage: 1.3 FG attempts + 2.0 extra-point attempts per game, last 3 games; wind 11 mph, weather could cut into kicks
+• Value: 1.69 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $6,900, 11.8 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.437,6900,11.79590325,0.2326015176825674,1.71,,bottom-tier,,,neg:Bottom-tier env (16.0);pos:1.7 pts/$1K (cheap for this slate)
-DST,2,13,DST_LV,Raiders,LV,CLE,3400,7.2832268815,20.563996986036997,3,7.2832268815,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.90x vs 1.10x; relative to tonight's other defense only)
-• Game environment: opponent CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low)
+• Captain: $6,900, 11.7 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.435,6900,11.6706477825,0.2421811923065408,1.69,,bottom-tier,,,neg:Bottom-tier env (15.5);neu:1.7 pts/$1K (fair for this slate)
+DST,2,12,DST_LV,Raiders,LV,CLE,3400,7.371370177,19.687321243009876,4,7.371370177,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.89x vs 1.11x; relative to tonight's other defense only)
+• Game environment: opponent CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low)
 • History: 5.4 pts/game season avg (in line with average)
-• Upside setup: neutral — low game total 38.0; CLE allows sacks on 9.1% of dropbacks; weather: rain 0.8 mm/hr; underdog by 6.0, works against; CLE QB protects the ball (1.8% INT rate, works against)
-• Value: 2.14 pts/$1K (cheap for this slate)
+• Upside setup: good — low game total 37.2; CLE allows sacks on 9.1% of dropbacks; CLE missing Denzel Boston; weather: rain 0.9 mm/hr; underdog by 6.2, works against; CLE QB protects the ball (1.8% INT rate, works against)
+• Value: 2.17 pts/$1K (cheap for this slate)
 • Range: about 3–12 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $5,100, 10.9 pts, 1.0% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no CLE skill players, so it rarely makes a build",,False,,,,1.0,0.385,5100,10.92484032225,1.0278416891908992,2.14,,middling,,neutral,neu:Middling env (opp 22.0);neu:Setup neutral;pos:2.1 pts/$1K (cheap for this slate)
-TE,2,14,00-0039066,Michael Mayer,LV,CLE,4800,5.157981750399567,1.7026792569709144,3,5.157981750399567,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): CLE allows 1.20x league-avg (smash spot; small numbers, swings a lot); teammates at TE1: 0.95x (neutral)
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
-• History: 8.0 pts/game season avg, 11 games (in line with average)
-• Usage: 3.4 targets projected (11% of team targets); 3.3 targets/game last 3 (actual), 75% of snaps last 3 games (part-time role)
-• Value: 1.07 pts/$1K (pricey for this slate)
-• Range: 1.3–10.6 pts (high bust risk; under half his average in 3 of 11 games)
-• Captain: $7,200, 7.7 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,43.6,part-time role,high bust risk,,0.343,7200,7.73697262559935,0.6623123357324501,1.07,smash spot,bottom-tier,,,pos:Smash spot matchup;neg:Bottom-tier env (16.0);warn:Part-time role (44);neg:High bust risk;neg:1.1 pts/$1K (pricey for this slate)
-WR,4,15,00-0037291,Jalen Nailor,LV,CLE,3200,5.230427084979151,10.758158391089692,3,5.230427084979151,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): CLE allows 1.04x league-avg (neutral); teammates at WR1: 0.94x (below average)
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
-• History: 3.6 pts/game season avg, 9 games (in line with average)
-• Usage: 4.0 targets projected (13% of team targets); 4.3 targets/game last 3 (actual), 81% of snaps last 3 games (partial role)
-• Value: 1.63 pts/$1K (fair for this slate)
-• Range: 1.6–10.9 pts (elevated bust risk; under half his average in 2 of 10 games)
-• Captain: $4,800, 7.8 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",Solid Value,False,49.3,partial role,elevated bust risk,,0.34,4800,7.845640627468727,0.6623123357324501,1.63,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (16.0);warn:Partial role (49);warn:Elevated bust risk;neu:1.6 pts/$1K (fair for this slate)
-WR,5,16,00-0036407,Jerry Jeudy,CLE,LV,3600,5.301443587344316,11.434658535404788,3,5.301443587344316,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LV allows 1.11x league-avg (favorable); teammates at WR1: 0.97x (neutral)
-• Game environment: CLE implied 22.0 (middling; league average is 22.3), game total 38.0 (very low), favored by 6.0
+• Captain: $5,100, 11.1 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no CLE skill players, so it rarely makes a build",,False,,,,2.0,0.431,5100,11.0570552655,1.070173265723609,2.17,,middling,,good,neu:Middling env (opp 21.7);pos:Setup good;pos:2.2 pts/$1K (cheap for this slate)
+WR,3,13,00-0036407,Jerry Jeudy,CLE,LV,3600,7.294274958461695,26.64661345890723,3,7.294274958461695,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LV allows 1.11x league-avg (favorable); teammates at WR1: 0.97x (neutral)
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
 • History: 4.8 pts/game season avg, 9 games (in line with average)
-• Usage: 2.9 targets projected (9% of team targets); 3.0 targets/game last 3 (actual), 61% of snaps last 3 games (punt-level role; usage trending up)
-• Value: 1.47 pts/$1K (fair for this slate)
-• Range: 0.6–11.4 pts (high bust risk; under half his average in 3 of 10 games)
-• Captain: $5,400, 8.0 pts, 0.7% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",Boom/Bust Dart,False,33.8,punt-level role,high bust risk,,0.34,5400,7.952165381016474,0.6623123357324501,1.47,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.0);neg:Punt-level role (34);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate)
-RB,4,17,00-0040878,Mike Washington Jr.,LV,CLE,4000,3.453186462209751,1.7026792569709144,2,3.453186462209751,"matchup, game environment, history, usage, value, range, captain","• Matchup: CLE allows 1.09x league-avg rushing pts (favorable), 0.74x receiving pts (tough) to RBs
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
+• Usage: 2.9 targets projected + injury step-up worth 1.8 pts; 3.0 targets/game last 3 (actual), 61% of snaps last 3 games (part-time role; usage trending up)
+• Value: 2.03 pts/$1K (cheap for this slate)
+• Range: 2.5–13.4 pts (high bust risk; under half his average in 3 of 10 games)
+• Captain: $5,400, 10.9 pts, 0.7% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",Fragile Chalk,False,39.3,part-time role,high bust risk,,0.404,5400,10.941412437692543,0.6895896155153766,2.03,favorable,middling,,,pos:Favorable matchup;neu:Middling env (21.7);warn:Part-time role (39);warn:Step-up role;neg:High bust risk;pos:2.0 pts/$1K (cheap for this slate)
+WR,4,14,00-0037291,Jalen Nailor,LV,CLE,3200,5.204490437332991,7.904688263470138,3,5.204490437332991,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): CLE allows 1.04x league-avg (neutral); teammates at WR1: 0.94x (below average)
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
+• History: 3.6 pts/game season avg, 9 games (in line with average)
+• Usage: 4.0 targets projected (16% of team targets); 4.3 targets/game last 3 (actual), 81% of snaps last 3 games (partial role)
+• Value: 1.63 pts/$1K (fair for this slate)
+• Range: 1.2–10.7 pts (elevated bust risk; under half his average in 2 of 10 games)
+• Captain: $4,800, 7.8 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",Solid Value,False,53.0,partial role,elevated bust risk,,0.353,4800,7.8067356559994865,0.6895896155153766,1.63,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (15.5);warn:Partial role (53);warn:Elevated bust risk;neu:1.6 pts/$1K (fair for this slate)
+TE,2,15,00-0039066,Michael Mayer,LV,CLE,4800,4.772435800351111,1.7610399385804785,2,4.772435800351111,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): CLE allows 0.95x league-avg (neutral); teammates at TE2/3: 1.20x (smash spot; small numbers, swings a lot)
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
+• History: 8.0 pts/game season avg, 11 games (projection running below average)
+• Usage: 3.1 targets projected (12% of team targets); 3.3 targets/game last 3 (actual), 75% of snaps last 3 games (part-time role)
+• Value: 0.99 pts/$1K (pricey for this slate)
+• Range: 1.2–10.1 pts (high bust risk; under half his average in 3 of 11 games)
+• Captain: $7,200, 7.2 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,43.9,part-time role,high bust risk,,0.29,7200,7.158653700526667,0.6895896155153766,0.99,neutral,bottom-tier,Proj below avg (-3.2),,neu:Neutral matchup;neg:Bottom-tier env (15.5);warn:Part-time role (44);neg:High bust risk;neg:1.0 pts/$1K (pricey for this slate);neu:Proj below avg (-3.2)
+WR,5,16,00-0039920,Malachi Corley,CLE,LV,1800,3.5198084010162183,1.7610399385804785,2,3.5198084010162183,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LV allows 1.11x league-avg (favorable); teammates at WR1: 0.97x (neutral)
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
+• History: 0.6 pts/game season avg, 10 games (in line with average)
+• Usage: 1.1 targets projected + injury step-up worth 1.6 pts; 1.3 targets/game last 3 (actual), 21% of snaps last 3 games (punt-level role; usage trending up)
+• Value: 1.96 pts/$1K (cheap for this slate)
+• Range: 1.5–6.7 pts (very high bust risk; under half his average in 7 of 8 games)
+• Captain: $2,700, 5.3 pts, 0.7% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",Boom/Bust Dart,False,29.5,punt-level role,very high bust risk,,0.285,2700,5.279712601524327,0.6895896155153766,1.96,favorable,middling,,,pos:Favorable matchup;neu:Middling env (21.7);neg:Punt-level role (30);warn:Step-up role;neg:Very high bust risk;pos:2.0 pts/$1K (cheap for this slate)
+RB,4,17,00-0040878,Mike Washington Jr.,LV,CLE,4000,3.441710013855368,1.7610399385804785,2,3.441710013855368,"matchup, game environment, history, usage, value, range, captain","• Matchup: CLE allows 1.09x league-avg rushing pts (favorable), 0.74x receiving pts (tough) to RBs
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
 • History: 4.1 pts/game season avg, 11 games (in line with average)
-• Usage: 8.9 touches projected (8.6 carries + 0.3 targets, 52% of RB carries); 8.0 touches/game last 3 (actual), 28% of snaps last 3 games (part-time role; usage dipping)
+• Usage: 9.0 touches projected (8.7 carries + 0.3 targets, 52% of RB carries); 8.0 touches/game last 3 (actual), 28% of snaps last 3 games (part-time role; usage dipping)
 • Value: 0.86 pts/$1K (pricey for this slate)
-• Range: 0.0–9.3 pts (elevated bust risk; under half his average in 3 of 11 games)
-• Captain: $6,000, 5.2 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,39.5,part-time role,elevated bust risk,,0.278,6000,5.179779693314627,0.6623123357324501,0.86,favorable,bottom-tier,,,pos:Favorable matchup;neg:Bottom-tier env (16.0);warn:Part-time role (40);warn:Elevated bust risk;neg:0.9 pts/$1K (pricey for this slate)
-TE,3,18,00-0039338,Brock Bowers,LV,CLE,9800,6.089239005232411,1.7026792569709144,2,6.089239005232411,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): CLE allows 0.95x league-avg (neutral); teammates at TE2/3: 1.20x (smash spot; small numbers, swings a lot)
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
-• History: 20.1 pts/game season avg, 8 games (projection running below average)
-• Usage: 4.6 targets projected (15% of team targets); 6.7 targets/game last 3 (actual), 68% of snaps last 3 games (part-time role; missed recent time; usage trending down; questionable)
-• Value: 0.62 pts/$1K (pricey for this slate)
-• Range: 0.1–14.3 pts (high bust risk; under half his average in 1 of 8 games)
-• Captain: $14,700, 9.1 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,30.9,part-time role,high bust risk,,0.274,14700,9.133858507848617,0.6623123357324501,0.62,neutral,bottom-tier,Proj below avg (-14.0),,neu:Neutral matchup;neg:Bottom-tier env (16.0);warn:Part-time role (31);neg:High bust risk;neg:0.6 pts/$1K (pricey for this slate);neu:Proj below avg (-14.0)
-WR,6,19,00-0040729,Jack Bech,LV,CLE,5200,4.769463009983623,1.7026792569709144,2,4.769463009983623,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): CLE allows 1.04x league-avg (neutral); teammates at WR1: 0.94x (below average)
-• Game environment: LV implied 16.0 (bottom-tier; league average is 22.3), game total 38.0 (very low), underdog by 6.0
+• Range: 0.0–9.2 pts (elevated bust risk; under half his average in 3 of 11 games)
+• Captain: $6,000, 5.2 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,39.9,part-time role,elevated bust risk,,0.279,6000,5.1625650207830525,0.6895896155153766,0.86,favorable,bottom-tier,,,pos:Favorable matchup;neg:Bottom-tier env (15.5);warn:Part-time role (40);warn:Elevated bust risk;neg:0.9 pts/$1K (pricey for this slate)
+WR,6,18,00-0036630,Tylan Wallace,CLE,LV,1200,2.709249969738829,1.7610399385804785,2,2.709249969738829,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LV allows 1.11x league-avg (favorable); teammates at WR1: 0.97x (neutral)
+• Game environment: CLE implied 21.7 (middling; league average is 22.3), game total 37.2 (very low), favored by 6.2
+• History: 1.0 pts/game season avg, 5 games (in line with average)
+• Usage: 0.9 targets projected + injury step-up worth 1.5 pts; 1.3 targets/game last 3 (actual), 14% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
+• Value: 2.26 pts/$1K (cheap for this slate)
+• Range: 1.2–4.9 pts (very high bust risk; under half his average in 4 of 8 games)
+• Captain: $1,800, 4.1 pts, 0.7% owned as CPT; fine as captain, but needs Deshaun Watson in the FLEX (the builds enforce it)",Boom/Bust Dart,False,26.5,punt-level role,very high bust risk,,0.256,1800,4.063874954608243,0.6895896155153766,2.26,favorable,middling,,,pos:Favorable matchup;neu:Middling env (21.7);neg:Punt-level role (26);warn:Step-up role;neg:Very high bust risk;pos:2.3 pts/$1K (cheap for this slate)
+WR,7,19,00-0040729,Jack Bech,LV,CLE,5200,4.818768163631837,1.7610399385804785,2,4.818768163631837,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): CLE allows 1.04x league-avg (neutral); teammates at WR1: 0.94x (below average)
+• Game environment: LV implied 15.5 (bottom-tier; league average is 22.3), game total 37.2 (very low), underdog by 6.2
 • History: 6.2 pts/game season avg, 5 games (in line with average)
-• Usage: 3.2 targets projected (11% of team targets); 6.0 targets/game last 3 (actual), 56% of snaps last 3 games (part-time role; missed recent time; usage trending up)
-• Value: 0.92 pts/$1K (pricey for this slate)
-• Range: 0.7–10.3 pts (very high bust risk; under half his average in 4 of 7 games)
-• Captain: $7,800, 7.2 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,24.9,part-time role,very high bust risk,,0.244,7800,7.154194514975434,0.6623123357324501,0.92,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (16.0);warn:Part-time role (25);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate)
+• Usage: 3.3 targets projected (13% of team targets); 6.0 targets/game last 3 (actual), 56% of snaps last 3 games (part-time role; missed recent time; usage trending up)
+• Value: 0.93 pts/$1K (pricey for this slate)
+• Range: 0.8–10.4 pts (very high bust risk; under half his average in 4 of 7 games)
+• Captain: $7,800, 7.2 pts, 0.7% owned as CPT; fine as captain, but needs Fernando Mendoza in the FLEX (the builds enforce it)",,False,26.0,part-time role,very high bust risk,,0.249,7800,7.228152245447756,0.6895896155153766,0.93,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (15.5);warn:Part-time role (26);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate)

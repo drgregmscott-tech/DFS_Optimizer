@@ -6158,3 +6158,11 @@ timestamp_utc,trigger_type,site,step,status
 2026-11-29T18:02:19.994946+00:00,light_vegas_refresh,dk,dk_showdown_wk12_CAR_TB_30Nov2026,cheat_sheet,skipped
 2026-11-29T18:02:14.236731+00:00,light_vegas_refresh,dk,dk_showdown_wk12_LV_CLE_29Nov2026,cheat_sheet,skipped
 2026-11-29T18:01:29.835460+00:00,light_vegas_refresh,fd,fd_classic_wk12_main_29Nov2026,cheat_sheet,success
+2026-11-30T00:03:36.675049+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,build_projections,success
+2026-11-30T00:03:36.675049+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,status_apply,success
+2026-11-30T00:03:36.675049+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,pivot_finder,skipped
+2026-11-30T00:03:36.675049+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,cheat_sheet,skipped
+2026-11-30T00:03:50.357285+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,build_projections,success
+2026-11-30T00:03:50.357285+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,status_apply,success
+2026-11-30T00:03:50.357285+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,pivot_finder,skipped
+2026-11-30T00:03:50.357285+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_LV_CLE_29Nov2026,cheat_sheet,skipped
