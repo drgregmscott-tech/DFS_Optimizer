@@ -6182,3 +6182,7 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-01T00:03:21.526846+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,status_apply,success
 2026-12-01T00:03:21.526846+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,pivot_finder,skipped
 2026-12-01T00:03:21.526846+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,cheat_sheet,skipped
+2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,build_projections,success
+2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,status_apply,success
+2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,pivot_finder,skipped
+2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,cheat_sheet,skipped
