@@ -30,8 +30,11 @@ Build-derived pool: `ea0c6653` (committed 5:16 AM CT, after the refresh).
 `build_snap_role_features` scores a stat row with no snap row as 0 snaps, and it only re-pulls
 when the file's newest week is older than week-1. Most WAS/CIN RB/WR/TE are therefore cut by up
 to 1.5 points in today's DK file (Antonio Williams, Okonkwo, Diggs, Chase, Higgins, Chase Brown
-and others). So the Antonio Williams and Okonkwo reads below are too low, and the statement that
-Chase Brown's -1.5 cut already prices in Perine is not supported. Not yet fixed or rebuilt.
+and others). **Fixed (f85541bc) and rebuilt** (refresh run 46257964549, success). Antonio
+Williams 7.8 -> 9.3, Okonkwo 8.0 -> 9.4, Diggs 11.0 -> 12.2, Chase 20.9 -> 22.2, Higgins
+14.4 -> 16.8, Croskey-Merritt 8.3 -> 9.2, Gesicki 5.8 -> 7.0. Chase Brown stays 13.9: with real
+Wk11 snaps his -1.5 cut remains. No other checked projection or injury status moved materially.
+Lineup pools built before this refresh are stale.
 
 ## Claim by claim
 

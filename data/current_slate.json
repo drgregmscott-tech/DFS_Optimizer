@@ -496,6 +496,38 @@
       "season": 2026,
       "week": 12,
       "lock_time_utc": "2026-12-01T01:15:00Z"
+    },
+    {
+      "slate_id": "dk_classic_wk13_main_06Dec2026",
+      "site": "dk",
+      "format": "classic",
+      "season": 2026,
+      "week": 13,
+      "lock_time_utc": "2026-12-06T18:00:00Z"
+    },
+    {
+      "slate_id": "fd_classic_wk13_main_06Dec2026",
+      "site": "fd",
+      "format": "classic",
+      "season": 2026,
+      "week": 13,
+      "lock_time_utc": "2026-12-06T18:00:00Z"
+    },
+    {
+      "slate_id": "dk_classic_wk13_early_06Dec2026",
+      "site": "dk",
+      "format": "classic",
+      "season": 2026,
+      "week": 13,
+      "lock_time_utc": "2026-12-06T18:00:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk13_KC_LAR_05Dec2026",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 13,
+      "lock_time_utc": "2026-12-04T01:15:00Z"
     }
   ]
 }
