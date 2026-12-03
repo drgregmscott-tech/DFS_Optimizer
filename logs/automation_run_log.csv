@@ -6186,3 +6186,7 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,status_apply,success
 2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,pivot_finder,skipped
 2026-12-01T00:13:32.782722+00:00,full_refresh_dispatch,dk,dk_showdown_wk12_CAR_TB_30Nov2026,cheat_sheet,skipped
+2026-12-03T17:03:12.675843+00:00,light_vegas_refresh,dk,dk_classic_wk13_early_06Dec2026,cheat_sheet,skipped
+2026-12-03T17:03:10.951630+00:00,light_vegas_refresh,dk,dk_classic_wk13_main_06Dec2026,cheat_sheet,success
+2026-12-03T17:02:20.148040+00:00,light_vegas_refresh,dk,dk_showdown_wk13_KC_LAR_03Dec2026,cheat_sheet,skipped
+2026-12-03T17:01:51.929648+00:00,light_vegas_refresh,fd,fd_classic_wk13_main_06Dec2026,cheat_sheet,success
