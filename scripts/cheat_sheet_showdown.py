@@ -2,6 +2,15 @@
 cheat_sheet_showdown.py
 ========================
 
+v6 (owner request, 2026-12-04; "reflect the best plays at different price tiers, and each should score
+well relative to its price"): a 1-10 `value_grade` column and a "Value grade N/10" tag chip = the
+percentile rank of pts/$1K among the displayed QB/RB/WR/TE in this slate (K and DST are left blank:
+DST projections run high, so a DST value grade would mislead). `confidence`, Q, the sort order, list
+membership and every badge are unchanged. Evidence (2021-25 history + 2026 live showdown slates): the
+old grade tracks salary (0.86) and not points over price (0.03); the value grade tracks results, with
+actual pts/$1K rising from 1.40 (grade 1-3) to 2.04 (grade 8-10). Switch: SHOWDOWN_VALUE_GRADE
+(False restores v5 output byte for byte).
+
 v5 (2026-11-16, owner: "aligning the language with the data ... a guide, a
 cheat sheet, not a crystal ball ... find the best plays on the slate ... the
 right value plays ... the high risk bust value plays that others in the field
@@ -235,6 +244,7 @@ VALUE_Z_LOW = -0.75
 
 # Real empirical cash line -- printed in __main__ as a slate-level reference only.
 CASH_LINE_PTS = 102.0
+SHOWDOWN_VALUE_GRADE = True  # v6: 1-10 value grade = rank of pts/$1K among displayed QB/RB/WR/TE in this slate
 
 SKILL_POSITIONS = ("QB", "RB", "WR", "TE")
 DEPTH_TIER_POSITIONS = {"WR", "TE"}
@@ -250,6 +260,8 @@ OUTPUT_COLUMNS = [
 ]
 # v4 (2026-11-24): appended after the 25 original columns. Showdown gets the tag bar only (no price tiers).
 V4_EXTRA_COLUMNS = ["matchup_tier", "env_tier", "history_trend", "setup_tier", "tag_bar"]
+# v6: appended after V4. Blank for K and DST.
+V6_EXTRA_COLUMNS = ["value_grade"]
 
 
 def canonical_position(pos: str) -> str:
@@ -1251,6 +1263,9 @@ def _tag_bar(row: pd.Series, tim: dict) -> str:
     vt = value_tier(row["_value_z"])
     tone = "pos" if vt.startswith("cheap") else ("neg" if vt.startswith("pricey") else "neu")
     items.append((tone, f"{ptsk:.1f} pts/$1K ({vt})"))
+    vg = row.get("value_grade")
+    if SHOWDOWN_VALUE_GRADE and _is_num(vg):
+        items.append(("pos" if vg >= 8 else ("neg" if vg <= 3 else "neu"), f"Value grade {int(vg)}/10"))
     trend = _history_trend(row)
     if trend:
         items.append(("neu", trend))
@@ -1299,7 +1314,7 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
                   & df["position"].isin(SKILL_POSITIONS + ("K", "DST"))].copy()
     cpt_by_pid = {r["player_id"]: r for _, r in df[df["roster_role"] == "CPT"].iterrows()}
     if flex_all.empty or (flex_all["final_projection"] > PROJECTION_THRESHOLD).sum() == 0:
-        return pd.DataFrame(columns=OUTPUT_COLUMNS + V4_EXTRA_COLUMNS)
+        return pd.DataFrame(columns=OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if SHOWDOWN_VALUE_GRADE else []))
 
     tim, tou = build_team_maps(flex_all)
     display_matchup = load_display_matchup_factors(site, season, week)
@@ -1353,6 +1368,10 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
     disp = allp[allp["final_projection"] > PROJECTION_THRESHOLD].copy()
     disp["_value_raw"] = disp["final_projection"] / (disp["salary"] / 1000.0)
     disp["_value_z"] = zscore(disp["_value_raw"])
+    disp["value_grade"] = np.nan
+    if SHOWDOWN_VALUE_GRADE:
+        sk = disp["position"].isin(SKILL_POSITIONS)
+        disp.loc[sk, "value_grade"] = (1 + 9 * disp.loc[sk, "_value_raw"].rank(method="average", pct=True)).round()
     disp = disp.sort_values(["_q", "final_projection", "player_id"],
                             ascending=[False, False, True]).reset_index(drop=True)
     disp["overall_rank"] = range(1, len(disp) + 1)
@@ -1410,8 +1429,9 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
             "history_trend": _history_trend(row),
             "setup_tier": row["_setup_tier"] if pos == "DST" else "",
             "tag_bar": _tag_bar(row, tim),
+            "value_grade": int(row["value_grade"]) if _is_num(row["value_grade"]) else np.nan,
         })
-    return pd.DataFrame(rows, columns=OUTPUT_COLUMNS + V4_EXTRA_COLUMNS)
+    return pd.DataFrame(rows, columns=OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if SHOWDOWN_VALUE_GRADE else []))
 
 
 if __name__ == "__main__":

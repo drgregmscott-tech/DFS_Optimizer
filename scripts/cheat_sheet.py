@@ -1,5 +1,5 @@
 """
-cheat_sheet.py  (v5, 2026-11-29; v4 tiers kept; v3 behavior preserved behind TIERED_LISTS=False / --no-tiers)
+cheat_sheet.py  (v6, 2026-12-04; v5/v4 kept; v3 behavior preserved behind TIERED_LISTS=False / --no-tiers)
 ================================
 
 v4 (owner request, 2026-11-24): (1) every row gets a color-coded tag bar (`tag_bar` column,
@@ -20,6 +20,22 @@ factor. The rationale bullet and the matchup tag chip show the split. Five colum
 (matchup_split, matchup_split_tier, matchup_split_factor, matchup_rush_factor, matchup_rec_factor);
 columns 1-20 are unchanged. Ranking (Q) still reads the aggregate matchup_tier, so list membership
 and order do not change in v5, and --no-tiers output is byte-identical to v4.
+
+v6 (owner request, 2026-12-04; "reflect the best plays at different price tiers, and each should score
+well relative to its price"): (1) The 1-10 `confidence` grade is now the percentile rank of Q within
+(position, price tier) among startable players (non-startable get 1), so a Value-tier 9 means "best
+in its tier", not "elite overall". Q itself (`conf_basis`), list membership, order, and badges are
+unchanged. The old absolute grade is kept in a new `confidence_abs` column. Bonus rows are still
+capped at the lowest grade on the main list. Switch: GRADE_WITHIN_TIER (False restores v5 grades).
+(2) A new "+X.X pts vs price" tag chip and `pts_vs_price` column: final_projection minus a straight
+line (projection vs salary) fitted on this slate's own startable players at that position; green at
++1.0 or more, red at -1.0 or less. No stored file or new input. Switch: PTS_VS_PRICE. --no-tiers
+(v3) output is byte-identical. Evidence (2021-25 history, 86 slates, plus 2026 live): Q beats plain
+projection at picking points-over-salary-expectation in all 3 tiers and all 5 seasons (Value +1.72 vs
++1.49, Mid +1.50 vs +1.25, Premium +0.63 vs +0.54), so membership is kept. The old grade had
+correlation -0.003 with scoring-well-for-price and 0.56 with salary; graded within tier, grade 1-3
+averaged -0.25 pts over price and grade 8-10 averaged +1.69. pts-vs-price ranks scoring-well-for-
+price better than Q (0.156 vs 0.105) and is calibrated (projected +2.3 -> actual +1.7).
 
 Weekly "top plays" cheat sheet -- a ranked list per position (v4 sizes QB 6 / RB 15 /
 WR 20 / TE 10 / DST 6; v3 --no-tiers sizes QB 5 / RB 10 / WR 15 / TE 5 / DST 5) for the
@@ -80,8 +96,8 @@ v3 changes (owner request, 2026-11-16)
    composite strength percentile within the startable pool, role security
    (or DST setup), game environment, matchup, history -- fixed anchors, not
    re-standardized per slate. The main list is ranked by Q and gated on role
-   security so a fragile role cannot hold a "top play" slot, and bonus rows
-   use the same Q, so confidence never rises as you read down the list.
+   security so a fragile role cannot hold a "top play" slot. Bonus rows use the same Q.
+   Under v6 (GRADE_WITHIN_TIER) the 1-10 grade is a within-(position, price tier) rank of Q, so it never rises down the list within a tier but can rise across tiers; bonus rows are capped at the lowest main-list grade.
 7. New badges appended to the existing badge string: Solid Value, Boom/Bust
    Dart, Fragile Chalk.
 
@@ -213,6 +229,8 @@ RS_MAIN_LIST_MIN = 45.0  # 0 disables the role gate on the main list
 ENV_SCORE = {"elite": 1.0, "plus": 0.75, "middling": 0.5, "low-scoring": 0.25, "tough": 0.25,
              "bottom-tier": 0.0, "brutal": 0.0}
 MATCHUP_SCORE = {"smash spot": 1.0, "favorable": 0.75, "neutral": 0.5, "below average": 0.25, "tough": 0.0}
+GRADE_WITHIN_TIER = True   # v6: 1-10 grade = rank of Q within (position, price tier); False restores v5 grades
+PTS_VS_PRICE = True        # v6 Step 2 chip/column; False restores v5 tag bar
 
 # ---- risk badges (SPEC G3) --------------------------------------------------
 SOLID_VALUE_MIN_RS = 65.0
@@ -823,9 +841,10 @@ def _history_score(r: pd.Series) -> float:
     return 1.0
 
 
-def compute_quality(scored: pd.DataFrame) -> pd.DataFrame:
+def compute_quality(scored: pd.DataFrame, site: str = None) -> pd.DataFrame:
     """Adds _startable, _strength, _q (absolute quality, 0-1) and confidence
-    (1-10, fixed anchors CONF_Q_LO / CONF_Q_HI)."""
+    (1-10: within-(position, tier) percentile of Q when GRADE_WITHIN_TIER and site is given, else fixed
+    anchors CONF_Q_LO / CONF_Q_HI); confidence_abs keeps the anchored grade."""
     s = scored.copy()
     s["_startable"] = s.apply(lambda r: r["final_projection"] >= STARTABLE_MIN_PROJ[r["position"]], axis=1)
     s["_strength"] = 0.0
@@ -843,6 +862,13 @@ def compute_quality(scored: pd.DataFrame) -> pd.DataFrame:
                + CONF_W_MATCHUP * mat + CONF_W_HISTORY * hist)
     conf = 1 + 9 * ((s["_q"] - CONF_Q_LO) / (CONF_Q_HI - CONF_Q_LO)).clip(0, 1)
     s["confidence"] = conf.round().astype(int)
+    s["confidence_abs"] = s["confidence"]
+    if GRADE_WITHIN_TIER and site is not None:
+        s["_ptier"] = [price_tier(site, p, sal) for p, sal in zip(s["position"], s["salary"])]
+        st = s[s["_startable"]]
+        pct = st.groupby(["position", "_ptier"])["_q"].rank(method="average", pct=True)
+        s["confidence"] = 1
+        s.loc[pct.index, "confidence"] = (1 + 9 * pct).round().astype(int)
     return s
 
 
@@ -1085,6 +1111,8 @@ V4_EXTRA_COLUMNS = [
 V5_EXTRA_COLUMNS = [
     "matchup_split", "matchup_split_tier", "matchup_split_factor", "matchup_rush_factor", "matchup_rec_factor",
 ]
+# v6 (appended after V5): absolute (v5) grade and points-vs-price. Tiered lists only.
+V6_EXTRA_COLUMNS = ["confidence_abs", "pts_vs_price"]
 
 
 # =============================================================================
@@ -1219,6 +1247,9 @@ def _tag_bar(row: pd.Series, tier: str, ptsk_p75: float, team_implied_total: dic
         items.append((TAG_RISK_TONE.get(k, "neu"), _cap(k)))
     ptsk = row["final_projection"] / (row["salary"] / 1000.0)
     items.append(("pos" if ptsk >= ptsk_p75 else "neu", f"{ptsk:.1f} pts/$1K"))
+    pvp = row.get("_pvp")
+    if PTS_VS_PRICE and _is_num(pvp):
+        items.append(("pos" if pvp >= 1.0 else ("neg" if pvp <= -1.0 else "neu"), f"{pvp:+.1f} pts vs price"))
     trend = _history_trend(row)
     if trend:
         items.append(("neu", trend))
@@ -1254,7 +1285,7 @@ def _risk_badges(row: pd.Series, base_badges: list, value_tier_row: bool = False
 
 def _build_row(pos: str, row: pd.Series, rank, is_bonus: bool, base_badges: list,
                avg_implied_total: float, team_implied_total: dict, dst_miss: float,
-               conf_cap: int = None, site: str = "dk", tiered: bool = False,
+               conf_cap: int = None, abs_cap: int = None, site: str = "dk", tiered: bool = False,
                tier_rank=None, ptsk_p75: float = np.inf, fragile_fill: bool = False) -> dict:
     sp = _split_of(row) if tiered else None
     top_factors, rationale = build_rationale(row, avg_implied_total, team_implied_total, dst_miss, split=sp)
@@ -1298,13 +1329,15 @@ def _build_row(pos: str, row: pd.Series, rank, is_bonus: bool, base_badges: list
         "risk_tier": "" if is_dst else row["_risk_tier"],
         "setup_score": row["_setup_score"] if is_dst else np.nan,
         "conf_basis": round(float(row["_q"]), 3),
+        "confidence_abs": int(row["confidence_abs"]) if abs_cap is None else int(min(row["confidence_abs"], abs_cap)),
+        "pts_vs_price": round(float(row["_pvp"]), 2) if _is_num(row.get("_pvp")) else np.nan,
     }
 
 
 def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
                       tiered: bool = None) -> pd.DataFrame:
     tiered = TIERED_LISTS if tiered is None else tiered
-    cols = OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + V5_EXTRA_COLUMNS if tiered else OUTPUT_COLUMNS
+    cols = OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + V5_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if (GRADE_WITHIN_TIER or PTS_VS_PRICE) else []) if tiered else OUTPUT_COLUMNS
     df_full = read_final_projections(site, slate_id)
     df = df_full[df_full["final_projection"] > 0].copy()
     team_implied_total = df.drop_duplicates("team").set_index("team")["implied_total"].to_dict()
@@ -1352,7 +1385,14 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
     weather = load_weather(season, week) if not dst_rows.empty else {}
     scored_df = compute_dst_setup(scored_df, df, df_full, team_implied_total, avg_implied_total,
                                   team_ou, dst_feat, rookie_ids, weather, snaps, week)
-    scored_df = compute_quality(scored_df)
+    scored_df = compute_quality(scored_df, site=site if tiered else None)
+    scored_df["_pvp"] = np.nan
+    if PTS_VS_PRICE:
+        for pos, g in scored_df.groupby("position"):
+            fit = g[g["_startable"]]
+            if len(fit) >= 5 and fit["salary"].nunique() > 2:
+                c = np.polyfit(fit["salary"] / 1000.0, fit["final_projection"], 1)
+                scored_df.loc[g.index, "_pvp"] = g["final_projection"] - np.polyval(c, g["salary"] / 1000.0)
     dst_miss = load_dst_typical_miss()
 
     ptsk_p75 = {p: float(g.loc[g["_startable"], "_value_raw"].quantile(VALUE_TIER_PTSK_PCTILE))
@@ -1382,6 +1422,7 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
             fragile_fill = set()
         top_ids = set(top["player_id"])
         floor_conf = int(top["confidence"].min()) if len(top) else None
+        floor_abs = int(top["confidence_abs"].min()) if len(top) else None
 
         # Guaranteed Value/Leverage slots (user decision, 2026-10-24) and the
         # Value Pick eligibility rule (user decision, 2026-11-03) are
@@ -1430,6 +1471,7 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
             return _build_row(pos, row, rank, is_bonus, badges_by_id.get(row["player_id"], []),
                               avg_implied_total, team_implied_total, dst_miss,
                               conf_cap=floor_conf if is_bonus else None,
+                              abs_cap=floor_abs if is_bonus else None,
                               site=site, tiered=tiered, tier_rank=tr, ptsk_p75=ptsk_p75[pos],
                               fragile_fill=tiered and row["player_id"] in fragile_fill)
 
