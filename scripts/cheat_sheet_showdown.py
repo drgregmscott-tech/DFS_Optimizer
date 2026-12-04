@@ -2,6 +2,22 @@
 cheat_sheet_showdown.py
 ========================
 
+v7 (DK only; owner: a grade of n/10 is a confidence vote that the player is one of the best plays on the slate
+AT HIS SALARY): `confidence` = chance of clearing the position's showdown value bar (QB 2.5x, RB 2.2x, WR 2.4x,
+TE 3.2x of max(salary, $2K)), compared with the median chance of the displayed skill players in the same salary
+range on this slate (<=$3K / $3-6K / $6-9K / $9K+): grade = clip(round(5 + (p/median - 1)/0.08), 1, 10). One
+logistic model for $3K+, a separate <=$3K model (projection, role, favorite margin; no salary term). A captain
+costs 1.5x and scores 1.5x, so one grade covers CPT and FLEX. K/DST are fixed at 5 with a "not rated" chip (2023-25:
+better-chance kicker had the better pts/$ only 23/48 times, DST 25/49). The "Value grade N/10" chip is replaced by
+"Value 2.4x+: NN%" and "Upside 3.4x+: NN%" chips; the old absolute badge is kept as `confidence_abs`; audit columns
+p_value, p_upside, value_bar_x, upside_bar_x, grade_tier, grade_median_p. The <=$3K grade runs on projection plus
+a small favorite term; role carries essentially no weight. Read 8+ as one bucket (9-10 is not more reliable
+than 8). Sort, list membership, other badges
+unchanged. Held out (LOSO 2023-25 replays, then 2026 wk1-12): 8+ share 11.4% / 8.4%, corr(grade, salary) 0.06-0.07
+(old badge 0.87), hit rate of 8+ vs <=4 = 32.3% vs 18.0% / 26.9% vs 13.3%. Weak spots: $9K+ WRs over-rated (QBs
+rarely reach 8+), <=$3K in 2026 contaminated by healthy scratches. Switch: SD_GRADE_FROM_HIT_PROB (False = v6
+exactly).
+
 v6 (owner request, 2026-12-04; "reflect the best plays at different price tiers, and each should score
 well relative to its price"): a 1-10 `value_grade` column and a "Value grade N/10" tag chip = the
 percentile rank of pts/$1K among the displayed QB/RB/WR/TE in this slate (K and DST are left blank:
@@ -246,6 +262,22 @@ VALUE_Z_LOW = -0.75
 CASH_LINE_PTS = 102.0
 SHOWDOWN_VALUE_GRADE = True  # v6: 1-10 value grade = rank of pts/$1K among displayed QB/RB/WR/TE in this slate
 
+# ---- v7: DK grade = salary-range-relative chance of clearing the showdown value bar ----
+# Plan: PLAN_showdown_grade_v1 (held-out on 2023-25 replays + 2026 wk1-12). False restores v6 exactly.
+SD_GRADE_FROM_HIT_PROB = True   # DK confidence = chance of clearing the value bar vs the median in the same salary range
+SD_GRADE_STEP = 0.08            # grade = clip(round(5 + (p/median_p - 1)/step), 1, 10)
+SD_GRADE_SAL_FLOOR = 2000       # bar = mult x max(salary, floor)/1000 (fit-time; CPT identical: 1.5x pts, 1.5x salary)
+SD_GRADE_TIER_CUTS = (3000, 6000, 9000)   # <=3000 "<=3k", <=6000 "3-6k", <=9000 "6-9k", else "9k+" (right-inclusive)
+SD_GRADE_KDST = 5               # K/DST: not separable in 2023-25 (23/48, 25/49 pairs) -> fixed 5, "not rated"
+SD_VALUE_BAR = {"QB": 2.5, "RB": 2.2, "WR": 2.4, "TE": 3.2}    # x max(sal,$2K); typical player clears 22% (2023-25)
+SD_UPSIDE_BAR = {"QB": 2.9, "RB": 2.9, "WR": 3.4, "TE": 4.1}   # ... clears 10%
+# main ($3K+): [1, ln(max(proj,0.5)), ln(max(sal,200)/1000), rs/100 (NaN->0.5), (own_it-22.3)/5, clip(own_it-opp_it,-14,14)/7, is_QB, is_RB, is_TE]
+SD_GRADE_COEFS = {"value":  [-1.9136, 0.5287, -0.4160, 0.3594, -0.1614, 0.1485, -0.1101, 0.0767, -0.0205],
+                  "upside": [-2.1007, 0.0697, -0.4379, 0.8229, -0.0611, 0.0317, 0.1047, 0.0516, -0.0542]}
+# <=$3K: [1, ln(max(proj,0.5)), rs/100 (NaN->0.5), clip(own_it-opp_it,-14,14)/7]
+SD_GRADE_COEFS_CHEAP = {"value":  [-2.3748, 0.8546, 0.0026, 0.1281],
+                        "upside": [-2.4096, 0.4407, 0.0613, -0.0293]}
+
 SKILL_POSITIONS = ("QB", "RB", "WR", "TE")
 DEPTH_TIER_POSITIONS = {"WR", "TE"}
 RB_SPLIT_POSITION = "RB"
@@ -262,6 +294,19 @@ OUTPUT_COLUMNS = [
 V4_EXTRA_COLUMNS = ["matchup_tier", "env_tier", "history_trend", "setup_tier", "tag_bar"]
 # v6: appended after V4. Blank for K and DST.
 V6_EXTRA_COLUMNS = ["value_grade"]
+# v7 (DK only, when SD_GRADE_FROM_HIT_PROB): audit columns for the chance-based grade. Blank for K/DST
+# except confidence_abs (the old absolute-quality badge, kept for audit).
+V7_EXTRA_COLUMNS = ["confidence_abs", "p_value", "p_upside", "value_bar_x", "upside_bar_x",
+                    "grade_tier", "grade_median_p"]
+
+
+def _sd_grade_on(site: str) -> bool:
+    return bool(SD_GRADE_FROM_HIT_PROB) and site == "dk"
+
+
+def _sheet_columns(site: str) -> list:
+    return (OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if SHOWDOWN_VALUE_GRADE else [])
+            + (V7_EXTRA_COLUMNS if _sd_grade_on(site) else []))
 
 
 def canonical_position(pos: str) -> str:
@@ -910,6 +955,55 @@ def _history_score(r: pd.Series) -> float:
     return 1.0
 
 
+def _sd_tier_label(sal: float) -> str:
+    c1, c2, c3 = SD_GRADE_TIER_CUTS
+    return "<=3k" if sal <= c1 else ("3-6k" if sal <= c2 else ("6-9k" if sal <= c3 else "9k+"))
+
+
+def compute_sd_hit_probs(disp: pd.DataFrame, tim: dict) -> pd.DataFrame:
+    """v7: add _sd_tier, _pv (chance of clearing the position's value bar) and _pu (upside bar) for
+    skill rows; K/DST get NaN. <=$3K rows use the cheap model (no salary term), the rest the main one.
+    Missing implied totals fall back to LEAGUE_IMPLIED_BASE (env = 0, favorite margin = 0)."""
+    disp = disp.copy()
+    n = len(disp)
+    pv = np.full(n, np.nan)
+    pu = np.full(n, np.nan)
+    tier = [""] * n
+
+    def _it(team):
+        v = tim.get(team)
+        return float(v) if _is_num(v) else LEAGUE_IMPLIED_BASE
+
+    def _sig(z):
+        return 1.0 / (1.0 + np.exp(-z))
+
+    for i, (_, r) in enumerate(disp.iterrows()):
+        pos = r["position"]
+        if pos not in SKILL_POSITIONS:
+            continue
+        sal = float(r["salary"])
+        proj = float(r["final_projection"])
+        rs = float(r["_rs"]) / 100.0 if _is_num(r["_rs"]) else 0.5
+        own_it, opp_it = _it(r["team"]), _it(r["opponent"])
+        fav = float(np.clip(own_it - opp_it, -14, 14)) / 7.0
+        lp = float(np.log(max(proj, 0.5)))
+        tier[i] = _sd_tier_label(sal)
+        if sal <= SD_GRADE_TIER_CUTS[0]:
+            x = np.array([1.0, lp, rs, fav])
+            cv, cu = SD_GRADE_COEFS_CHEAP["value"], SD_GRADE_COEFS_CHEAP["upside"]
+        else:
+            x = np.array([1.0, lp, float(np.log(max(sal, 200.0) / 1000.0)), rs,
+                          (own_it - LEAGUE_IMPLIED_BASE) / 5.0, fav,
+                          float(pos == "QB"), float(pos == "RB"), float(pos == "TE")])
+            cv, cu = SD_GRADE_COEFS["value"], SD_GRADE_COEFS["upside"]
+        pv[i] = _sig(float(np.dot(cv, x)))
+        pu[i] = _sig(float(np.dot(cu, x)))
+    disp["_sd_tier"] = tier
+    disp["_pv"] = pv
+    disp["_pu"] = pu
+    return disp
+
+
 def compute_quality(s: pd.DataFrame) -> pd.DataFrame:
     """Adds _strength, _q (absolute quality 0-1) and confidence (1-10, fixed
     anchors CONF_Q_LO / CONF_Q_HI)."""
@@ -1237,7 +1331,7 @@ def _history_trend(row: pd.Series) -> str:
     return ""
 
 
-def _tag_bar(row: pd.Series, tim: dict) -> str:
+def _tag_bar(row: pd.Series, tim: dict, sd_grade: bool = False) -> str:
     """'tone:text' items joined by ';' (the frontend colors them). Numbers match the CSV columns."""
     pos = row["position"]
     items = []
@@ -1264,7 +1358,23 @@ def _tag_bar(row: pd.Series, tim: dict) -> str:
     tone = "pos" if vt.startswith("cheap") else ("neg" if vt.startswith("pricey") else "neu")
     items.append((tone, f"{ptsk:.1f} pts/$1K ({vt})"))
     vg = row.get("value_grade")
-    if SHOWDOWN_VALUE_GRADE and _is_num(vg):
+    if sd_grade:
+        # v7: Value / Upside chance chips replace the v6 "Value grade N/10" chip (value_grade column kept for audit)
+        if pos in SKILL_POSITIONS and _is_num(row.get("_pv")):
+            g = int(row["confidence"])
+            pv, pu = float(row["_pv"]), float(row["_pu"])
+            if float(row["salary"]) < SD_GRADE_SAL_FLOOR:
+                # bar is multiple x $2K floor, so label it in points for sub-floor salaries
+                vlab = f"{SD_VALUE_BAR[pos] * SD_GRADE_SAL_FLOOR / 1000:.1f}+ pts"
+                ulab = f"{SD_UPSIDE_BAR[pos] * SD_GRADE_SAL_FLOOR / 1000:.1f}+ pts"
+            else:
+                vlab = f"{SD_VALUE_BAR[pos]:.1f}x+"
+                ulab = f"{SD_UPSIDE_BAR[pos]:.1f}x+"
+            items.append(("pos" if g >= 8 else ("neg" if g <= 3 else "neu"), f"Value {vlab}: {pv:.0%}"))
+            items.append(("pos" if pu >= 0.15 else ("neg" if pu < 0.05 else "neu"), f"Upside {ulab}: {pu:.0%}"))
+        elif pos in ("K", "DST"):
+            items.append(("neu", "Grade not rated (K/DST)"))
+    elif SHOWDOWN_VALUE_GRADE and _is_num(vg):
         items.append(("pos" if vg >= 8 else ("neg" if vg <= 3 else "neu"), f"Value grade {int(vg)}/10"))
     trend = _history_trend(row)
     if trend:
@@ -1314,7 +1424,7 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
                   & df["position"].isin(SKILL_POSITIONS + ("K", "DST"))].copy()
     cpt_by_pid = {r["player_id"]: r for _, r in df[df["roster_role"] == "CPT"].iterrows()}
     if flex_all.empty or (flex_all["final_projection"] > PROJECTION_THRESHOLD).sum() == 0:
-        return pd.DataFrame(columns=OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if SHOWDOWN_VALUE_GRADE else []))
+        return pd.DataFrame(columns=_sheet_columns(site))
 
     tim, tou = build_team_maps(flex_all)
     display_matchup = load_display_matchup_factors(site, season, week)
@@ -1372,6 +1482,19 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
     if SHOWDOWN_VALUE_GRADE:
         sk = disp["position"].isin(SKILL_POSITIONS)
         disp.loc[sk, "value_grade"] = (1 + 9 * disp.loc[sk, "_value_raw"].rank(method="average", pct=True)).round()
+    # v7: DK confidence = chance of clearing the value bar vs the median in the same salary range (sort/_q untouched)
+    disp["confidence_abs"] = disp["confidence"]
+    sd_grade = _sd_grade_on(site)
+    if sd_grade:
+        disp = compute_sd_hit_probs(disp, tim)
+        skm = disp["position"].isin(SKILL_POSITIONS) & disp["_pv"].notna()
+        med = disp[skm].groupby("_sd_tier")["_pv"].transform("median")
+        disp["_sd_med"] = np.nan
+        disp.loc[skm, "_sd_med"] = med
+        g = np.clip(np.round(5 + (disp.loc[skm, "_pv"] / med - 1) / SD_GRADE_STEP), 1, 10)
+        disp.loc[skm, "confidence"] = g.where(med > 0, 5).astype(int)
+        disp.loc[disp["position"].isin(("K", "DST")), "confidence"] = SD_GRADE_KDST
+        disp.loc[disp["position"].isin(SKILL_POSITIONS) & disp["_pv"].isna(), "confidence"] = 5
     disp = disp.sort_values(["_q", "final_projection", "player_id"],
                             ascending=[False, False, True]).reset_index(drop=True)
     disp["overall_rank"] = range(1, len(disp) + 1)
@@ -1428,10 +1551,20 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
             "env_tier": row["_env_tier"],
             "history_trend": _history_trend(row),
             "setup_tier": row["_setup_tier"] if pos == "DST" else "",
-            "tag_bar": _tag_bar(row, tim),
+            "tag_bar": _tag_bar(row, tim, sd_grade),
             "value_grade": int(row["value_grade"]) if _is_num(row["value_grade"]) else np.nan,
         })
-    return pd.DataFrame(rows, columns=OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if SHOWDOWN_VALUE_GRADE else []))
+        if sd_grade:
+            rows[-1].update({
+                "confidence_abs": int(row["confidence_abs"]),
+                "p_value": round(float(row["_pv"]), 4) if is_skill else np.nan,
+                "p_upside": round(float(row["_pu"]), 4) if is_skill else np.nan,
+                "value_bar_x": SD_VALUE_BAR[pos] if is_skill else np.nan,
+                "upside_bar_x": SD_UPSIDE_BAR[pos] if is_skill else np.nan,
+                "grade_tier": row["_sd_tier"] if is_skill else "",
+                "grade_median_p": round(float(row["_sd_med"]), 4) if is_skill else np.nan,
+            })
+    return pd.DataFrame(rows, columns=_sheet_columns(site))
 
 
 if __name__ == "__main__":
