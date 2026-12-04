@@ -244,7 +244,9 @@ async function handleDispatch(url, env) {
     "mode", "n_lineups", "max_exposure", "uniqueness", "randomization_pct",
     "seed", "stack_mode", "stack_size", "stack_positions", "bring_back", "bring_back_top_games",
     "stack_team", "stack_game", "game_stack_min_players", "mini_stack_type",
-    "stack_candidate_pool", "stack_diversify", "lock", "exclude",
+    "stack_candidate_pool", "stack_diversify",
+    "stack_dog_candidates", "dog_stack_size",
+    "lock", "exclude",
     "min_salary_pct", "flex_positions",
     // Session 8 (this session) -- decisions #34/#35.
     "min_projection", "min_total_ownership",
@@ -345,6 +347,10 @@ async function handleDispatch(url, env) {
     "cl_flex_wr_highprice_bonus", "cl_flex_wr_midprice_penalty",
     // 2026-10-06 -- lineup-level 4-WR-without-a-$6.3k+-WR penalty (rule 3).
     "cl_four_wr_no_stud_penalty",
+    // 2026-12 DFS Army review (C1/C4/C7/C8/C12) -- classic soft terms.
+    "cl_qb_double_stack_bonus", "cl_qb_double_stack_bringback_bonus",
+    "cl_qb_mid_fav_penalty", "cl_low_own_count_penalty",
+    "cl_very_low_own_penalty", "cl_home_qb_bonus", "cl_home_te_bonus",
     // Require-N-From-Group -- classic-only hard "at least N of this
     // explicit player_id pool" floor (optimizer.py --require-n-from-
     // group). One "ID,ID,ID:N" string, passed through unchanged --

@@ -189,6 +189,8 @@ jobs:
           args += flag("--game-stack-min-players", "game_stack_min_players", int)
           args += flag("--mini-stack-type", "mini_stack_type")
           args += flag("--stack-candidate-pool", "stack_candidate_pool", int)
+          args += flag("--stack-dog-candidates", "stack_dog_candidates", int)
+          args += flag("--dog-stack-size", "dog_stack_size", int)
           args += flag("--stack-diversify", "stack_diversify")
 
           args += flag("--lock", "lock")
@@ -224,6 +226,13 @@ jobs:
           args += flag("--cl-flex-wr-midprice-penalty", "cl_flex_wr_midprice_penalty", float)
           # 2026-10-06 -- lineup-level replacement for the FLEX-WR pair (CLASSIC_RULES.md rule 3).
           args += flag("--cl-four-wr-no-stud-penalty", "cl_four_wr_no_stud_penalty", float)
+          args += flag("--cl-qb-double-stack-bonus", "cl_qb_double_stack_bonus", float)
+          args += flag("--cl-qb-double-stack-bringback-bonus", "cl_qb_double_stack_bringback_bonus", float)
+          args += flag("--cl-qb-mid-fav-penalty", "cl_qb_mid_fav_penalty", float)
+          args += flag("--cl-low-own-count-penalty", "cl_low_own_count_penalty", float)
+          args += flag("--cl-very-low-own-penalty", "cl_very_low_own_penalty", float)
+          args += flag("--cl-home-qb-bonus", "cl_home_qb_bonus", float)
+          args += flag("--cl-home-te-bonus", "cl_home_te_bonus", float)
 
           # Session 12 -- decisions #36-38. Same "omit means optimizer.py's
           # own default (no cap)" convention as every other optional field

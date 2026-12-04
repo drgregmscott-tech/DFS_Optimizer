@@ -87,7 +87,7 @@ import pandas as pd
 import pulp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ingest_salaries import SITE_CONFIGS  # noqa: E402 -- Session 1.3's single source of truth for cap/roster/scoring per site
+from ingest_salaries import SITE_CONFIGS, normalize_team  # noqa: E402 -- Session 1.3's single source of truth for cap/roster/scoring per site
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "output"
@@ -1309,7 +1309,8 @@ def add_stack_constraints(prob, x: dict, players: pd.DataFrame, stack_mode: str,
                            target_team: str = None, target_game: tuple = None,
                            game_stack_min_players: int = DEFAULT_GAME_STACK_MIN_PLAYERS,
                            mini_stack_type: str = None,
-                           bring_back_games: frozenset = None):
+                           bring_back_games: frozenset = None,
+                           dog_stack_size: int = 0, dog_teams: frozenset = None):
     """Adds hard ILP constraints (decision #15) for the requested stack.
     Only players present in `x` are referenced -- if the caller has already
     filtered the pool (e.g. exposure lock-outs, Session 3.2), a locked-out
@@ -1329,15 +1330,18 @@ def add_stack_constraints(prob, x: dict, players: pd.DataFrame, stack_mode: str,
     if stack_mode == "qb":
         qb_pool = team_pool(target_team, {"QB"})
         partner_pool = team_pool(target_team, stack_positions)
-        if not qb_pool or len(partner_pool) < stack_size:
+        eff_size = (max(stack_size, dog_stack_size)
+                    if dog_stack_size and dog_teams and target_team in dog_teams
+                    else stack_size)
+        if not qb_pool or len(partner_pool) < eff_size:
             raise RuntimeError(
                 f"Stack request impossible (decision #21): {target_team} has "
                 f"{len(qb_pool)} available QB(s) and {len(partner_pool)} "
                 f"available partner(s) at {sorted(stack_positions)} in the "
-                f"current candidate pool, need 1 QB + {stack_size} partner(s)."
+                f"current candidate pool, need 1 QB + {eff_size} partner(s)."
             )
         prob += pulp.lpSum(x[pid] for pid in qb_pool) == 1, f"stack_qb_{target_team}"
-        prob += pulp.lpSum(x[pid] for pid in partner_pool) >= stack_size, f"stack_partners_{target_team}"
+        prob += pulp.lpSum(x[pid] for pid in partner_pool) >= eff_size, f"stack_partners_{target_team}"
 
         if bring_back:
             opp_rows = players.loc[players["team"] == target_team, "opponent"]
@@ -1611,7 +1615,8 @@ def validate_stack(lineup: pd.DataFrame, stack_mode: str,
                     target_game: tuple = None,
                     game_stack_min_players: int = DEFAULT_GAME_STACK_MIN_PLAYERS,
                     mini_stack_type: str = None,
-                    bring_back_games: frozenset = None):
+                    bring_back_games: frozenset = None,
+                    dog_stack_size: int = 0, dog_teams: frozenset = None):
     """Decision #20 -- mirrors validate_lineup()'s pattern: an automated,
     structural re-check that the requested stack actually landed in the
     final lineup. `lineup` must include the `opponent` column (assign_
@@ -1624,9 +1629,12 @@ def validate_stack(lineup: pd.DataFrame, stack_mode: str,
         assert len(qb_rows) == 1, (
             f"STACK VALIDATION FAILED: expected exactly 1 {target_team} QB, found {len(qb_rows)}"
         )
+        eff_size = (max(stack_size, dog_stack_size)
+                    if dog_stack_size and dog_teams and target_team in dog_teams
+                    else stack_size)
         partner_rows = lineup[(lineup["team"] == target_team) & (lineup["position"].isin(stack_positions))]
-        assert len(partner_rows) >= stack_size, (
-            f"STACK VALIDATION FAILED: expected >= {stack_size} {target_team} "
+        assert len(partner_rows) >= eff_size, (
+            f"STACK VALIDATION FAILED: expected >= {eff_size} {target_team} "
             f"partner(s) at {sorted(stack_positions)}, found {len(partner_rows)}"
         )
         opp_team = lineup.loc[lineup["team"] == target_team, "opponent"].iloc[0] if bring_back else None
@@ -1745,6 +1753,15 @@ def load_final_projections(site: str, slate_id: str) -> pd.DataFrame:
         is_def = df["position"].astype(str).str.upper().isin(DEFENSE_POSITION_LABELS)
         df.loc[is_def, "position"] = canonical_def
 
+    # 2026-12 DFS Army review (C2/C4/C12): per-row Vegas margin and home flag.
+    # In-memory only -- never written to any output CSV (assign_roster_slots()
+    # builds its output columns explicitly).
+    if {"team", "opponent", "implied_total"} <= set(df.columns):
+        df["vegas_margin"] = compute_vegas_margin(df)
+        season, week = infer_season_week_from_slate_id(slate_id)
+        home = load_home_teams(season, week, site)
+        df["is_home"] = df["team"].astype(str).map(
+            lambda t: 1 if normalize_team(t, site) in home else 0).astype(int)
     return df
 
 
@@ -1865,7 +1882,7 @@ def randomize_projections(players: pd.DataFrame, randomization_pct: float,
 #     price-conditional terms below.
 # ---------------------------------------------------------------------------
 CL_DST_BAND_RANGE = (2800, 3100)       # inclusive, the Supported "best" band
-CL_DST_EXPENSIVE_MIN = 3600            # inclusive, the Supported "worst" band
+CL_DST_EXPENSIVE_MIN = 3500            # inclusive, the Supported "worst" band (DFS Army review C9: 0.73 leverage at $3,500+)
 CL_PUNT_MAX_SALARY = 4000              # punt = non-DST player priced <= this
 CL_DST_POSITIONS = {"DST", "DEF"}
 # 2026-10-02 FLEX price-tier re-fit (see CLASSIC_RULES.md rule 3): global
@@ -1876,6 +1893,12 @@ CL_DST_POSITIONS = {"DST", "DEF"}
 # a fixed dollar band, not a per-slate percentile).
 CL_FLEX_WR_MID_RANGE = (4900, 6300)    # inclusive lo, exclusive hi -- real penalty tier
 CL_FLEX_WR_HIGH_MIN = 6300             # inclusive -- real, large bonus tier
+# 2026-12 DFS Army review fixes (C1/C4/C7/C8/C12) -- classic soft-term thresholds.
+CL_QB_MID_FAV_RANGE = (7.0, 9.5)        # inclusive, QB team's Vegas margin (rounded to 0.5)
+CL_LOW_OWN_PCT = 5.0                     # "low-owned" = estimated_ownership_pct < this
+CL_LOW_OWN_FREE_COUNT = 3                # penalty fires at FREE_COUNT+1 (=4) or more low-owned players
+CL_VERY_LOW_OWN_PCT = 2.0                # per-player penalty threshold
+CL_VERY_LOW_OWN_POSITIONS = {"RB", "WR"}
 
 
 def add_classic_shape_terms(prob, x, players, fixed_counts,
@@ -1888,7 +1911,14 @@ def add_classic_shape_terms(prob, x, players, fixed_counts,
                             flex_wr_penalty: float = 0.0,
                             flex_wr_highprice_bonus: float = 0.0,
                             flex_wr_midprice_penalty: float = 0.0,
-                            four_wr_no_stud_penalty: float = 0.0):
+                            four_wr_no_stud_penalty: float = 0.0,
+                            qb_double_stack_bonus: float = 0.0,
+                            qb_double_stack_bringback_bonus: float = 0.0,
+                            qb_mid_fav_penalty: float = 0.0,
+                            low_own_count_penalty: float = 0.0,
+                            very_low_own_penalty: float = 0.0,
+                            home_qb_bonus: float = 0.0,
+                            home_te_bonus: float = 0.0):
     """Returns a pulp expression to ADD to the classic objective, or None
     when every weight is 0.0 (nothing added -- no aux variables, no
     constraints, so the problem is byte-identical to before).
@@ -1971,7 +2001,10 @@ def add_classic_shape_terms(prob, x, players, fixed_counts,
     if not any((dst_band_bonus, dst_expensive_penalty, zero_punt_penalty,
                 three_plus_punt_penalty, same_pos_punt_penalty, flex_rb_bonus,
                 flex_wr_penalty, flex_wr_highprice_bonus,
-                flex_wr_midprice_penalty, four_wr_no_stud_penalty)):
+                flex_wr_midprice_penalty, four_wr_no_stud_penalty,
+                qb_double_stack_bonus, qb_double_stack_bringback_bonus,
+                qb_mid_fav_penalty, low_own_count_penalty, very_low_own_penalty,
+                home_qb_bonus, home_te_bonus)):
         return None
     pl = players.set_index("player_id")
     salary = pl["salary"]
@@ -2051,6 +2084,69 @@ def add_classic_shape_terms(prob, x, players, fixed_counts,
             prob += big_m * z_pos >= pos_punt_count - 1, f"cl_same_pos_punt_def_{pos}"
             terms.append(-same_pos_punt_penalty * z_pos)
 
+    if qb_double_stack_bonus or qb_double_stack_bringback_bonus:
+        team_col = pl["team"]
+        opp_col = pl["opponent"]
+        qbs_by_team, pcs_by_team, skill_by_team = {}, {}, {}
+        for pid in x:
+            t = team_col[pid]; p = position[pid]
+            if p == "QB":
+                qbs_by_team.setdefault(t, []).append(pid)
+            if p in PASS_CATCHER_POSITIONS:
+                pcs_by_team.setdefault(t, []).append(pid)
+            if p not in CL_DST_POSITIONS:
+                skill_by_team.setdefault(t, []).append(pid)
+        for t, qpids in qbs_by_team.items():
+            pcs = pcs_by_team.get(t, [])
+            if len(pcs) < 2:
+                continue
+            safe_t = re.sub(r"\W", "_", str(t))
+            y2 = pulp.LpVariable(f"cl_qb2_{safe_t}", cat="Binary")
+            prob += y2 <= pulp.lpSum(x[q] for q in qpids), f"cl_qb2_le_qb_{safe_t}"
+            prob += 2 * y2 <= pulp.lpSum(x[c] for c in pcs), f"cl_qb2_le_pc_{safe_t}"
+            if qb_double_stack_bonus:
+                terms.append(qb_double_stack_bonus * y2)
+            if qb_double_stack_bringback_bonus:
+                opp = opp_col[qpids[0]]
+                opp_pool = skill_by_team.get(opp, []) if opp and opp != "BYE_OR_UNKNOWN" else []
+                if opp_pool:
+                    b = pulp.LpVariable(f"cl_qb2_bb_{safe_t}", cat="Binary")
+                    prob += b <= y2, f"cl_qb2_bb_le_y2_{safe_t}"
+                    prob += b <= pulp.lpSum(x[o] for o in opp_pool), f"cl_qb2_bb_le_opp_{safe_t}"
+                    terms.append(qb_double_stack_bringback_bonus * b)
+
+    if qb_mid_fav_penalty and "vegas_margin" in pl.columns:
+        lo, hi = CL_QB_MID_FAV_RANGE
+        vm = pl["vegas_margin"]
+        for pid in x:
+            if position[pid] == "QB" and pd.notna(vm[pid]) and lo <= vm[pid] <= hi:
+                terms.append(-qb_mid_fav_penalty * x[pid])
+
+    if (low_own_count_penalty or very_low_own_penalty) and "estimated_ownership_pct" in pl.columns:
+        own = pd.to_numeric(pl["estimated_ownership_pct"], errors="coerce")
+        if low_own_count_penalty:
+            low_ids = [pid for pid in x if pd.notna(own[pid]) and own[pid] < CL_LOW_OWN_PCT]
+            if low_ids:
+                big_m = sum(fixed_counts.values()) + 1
+                z_low = pulp.LpVariable("cl_low_own_4plus", cat="Binary")
+                prob += (big_m * z_low >= pulp.lpSum(x[p] for p in low_ids) - CL_LOW_OWN_FREE_COUNT,
+                         "cl_low_own_4plus_def")
+                terms.append(-low_own_count_penalty * z_low)
+        if very_low_own_penalty:
+            for pid in x:
+                if (position[pid] in CL_VERY_LOW_OWN_POSITIONS and pd.notna(own[pid])
+                        and own[pid] < CL_VERY_LOW_OWN_PCT):
+                    terms.append(-very_low_own_penalty * x[pid])
+
+    if (home_qb_bonus or home_te_bonus) and "is_home" in pl.columns:
+        hm = pl["is_home"]
+        for pid in x:
+            if hm[pid] == 1:
+                if home_qb_bonus and position[pid] == "QB":
+                    terms.append(home_qb_bonus * x[pid])
+                elif home_te_bonus and position[pid] == "TE":
+                    terms.append(home_te_bonus * x[pid])
+
     return pulp.lpSum(terms) if terms else None
 
 
@@ -2064,7 +2160,14 @@ def classic_shape_adjustment(lineup: pd.DataFrame, fixed_counts: dict,
                              flex_wr_penalty: float = 0.0,
                              flex_wr_highprice_bonus: float = 0.0,
                              flex_wr_midprice_penalty: float = 0.0,
-                             four_wr_no_stud_penalty: float = 0.0) -> float:
+                             four_wr_no_stud_penalty: float = 0.0,
+                             qb_double_stack_bonus: float = 0.0,
+                             qb_double_stack_bringback_bonus: float = 0.0,
+                             qb_mid_fav_penalty: float = 0.0,
+                             low_own_count_penalty: float = 0.0,
+                             very_low_own_penalty: float = 0.0,
+                             home_qb_bonus: float = 0.0,
+                             home_te_bonus: float = 0.0) -> float:
     """Same terms as add_classic_shape_terms(), evaluated on a solved lineup.
     Used by build_multi_lineup()'s cross-stack-candidate comparison so the
     soft terms aren't silently dropped when picking the best candidate.
@@ -2108,6 +2211,30 @@ def classic_shape_adjustment(lineup: pd.DataFrame, fixed_counts: dict,
         punt_mask = (~pos.isin(CL_DST_POSITIONS)) & (sal <= CL_PUNT_MAX_SALARY)
         pos_punt_counts = pos[punt_mask].value_counts()
         total -= same_pos_punt_penalty * int((pos_punt_counts >= 2).sum())
+    if qb_double_stack_bonus or qb_double_stack_bringback_bonus:
+        qb_rows = lineup[pos == "QB"]
+        if len(qb_rows):
+            qt = qb_rows["team"].iloc[0]; qo = qb_rows["opponent"].iloc[0]
+            n_pc = int(((lineup["team"] == qt) & pos.isin(PASS_CATCHER_POSITIONS)).sum())
+            if n_pc >= 2:
+                total += qb_double_stack_bonus
+                if ((lineup["team"] == qo) & ~pos.isin(CL_DST_POSITIONS)).any():
+                    total += qb_double_stack_bringback_bonus
+    if qb_mid_fav_penalty and "vegas_margin" in lineup.columns:
+        lo, hi = CL_QB_MID_FAV_RANGE
+        q = lineup.loc[pos == "QB", "vegas_margin"]
+        total -= qb_mid_fav_penalty * int(((q >= lo) & (q <= hi)).sum())
+    if (low_own_count_penalty or very_low_own_penalty) and "estimated_ownership_pct" in lineup.columns:
+        own = pd.to_numeric(lineup["estimated_ownership_pct"], errors="coerce")
+        if low_own_count_penalty and int((own < CL_LOW_OWN_PCT).sum()) > CL_LOW_OWN_FREE_COUNT:
+            total -= low_own_count_penalty
+        if very_low_own_penalty:
+            total -= very_low_own_penalty * int(
+                (pos.isin(CL_VERY_LOW_OWN_POSITIONS) & (own < CL_VERY_LOW_OWN_PCT)).sum())
+    if (home_qb_bonus or home_te_bonus) and "is_home" in lineup.columns:
+        h = lineup["is_home"] == 1
+        total += home_qb_bonus * int((h & (pos == "QB")).sum())
+        total += home_te_bonus * int((h & (pos == "TE")).sum())
     return total
 
 
@@ -2141,7 +2268,16 @@ def solve_lineup(players: pd.DataFrame, salary_cap: int, fixed_counts: dict,
                   flex_wr_penalty: float = 0.0,
                   flex_wr_highprice_bonus: float = 0.0,
                   flex_wr_midprice_penalty: float = 0.0,
-                  four_wr_no_stud_penalty: float = 0.0) -> pd.DataFrame:
+                  four_wr_no_stud_penalty: float = 0.0,
+                  qb_double_stack_bonus: float = 0.0,
+                  qb_double_stack_bringback_bonus: float = 0.0,
+                  qb_mid_fav_penalty: float = 0.0,
+                  low_own_count_penalty: float = 0.0,
+                  very_low_own_penalty: float = 0.0,
+                  home_qb_bonus: float = 0.0,
+                  home_te_bonus: float = 0.0,
+                  dog_stack_size: int = 0,
+                  dog_teams: frozenset = None) -> pd.DataFrame:
     """`dst_band_bonus` .. `flex_wr_midprice_penalty` are the 2026-09-29 classic
     construction soft terms (`--cl-*` flags; evidence in
     HANDOFF_classic_lineupstudy_findings_2026-09-29.md §3/§5, tier = soft
@@ -2265,6 +2401,12 @@ def solve_lineup(players: pd.DataFrame, salary_cap: int, fixed_counts: dict,
         flex_wr_highprice_bonus=flex_wr_highprice_bonus,
         flex_wr_midprice_penalty=flex_wr_midprice_penalty,
         four_wr_no_stud_penalty=four_wr_no_stud_penalty,
+        qb_double_stack_bonus=qb_double_stack_bonus,
+        qb_double_stack_bringback_bonus=qb_double_stack_bringback_bonus,
+        qb_mid_fav_penalty=qb_mid_fav_penalty,
+        low_own_count_penalty=low_own_count_penalty,
+        very_low_own_penalty=very_low_own_penalty,
+        home_qb_bonus=home_qb_bonus, home_te_bonus=home_te_bonus,
     )
     objective = (
         pulp.lpSum(x[pid] * proj[pid] for pid in x)
@@ -2396,6 +2538,7 @@ def solve_lineup(players: pd.DataFrame, salary_cap: int, fixed_counts: dict,
         game_stack_min_players=game_stack_min_players,
         mini_stack_type=mini_stack_type,
         bring_back_games=bring_back_games,
+        dog_stack_size=dog_stack_size, dog_teams=dog_teams,
     )
 
     # Session 12 -- team/game exposure caps (decision #36). No-op unless
@@ -2497,6 +2640,43 @@ def infer_season_week_from_slate_id(slate_id: str):
         return int(hit["season"].iloc[0]), int(hit["week"].iloc[0])
     except Exception:
         return None, None
+
+
+def compute_vegas_margin(df: pd.DataFrame) -> pd.Series:
+    """Per-row Vegas margin for the row's TEAM: own implied_total minus the
+    opponent's implied_total, rounded to the nearest 0.5 (blended odds are
+    not on a half-point grid, e.g. BUF 26.53 vs NE 17.42 = 9.11 -> 9.0).
+    Positive = favored by that many points, negative = underdog. NaN when
+    either side has no real implied total (bye/unknown/0)."""
+    it = pd.to_numeric(df["implied_total"], errors="coerce")
+    by_team = (pd.DataFrame({"team": df["team"], "it": it})
+               .loc[it > 0].drop_duplicates("team").set_index("team")["it"])
+    own = df["team"].map(by_team)
+    opp = df["opponent"].map(by_team)
+    margin = own - opp
+    return (margin * 2).round() / 2
+
+
+def load_home_teams(season, week, site: str) -> set:
+    """Set of normalized team codes playing at HOME in (season, week) per
+    data/games.parquet. Empty set on any missing data -- the home-bonus terms
+    then become a no-op (main() prints a NOTE when a home weight is > 0)."""
+    if season is None or week is None:
+        return set()
+    try:
+        g = pd.read_parquet(GAMES_PARQUET_PATH, columns=["season", "week", "home_team"])
+    except Exception:
+        return set()
+    g = g[(g["season"] == int(season)) & (g["week"] == int(week))]
+    return {normalize_team(str(h), site) for h in g["home_team"]}
+
+
+def underdog_teams(players: pd.DataFrame) -> frozenset:
+    """Teams whose rounded vegas_margin is < 0 (strict; pick'em is not a dog)."""
+    if "vegas_margin" not in players.columns:
+        return frozenset()
+    m = players.drop_duplicates("team").set_index("team")["vegas_margin"]
+    return frozenset(m[m < 0].index)
 
 
 def assign_roster_slots(selected: pd.DataFrame, fixed_counts: dict,
@@ -2643,7 +2823,8 @@ def resolve_stack_candidates(players_all: pd.DataFrame, stack_mode: str,
                               stack_positions: set, stack_teams: list, stack_games: list,
                               mini_stack_type: str, candidate_pool_size: int,
                               diversify_requested: str, bring_back: bool = False,
-                              locked_player_ids: set = None) -> tuple:
+                              locked_player_ids: set = None,
+                              dog_candidates: int = 0) -> tuple:
     """Decision #16/#17, extended by decision #32. Returns (candidates,
     diversify_active, pin_note):
     - candidates: list of {"target_team":..., "target_game":...} dicts --
@@ -2722,7 +2903,12 @@ def resolve_stack_candidates(players_all: pd.DataFrame, stack_mode: str,
                     (" with a real, in-pool opponent for --bring-back" if require_opp else "") +
                     " -- cannot auto-select a stack team."
                 )
-            candidates = [{"target_team": t, "target_game": None} for t in ranked[:candidate_pool_size]]
+            top = ranked[:candidate_pool_size]
+            if stack_mode == "qb" and dog_candidates > 0:
+                dogs = underdog_teams(players_all)
+                extra = [t for t in ranked if t not in top and t in dogs][:dog_candidates]
+                top = top + extra
+            candidates = [{"target_team": t, "target_game": None} for t in top]
     elif stack_mode == "game" or (stack_mode == "mini" and mini_stack_type == "opposing-pass-catchers"):
         if stack_games:
             candidates = [{"target_team": None, "target_game": g} for g in stack_games]
@@ -2763,7 +2949,8 @@ def compute_dart_exposure_overrides(players_all: pd.DataFrame, dart_floor_thresh
                                      dart_exposure_cap: float, stack_mode: str,
                                      stack_positions: set, stack_teams: list, stack_games: list,
                                      mini_stack_type: str, candidate_pool_size: int,
-                                     diversify_requested: str, bring_back: bool) -> dict:
+                                     diversify_requested: str, bring_back: bool,
+                                     dog_candidates: int = 0) -> dict:
     """Ad Hoc Session A6 -- --dart-exposure-cap's implementation. Returns
     {player_id: dart_exposure_cap} for every non-DST player whose
     statline_p10 falls below dart_floor_threshold and whose team is not
@@ -2805,6 +2992,7 @@ def compute_dart_exposure_overrides(players_all: pd.DataFrame, dart_floor_thresh
     protected_teams = _resolve_protected_stack_teams(
         players_all, stack_mode, stack_positions, stack_teams, stack_games,
         mini_stack_type, candidate_pool_size, diversify_requested, bring_back,
+        dog_candidates=dog_candidates,
     )
 
     is_dst = players_all["position"].astype(str).str.upper().isin(DEFENSE_POSITION_LABELS)
@@ -2821,7 +3009,8 @@ def compute_dart_exposure_overrides(players_all: pd.DataFrame, dart_floor_thresh
 def _resolve_protected_stack_teams(players_all: pd.DataFrame, stack_mode: str,
                                     stack_positions: set, stack_teams: list, stack_games: list,
                                     mini_stack_type: str, candidate_pool_size: int,
-                                    diversify_requested: str, bring_back: bool) -> set:
+                                    diversify_requested: str, bring_back: bool,
+                                    dog_candidates: int = 0) -> set:
     """Shared by --dart-exposure-cap and --cheap-filler-exposure-cap: the
     set of teams this batch's own stacking will treat as a stack
     candidate, resolved the same way build_multi_lineup() resolves them
@@ -2834,7 +3023,7 @@ def _resolve_protected_stack_teams(players_all: pd.DataFrame, stack_mode: str,
         candidates, _, _ = resolve_stack_candidates(
             players_all, stack_mode, stack_positions, stack_teams, stack_games,
             mini_stack_type, candidate_pool_size, diversify_requested,
-            bring_back=bring_back,
+            bring_back=bring_back, dog_candidates=dog_candidates,
         )
         for cand in candidates:
             if cand.get("target_team"):
@@ -2848,7 +3037,8 @@ def compute_cheap_filler_exposure_overrides(players_all: pd.DataFrame, cheap_fil
                                              cheap_filler_exposure_cap: float, stack_mode: str,
                                              stack_positions: set, stack_teams: list, stack_games: list,
                                              mini_stack_type: str, candidate_pool_size: int,
-                                             diversify_requested: str, bring_back: bool) -> dict:
+                                             diversify_requested: str, bring_back: bool,
+                                             dog_candidates: int = 0) -> dict:
     """Wk8 postmortem cheap-filler-pattern item (2026-10-30) --
     --cheap-filler-exposure-cap's implementation. Returns
     {player_id: cheap_filler_exposure_cap} for every non-DST player whose
@@ -2879,6 +3069,7 @@ def compute_cheap_filler_exposure_overrides(players_all: pd.DataFrame, cheap_fil
     protected_teams = _resolve_protected_stack_teams(
         players_all, stack_mode, stack_positions, stack_teams, stack_games,
         mini_stack_type, candidate_pool_size, diversify_requested, bring_back,
+        dog_candidates=dog_candidates,
     )
 
     is_dst = players_all["position"].astype(str).str.upper().isin(DEFENSE_POSITION_LABELS)
@@ -2941,7 +3132,8 @@ def build_single_lineup(site: str, slate_id: str, randomization_pct: float = DEF
                          thumbs_down_ids: set = None,
                          exclude_skill_vs_opp_dst: bool = DEFAULT_EXCLUDE_SKILL_VS_OPP_DST,
                          classic_shape: dict = None,
-                         bring_back_top_games: int = 0) -> pd.DataFrame:
+                         bring_back_top_games: int = 0,
+                         dog_candidates: int = 0, dog_stack_size: int = 0) -> pd.DataFrame:
     config = SITE_CONFIGS[site]
     players = load_final_projections(site, slate_id)
     _slate_sw = infer_season_week_from_slate_id(slate_id)  # FLEX late-swap labeling only
@@ -2995,6 +3187,7 @@ def build_single_lineup(site: str, slate_id: str, randomization_pct: float = DEF
     # F5: with bring_back_top_games = N > 0, --bring-back is only forced for
     # QB teams whose game is among the top-N totals of this pool.
     bring_back_games = top_bring_back_games(players, bring_back_top_games) if bring_back else None
+    dog_teams = underdog_teams(players) if dog_stack_size else None
 
     # Decision #35 -- validated once, upfront, here -- NOT left to
     # solve_lineup()'s own check. solve_lineup() is called inside a
@@ -3041,6 +3234,7 @@ def build_single_lineup(site: str, slate_id: str, randomization_pct: float = DEF
             players, stack_mode, stack_positions, stack_teams, stack_games,
             mini_stack_type, candidate_pool_size, diversify_requested="off",
             bring_back=bring_back, locked_player_ids=locked_player_ids,
+            dog_candidates=dog_candidates,
         )
         if pin_note:
             print(pin_note, file=sys.stderr)
@@ -3060,6 +3254,7 @@ def build_single_lineup(site: str, slate_id: str, randomization_pct: float = DEF
         max_team_players=max_team_players, max_game_players=max_game_players,
         group_player_ids=group_player_ids, group_min_count=group_min_count,
         exclude_skill_vs_opp_dst=exclude_skill_vs_opp_dst,
+        dog_stack_size=dog_stack_size, dog_teams=dog_teams,
         **(classic_shape or {}),
     )
     if locked_player_ids:
@@ -3080,6 +3275,7 @@ def build_single_lineup(site: str, slate_id: str, randomization_pct: float = DEF
         bring_back=bring_back, target_team=target_team, target_game=target_game,
         game_stack_min_players=game_stack_min_players, mini_stack_type=mini_stack_type,
         bring_back_games=bring_back_games,
+        dog_stack_size=dog_stack_size, dog_teams=dog_teams,
     )
 
     zero_proj_selected = lineup[lineup["projection"] == 0.0]
@@ -3135,7 +3331,8 @@ def build_multi_lineup(site: str, slate_id: str, n_lineups: int = DEFAULT_N_LINE
                         pool_slack_share: float = 0.0,
                         pool_slack_amount: int = 0,
                         anchor_first_lineup: bool = True,
-                        bring_back_top_games: int = 0) -> tuple:
+                        bring_back_top_games: int = 0,
+                        dog_candidates: int = 0, dog_stack_size: int = 0) -> tuple:
     """Generates up to `n_lineups` distinct, salary-cap-legal lineups, none
     of which use any single player in more than `max_exposure_pct` of the
     total requested lineups (decisions #5/#6 above). Returns
@@ -3256,6 +3453,7 @@ def build_multi_lineup(site: str, slate_id: str, n_lineups: int = DEFAULT_N_LINE
     # F5: with bring_back_top_games = N > 0, --bring-back is only forced for
     # QB teams whose game is among the top-N totals of this pool.
     bring_back_games = top_bring_back_games(players_all, bring_back_top_games) if bring_back else None
+    dog_teams = underdog_teams(players_all) if dog_stack_size else None
 
     # Decision #35 -- validated once, upfront, here -- NOT left to
     # solve_lineup()'s own check, which sits inside a try/except
@@ -3306,6 +3504,7 @@ def build_multi_lineup(site: str, slate_id: str, n_lineups: int = DEFAULT_N_LINE
             players_all, stack_mode, stack_positions, stack_teams, stack_games,
             mini_stack_type, candidate_pool_size, stack_diversify,
             bring_back=bring_back, locked_player_ids=locked_player_ids,
+            dog_candidates=dog_candidates,
         )
         if pin_note:
             print(pin_note, file=sys.stderr)
@@ -3446,6 +3645,7 @@ def build_multi_lineup(site: str, slate_id: str, n_lineups: int = DEFAULT_N_LINE
                     max_team_players=max_team_players, max_game_players=max_game_players,
                     group_player_ids=group_player_ids, group_min_count=group_min_count,
                     exclude_skill_vs_opp_dst=exclude_skill_vs_opp_dst,
+                    dog_stack_size=dog_stack_size, dog_teams=dog_teams,
                     **(classic_shape or {}),
                 )
             except RuntimeError as e:
@@ -3521,6 +3721,7 @@ def build_multi_lineup(site: str, slate_id: str, n_lineups: int = DEFAULT_N_LINE
             target_game=chosen_cand["target_game"],
             game_stack_min_players=game_stack_min_players, mini_stack_type=mini_stack_type,
             bring_back_games=bring_back_games,
+            dog_stack_size=dog_stack_size, dog_teams=dog_teams,
         )
         lineup.insert(0, "lineup_id", n_generated + 1)
         lineup["stack_target"] = _stack_label(chosen_cand) if stack_mode != "none" else ""
@@ -5019,6 +5220,16 @@ def main():
              f"top teams/games (by implied_total/over_under) are eligible for "
              f"rotation across the batch (default {DEFAULT_STACK_CANDIDATE_POOL}).",
     )
+    parser.add_argument("--stack-dog-candidates", type=int,
+        default=pdef("stack-dog-candidates", 0),
+        help="QB stack auto-select only: also evaluate up to N underdog teams "
+             "(highest implied total first) that fall outside the top "
+             "--stack-candidate-pool teams (DFS Army review C2). Default 0 (off).")
+    parser.add_argument("--dog-stack-size", type=int,
+        default=pdef("dog-stack-size", 0),
+        help="QB stack only: when the stack team is an underdog (rounded Vegas "
+             "margin < 0), require at least this many partners instead of "
+             "--stack-size (C2). Default 0 (off = use --stack-size).")
     parser.add_argument(
         "--stack-diversify", choices=["auto", "on", "off"], default=DEFAULT_STACK_DIVERSIFY,
         help="Controls multi-lineup stack rotation (decision #17). 'auto' "
@@ -5341,7 +5552,7 @@ def main():
         "--cl-dst-expensive-penalty", type=float,
         default=pdef("cl-dst-expensive-penalty", 0.0),
         help="Classic ONLY, soft: points subtracted when the DST is priced "
-             "$3,600+ (-2.3/-2.8/-2.9 cash pts, 0.86-0.90x return, 0/4 "
+             f"${CL_DST_EXPENSIVE_MIN:,}+ (-2.3/-2.8/-2.9 cash pts, 0.86-0.90x return, 0/4 "
              "seasons in 20MAX). Default 0.0 (off).",
     )
     parser.add_argument(
@@ -5436,6 +5647,31 @@ def main():
              "SE/3MAX/20MAX, 3-4/4 seasons; 2026 real fields agree. See "
              "CLASSIC_RULES.md rule 3. Default 0.0 (off).",
     )
+    parser.add_argument("--cl-qb-double-stack-bonus", type=float,
+        default=pdef("cl-qb-double-stack-bonus", 0.0),
+        help="Classic ONLY, soft: points added when the lineup's QB has 2+ same-team "
+             "WR/TE (DFS Army review C1). Default 0.0 (off).")
+    parser.add_argument("--cl-qb-double-stack-bringback-bonus", type=float,
+        default=pdef("cl-qb-double-stack-bringback-bonus", 0.0),
+        help="Classic ONLY, soft: extra points when the QB+2 also has >=1 non-DST "
+             "player from the QB's opponent (C1). Default 0.0 (off).")
+    parser.add_argument("--cl-qb-mid-fav-penalty", type=float,
+        default=pdef("cl-qb-mid-fav-penalty", 0.0),
+        help="Classic ONLY, soft: points subtracted when the QB's team is favored "
+             "by 7.0-9.5 (rounded Vegas margin; 10+ NOT included) (C4). Default 0.0 (off).")
+    parser.add_argument("--cl-low-own-count-penalty", type=float,
+        default=pdef("cl-low-own-count-penalty", 0.0),
+        help="Classic ONLY, soft: points subtracted ONCE when 4+ rostered players have "
+             "estimated_ownership_pct < 5 (C7). Default 0.0 (off).")
+    parser.add_argument("--cl-very-low-own-penalty", type=float,
+        default=pdef("cl-very-low-own-penalty", 0.0),
+        help="Classic ONLY, soft: points subtracted PER rostered RB/WR with "
+             "estimated_ownership_pct < 2 (C8). Default 0.0 (off).")
+    parser.add_argument("--cl-home-qb-bonus", type=float, default=pdef("cl-home-qb-bonus", 0.0),
+        help="Classic ONLY, soft: points added when the QB's team is at home "
+             "(games.parquet) (C12). Default 0.0 (off).")
+    parser.add_argument("--cl-home-te-bonus", type=float, default=pdef("cl-home-te-bonus", 0.0),
+        help="Classic ONLY, soft: points added PER rostered home TE (C12). Default 0.0 (off).")
     # Session 16 -- Per-Player Exposure Override + Thumbs Up/Down (decisions
     # #48-55).
     parser.add_argument(
@@ -5877,6 +6113,7 @@ def main():
         game_stack_min_players=args.game_stack_min_players,
         mini_stack_type=args.mini_stack_type,
         candidate_pool_size=args.stack_candidate_pool,
+        dog_candidates=args.stack_dog_candidates, dog_stack_size=args.dog_stack_size,
     )
     # 2026-09-29 -- classic --cl-* soft terms (classic path only; the
     # Showdown branch above returns before this is used).
@@ -5891,10 +6128,28 @@ def main():
         flex_wr_highprice_bonus=args.cl_flex_wr_highprice_bonus,
         flex_wr_midprice_penalty=args.cl_flex_wr_midprice_penalty,
         four_wr_no_stud_penalty=args.cl_four_wr_no_stud_penalty,
+        qb_double_stack_bonus=args.cl_qb_double_stack_bonus,
+        qb_double_stack_bringback_bonus=args.cl_qb_double_stack_bringback_bonus,
+        qb_mid_fav_penalty=args.cl_qb_mid_fav_penalty,
+        low_own_count_penalty=args.cl_low_own_count_penalty,
+        very_low_own_penalty=args.cl_very_low_own_penalty,
+        home_qb_bonus=args.cl_home_qb_bonus,
+        home_te_bonus=args.cl_home_te_bonus,
     )
     if any(v < 0 for v in classic_shape.values()):
         parser.error("--cl-* weights must be >= 0 (each flag's sign is already "
                      "built in: bonuses add, penalties subtract).")
+    if args.stack_dog_candidates < 0 or args.dog_stack_size < 0:
+        parser.error("--stack-dog-candidates / --dog-stack-size must be >= 0.")
+    if (classic_shape["low_own_count_penalty"] or classic_shape["very_low_own_penalty"]) \
+            and "estimated_ownership_pct" not in _format_probe.columns:
+        print("NOTE: low-ownership --cl-* terms requested but this pool has no "
+              "estimated_ownership_pct column -- terms skipped.", file=sys.stderr)
+    if (classic_shape["home_qb_bonus"] or classic_shape["home_te_bonus"]) \
+            and int(_format_probe.get("is_home", pd.Series(dtype=int)).sum()) == 0:
+        print("NOTE: home --cl-* bonuses requested but no home teams resolved for "
+              "this slate (slate id has no DDMonYYYY date or games.parquet lacks "
+              "the week) -- bonuses are a no-op.", file=sys.stderr)
 
     # Ad Hoc Session A6 -- --dart-exposure-cap. See that flag's own help
     # text and compute_dart_exposure_overrides()'s docstring for the full
@@ -5922,6 +6177,7 @@ def main():
                 args.stack_mode, stack_positions, stack_teams, stack_games,
                 args.mini_stack_type, args.stack_candidate_pool,
                 args.stack_diversify, args.bring_back,
+                dog_candidates=args.stack_dog_candidates,
             )
             player_exposure = player_exposure or {}
             newly_capped = {
@@ -5980,6 +6236,7 @@ def main():
                 args.stack_mode, stack_positions, stack_teams, stack_games,
                 args.mini_stack_type, args.stack_candidate_pool,
                 args.stack_diversify, args.bring_back,
+                dog_candidates=args.stack_dog_candidates,
             )
             player_exposure = player_exposure or {}
             newly_capped = {

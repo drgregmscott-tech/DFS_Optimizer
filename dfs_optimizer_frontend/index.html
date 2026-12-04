@@ -1955,7 +1955,7 @@ in this browser's localStorage.</p>
                 <input type="number" id="ctrlClDstBandBonus" min="0" step="0.25" value="0">
               </div>
               <div>
-                <span class="field-label">DST $3.6k+ penalty</span>
+                <span class="field-label">DST $3.5k+ penalty</span>
                 <input type="number" id="ctrlClDstExpensivePenalty" min="0" step="0.25" value="0">
               </div>
               <div>
@@ -1989,6 +1989,34 @@ in this browser's localStorage.</p>
               <div>
                 <span class="field-label">4 WR with no $6.3k+ WR penalty</span>
                 <input type="number" id="ctrlClFourWrNoStudPenalty" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">QB + 2 pass-catcher bonus</span>
+                <input type="number" id="ctrlClQbDoubleStackBonus" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">QB + 2 bring-back bonus</span>
+                <input type="number" id="ctrlClQbDoubleStackBringbackBonus" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">QB favored by 7-9.5 penalty</span>
+                <input type="number" id="ctrlClQbMidFavPenalty" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">4+ players under 5% owned penalty</span>
+                <input type="number" id="ctrlClLowOwnCountPenalty" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">RB/WR under 2% owned penalty (each)</span>
+                <input type="number" id="ctrlClVeryLowOwnPenalty" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">Home QB bonus</span>
+                <input type="number" id="ctrlClHomeQbBonus" min="0" step="0.25" value="0">
+              </div>
+              <div>
+                <span class="field-label">Home TE bonus (each)</span>
+                <input type="number" id="ctrlClHomeTeBonus" min="0" step="0.25" value="0">
               </div>
             </div>
           </details>
@@ -2093,6 +2121,14 @@ in this browser's localStorage.</p>
           <span class="field-label">Partner Positions</span>
           <input type="text" id="ctrlStackPositions" value="WR,TE">
           <div class="hint" style="margin-top:4px">WR/TE correlate with their own QB's passing stats -- RB production is mostly independent (rushing, not passing), so it's left out of the default. Add RB here if you specifically want it as an option.</div>
+        </div>
+        <div id="wrapStackDogCandidates">
+          <span class="field-label">Extra Underdog Stack Teams</span>
+          <input type="number" id="ctrlStackDogCandidates" min="0" max="5" value="0">
+        </div>
+        <div id="wrapDogStackSize">
+          <span class="field-label">Underdog QB Min Partners</span>
+          <input type="number" id="ctrlDogStackSize" min="0" max="4" value="0">
         </div>
         <div id="wrapStackTeam" style="grid-column:1/-1">
           <span class="field-label">Stack Team(s) (optional -- pick 1 or more, or leave blank to auto-select)</span>
@@ -3711,7 +3747,12 @@ in this browser's localStorage.</p>
     // 2026-10-06 -- lineup-level replacement for the FLEX-WR pair (rule 3).
     "ctrlClFourWrNoStudPenalty",
     // 2026-10-23 -- Wk6 postmortem A7 follow-up: same-position 2+ punt penalty.
-    "ctrlClSamePosPuntPenalty"
+    "ctrlClSamePosPuntPenalty",
+    // 2026-12 DFS Army review (C1/C2/C4/C7/C8/C12).
+    "ctrlClQbDoubleStackBonus", "ctrlClQbDoubleStackBringbackBonus",
+    "ctrlClQbMidFavPenalty", "ctrlClLowOwnCountPenalty", "ctrlClVeryLowOwnPenalty",
+    "ctrlClHomeQbBonus", "ctrlClHomeTeBonus",
+    "ctrlStackDogCandidates", "ctrlDogStackSize"
   ];
 
   function readPresetValues() {
@@ -3790,7 +3831,11 @@ in this browser's localStorage.</p>
       ctrlClSamePosPuntPenalty: "1.0",
       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
-      ctrlClFourWrNoStudPenalty: "1.0"
+      ctrlClFourWrNoStudPenalty: "1.0",
+      ctrlClQbDoubleStackBonus: "0", ctrlClQbDoubleStackBringbackBonus: "0",
+      ctrlClQbMidFavPenalty: "0", ctrlClLowOwnCountPenalty: "0",
+      ctrlClVeryLowOwnPenalty: "0", ctrlClHomeQbBonus: "0", ctrlClHomeTeBonus: "0",
+      ctrlStackDogCandidates: "0", ctrlDogStackSize: "0"
     },
     "SE / 3-Max GPP": {
       // ctrlMinSalary added 2026-10-01 -- see "Cash" preset's own comment above.
@@ -3817,7 +3862,11 @@ in this browser's localStorage.</p>
       ctrlClSamePosPuntPenalty: "1.0",
       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
-      ctrlClFourWrNoStudPenalty: "1.0"
+      ctrlClFourWrNoStudPenalty: "1.0",
+      ctrlClQbDoubleStackBonus: "2.0", ctrlClQbDoubleStackBringbackBonus: "0.5",
+      ctrlClQbMidFavPenalty: "2.0", ctrlClLowOwnCountPenalty: "2.0",
+      ctrlClVeryLowOwnPenalty: "2.0", ctrlClHomeQbBonus: "1.4", ctrlClHomeTeBonus: "2.0",
+      ctrlStackDogCandidates: "2", ctrlDogStackSize: "2"
     },
     // 2026-09-27: the 100-lineup SE3max candidate-pool build (pick the best
     // lineup out of a big diversified pool), separate from the 3-lineup
@@ -3890,12 +3939,16 @@ in this browser's localStorage.</p>
       ctrlPositionExposure: "TE:0.4",
       ctrlFlexPositionCap: "TE:0.35",
       ctrlCheapFillerExposureEnabled: true, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
-      ctrlClDstBandBonus: "0", ctrlClDstExpensivePenalty: "0",
+      ctrlClDstBandBonus: "0", ctrlClDstExpensivePenalty: "2.0",
       ctrlClZeroPuntPenalty: "0", ctrlClThreePlusPuntPenalty: "0",
       ctrlClSamePosPuntPenalty: "0",
       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
-      ctrlClFourWrNoStudPenalty: "0"
+      ctrlClFourWrNoStudPenalty: "0",
+      ctrlClQbDoubleStackBonus: "2.0", ctrlClQbDoubleStackBringbackBonus: "0.5",
+      ctrlClQbMidFavPenalty: "2.0", ctrlClLowOwnCountPenalty: "2.0",
+      ctrlClVeryLowOwnPenalty: "2.0", ctrlClHomeQbBonus: "1.4", ctrlClHomeTeBonus: "2.0",
+      ctrlStackDogCandidates: "2", ctrlDogStackSize: "2"
     },
     "MME GPP (20-150)": {
       // ctrlMinSalary added 2026-10-01 -- see "Cash" preset's own comment above.
@@ -3932,7 +3985,11 @@ in this browser's localStorage.</p>
       ctrlClSamePosPuntPenalty: "1.0",
       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
-      ctrlClFourWrNoStudPenalty: "1.0"
+      ctrlClFourWrNoStudPenalty: "1.0",
+      ctrlClQbDoubleStackBonus: "2.0", ctrlClQbDoubleStackBringbackBonus: "0.5",
+      ctrlClQbMidFavPenalty: "2.0", ctrlClLowOwnCountPenalty: "2.0",
+      ctrlClVeryLowOwnPenalty: "2.0", ctrlClHomeQbBonus: "1.4", ctrlClHomeTeBonus: "2.0",
+      ctrlStackDogCandidates: "2", ctrlDogStackSize: "2"
     },
     // WK3 postmortem §2 parking-lot #2 (2026-09-29) -- Showdown construction
     // rules only (every other control is left as-is). Values match
@@ -5066,6 +5123,8 @@ in this browser's localStorage.</p>
     document.getElementById("wrapMiniType").style.display = stackMode === "mini" ? "" : "none";
     document.getElementById("wrapStackSize").style.display = stackMode === "qb" ? "" : "none";
     document.getElementById("wrapStackPositions").style.display = stackMode === "qb" ? "" : "none";
+    document.getElementById("wrapStackDogCandidates").style.display = stackMode === "qb" ? "" : "none";
+    document.getElementById("wrapDogStackSize").style.display = stackMode === "qb" ? "" : "none";
     document.getElementById("wrapBringBack").style.display = stackMode === "qb" ? "" : "none";
     document.getElementById("wrapStackTeam").style.display = (stackMode === "qb" || (stackMode === "mini")) ? "" : "none";
     document.getElementById("wrapStackGame").style.display = (stackMode === "game" || stackMode === "mini") ? "" : "none";
@@ -5597,6 +5656,10 @@ in this browser's localStorage.</p>
         params.stack_size = document.getElementById("ctrlStackSize").value;
         params.stack_positions = document.getElementById("ctrlStackPositions").value;
         if (document.getElementById("ctrlBringBack").checked) params.bring_back = "true";
+        var dogC = parseInt(document.getElementById("ctrlStackDogCandidates").value, 10);
+        if (!isNaN(dogC) && dogC > 0) params.stack_dog_candidates = String(dogC);
+        var dogS = parseInt(document.getElementById("ctrlDogStackSize").value, 10);
+        if (!isNaN(dogS) && dogS > 0) params.dog_stack_size = String(dogS);
       }
       if (stackMode === "mini") params.mini_stack_type = document.getElementById("ctrlMiniType").value;
       if (stackMode === "game") params.game_stack_min_players = document.getElementById("ctrlGameStackMin").value;
@@ -5824,7 +5887,14 @@ in this browser's localStorage.</p>
        ["ctrlClFlexWrPenalty", "cl_flex_wr_penalty"],
        ["ctrlClFlexWrHighpriceBonus", "cl_flex_wr_highprice_bonus"],
        ["ctrlClFlexWrMidpricePenalty", "cl_flex_wr_midprice_penalty"],
-       ["ctrlClFourWrNoStudPenalty", "cl_four_wr_no_stud_penalty"]].forEach(function (pair) {
+       ["ctrlClFourWrNoStudPenalty", "cl_four_wr_no_stud_penalty"],
+       ["ctrlClQbDoubleStackBonus", "cl_qb_double_stack_bonus"],
+       ["ctrlClQbDoubleStackBringbackBonus", "cl_qb_double_stack_bringback_bonus"],
+       ["ctrlClQbMidFavPenalty", "cl_qb_mid_fav_penalty"],
+       ["ctrlClLowOwnCountPenalty", "cl_low_own_count_penalty"],
+       ["ctrlClVeryLowOwnPenalty", "cl_very_low_own_penalty"],
+       ["ctrlClHomeQbBonus", "cl_home_qb_bonus"],
+       ["ctrlClHomeTeBonus", "cl_home_te_bonus"]].forEach(function (pair) {
         var v = parseFloat(document.getElementById(pair[0]).value);
         if (!isNaN(v) && v > 0) params[pair[1]] = String(v);
       });
