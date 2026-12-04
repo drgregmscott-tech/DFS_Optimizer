@@ -98,7 +98,21 @@ v3 changes (owner request, 2026-11-16)
    re-standardized per slate. The main list is ranked by Q and gated on role
    security so a fragile role cannot hold a "top play" slot. Bonus rows use the same Q.
    Under v6 (GRADE_WITHIN_TIER) the 1-10 grade is a within-(position, price tier) rank of Q, so it never rises down the list within a tier but can rise across tiers; bonus rows are capped at the lowest main-list grade.
-7. New badges appended to the existing badge string: Solid Value, Boom/Bust
+7. v8 (DK classic only, switch GRADE_FROM_HIT_PROB; False restores the prior grades): the 1-10 grade is a
+   confidence vote against the other listed plays at the SAME position on the SAME slate. Each position has its
+   own value bar (the salary multiple a typical startable player there clears 22% of the time, 2021-25: QB 3.9x,
+   RB 2.9x, WR 3.0x, TE 3.2x, DST 3.5x) and upside bar (cleared 10%: 4.7/3.8/4.1/4.4/4.8x), because one 3x bar
+   sorts by position (a typical QB clears 3x 46% of the time, RB 20%). A per-position logistic model (projection,
+   salary, role security, game environment, favorite margin; 58 fitted coefficients plus 10 bars) gives p = chance of clearing
+   the value bar. grade = clip(round(5 + (p / median_p - 1) / 0.08), 1, 10), median_p = this slate's main-list
+   median at the position (DST step 0.16): 5 = a typical listed play, +8% relative chance per point. Chips show
+   the absolute chances ("Value 2.9x+: NN%", "Upside 3.8x+: NN%"); columns p_value, p_upside, value_bar_x,
+   upside_bar_x. Evidence (8+ vs <=4 hit the value bar): history QB 29.9/18.3, RB 37.4/29.3, WR 29.7/27.2,
+   TE 33.6/25.1, DST no separation (23.2/25.8); 2026 QB 47/26, RB 48/24, WR 30/23, TE 24/16. The edge among
+   already-listed players is modest: read it as stronger/weaker than the typical listed play, not an absolute
+   chance. Bonus rows on DK are capped at 7 (not the main-list floor). The "pts vs price" chip is hidden and
+   its column blank on DK. List membership and order are unchanged (still ranked by Q). FD keeps prior grades.
+8. New badges appended to the existing badge string: Solid Value, Boom/Bust
    Dart, Fragile Chalk.
 
 Value Pick eligibility (user decision, 2026-11-03, unchanged): the single top
@@ -231,6 +245,18 @@ ENV_SCORE = {"elite": 1.0, "plus": 0.75, "middling": 0.5, "low-scoring": 0.25, "
 MATCHUP_SCORE = {"smash spot": 1.0, "favorable": 0.75, "neutral": 0.5, "below average": 0.25, "tough": 0.0}
 GRADE_WITHIN_TIER = True   # v6: 1-10 grade = rank of Q within (position, price tier); False restores v5 grades
 PTS_VS_PRICE = True        # v6 Step 2 chip/column; False restores v5 tag bar
+GRADE_FROM_HIT_PROB = True   # v8: DK confidence = slate-relative chance of clearing the position value bar; False restores prior grades exactly
+GRADE_BONUS_CAP_DK = 7   # DK bonus rows: never above neutral; they are not main-list plays
+GRADE_LIFT_STEP = 0.08          # grade = clip(round(5 + (p/median_p - 1)/step), 1, 10); median_p = this slate's main-list median at the position
+GRADE_LIFT_STEP_DST = 0.16      # DST: half the spread (no separation among listed DSTs in 2021-25)
+GRADE_VALUE_BAR = {"QB": 3.9, "RB": 2.9, "WR": 3.0, "TE": 3.2, "DST": 3.5}    # x salary a typical startable player clears 22% (2021-25)
+GRADE_UPSIDE_BAR = {"QB": 4.7, "RB": 3.8, "WR": 4.1, "TE": 4.4, "DST": 4.8}   # ... clears 10%
+# Feature order: [1, ln(max(proj,0.5)), ln(salary/1000), role_security/100 (skill only), env/5, clip(fav,-14,14)/7]
+GRADE_COEFS = {"QB": {"value": [2.0992, 1.8357, -4.4857, -0.4781, 0.5131, -0.2675], "upside": [1.866, 2.6416, -6.1328, -0.5138, 0.4442, -0.4335]},
+               "RB": {"value": [-1.7337, 0.8414, -1.2811, 1.2195, 0.0817, 0.0474], "upside": [-0.9923, 0.5617, -1.9903, 1.6274, 0.1714, 0.0761]},
+               "WR": {"value": [-2.0559, 0.8287, -0.8117, 0.3563, 0.245, -0.1549], "upside": [-2.0576, 0.9005, -1.5096, 0.3983, 0.2443, -0.1303]},
+               "TE": {"value": [-1.147, 0.8545, -1.7158, 0.9225, 0.3418, -0.1719], "upside": [-2.3511, 1.6306, -2.4649, 0.2206, 0.2499, -0.1402]},
+               "DST": {"value": [-1.2077, 1.3573, -2.573, 0.2497, 0.074], "upside": [-2.5943, 1.7261, -2.8563, 0.1785, -0.0417]}}
 
 # ---- risk badges (SPEC G3) --------------------------------------------------
 SOLID_VALUE_MIN_RS = 65.0
@@ -872,6 +898,27 @@ def compute_quality(scored: pd.DataFrame, site: str = None) -> pd.DataFrame:
     return s
 
 
+def compute_hit_probs(s, team_implied_total, avg_implied_total):
+    """Adds _pv/_pu: chance of clearing the position's value / upside bar (GRADE_VALUE_BAR / GRADE_UPSIDE_BAR x salary, DK).
+    Missing inputs -> neutral (env/fav 0, role 0.5)."""
+    s = s.copy(); s["_pv"] = np.nan; s["_pu"] = np.nan
+    for i, r in s.iterrows():
+        pos = r["position"]
+        if pos not in GRADE_COEFS or not _is_num(r["salary"]) or r["salary"] <= 0:
+            continue
+        own = team_implied_total.get(r["team"]); opp = team_implied_total.get(r["opponent"])
+        own = own if _is_num(own) else avg_implied_total; opp = opp if _is_num(opp) else avg_implied_total
+        env = (avg_implied_total - opp) if pos == "DST" else (own - avg_implied_total)
+        fav = float(np.clip(own - opp, -14, 14))
+        x = [1.0, np.log(max(float(r["final_projection"]), 0.5)), np.log(float(r["salary"]) / 1000.0)]
+        if pos != "DST":
+            x.append((r["_rs"] if _is_num(r["_rs"]) else 50.0) / 100.0)
+        x += [env / 5.0, fav / 7.0]
+        for k, col in (("value", "_pv"), ("upside", "_pu")):
+            s.at[i, col] = 1.0 / (1.0 + np.exp(-float(np.dot(GRADE_COEFS[pos][k], x))))
+    return s
+
+
 # =============================================================================
 # Bullets
 # =============================================================================
@@ -1113,6 +1160,8 @@ V5_EXTRA_COLUMNS = [
 ]
 # v6 (appended after V5): absolute (v5) grade and points-vs-price. Tiered lists only.
 V6_EXTRA_COLUMNS = ["confidence_abs", "pts_vs_price"]
+# v7 (appended after V6): chance of clearing the position value / upside bar. DK tiered lists only.
+V7_EXTRA_COLUMNS = ["p_value", "p_upside", "value_bar_x", "upside_bar_x"]
 
 
 # =============================================================================
@@ -1250,6 +1299,11 @@ def _tag_bar(row: pd.Series, tier: str, ptsk_p75: float, team_implied_total: dic
     pvp = row.get("_pvp")
     if PTS_VS_PRICE and _is_num(pvp):
         items.append(("pos" if pvp >= 1.0 else ("neg" if pvp <= -1.0 else "neu"), f"{pvp:+.1f} pts vs price"))
+    pv, pu = row.get("_pv"), row.get("_pu")
+    if GRADE_FROM_HIT_PROB and _is_num(pv):
+        g = int(row["confidence"])
+        items.append(("pos" if g >= 8 else ("neg" if g <= 3 else "neu"), f"Value {GRADE_VALUE_BAR[pos]:.1f}x+: {pv:.0%}"))
+        items.append(("pos" if pu >= 0.15 else ("neg" if pu < 0.06 else "neu"), f"Upside {GRADE_UPSIDE_BAR[pos]:.1f}x+: {pu:.0%}"))
     trend = _history_trend(row)
     if trend:
         items.append(("neu", trend))
@@ -1331,13 +1385,17 @@ def _build_row(pos: str, row: pd.Series, rank, is_bonus: bool, base_badges: list
         "conf_basis": round(float(row["_q"]), 3),
         "confidence_abs": int(row["confidence_abs"]) if abs_cap is None else int(min(row["confidence_abs"], abs_cap)),
         "pts_vs_price": round(float(row["_pvp"]), 2) if _is_num(row.get("_pvp")) else np.nan,
+        "p_value": round(float(row["_pv"]), 3) if _is_num(row.get("_pv")) else np.nan,
+        "p_upside": round(float(row["_pu"]), 3) if _is_num(row.get("_pu")) else np.nan,
+        "value_bar_x": GRADE_VALUE_BAR.get(pos, np.nan) if _is_num(row.get("_pv")) else np.nan,
+        "upside_bar_x": GRADE_UPSIDE_BAR.get(pos, np.nan) if _is_num(row.get("_pv")) else np.nan,
     }
 
 
 def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
                       tiered: bool = None) -> pd.DataFrame:
     tiered = TIERED_LISTS if tiered is None else tiered
-    cols = OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + V5_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if (GRADE_WITHIN_TIER or PTS_VS_PRICE) else []) if tiered else OUTPUT_COLUMNS
+    cols = OUTPUT_COLUMNS + V4_EXTRA_COLUMNS + V5_EXTRA_COLUMNS + (V6_EXTRA_COLUMNS if (GRADE_WITHIN_TIER or PTS_VS_PRICE) else []) + (V7_EXTRA_COLUMNS if (GRADE_FROM_HIT_PROB and site == "dk") else []) if tiered else OUTPUT_COLUMNS
     df_full = read_final_projections(site, slate_id)
     df = df_full[df_full["final_projection"] > 0].copy()
     team_implied_total = df.drop_duplicates("team").set_index("team")["implied_total"].to_dict()
@@ -1386,8 +1444,10 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
     scored_df = compute_dst_setup(scored_df, df, df_full, team_implied_total, avg_implied_total,
                                   team_ou, dst_feat, rookie_ids, weather, snaps, week)
     scored_df = compute_quality(scored_df, site=site if tiered else None)
+    if tiered and GRADE_FROM_HIT_PROB and site == "dk":
+        scored_df = compute_hit_probs(scored_df, team_implied_total, avg_implied_total)
     scored_df["_pvp"] = np.nan
-    if PTS_VS_PRICE:
+    if PTS_VS_PRICE and not (tiered and GRADE_FROM_HIT_PROB and site == "dk"):
         for pos, g in scored_df.groupby("position"):
             fit = g[g["_startable"]]
             if len(fit) >= 5 and fit["salary"].nunique() > 2:
@@ -1421,6 +1481,17 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
             top = elig.sort_values(["_q", "composite_score"], ascending=False).head(top_n).reset_index(drop=True)
             fragile_fill = set()
         top_ids = set(top["player_id"])
+        dk_grade = tiered and GRADE_FROM_HIT_PROB and site == "dk" and "_pv" in top.columns
+        grade_med = float(top["_pv"].median()) if dk_grade and top["_pv"].notna().any() else np.nan
+
+        def slate_grade(r):
+            """DK: 5 = median main-list play at this position on this slate; step GRADE_LIFT_STEP per +8% relative chance."""
+            if not (_is_num(grade_med) and grade_med > 0 and _is_num(r.get("_pv"))):
+                return int(r["confidence"])
+            step = GRADE_LIFT_STEP_DST if pos == "DST" else GRADE_LIFT_STEP
+            return int(np.clip(np.round(5 + (float(r["_pv"]) / grade_med - 1) / step), 1, 10))
+        if dk_grade:
+            top["confidence"] = [slate_grade(r) for _, r in top.iterrows()]
         floor_conf = int(top["confidence"].min()) if len(top) else None
         floor_abs = int(top["confidence_abs"].min()) if len(top) else None
 
@@ -1462,16 +1533,19 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
 
         tier_counter = {}
 
-        def mk(row, rank, is_bonus):
+        def mk(row, rank, is_bonus, dk_grade=dk_grade, slate_grade=slate_grade):
             tr = None
             if tiered and not is_bonus:
                 t = price_tier(site, pos, row["salary"])
                 tier_counter[t] = tier_counter.get(t, 0) + 1
                 tr = tier_counter[t]
+            if dk_grade:
+                row = row.copy()
+                row["confidence"] = min(slate_grade(row), GRADE_BONUS_CAP_DK) if is_bonus else slate_grade(row)
             return _build_row(pos, row, rank, is_bonus, badges_by_id.get(row["player_id"], []),
                               avg_implied_total, team_implied_total, dst_miss,
-                              conf_cap=floor_conf if is_bonus else None,
-                              abs_cap=floor_abs if is_bonus else None,
+                              conf_cap=floor_conf if (is_bonus and not dk_grade) else None,
+                              abs_cap=floor_abs if (is_bonus and not dk_grade) else None,
                               site=site, tiered=tiered, tier_rank=tr, ptsk_p75=ptsk_p75[pos],
                               fragile_fill=tiered and row["player_id"] in fragile_fill)
 
