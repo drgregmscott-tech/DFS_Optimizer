@@ -1,0 +1,17 @@
+optimizer.py failed for this request. Last lines of its output:
+
+                    [--cl-qb-mid-fav-penalty CL_QB_MID_FAV_PENALTY]
+                    [--cl-low-own-count-penalty CL_LOW_OWN_COUNT_PENALTY]
+                    [--cl-very-low-own-penalty CL_VERY_LOW_OWN_PENALTY]
+                    [--cl-home-qb-bonus CL_HOME_QB_BONUS]
+                    [--cl-home-te-bonus CL_HOME_TE_BONUS]
+                    [--player-exposure PLAYER_EXPOSURE]
+                    [--position-exposure POSITION_EXPOSURE]
+                    [--flex-position-cap FLEX_POSITION_CAP]
+                    [--dart-floor-threshold DART_FLOOR_THRESHOLD]
+                    [--dart-exposure-cap DART_EXPOSURE_CAP]
+                    [--cheap-filler-salary-max CHEAP_FILLER_SALARY_MAX]
+                    [--cheap-filler-exposure-cap CHEAP_FILLER_EXPOSURE_CAP]
+                    [--thumbs-up THUMBS_UP] [--thumbs-down THUMBS_DOWN]
+                    [--allow-skill-vs-opp-dst]
+optimizer.py: error: argument --cheap-filler-salary-max: invalid int value: '3600.0'
