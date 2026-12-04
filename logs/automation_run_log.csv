@@ -6270,3 +6270,6 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-04T00:13:58.162317+00:00,full_refresh_dispatch,fd,fd_classic_wk13_main_06Dec2026,status_apply,success
 2026-12-04T00:13:58.162317+00:00,full_refresh_dispatch,fd,fd_classic_wk13_main_06Dec2026,pivot_finder,success
 2026-12-04T00:13:58.162317+00:00,full_refresh_dispatch,fd,fd_classic_wk13_main_06Dec2026,cheat_sheet,success
+2026-12-04T17:02:44.870967+00:00,light_vegas_refresh,dk,dk_classic_wk13_early_06Dec2026,cheat_sheet,skipped
+2026-12-04T17:03:28.827450+00:00,light_vegas_refresh,dk,dk_classic_wk13_main_06Dec2026,cheat_sheet,success
+2026-12-04T17:01:43.607313+00:00,light_vegas_refresh,fd,fd_classic_wk13_main_06Dec2026,cheat_sheet,success
