@@ -346,7 +346,7 @@ jobs:
           # salary-max). Same omit-means-off convention as Dart Exposure
           # Cap above.
           args += flag("--cheap-filler-exposure-cap", "cheap_filler_exposure_cap", float)
-          args += flag("--cheap-filler-salary-max", "cheap_filler_salary_max", float)
+          args += flag("--cheap-filler-salary-max", "cheap_filler_salary_max", lambda v: int(round(float(v))))
 
           print(f"args={shlex.join(args)}")
           PYEOF
