@@ -1,0 +1,111 @@
+Position,Name + ID,Name,ID,Roster Position,Salary,Game Info,TeamAbbrev,AvgPointsPerGame,Status,roster_role,name,site,salary,normalized_name,normalized_team,position_upper,slate_format,player_id,match_method,match_confidence
+WR,Jaxon Smith-Njigba (45208627),Jaxon Smith-Njigba,45208627,CPT,17400,DAL@SEA 12/07/2026 08:15PM ET,SEA,28.8,,CPT,Jaxon Smith-Njigba,dk,17400,jaxon smith njigba,SEA,WR,showdown,00-0038543,auto_exact,high
+WR,CeeDee Lamb (45208628),CeeDee Lamb,45208628,CPT,16200,DAL@SEA 12/07/2026 08:15PM ET,DAL,24.3,,CPT,CeeDee Lamb,dk,16200,ceedee lamb,DAL,WR,showdown,00-0036358,auto_exact,high
+QB,Dak Prescott (45208629),Dak Prescott,45208629,CPT,15600,DAL@SEA 12/07/2026 08:15PM ET,DAL,23.9,,CPT,Dak Prescott,dk,15600,dak prescott,DAL,QB,showdown,00-0033077,auto_exact,high
+QB,Sam Darnold (45208630),Sam Darnold,45208630,CPT,14100,DAL@SEA 12/07/2026 08:15PM ET,SEA,15.2,,CPT,Sam Darnold,dk,14100,sam darnold,SEA,QB,showdown,00-0034869,auto_exact,high
+RB,Javonte Williams (45208631),Javonte Williams,45208631,CPT,13500,DAL@SEA 12/07/2026 08:15PM ET,DAL,19.5,,CPT,Javonte Williams,dk,13500,javonte williams,DAL,RB,showdown,00-0036997,auto_exact,high
+WR,George Pickens (45208632),George Pickens,45208632,CPT,13200,DAL@SEA 12/07/2026 08:15PM ET,DAL,17.5,,CPT,George Pickens,dk,13200,george pickens,DAL,WR,showdown,00-0037247,auto_exact,high
+WR,Jaxon Smith-Njigba (45208572),Jaxon Smith-Njigba,45208572,FLEX,11600,DAL@SEA 12/07/2026 08:15PM ET,SEA,28.8,,FLEX,Jaxon Smith-Njigba,dk,11600,jaxon smith njigba,SEA,WR,showdown,00-0038543,auto_exact,high
+RB,Zach Charbonnet (45208633),Zach Charbonnet,45208633,CPT,11400,DAL@SEA 12/07/2026 08:15PM ET,SEA,8.7,,CPT,Zach Charbonnet,dk,11400,zach charbonnet,SEA,RB,showdown,00-0039165,auto_exact,high
+WR,CeeDee Lamb (45208573),CeeDee Lamb,45208573,FLEX,10800,DAL@SEA 12/07/2026 08:15PM ET,DAL,24.3,,FLEX,CeeDee Lamb,dk,10800,ceedee lamb,DAL,WR,showdown,00-0036358,auto_exact,high
+QB,Dak Prescott (45208574),Dak Prescott,45208574,FLEX,10400,DAL@SEA 12/07/2026 08:15PM ET,DAL,23.9,,FLEX,Dak Prescott,dk,10400,dak prescott,DAL,QB,showdown,00-0033077,auto_exact,high
+RB,Jadarian Price (45208634),Jadarian Price,45208634,CPT,9900,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.0,Q,CPT,Jadarian Price,dk,9900,jadarian price,SEA,RB,showdown,00-0041512,auto_exact,high
+QB,Sam Darnold (45208575),Sam Darnold,45208575,FLEX,9400,DAL@SEA 12/07/2026 08:15PM ET,SEA,15.2,,FLEX,Sam Darnold,dk,9400,sam darnold,SEA,QB,showdown,00-0034869,auto_exact,high
+RB,Javonte Williams (45208576),Javonte Williams,45208576,FLEX,9000,DAL@SEA 12/07/2026 08:15PM ET,DAL,19.5,,FLEX,Javonte Williams,dk,9000,javonte williams,DAL,RB,showdown,00-0036997,auto_exact,high
+QB,Drew Lock (45208635),Drew Lock,45208635,CPT,9000,DAL@SEA 12/07/2026 08:15PM ET,SEA,16.1,IR,CPT,Drew Lock,dk,9000,drew lock,SEA,QB,showdown,00-0035704,auto_exact,high
+QB,Sam Howell (45208636),Sam Howell,45208636,CPT,9000,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,CPT,Sam Howell,dk,9000,sam howell,DAL,QB,showdown,00-0037077,auto_exact,high
+QB,Jalen Milroe (45208637),Jalen Milroe,45208637,CPT,9000,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Jalen Milroe,dk,9000,jalen milroe,SEA,QB,showdown,00-0040673,auto_exact,high
+QB,Kyle Trask (45208638),Kyle Trask,45208638,CPT,9000,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,CPT,Kyle Trask,dk,9000,kyle trask,DAL,QB,showdown,00-0036928,auto_exact,high
+QB,Nick Mullens (45208639),Nick Mullens,45208639,CPT,9000,DAL@SEA 12/07/2026 08:15PM ET,SEA,-0.3,,CPT,Nick Mullens,dk,9000,nick mullens,SEA,QB,showdown,00-0033319,auto_fallback_team_mismatch,medium
+WR,George Pickens (45208577),George Pickens,45208577,FLEX,8800,DAL@SEA 12/07/2026 08:15PM ET,DAL,17.5,,FLEX,George Pickens,dk,8800,george pickens,DAL,WR,showdown,00-0037247,auto_exact,high
+K,Jason Myers (45208640),Jason Myers,45208640,CPT,8100,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.8,,CPT,Jason Myers,dk,8100,jason myers,SEA,K,showdown,00-0031492,auto_exact,high
+WR,Cooper Kupp (45208641),Cooper Kupp,45208641,CPT,7800,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.5,Q,CPT,Cooper Kupp,dk,7800,cooper kupp,SEA,WR,showdown,00-0033908,auto_exact,high
+RB,Zach Charbonnet (45208578),Zach Charbonnet,45208578,FLEX,7600,DAL@SEA 12/07/2026 08:15PM ET,SEA,8.7,,FLEX,Zach Charbonnet,dk,7600,zach charbonnet,SEA,RB,showdown,00-0039165,auto_exact,high
+K,Brandon Aubrey (45208642),Brandon Aubrey,45208642,CPT,7500,DAL@SEA 12/07/2026 08:15PM ET,DAL,9.7,,CPT,Brandon Aubrey,dk,7500,brandon aubrey,DAL,K,showdown,00-0037692,auto_exact,high
+WR,Ryan Flournoy (45208643),Ryan Flournoy,45208643,CPT,7200,DAL@SEA 12/07/2026 08:15PM ET,DAL,8.8,,CPT,Ryan Flournoy,dk,7200,ryan flournoy,DAL,WR,showdown,00-0039410,auto_exact,high
+RB,Jadarian Price (45208579),Jadarian Price,45208579,FLEX,6600,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.0,Q,FLEX,Jadarian Price,dk,6600,jadarian price,SEA,RB,showdown,00-0041512,auto_exact,high
+TE,AJ Barner (45208644),AJ Barner,45208644,CPT,6600,DAL@SEA 12/07/2026 08:15PM ET,SEA,6.7,,CPT,AJ Barner,dk,6600,aj barner,SEA,TE,showdown,00-0039793,auto_exact,high
+WR,Rashid Shaheed (45208645),Rashid Shaheed,45208645,CPT,6300,DAL@SEA 12/07/2026 08:15PM ET,SEA,5.0,,CPT,Rashid Shaheed,dk,6300,rashid shaheed,SEA,WR,showdown,00-0037545,auto_exact,high
+QB,Drew Lock (45208580),Drew Lock,45208580,FLEX,6000,DAL@SEA 12/07/2026 08:15PM ET,SEA,16.1,IR,FLEX,Drew Lock,dk,6000,drew lock,SEA,QB,showdown,00-0035704,auto_exact,high
+QB,Sam Howell (45208581),Sam Howell,45208581,FLEX,6000,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,FLEX,Sam Howell,dk,6000,sam howell,DAL,QB,showdown,00-0037077,auto_exact,high
+QB,Jalen Milroe (45208582),Jalen Milroe,45208582,FLEX,6000,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Jalen Milroe,dk,6000,jalen milroe,SEA,QB,showdown,00-0040673,auto_exact,high
+QB,Kyle Trask (45208583),Kyle Trask,45208583,FLEX,6000,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,FLEX,Kyle Trask,dk,6000,kyle trask,DAL,QB,showdown,00-0036928,auto_exact,high
+QB,Nick Mullens (45208584),Nick Mullens,45208584,FLEX,6000,DAL@SEA 12/07/2026 08:15PM ET,SEA,-0.3,,FLEX,Nick Mullens,dk,6000,nick mullens,SEA,QB,showdown,00-0033319,auto_fallback_team_mismatch,medium
+DST,Seahawks (45208646),Seahawks,45208646,CPT,6000,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.5,,CPT,Seahawks,dk,6000,seahawks,SEA,DST,showdown,DST_SEA,team_defense,high
+K,Jason Myers (45208585),Jason Myers,45208585,FLEX,5400,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.8,,FLEX,Jason Myers,dk,5400,jason myers,SEA,K,showdown,00-0031492,auto_exact,high
+DST,Cowboys (45208647),Cowboys,45208647,CPT,5400,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.3,,CPT,Cowboys,dk,5400,cowboys,DAL,DST,showdown,DST_DAL,team_defense,high
+WR,Cooper Kupp (45208586),Cooper Kupp,45208586,FLEX,5200,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.5,Q,FLEX,Cooper Kupp,dk,5200,cooper kupp,SEA,WR,showdown,00-0033908,auto_exact,high
+TE,Jake Ferguson (45208648),Jake Ferguson,45208648,CPT,5100,DAL@SEA 12/07/2026 08:15PM ET,DAL,6.2,Q,CPT,Jake Ferguson,dk,5100,jake ferguson,DAL,TE,showdown,00-0038041,auto_exact,high
+K,Brandon Aubrey (45208587),Brandon Aubrey,45208587,FLEX,5000,DAL@SEA 12/07/2026 08:15PM ET,DAL,9.7,,FLEX,Brandon Aubrey,dk,5000,brandon aubrey,DAL,K,showdown,00-0037692,auto_exact,high
+WR,Ryan Flournoy (45208588),Ryan Flournoy,45208588,FLEX,4800,DAL@SEA 12/07/2026 08:15PM ET,DAL,8.8,,FLEX,Ryan Flournoy,dk,4800,ryan flournoy,DAL,WR,showdown,00-0039410,auto_exact,high
+TE,Brevyn Spann-Ford (45208649),Brevyn Spann-Ford,45208649,CPT,4500,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.6,,CPT,Brevyn Spann-Ford,dk,4500,brevyn spann ford,DAL,TE,showdown,00-0039530,auto_exact,high
+TE,AJ Barner (45208589),AJ Barner,45208589,FLEX,4400,DAL@SEA 12/07/2026 08:15PM ET,SEA,6.7,,FLEX,AJ Barner,dk,4400,aj barner,SEA,TE,showdown,00-0039793,auto_exact,high
+WR,Rashid Shaheed (45208590),Rashid Shaheed,45208590,FLEX,4200,DAL@SEA 12/07/2026 08:15PM ET,SEA,5.0,,FLEX,Rashid Shaheed,dk,4200,rashid shaheed,SEA,WR,showdown,00-0037545,auto_exact,high
+RB,Emanuel Wilson (45208650),Emanuel Wilson,45208650,CPT,4200,DAL@SEA 12/07/2026 08:15PM ET,SEA,9.9,,CPT,Emanuel Wilson,dk,4200,emanuel wilson,SEA,RB,showdown,00-0038797,auto_exact,high
+DST,Seahawks (45208591),Seahawks,45208591,FLEX,4000,DAL@SEA 12/07/2026 08:15PM ET,SEA,7.5,,FLEX,Seahawks,dk,4000,seahawks,SEA,DST,showdown,DST_SEA,team_defense,high
+DST,Cowboys (45208592),Cowboys,45208592,FLEX,3600,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.3,,FLEX,Cowboys,dk,3600,cowboys,DAL,DST,showdown,DST_DAL,team_defense,high
+RB,Jashaun Corbin (45208651),Jashaun Corbin,45208651,CPT,3600,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.4,,CPT,Jashaun Corbin,dk,3600,jashaun corbin,DAL,RB,showdown,00-0037410,auto_exact,high
+TE,Jake Ferguson (45208593),Jake Ferguson,45208593,FLEX,3400,DAL@SEA 12/07/2026 08:15PM ET,DAL,6.2,Q,FLEX,Jake Ferguson,dk,3400,jake ferguson,DAL,TE,showdown,00-0038041,auto_exact,high
+WR,KaVontae Turpin (45208652),KaVontae Turpin,45208652,CPT,3300,DAL@SEA 12/07/2026 08:15PM ET,DAL,4.2,OUT,CPT,KaVontae Turpin,dk,3300,kavontae turpin,DAL,WR,showdown,00-0037801,auto_exact,high
+TE,Brevyn Spann-Ford (45208594),Brevyn Spann-Ford,45208594,FLEX,3000,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.6,,FLEX,Brevyn Spann-Ford,dk,3000,brevyn spann ford,DAL,TE,showdown,00-0039530,auto_exact,high
+WR,Tory Horton (45208653),Tory Horton,45208653,CPT,3000,DAL@SEA 12/07/2026 08:15PM ET,SEA,3.0,,CPT,Tory Horton,dk,3000,tory horton,SEA,WR,showdown,00-0040648,auto_exact,high
+RB,Emanuel Wilson (45208595),Emanuel Wilson,45208595,FLEX,2800,DAL@SEA 12/07/2026 08:15PM ET,SEA,9.9,,FLEX,Emanuel Wilson,dk,2800,emanuel wilson,SEA,RB,showdown,00-0038797,auto_exact,high
+RB,Jashaun Corbin (45208596),Jashaun Corbin,45208596,FLEX,2400,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.4,,FLEX,Jashaun Corbin,dk,2400,jashaun corbin,DAL,RB,showdown,00-0037410,auto_exact,high
+TE,Eric Saubert (45208654),Eric Saubert,45208654,CPT,2400,DAL@SEA 12/07/2026 08:15PM ET,SEA,1.0,,CPT,Eric Saubert,dk,2400,eric saubert,SEA,TE,showdown,00-0033576,auto_exact,high
+WR,KaVontae Turpin (45208597),KaVontae Turpin,45208597,FLEX,2200,DAL@SEA 12/07/2026 08:15PM ET,DAL,4.2,OUT,FLEX,KaVontae Turpin,dk,2200,kavontae turpin,DAL,WR,showdown,00-0037801,auto_exact,high
+RB,Kendre Miller (45208655),Kendre Miller,45208655,CPT,2100,DAL@SEA 12/07/2026 08:15PM ET,DAL,6.6,,CPT,Kendre Miller,dk,2100,kendre miller,DAL,RB,showdown,00-0038551,auto_exact,high
+WR,Tory Horton (45208598),Tory Horton,45208598,FLEX,2000,DAL@SEA 12/07/2026 08:15PM ET,SEA,3.0,,FLEX,Tory Horton,dk,2000,tory horton,SEA,WR,showdown,00-0040648,auto_exact,high
+TE,James Mitchell (45208656),James Mitchell,45208656,CPT,1800,DAL@SEA 12/07/2026 08:15PM ET,DAL,2.4,,CPT,James Mitchell,dk,1800,james mitchell,DAL,TE,showdown,00-0037282,auto_exact,high
+TE,Eric Saubert (45208599),Eric Saubert,45208599,FLEX,1600,DAL@SEA 12/07/2026 08:15PM ET,SEA,1.0,,FLEX,Eric Saubert,dk,1600,eric saubert,SEA,TE,showdown,00-0033576,auto_exact,high
+RB,Hunter Luepke (45208657),Hunter Luepke,45208657,CPT,1500,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.9,,CPT,Hunter Luepke,dk,1500,hunter luepke,DAL,RB,showdown,00-0038738,auto_exact,high
+RB,Kendre Miller (45208600),Kendre Miller,45208600,FLEX,1400,DAL@SEA 12/07/2026 08:15PM ET,DAL,6.6,,FLEX,Kendre Miller,dk,1400,kendre miller,DAL,RB,showdown,00-0038551,auto_exact,high
+TE,James Mitchell (45208601),James Mitchell,45208601,FLEX,1200,DAL@SEA 12/07/2026 08:15PM ET,DAL,2.4,,FLEX,James Mitchell,dk,1200,james mitchell,DAL,TE,showdown,00-0037282,auto_exact,high
+WR,Jonathan Mingo (45208658),Jonathan Mingo,45208658,CPT,1200,DAL@SEA 12/07/2026 08:15PM ET,DAL,1.0,Q,CPT,Jonathan Mingo,dk,1200,jonathan mingo,DAL,WR,showdown,00-0039062,auto_exact,high
+RB,Hunter Luepke (45208602),Hunter Luepke,45208602,FLEX,1000,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.9,,FLEX,Hunter Luepke,dk,1000,hunter luepke,DAL,RB,showdown,00-0038738,auto_exact,high
+TE,Luke Schoonmaker (45208659),Luke Schoonmaker,45208659,CPT,900,DAL@SEA 12/07/2026 08:15PM ET,DAL,1.0,,CPT,Luke Schoonmaker,dk,900,luke schoonmaker,DAL,TE,showdown,00-0038547,auto_exact,high
+WR,Jonathan Mingo (45208603),Jonathan Mingo,45208603,FLEX,800,DAL@SEA 12/07/2026 08:15PM ET,DAL,1.0,Q,FLEX,Jonathan Mingo,dk,800,jonathan mingo,DAL,WR,showdown,00-0039062,auto_exact,high
+TE,Luke Schoonmaker (45208604),Luke Schoonmaker,45208604,FLEX,600,DAL@SEA 12/07/2026 08:15PM ET,DAL,1.0,,FLEX,Luke Schoonmaker,dk,600,luke schoonmaker,DAL,TE,showdown,00-0038547,auto_exact,high
+RB,Brady Russell (45208660),Brady Russell,45208660,CPT,600,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.6,,CPT,Brady Russell,dk,600,brady russell,SEA,RB,showdown,00-0038488,auto_exact,high
+RB,Brady Russell (45208605),Brady Russell,45208605,FLEX,400,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.6,,FLEX,Brady Russell,dk,400,brady russell,SEA,RB,showdown,00-0038488,auto_exact,high
+RB,George Holani (45208661),George Holani,45208661,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,3.8,IR,CPT,George Holani,dk,300,george holani,SEA,RB,showdown,00-0039299,auto_exact,high
+RB,Tyler Goodson (45208662),Tyler Goodson,45208662,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.2,IR,CPT,Tyler Goodson,dk,300,tyler goodson,DAL,RB,showdown,00-0037120,auto_exact,high
+RB,Malik Davis (45208663),Malik Davis,45208663,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,IR,CPT,Malik Davis,dk,300,malik davis,DAL,RB,showdown,00-0037563,auto_exact,high
+RB,Robbie Ouzts (45208664),Robbie Ouzts,45208664,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,IR,CPT,Robbie Ouzts,dk,300,robbie ouzts,SEA,RB,showdown,00-0040649,auto_exact,high
+RB,Velus Jones Jr. (45208665),Velus Jones Jr.,45208665,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.5,,CPT,Velus Jones Jr.,dk,300,velus jones,SEA,RB,showdown,00-0037745,auto_exact,high
+RB,Israel Abanikanda (45208666),Israel Abanikanda,45208666,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,2.0,,CPT,Israel Abanikanda,dk,300,israel abanikanda,DAL,RB,showdown,00-0038389,auto_exact,high
+WR,Marquez Valdes-Scantling (45208667),Marquez Valdes-Scantling,45208667,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,1.4,,CPT,Marquez Valdes-Scantling,dk,300,marquez valdes scantling,DAL,WR,showdown,00-0034272,auto_exact,high
+WR,Irvin Charles (45208668),Irvin Charles,45208668,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Irvin Charles,dk,300,irvin charles,SEA,WR,showdown,00-0037156,auto_exact,high
+WR,Ricky White III (45208669),Ricky White III,45208669,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Ricky White III,dk,300,ricky white,SEA,WR,showdown,00-0040653,auto_exact,high
+WR,Jordan Hudson (45208670),Jordan Hudson,45208670,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,CPT,Jordan Hudson,dk,300,jordan hudson,DAL,WR,showdown,00-0040934,auto_exact,high
+WR,Anthony Smith (45208671),Anthony Smith,45208671,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,CPT,Anthony Smith,dk,300,anthony smith,DAL,WR,showdown,00-0040900,auto_exact,high
+WR,Jake Bobo (45208672),Jake Bobo,45208672,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,IR,CPT,Jake Bobo,dk,300,jake bobo,SEA,WR,showdown,00-0038752,auto_exact,high
+WR,Camden Brown (45208673),Camden Brown,45208673,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.5,,CPT,Camden Brown,dk,300,camden brown,DAL,WR,showdown,00-0040930,auto_exact,high
+WR,Montorie Foster Jr. (45208674),Montorie Foster Jr.,45208674,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Montorie Foster Jr.,dk,300,montorie foster,SEA,WR,showdown,00-0040621,auto_exact,high
+WR,Jacob De Jesus (45208675),Jacob De Jesus,45208675,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Jacob De Jesus,dk,300,jacob de jesus,SEA,WR,showdown,00-0040967,auto_exact,high
+WR,Emmanuel Henderson Jr. (45208676),Emmanuel Henderson Jr.,45208676,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Emmanuel Henderson Jr.,dk,300,emmanuel henderson,SEA,WR,showdown,00-0040895,auto_exact,high
+TE,Elijah Arroyo (45208677),Elijah Arroyo,45208677,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.5,IR,CPT,Elijah Arroyo,dk,300,elijah arroyo,SEA,TE,showdown,00-0040739,auto_exact,high
+TE,Nick Kallerup (45208678),Nick Kallerup,45208678,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Nick Kallerup,dk,300,nick kallerup,SEA,TE,showdown,00-0040058,auto_exact,high
+TE,Princeton Fant (45208679),Princeton Fant,45208679,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,IR,CPT,Princeton Fant,dk,300,princeton fant,DAL,TE,showdown,00-0038735,auto_exact,high
+TE,Ben Sims (45208680),Ben Sims,45208680,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,CPT,Ben Sims,dk,300,ben sims,SEA,TE,showdown,00-0038809,auto_exact,high
+TE,Michael Trigg (45208681),Michael Trigg,45208681,CPT,300,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,CPT,Michael Trigg,dk,300,michael trigg,DAL,TE,showdown,00-0040939,auto_exact,high
+RB,George Holani (45208606),George Holani,45208606,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,3.8,IR,FLEX,George Holani,dk,200,george holani,SEA,RB,showdown,00-0039299,auto_exact,high
+RB,Tyler Goodson (45208607),Tyler Goodson,45208607,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,3.2,IR,FLEX,Tyler Goodson,dk,200,tyler goodson,DAL,RB,showdown,00-0037120,auto_exact,high
+RB,Malik Davis (45208608),Malik Davis,45208608,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,IR,FLEX,Malik Davis,dk,200,malik davis,DAL,RB,showdown,00-0037563,auto_exact,high
+RB,Robbie Ouzts (45208609),Robbie Ouzts,45208609,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,IR,FLEX,Robbie Ouzts,dk,200,robbie ouzts,SEA,RB,showdown,00-0040649,auto_exact,high
+RB,Velus Jones Jr. (45208610),Velus Jones Jr.,45208610,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.5,,FLEX,Velus Jones Jr.,dk,200,velus jones,SEA,RB,showdown,00-0037745,auto_exact,high
+RB,Israel Abanikanda (45208611),Israel Abanikanda,45208611,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,2.0,,FLEX,Israel Abanikanda,dk,200,israel abanikanda,DAL,RB,showdown,00-0038389,auto_exact,high
+WR,Marquez Valdes-Scantling (45208612),Marquez Valdes-Scantling,45208612,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,1.4,,FLEX,Marquez Valdes-Scantling,dk,200,marquez valdes scantling,DAL,WR,showdown,00-0034272,auto_exact,high
+WR,Irvin Charles (45208613),Irvin Charles,45208613,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Irvin Charles,dk,200,irvin charles,SEA,WR,showdown,00-0037156,auto_exact,high
+WR,Ricky White III (45208614),Ricky White III,45208614,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Ricky White III,dk,200,ricky white,SEA,WR,showdown,00-0040653,auto_exact,high
+WR,Jordan Hudson (45208615),Jordan Hudson,45208615,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,FLEX,Jordan Hudson,dk,200,jordan hudson,DAL,WR,showdown,00-0040934,auto_exact,high
+WR,Anthony Smith (45208616),Anthony Smith,45208616,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,FLEX,Anthony Smith,dk,200,anthony smith,DAL,WR,showdown,00-0040900,auto_exact,high
+WR,Jake Bobo (45208617),Jake Bobo,45208617,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,IR,FLEX,Jake Bobo,dk,200,jake bobo,SEA,WR,showdown,00-0038752,auto_exact,high
+WR,Camden Brown (45208618),Camden Brown,45208618,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.5,,FLEX,Camden Brown,dk,200,camden brown,DAL,WR,showdown,00-0040930,auto_exact,high
+WR,Montorie Foster Jr. (45208619),Montorie Foster Jr.,45208619,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Montorie Foster Jr.,dk,200,montorie foster,SEA,WR,showdown,00-0040621,auto_exact,high
+WR,Jacob De Jesus (45208620),Jacob De Jesus,45208620,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Jacob De Jesus,dk,200,jacob de jesus,SEA,WR,showdown,00-0040967,auto_exact,high
+WR,Emmanuel Henderson Jr. (45208621),Emmanuel Henderson Jr.,45208621,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Emmanuel Henderson Jr.,dk,200,emmanuel henderson,SEA,WR,showdown,00-0040895,auto_exact,high
+TE,Elijah Arroyo (45208622),Elijah Arroyo,45208622,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.5,IR,FLEX,Elijah Arroyo,dk,200,elijah arroyo,SEA,TE,showdown,00-0040739,auto_exact,high
+TE,Nick Kallerup (45208623),Nick Kallerup,45208623,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Nick Kallerup,dk,200,nick kallerup,SEA,TE,showdown,00-0040058,auto_exact,high
+TE,Princeton Fant (45208624),Princeton Fant,45208624,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,IR,FLEX,Princeton Fant,dk,200,princeton fant,DAL,TE,showdown,00-0038735,auto_exact,high
+TE,Ben Sims (45208625),Ben Sims,45208625,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,SEA,0.0,,FLEX,Ben Sims,dk,200,ben sims,SEA,TE,showdown,00-0038809,auto_exact,high
+TE,Michael Trigg (45208626),Michael Trigg,45208626,FLEX,200,DAL@SEA 12/07/2026 08:15PM ET,DAL,0.0,,FLEX,Michael Trigg,dk,200,michael trigg,DAL,TE,showdown,00-0040939,auto_exact,high
