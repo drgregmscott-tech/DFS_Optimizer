@@ -1,125 +1,125 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade,confidence_abs,p_value,p_upside,value_bar_x,upside_bar_x,grade_tier,grade_median_p
-WR,1,1,00-0038543,Jaxon Smith-Njigba,SEA,DAL,11600,27.89823487975925,45.498353306233504,7,27.89823487975925,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DAL allows 1.14x league-avg (favorable); teammates at WR2/3: 1.18x (smash spot)
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+WR,1,1,00-0038543,Jaxon Smith-Njigba,SEA,DAL,11600,27.937300284511448,44.3265659973598,7,27.937300284511448,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DAL allows 1.14x league-avg (favorable); teammates at WR2/3: 1.18x (smash spot)
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 28.8 pts/game season avg, 11 games (in line with average)
-• Usage: 11.3 targets projected (34% of team targets); 9.3 targets/game last 3 (actual), 83% of snaps last 3 games (locked-in role)
+• Usage: 11.3 targets projected (35% of team targets); 9.3 targets/game last 3 (actual), 83% of snaps last 3 games (locked-in role)
 • Value: 2.41 pts/$1K (cheap for this slate)
 • Range: 6.3–58.4 pts (low bust risk; under half his average in 2 of 11 games)
-• Captain: $17,400, 41.8 pts, 23.3% owned as CPT — most-owned captain tonight; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,98.9,locked-in role,low bust risk,,0.984,17400,41.84735231963889,23.290092444271984,2.41,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.1);pos:Locked-in role (99);pos:Low bust risk;pos:2.4 pts/$1K (cheap for this slate);neu:Value 2.4x+: 29%;neu:Upside 3.4x+: 10%,10.0,10,0.2899,0.1015,2.4,3.4,9k+,0.2532
-QB,1,2,00-0034869,Sam Darnold,SEA,DAL,9400,22.01525252446015,45.94204051073016,5,22.01525252446015,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.23x league-avg to QBs (smash spot)
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Captain: $17,400, 41.9 pts, 23.9% owned as CPT — most-owned captain tonight; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,98.9,locked-in role,low bust risk,,0.984,17400,41.90595042676717,23.90487140181452,2.41,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.0);pos:Locked-in role (99);pos:Low bust risk;pos:2.4 pts/$1K (cheap for this slate);neu:Value 2.4x+: 29%;neu:Upside 3.4x+: 10%,10.0,10,0.29,0.1015,2.4,3.4,9k+,0.2538
+QB,1,2,00-0034869,Sam Darnold,SEA,DAL,9400,22.229524363102467,49.88094581117349,5,22.229524363102467,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.23x league-avg to QBs (smash spot)
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 15.2 pts/game season avg, 8 games (projection running above average)
-• Usage: 33.7 pass att + 1.6 rush att projected; 29.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
-• Value: 2.34 pts/$1K (cheap for this slate)
-• Range: 8.8–37.6 pts (low bust risk; under half his average in 1 of 8 games)
-• Captain: $14,100, 33.0 pts, 19.2% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,88.5,locked-in role,low bust risk,,0.925,14100,33.02287878669022,19.24011282331009,2.34,smash spot,elite,Proj above avg (+6.8),,pos:Smash spot matchup;pos:Elite env (29.1);pos:Locked-in role (89);pos:Low bust risk;pos:2.3 pts/$1K (cheap for this slate);neu:Value 2.5x+: 25%;neu:Upside 2.9x+: 11%;neu:Proj above avg (+6.8),9.0,10,0.2533,0.1105,2.5,2.9,9k+,0.2532
-WR,2,3,00-0036358,CeeDee Lamb,DAL,SEA,10800,20.900928112905845,40.073351907415656,5,20.900928112905845,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): SEA allows 0.77x league-avg (tough); teammates at WR2/3: 0.78x (tough)
-• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
+• Usage: 33.8 pass att + 1.6 rush att projected; 29.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
+• Value: 2.36 pts/$1K (cheap for this slate)
+• Range: 8.4–38.4 pts (low bust risk; under half his average in 1 of 8 games)
+• Captain: $14,100, 33.3 pts, 15.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,88.6,locked-in role,low bust risk,,0.925,14100,33.3442865446537,15.67875455193763,2.36,smash spot,elite,Proj above avg (+7.0),,pos:Smash spot matchup;pos:Elite env (29.0);pos:Locked-in role (89);pos:Low bust risk;pos:2.4 pts/$1K (cheap for this slate);neu:Value 2.5x+: 25%;neu:Upside 2.9x+: 11%;neu:Proj above avg (+7.0),9.0,10,0.2543,0.1106,2.5,2.9,9k+,0.2538
+WR,2,3,00-0036358,CeeDee Lamb,DAL,SEA,10800,20.92114272580158,37.12800106643333,5,20.92114272580158,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): SEA allows 0.77x league-avg (tough); teammates at WR2/3: 0.78x (tough)
+• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
 • History: 24.3 pts/game season avg, 12 games (projection running below average)
-• Usage: 11.4 targets projected (34% of team targets); 11.7 targets/game last 3 (actual), 87% of snaps last 3 games (locked-in role)
+• Usage: 11.5 targets projected (34% of team targets); 11.7 targets/game last 3 (actual), 87% of snaps last 3 games (locked-in role)
 • Value: 1.94 pts/$1K (fair for this slate)
-• Range: 5.4–44.2 pts (low bust risk; under half his average in 1 of 12 games)
-• Captain: $16,200, 31.4 pts, 8.5% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,100.0,locked-in role,low bust risk,,0.864,16200,31.351392169358768,8.540369189492473,1.94,tough,middling,Proj below avg (-3.4),,neg:Tough matchup;neu:Middling env (22.4);pos:Locked-in role (100);pos:Low bust risk;neu:1.9 pts/$1K (fair for this slate);neu:Value 2.4x+: 25%;neu:Upside 3.4x+: 11%;neu:Proj below avg (-3.4),7.0,9,0.2531,0.1053,2.4,3.4,9k+,0.2532
-QB,2,4,00-0033077,Dak Prescott,DAL,SEA,10400,20.29597680507698,42.92439473435396,4,20.29597680507698,"matchup, game environment, history, usage, value, range, captain","• Matchup: SEA allows 0.78x league-avg to QBs (tough)
-• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
+• Range: 5.3–44.5 pts (low bust risk; under half his average in 1 of 12 games)
+• Captain: $16,200, 31.4 pts, 8.6% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,100.0,locked-in role,low bust risk,,0.865,16200,31.38171408870237,8.61985324609086,1.94,tough,middling,Proj below avg (-3.4),,neg:Tough matchup;neu:Middling env (22.5);pos:Locked-in role (100);pos:Low bust risk;neu:1.9 pts/$1K (fair for this slate);neu:Value 2.4x+: 25%;neu:Upside 3.4x+: 11%;neu:Proj below avg (-3.4),7.0,9,0.2533,0.1053,2.4,3.4,9k+,0.2538
+QB,2,4,00-0033077,Dak Prescott,DAL,SEA,10400,20.43842048920637,46.53687111798817,4,20.43842048920637,"matchup, game environment, history, usage, value, range, captain","• Matchup: SEA allows 0.78x league-avg to QBs (tough)
+• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
 • History: 23.9 pts/game season avg, 12 games (projection running below average)
 • Usage: 36.4 pass att + 2.3 rush att projected; 37.3 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role; usage dipping)
-• Value: 1.95 pts/$1K (fair for this slate)
-• Range: 7.9–35.5 pts (low bust risk; under half his average in 0 of 12 games)
-• Captain: $15,600, 30.4 pts, 8.5% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,97.0,locked-in role,low bust risk,,0.84,15600,30.44396520761547,8.540369189492473,1.95,tough,middling,Proj below avg (-3.6),,neg:Tough matchup;neu:Middling env (22.4);pos:Locked-in role (97);pos:Low bust risk;neu:2.0 pts/$1K (fair for this slate);neu:Value 2.5x+: 23%;neu:Upside 2.9x+: 11%;neu:Proj below avg (-3.6),7.0,9,0.231,0.1145,2.5,2.9,9k+,0.2532
-RB,1,5,00-0036997,Javonte Williams,DAL,SEA,9000,15.819078772801616,31.29157352760549,6,15.819078772801616,"matchup, game environment, history, usage, value, range, captain","• Matchup: SEA allows 0.83x league-avg rushing pts (tough), 1.07x receiving pts (favorable) to RBs
-• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
-• History: 19.5 pts/game season avg, 12 games (projection running below average)
-• Usage: 18.3 touches projected (15.4 carries + 2.9 targets, 81% of RB carries); 23.3 touches/game last 3 (actual), 73% of snaps last 3 games (locked-in role)
-• Value: 1.76 pts/$1K (fair for this slate)
-• Range: 3.1–34.2 pts (low bust risk; under half his average in 3 of 12 games)
-• Captain: $13,500, 23.7 pts, 7.4% owned as CPT; RB captain is fine; the builds don't require a partner",,False,99.2,locked-in role,low bust risk,,0.76,13500,23.728618159202423,7.438605881712579,1.76,below average,middling,Proj below avg (-3.7),,neg:Below average matchup;neu:Middling env (22.4);pos:Locked-in role (99);pos:Low bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value 2.2x+: 25%;neu:Upside 2.9x+: 12%;neu:Proj below avg (-3.7),6.0,8,0.2536,0.1156,2.2,2.9,6-9k,0.2408
-WR,3,6,00-0037247,George Pickens,DAL,SEA,8800,14.834630549262208,24.378890513832808,4,14.834630549262208,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SEA allows 0.78x league-avg (tough); teammates at WR1: 0.77x (tough)
-• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
-• History: 17.5 pts/game season avg, 11 games (in line with average)
-• Usage: 8.2 targets projected (24% of team targets); 12.3 targets/game last 3 (actual), 80% of snaps last 3 games (locked-in role; missed recent time)
-• Value: 1.69 pts/$1K (fair for this slate)
-• Range: 3.1–33.0 pts (low bust risk; under half his average in 2 of 11 games)
-• Captain: $13,200, 22.3 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,89.8,locked-in role,low bust risk,,0.713,13200,22.251945823893312,0.7033139238642131,1.69,tough,middling,,,neg:Tough matchup;neu:Middling env (22.4);pos:Locked-in role (90);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 2.4x+: 23%;neu:Upside 3.4x+: 10%,6.0,7,0.2289,0.1036,2.4,3.4,6-9k,0.2408
-RB,2,7,00-0039165,Zach Charbonnet,SEA,DAL,7600,14.954447743929917,41.27847485809856,6,14.954447743929917,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.13x league-avg rushing pts (favorable), 1.11x receiving pts (favorable) to RBs
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
-• History: 8.7 pts/game season avg, 4 games (projection running above average)
-• Usage: 14.5 touches projected (12.1 carries + 2.3 targets, 59% of RB carries); 18.7 touches/game last 3 (actual), 64% of snaps last 3 games (solid role; only 4 games this season)
 • Value: 1.97 pts/$1K (fair for this slate)
-• Range: 2.5–33.2 pts (low bust risk; under half his average in 0 of 4 games)
-• Captain: $11,400, 22.4 pts, 7.8% owned as CPT; RB captain is fine; the builds don't require a partner",,False,68.0,solid role,low bust risk,,0.682,11400,22.431671615894874,7.812498457992106,1.97,favorable,elite,Proj above avg (+6.3),,pos:Favorable matchup;pos:Elite env (29.1);neu:Solid role (68);pos:Low bust risk;neu:2.0 pts/$1K (fair for this slate);neu:Value 2.2x+: 25%;neu:Upside 2.9x+: 10%;neu:Proj above avg (+6.3),8.0,7,0.2527,0.096,2.2,2.9,6-9k,0.2408
-TE,1,8,00-0039793,AJ Barner,SEA,DAL,4400,10.234796267679128,48.71356471455174,8,10.234796267679128,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DAL allows 0.99x league-avg (neutral); teammates at TE2/3: 0.80x (tough; small numbers, swings a lot)
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Range: 7.8–35.2 pts (low bust risk; under half his average in 0 of 12 games)
+• Captain: $15,600, 30.7 pts, 8.6% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,97.0,locked-in role,low bust risk,,0.843,15600,30.65763073380956,8.61985324609086,1.97,tough,middling,Proj below avg (-3.5),,neg:Tough matchup;neu:Middling env (22.5);pos:Locked-in role (97);pos:Low bust risk;neu:2.0 pts/$1K (fair for this slate);neu:Value 2.5x+: 23%;neu:Upside 2.9x+: 11%;neu:Proj below avg (-3.5),7.0,9,0.2317,0.1146,2.5,2.9,9k+,0.2538
+RB,1,5,00-0036997,Javonte Williams,DAL,SEA,9000,16.000141163275284,27.172019769553327,6,16.000141163275284,"matchup, game environment, history, usage, value, range, captain","• Matchup: SEA allows 0.83x league-avg rushing pts (tough), 1.07x receiving pts (favorable) to RBs
+• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
+• History: 19.5 pts/game season avg, 12 games (projection running below average)
+• Usage: 18.5 touches projected (15.6 carries + 2.9 targets, 81% of RB carries); 23.3 touches/game last 3 (actual), 73% of snaps last 3 games (locked-in role)
+• Value: 1.78 pts/$1K (fair for this slate)
+• Range: 3.1–34.1 pts (low bust risk; under half his average in 3 of 12 games)
+• Captain: $13,500, 24.0 pts, 8.3% owned as CPT; RB captain is fine; the builds don't require a partner",,False,99.2,locked-in role,low bust risk,,0.764,13500,24.000211744912924,8.25559152298575,1.78,below average,middling,Proj below avg (-3.5),,neg:Below average matchup;neu:Middling env (22.5);pos:Locked-in role (99);pos:Low bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value 2.2x+: 25%;neu:Upside 2.9x+: 12%;neu:Proj below avg (-3.5),6.0,8,0.2548,0.1157,2.2,2.9,6-9k,0.2417
+WR,3,6,00-0037247,George Pickens,DAL,SEA,8800,14.75358424144503,22.166939621043056,4,14.75358424144503,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SEA allows 0.78x league-avg (tough); teammates at WR1: 0.77x (tough)
+• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
+• History: 17.5 pts/game season avg, 11 games (in line with average)
+• Usage: 8.3 targets projected (24% of team targets); 12.3 targets/game last 3 (actual), 80% of snaps last 3 games (locked-in role; missed recent time)
+• Value: 1.68 pts/$1K (fair for this slate)
+• Range: 3.2–31.4 pts (low bust risk; under half his average in 2 of 11 games)
+• Captain: $13,200, 22.1 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,90.2,locked-in role,low bust risk,,0.713,13200,22.130376362167542,0.709859571071085,1.68,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);pos:Locked-in role (90);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 2.4x+: 23%;neu:Upside 3.4x+: 10%,5.0,7,0.2287,0.1039,2.4,3.4,6-9k,0.2417
+RB,2,7,00-0039165,Zach Charbonnet,SEA,DAL,7600,15.227526391708867,35.62781026353294,6,15.227526391708867,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.13x league-avg rushing pts (favorable), 1.11x receiving pts (favorable) to RBs
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
+• History: 8.7 pts/game season avg, 4 games (projection running above average)
+• Usage: 14.5 touches projected (12.2 carries + 2.3 targets, 59% of RB carries); 18.7 touches/game last 3 (actual), 64% of snaps last 3 games (solid role; only 4 games this season)
+• Value: 2.00 pts/$1K (fair for this slate)
+• Range: 2.4–34.5 pts (low bust risk; under half his average in 0 of 4 games)
+• Captain: $11,400, 22.8 pts, 10.4% owned as CPT; RB captain is fine; the builds don't require a partner",,False,68.2,solid role,low bust risk,,0.689,11400,22.841289587563303,10.372386138382144,2.0,favorable,elite,Proj above avg (+6.5),,pos:Favorable matchup;pos:Elite env (29.0);neu:Solid role (68);pos:Low bust risk;neu:2.0 pts/$1K (fair for this slate);neu:Value 2.2x+: 25%;neu:Upside 2.9x+: 10%;neu:Proj above avg (+6.5),8.0,7,0.2546,0.0963,2.2,2.9,6-9k,0.2417
+TE,1,8,00-0039793,AJ Barner,SEA,DAL,4400,10.087617531858015,44.758826260053965,8,10.087617531858015,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DAL allows 0.99x league-avg (neutral); teammates at TE2/3: 0.80x (tough; small numbers, swings a lot)
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 6.7 pts/game season avg, 11 games (projection running above average)
-• Usage: 5.2 targets projected (16% of team targets); 4.3 targets/game last 3 (actual), 85% of snaps last 3 games (partial role)
-• Value: 2.33 pts/$1K (cheap for this slate)
-• Range: 2.7–21.4 pts (moderate bust risk; under half his average in 2 of 11 games)
-• Captain: $6,600, 15.4 pts, 6.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",Solid Value,False,63.5,partial role,moderate bust risk,,0.547,6600,15.352194401518693,6.6657982923158166,2.33,neutral,elite,Proj above avg (+3.5),,neu:Neutral matchup;pos:Elite env (29.1);warn:Partial role (63);neu:Moderate bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value 3.2x+: 24%;neu:Upside 4.1x+: 10%;neu:Proj above avg (+3.5),9.0,5,0.2368,0.1023,3.2,4.1,3-6k,0.1864
-K,1,9,00-0031492,Jason Myers,SEA,DAL,5400,8.130535,27.01396635128238,5,8.130535,"game environment, history, kicker usage, value, range, captain","• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Usage: 5.1 targets projected (16% of team targets); 4.3 targets/game last 3 (actual), 85% of snaps last 3 games (partial role)
+• Value: 2.29 pts/$1K (cheap for this slate)
+• Range: 2.6–20.8 pts (moderate bust risk; under half his average in 2 of 11 games)
+• Captain: $6,600, 15.1 pts, 5.9% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",Solid Value,False,62.9,partial role,moderate bust risk,,0.542,6600,15.131426297787025,5.904618344396825,2.29,neutral,elite,Proj above avg (+3.4),,neu:Neutral matchup;pos:Elite env (29.0);warn:Partial role (63);neu:Moderate bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value 3.2x+: 23%;neu:Upside 4.1x+: 10%;neu:Proj above avg (+3.4),9.0,5,0.235,0.1018,3.2,4.1,3-6k,0.1869
+K,1,9,00-0031492,Jason Myers,SEA,DAL,5400,8.130535,26.318235173502877,5,8.130535,"game environment, history, kicker usage, value, range, captain","• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 7.8 pts/game season avg (in line with average)
 • Kicker usage: 1.0 FG attempts + 2.3 extra-point attempts per game, last 3 games; wind 9 mph
 • Value: 1.51 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $8,100, 12.2 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.523,8100,12.1958025,0.2470011160477355,1.51,,elite,,,pos:Elite env (29.1);neu:1.5 pts/$1K (fair for this slate);neu:Grade not rated (K/DST),,5,,,,,,
-K,2,10,00-0037692,Brandon Aubrey,DAL,SEA,5000,8.326744600000001,19.068682130316976,5,8.326744600000001,"game environment, history, kicker usage, value, range, captain","• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
+• Captain: $8,100, 12.2 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.523,8100,12.1958025,0.2492999219016976,1.51,,elite,,,pos:Elite env (29.0);neu:1.5 pts/$1K (fair for this slate);neu:Grade not rated (K/DST),,5,,,,,,
+K,2,10,00-0037692,Brandon Aubrey,DAL,SEA,5000,8.326744600000001,18.57757776953144,5,8.326744600000001,"game environment, history, kicker usage, value, range, captain","• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
 • History: 9.7 pts/game season avg (in line with average)
 • Kicker usage: 1.7 FG attempts + 4.7 extra-point attempts per game, last 3 games; wind 9 mph
 • Value: 1.67 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 12.5 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.487,7500,12.490116900000002,0.2470011160477355,1.67,,middling,,,neu:Middling env (22.4);neu:1.7 pts/$1K (fair for this slate);neu:Grade not rated (K/DST),,4,,,,,,
-WR,4,11,00-0033908,Cooper Kupp,SEA,DAL,5200,8.719369898401755,20.19649951665229,6,8.719369898401755,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.18x league-avg (smash spot); teammates at WR1: 1.14x (favorable)
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Captain: $7,500, 12.5 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.487,7500,12.490116900000002,0.2492999219016976,1.67,,middling,,,neu:Middling env (22.5);neu:1.7 pts/$1K (fair for this slate);neu:Grade not rated (K/DST),,4,,,,,,
+WR,4,11,00-0033908,Cooper Kupp,SEA,DAL,5200,8.929673500476143,18.805991001881434,6,8.929673500476143,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.18x league-avg (smash spot); teammates at WR1: 1.14x (favorable)
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 7.5 pts/game season avg, 11 games (in line with average)
 • Usage: 3.8 targets projected (12% of team targets); 3.3 targets/game last 3 (actual), 72% of snaps last 3 games (part-time role; questionable)
-• Value: 1.68 pts/$1K (fair for this slate)
-• Range: 2.0–19.1 pts (high bust risk; under half his average in 2 of 11 games)
-• Captain: $7,800, 13.1 pts, 0.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,32.1,part-time role,high bust risk,,0.464,7800,13.079054847602633,0.7033139238642131,1.68,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.1);warn:Part-time role (32);neg:High bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 2.4x+: 20%;neu:Upside 3.4x+: 8%,4.0,4,0.1952,0.0787,2.4,3.4,3-6k,0.1864
-RB,3,12,00-0041512,Jadarian Price,SEA,DAL,6600,7.713423426949709,1.6897649214108377,2,7.713423426949709,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.13x league-avg rushing pts (favorable), 1.11x receiving pts (favorable) to RBs
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Value: 1.72 pts/$1K (fair for this slate)
+• Range: 2.0–19.5 pts (high bust risk; under half his average in 2 of 11 games)
+• Captain: $7,800, 13.4 pts, 0.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,32.1,part-time role,high bust risk,,0.468,7800,13.394510250714216,0.709859571071085,1.72,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.0);warn:Part-time role (32);neg:High bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 2.4x+: 20%;neu:Upside 3.4x+: 8%,6.0,4,0.1971,0.0788,2.4,3.4,3-6k,0.1869
+RB,3,12,00-0041512,Jadarian Price,SEA,DAL,6600,7.63907393540967,1.646245871906734,1,7.63907393540967,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.13x league-avg rushing pts (favorable), 1.11x receiving pts (favorable) to RBs
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 7.0 pts/game season avg, 7 games (in line with average)
-• Usage: 7.2 touches projected (5.2 carries + 2.0 targets, 25% of RB carries); 10.7 touches/game last 3 (actual), 32% of snaps last 3 games (part-time role; missed recent time; questionable)
-• Value: 1.17 pts/$1K (pricey for this slate)
-• Range: 0.9–17.9 pts (high bust risk; under half his average in 1 of 7 games)
-• Captain: $9,900, 11.6 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,18.0,part-time role,high bust risk,,0.379,9900,11.570135140424563,0.7033139238642131,1.17,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.1);warn:Part-time role (18);neg:High bust risk;neg:1.2 pts/$1K (pricey for this slate);neg:Value 2.2x+: 17%;neu:Upside 2.9x+: 7%,2.0,3,0.1744,0.0668,2.2,2.9,6-9k,0.2408
-WR,5,13,00-0039410,Ryan Flournoy,DAL,SEA,4800,7.273667233771164,12.609402395004702,4,7.273667233771164,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SEA allows 0.78x league-avg (tough); teammates at WR1: 0.77x (tough)
-• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
+• Usage: 7.1 touches projected (5.2 carries + 1.9 targets, 25% of RB carries); 10.7 touches/game last 3 (actual), 32% of snaps last 3 games (part-time role; missed recent time; questionable)
+• Value: 1.16 pts/$1K (pricey for this slate)
+• Range: 0.9–17.8 pts (high bust risk; under half his average in 1 of 7 games)
+• Captain: $9,900, 11.5 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,18.0,part-time role,high bust risk,,0.377,9900,11.458610903114506,0.709859571071085,1.16,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.0);warn:Part-time role (18);neg:High bust risk;neg:1.2 pts/$1K (pricey for this slate);neg:Value 2.2x+: 17%;neu:Upside 2.9x+: 7%,2.0,3,0.1736,0.0667,2.2,2.9,6-9k,0.2417
+WR,5,13,00-0039410,Ryan Flournoy,DAL,SEA,4800,7.18364419777045,13.975467712746068,4,7.18364419777045,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SEA allows 0.78x league-avg (tough); teammates at WR1: 0.77x (tough)
+• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
 • History: 8.8 pts/game season avg, 11 games (in line with average)
-• Usage: 3.2 targets projected (10% of team targets); 3.7 targets/game last 3 (actual), 69% of snaps last 3 games (part-time role; missed recent time)
-• Value: 1.52 pts/$1K (fair for this slate)
-• Range: 2.4–14.1 pts (high bust risk; under half his average in 4 of 12 games)
-• Captain: $7,200, 10.9 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,36.1,part-time role,high bust risk,,0.355,7200,10.910500850656746,0.7033139238642131,1.52,tough,middling,,,neg:Tough matchup;neu:Middling env (22.4);warn:Part-time role (36);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value 2.4x+: 18%;neu:Upside 3.4x+: 8%,3.0,3,0.1777,0.0844,2.4,3.4,3-6k,0.1864
-WR,6,14,00-0037545,Rashid Shaheed,SEA,DAL,4200,5.655323012568716,7.584759805655808,4,5.655323012568716,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.18x league-avg (smash spot); teammates at WR1: 1.14x (favorable)
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Usage: 3.2 targets projected (9% of team targets); 3.7 targets/game last 3 (actual), 69% of snaps last 3 games (part-time role; missed recent time)
+• Value: 1.50 pts/$1K (fair for this slate)
+• Range: 2.5–14.0 pts (high bust risk; under half his average in 4 of 12 games)
+• Captain: $7,200, 10.8 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,36.1,part-time role,high bust risk,,0.353,7200,10.775466296655676,0.709859571071085,1.5,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);warn:Part-time role (36);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value 2.4x+: 18%;neu:Upside 3.4x+: 8%,3.0,3,0.1768,0.0843,2.4,3.4,3-6k,0.1869
+WR,6,14,00-0037545,Rashid Shaheed,SEA,DAL,4200,5.716708439405701,12.86617466016669,4,5.716708439405701,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.18x league-avg (smash spot); teammates at WR1: 1.14x (favorable)
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 5.0 pts/game season avg, 9 games (in line with average)
 • Usage: 3.0 targets projected (9% of team targets); 2.0 targets/game last 3 (actual), 48% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 1.35 pts/$1K (pricey for this slate)
+• Value: 1.36 pts/$1K (pricey for this slate)
 • Range: 0.9–12.5 pts (very high bust risk; under half his average in 4 of 9 games)
-• Captain: $6,300, 8.5 pts, 0.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,16.5,punt-level role,very high bust risk,,0.34,6300,8.482984518853074,0.7033139238642131,1.35,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.1);neg:Punt-level role (16);neg:Very high bust risk;neg:1.3 pts/$1K (pricey for this slate);neu:Value 2.4x+: 17%;neu:Upside 3.4x+: 7%,2.0,3,0.1662,0.0741,2.4,3.4,3-6k,0.1864
-WR,7,15,00-0040648,Tory Horton,SEA,DAL,2000,3.3693947992204007,21.06735539477918,5,3.3693947992204007,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.18x league-avg (smash spot); teammates at WR1: 1.14x (favorable)
-• Game environment: SEA implied 29.1 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.7
+• Captain: $6,300, 8.6 pts, 0.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,16.5,punt-level role,very high bust risk,,0.341,6300,8.575062659108552,0.709859571071085,1.36,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.0);neg:Punt-level role (16);neg:Very high bust risk;neg:1.4 pts/$1K (pricey for this slate);neu:Value 2.4x+: 17%;neu:Upside 3.4x+: 7%,2.0,3,0.1669,0.0742,2.4,3.4,3-6k,0.1869
+WR,7,15,00-0040648,Tory Horton,SEA,DAL,2000,3.1474276549935043,22.166939621043056,4,3.1474276549935043,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.18x league-avg (smash spot); teammates at WR1: 1.14x (favorable)
+• Game environment: SEA implied 29.0 (elite; league average is 22.3), game total 51.5 (shootout-level), favored by 6.5
 • History: 3.0 pts/game season avg, 6 games (in line with average)
 • Usage: 2.0 targets projected (6% of team targets); 3.3 targets/game last 3 (actual), 29% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
-• Value: 1.68 pts/$1K (fair for this slate)
-• Range: 0.0–9.2 pts (very high bust risk; under half his average in 5 of 10 games)
-• Captain: $3,000, 5.1 pts, 0.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.315,3000,5.054092198830601,0.7033139238642131,1.68,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.1);neg:Punt-level role (24);neg:Very high bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 2.4x+: 23%;neu:Upside 3.4x+: 13%,5.0,2,0.2288,0.1316,2.4,3.4,<=3k,0.2379
-TE,2,16,00-0039530,Brevyn Spann-Ford,DAL,SEA,3000,5.02716053631604,20.63454527831112,5,5.02716053631604,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): SEA allows 0.94x league-avg (below average); teammates at TE2/3: 0.87x (below average; small numbers, swings a lot)
-• Game environment: DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.7
+• Value: 1.57 pts/$1K (fair for this slate)
+• Range: 0.0–8.8 pts (very high bust risk; under half his average in 5 of 10 games)
+• Captain: $3,000, 4.7 pts, 0.7% owned as CPT; fine as captain, but needs Sam Darnold in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.31,3000,4.721141482490257,0.709859571071085,1.57,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.0);neg:Punt-level role (24);neg:Very high bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value 2.4x+: 22%;neu:Upside 3.4x+: 13%,4.0,2,0.2185,0.1282,2.4,3.4,<=3k,0.2323
+TE,2,16,00-0039530,Brevyn Spann-Ford,DAL,SEA,3000,4.993929066435736,17.451681781801707,6,4.993929066435736,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): SEA allows 0.94x league-avg (below average); teammates at TE2/3: 0.87x (below average; small numbers, swings a lot)
+• Game environment: DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level), underdog by 6.5
 • History: 3.6 pts/game season avg, 12 games (in line with average)
-• Usage: 2.2 targets projected (7% of team targets); 2.0 targets/game last 3 (actual), 69% of snaps last 3 games (punt-level role; usage trending down)
-• Value: 1.68 pts/$1K (fair for this slate)
-• Range: 1.1–10.8 pts (high bust risk; under half his average in 3 of 12 games)
-• Captain: $4,500, 7.5 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,32.1,punt-level role,high bust risk,,0.303,4500,7.54074080447406,0.7033139238642131,1.68,below average,middling,,,neg:Below average matchup;neu:Middling env (22.4);neg:Punt-level role (32);neg:High bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 3.2x+: 25%;pos:Upside 4.1x+: 16%,4.0,2,0.2469,0.161,3.2,4.1,<=3k,0.2379
-DST,1,17,DST_SEA,Seahawks,SEA,DAL,4000,5.643368745999999,1.0176018131083135,5,5.643368745999999,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.05x vs 0.95x; relative to tonight's other defense only)
-• Game environment: opponent DAL implied 22.4 (middling; league average is 22.3), game total 51.5 (shootout-level)
+• Usage: 2.2 targets projected (6% of team targets); 2.0 targets/game last 3 (actual), 69% of snaps last 3 games (punt-level role; usage trending down)
+• Value: 1.66 pts/$1K (fair for this slate)
+• Range: 1.1–10.4 pts (high bust risk; under half his average in 3 of 12 games)
+• Captain: $4,500, 7.5 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,32.1,punt-level role,high bust risk,,0.302,4500,7.490893599653603,0.709859571071085,1.66,below average,middling,,,neg:Below average matchup;neu:Middling env (22.5);neg:Punt-level role (32);neg:High bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value 3.2x+: 25%;pos:Upside 4.1x+: 16%,4.0,2,0.2461,0.1606,3.2,4.1,<=3k,0.2323
+DST,1,17,DST_SEA,Seahawks,SEA,DAL,4000,5.603593777000001,8.956609937701366,5,5.603593777000001,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.05x vs 0.95x; relative to tonight's other defense only)
+• Game environment: opponent DAL implied 22.5 (middling; league average is 22.3), game total 51.5 (shootout-level)
 • History: 7.5 pts/game season avg (in line with average)
-• Upside setup: poor — favored by 6.7; shootout-level game total 51.5, works against; DAL rarely sacked (4.7% of dropbacks, works against); DAL QB protects the ball (1.8% INT rate, works against)
-• Value: 1.41 pts/$1K (pricey for this slate)
+• Upside setup: poor — favored by 6.5; shootout-level game total 51.5, works against; DAL rarely sacked (4.7% of dropbacks, works against); DAL QB protects the ball (1.8% INT rate, works against)
+• Value: 1.40 pts/$1K (pricey for this slate)
 • Range: about 1–10 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $6,000, 8.5 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DAL skill players, so it rarely makes a build",,False,,,,-2.0,0.217,6000,8.465053118999998,1.0914720027622973,1.41,,middling,,poor,neu:Middling env (opp 22.4);neg:Setup poor;neg:1.4 pts/$1K (pricey for this slate);neu:Grade not rated (K/DST),,1,,,,,,
-DST,2,18,DST_DAL,Cowboys,DAL,SEA,3600,5.098222514499999,1.0176018131083135,5,5.098222514499999,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.95x vs 1.05x; relative to tonight's other defense only)
-• Game environment: opponent SEA implied 29.1 (brutal; league average is 22.3), game total 51.5 (shootout-level)
+• Captain: $6,000, 8.4 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DAL skill players, so it rarely makes a build",,False,,,,-2.0,0.216,6000,8.405390665500002,1.1016301845127832,1.4,,middling,,poor,neu:Middling env (opp 22.5);neg:Setup poor;neg:1.4 pts/$1K (pricey for this slate);neu:Grade not rated (K/DST),,1,,,,,,
+DST,2,18,DST_DAL,Cowboys,DAL,SEA,3600,5.099695661500001,8.956609937701366,5,5.099695661500001,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.95x vs 1.05x; relative to tonight's other defense only)
+• Game environment: opponent SEA implied 29.0 (brutal; league average is 22.3), game total 51.5 (shootout-level)
 • History: 3.3 pts/game season avg (in line with average)
-• Upside setup: poor — SEA allows sacks on 7.4% of dropbacks; SEA QB throws interceptions on 3.3% of attempts; SEA implied 29.1, 6.8 above the league average, works against; underdog by 6.7, works against; shootout-level game total 51.5, works against
+• Upside setup: poor — SEA allows sacks on 7.4% of dropbacks; SEA QB throws interceptions on 3.3% of attempts; SEA implied 29.0, 6.7 above the league average, works against; underdog by 6.5, works against; shootout-level game total 51.5, works against
 • Value: 1.42 pts/$1K (pricey for this slate)
 • Range: about 1–9 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $5,400, 7.6 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no SEA skill players, so it rarely makes a build",,False,,,,-2.0,0.165,5400,7.647333771749999,1.0914720027622973,1.42,,brutal,,poor,neg:Brutal env (opp 29.1);neg:Setup poor;neg:1.4 pts/$1K (pricey for this slate);neu:Grade not rated (K/DST),,1,,,,,,
+• Captain: $5,400, 7.6 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no SEA skill players, so it rarely makes a build",,False,,,,-2.0,0.165,5400,7.649543492250002,1.1016301845127832,1.42,,brutal,,poor,neg:Brutal env (opp 29.0);neg:Setup poor;neg:1.4 pts/$1K (pricey for this slate);neu:Grade not rated (K/DST),,1,,,,,,
