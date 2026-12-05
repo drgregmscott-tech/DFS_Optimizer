@@ -244,11 +244,11 @@ TE,6,00-0036970,Kyle Pitts Sr.,ATL,DET,4000,9.391570588017274,6.078861492324189,
 • History: 7.6 pts/game season avg, 11 games (in line with average)
 • Usage: 5.2 targets projected (17% of team targets), 76% of snaps last 3 games (partial role)
 • Range: 1.7–19.8 pts (elevated bust risk; under half his average in 4 of 11 games)",,False,63.0,partial role,elevated bust risk,,0.756,Mid,4.0,"$4,000-5,400",smash spot,1.38,middling,2.35,,,"mid:Mid;pos:Smash spot matchup, TE1 (1.24x);neu:Middling env (23.5);warn:Partial role (63);warn:Elevated bust risk;pos:2.3 pts/$1K;neu:Value 3.2x+: 32%;neu:Upside 4.4x+: 15%",TE1,smash spot,1.24,,,6,,0.324,0.148,3.2,4.4
-TE,7,00-0038996,Tucker Kraft,GB,NO,4700,10.008053227493086,2.536614827007888,3,1.2106399295627808,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): NO allows 1.20x league-avg (smash spot); teammates at TE2/3: 0.89x (below average; small numbers, swings a lot)
-• Game environment: GB implied 24.7 of a 43.4 total, favored by 6.0 (plus)
-• History: 8.9 pts/game season avg, 11 games (in line with average)
-• Usage: 4.2 targets projected (13% of team targets), 92% of snaps last 3 games (partial role)
-• Range: 1.9–19.0 pts (elevated bust risk; under half his average in 4 of 11 games)",,False,55.6,partial role,elevated bust risk,,0.723,Mid,5.0,"$4,000-5,400",favorable,1.13,plus,2.13,,,"mid:Mid;pos:Smash spot matchup, TE1 (1.20x);pos:Plus env (24.7);warn:Partial role (56);warn:Elevated bust risk;neu:2.1 pts/$1K;neg:Value 3.2x+: 22%;neu:Upside 4.4x+: 10%",TE1,smash spot,1.2,,,6,,0.222,0.095,3.2,4.4
+TE,7,00-0040663,Harold Fannin Jr.,CLE,CIN,5200,11.662526713748347,2.541733139685306,2,1.2069062917636673,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): CIN allows 1.04x league-avg (neutral); teammates at TE2/3: 0.95x (neutral; small numbers, swings a lot)
+• Game environment: CLE implied 16.7 of a 40.6 total, underdog by 7.3 (low-scoring)
+• History: 12.2 pts/game season avg, 11 games (in line with average)
+• Usage: 5.9 targets projected (18% of team targets), 85% of snaps last 3 games (solid role)
+• Range: 2.3–21.3 pts (moderate bust risk; under half his average in 3 of 11 games)",Leverage Pick,False,76.5,solid role,moderate bust risk,,0.73,Mid,5.0,"$4,000-5,400",neutral,1.04,low-scoring,2.24,,,"mid:Mid;neu:Neutral matchup, TE1 (1.04x);neg:Low-scoring env (16.7);neu:Solid role (76);neu:Moderate bust risk;neu:2.2 pts/$1K;neg:Value 3.2x+: 21%;neu:Upside 4.4x+: 9%",TE1,neutral,1.04,,,6,,0.21,0.088,3.2,4.4
 TE,8,00-0038129,Cade Otton,TB,LAC,3000,7.22951760338495,12.58358686438902,7,1.0194027346501213,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): LAC allows 0.94x league-avg (below average); teammates at TE2/3: 0.93x (below average; small numbers, swings a lot)
 • Game environment: TB implied 23.8 of a 41.6 total, favored by 5.9 (plus)
 • History: 5.2 pts/game season avg, 10 games (in line with average)
@@ -264,11 +264,6 @@ TE,10,00-0040584,Gunnar Helm,TEN,WAS,3000,7.246045359781166,2.9160833667153137,6
 • History: 4.7 pts/game season avg, 10 games (in line with average)
 • Usage: 4.0 targets projected (16% of team targets), 80% of snaps last 3 games (partial role; usage dipping)
 • Range: 1.1–13.8 pts (elevated bust risk; under half his average in 2 of 11 games)",Value Pick,False,52.5,partial role,elevated bust risk,,0.623,Value,2.0,"under $4,000",smash spot,1.39,middling,2.42,,,"val:Value;pos:Smash spot matchup, TE1 (1.58x);neu:Middling env (19.7);warn:Partial role (53);warn:Elevated bust risk;pos:2.4 pts/$1K;neu:Value 3.2x+: 29%;neu:Upside 4.4x+: 15%",TE1,smash spot,1.58,,,4,,0.29,0.15,3.2,4.4
-TE,11,00-0040663,Harold Fannin Jr.,CLE,CIN,5200,11.662526713748347,2.541733139685306,1,1.2069062917636673,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): CIN allows 1.04x league-avg (neutral); teammates at TE2/3: 0.95x (neutral; small numbers, swings a lot)
-• Game environment: CLE implied 16.7 of a 40.6 total, underdog by 7.3 (low-scoring)
-• History: 12.2 pts/game season avg, 11 games (in line with average)
-• Usage: 5.9 targets projected (18% of team targets), 85% of snaps last 3 games (solid role; questionable)
-• Range: 2.3–21.3 pts (moderate bust risk; under half his average in 3 of 11 games)",Leverage Pick,True,67.5,solid role,moderate bust risk,,0.699,Mid,,"$4,000-5,400",neutral,1.04,low-scoring,2.24,,,"mid:Mid;neu:Neutral matchup, TE1 (1.04x);neg:Low-scoring env (16.7);neu:Solid role (67);neu:Moderate bust risk;neu:2.2 pts/$1K;neg:Value 3.2x+: 20%;neu:Upside 4.4x+: 9%",TE1,neutral,1.04,,,5,,0.196,0.086,3.2,4.4
 DST,1,DST_DEN,Broncos,DEN,MIA,4000,13.6653907345,25.64786496402322,8,1.8098381423377627,"matchup, game environment, history, upside setup, range","• Matchup: 2.00x matchup factor (smash spot)
 • Game environment: opponent MIA implied 9.7 of a 36.2 total (elite)
 • History: 7.5 pts/game season avg (projection running above average)
