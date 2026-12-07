@@ -6480,3 +6480,11 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-07T00:03:36.770980+00:00,full_refresh_dispatch,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,status_apply,success
 2026-12-07T00:03:36.770980+00:00,full_refresh_dispatch,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,pivot_finder,skipped
 2026-12-07T00:03:36.770980+00:00,full_refresh_dispatch,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,cheat_sheet,skipped
+2026-12-07T00:12:54.809462+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_DAL_SEA_07Dec2026,build_projections,success
+2026-12-07T00:12:54.809462+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_DAL_SEA_07Dec2026,status_apply,success
+2026-12-07T00:12:54.809462+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_DAL_SEA_07Dec2026,pivot_finder,skipped
+2026-12-07T00:12:54.809462+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_DAL_SEA_07Dec2026,cheat_sheet,skipped
+2026-12-07T00:12:53.983360+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,build_projections,success
+2026-12-07T00:12:53.983360+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,status_apply,success
+2026-12-07T00:12:53.983360+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,pivot_finder,skipped
+2026-12-07T00:12:53.983360+00:00,injury_refresh_scheduled,dk,dk_showdown_wk13_HOU_PIT_06Dec2026,cheat_sheet,skipped
