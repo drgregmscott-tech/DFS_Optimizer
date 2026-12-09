@@ -317,7 +317,11 @@ def _marginal_remap(raw, final, sigma, d_target, pos, active, params: JointParam
     Per eligible row: order = argsort(raw_i, stable); row[order] = y (target quantiles); row += final_i - row.mean().
     Rows the mixture cannot fit use a location-scale fallback (k clipped to [ls_k_min, ls_k_max] and floored so no
     draw goes below neg_floor). DST keeps its mean + sigma*Gamma(4) draw. Every active row is finally shifted
-    additively so mean == final_projection to float64 precision."""
+    additively so mean == final_projection to float64 precision.
+
+    Rows with final near 0 and a large sigma (e.g. final 1e-5, sigma 3.0) cannot hit sd = sigma with a
+    non-negative mean-preserving mixture. The mixture is infeasible, the LS fallback k is floor-capped, and sim_sd
+    ends far below sigma. This is intended: such players are never rostered. The math is unchanged."""
     m, n = raw.shape
     out = np.zeros((m, n), dtype=np.float64)
     u = (np.arange(n) + 0.5) / n

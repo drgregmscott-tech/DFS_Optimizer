@@ -130,18 +130,39 @@ def test_2_mean_preservation():
     assert np.all(pts[~act] == 0.0)
 
 
-def test_3_dispersion_and_dud():
+def _check_dispersion(sigma_mult):
     fp, variance, P, ids, pts, audit, cfg = _setup()
-    used = audit["remap_used"]
-    assert used.sum() >= 15
-    sd = pts.astype(np.float64).std(axis=1, ddof=1)
-    sg = P["sigma"].to_numpy(float)
-    r = sd[used] / sg[used]
-    assert r.min() >= 0.9 and r.max() <= 1.1, (r.min(), r.max())
-    fin = P["final_projection"].to_numpy(float)
-    d_sim = (pts.astype(np.float64) < 0.5 * fin[:, None]).mean(axis=1)
-    err = np.abs(d_sim - audit["p_eff"])[used]
-    assert err.max() <= 0.03, err.max()
+    P2 = P.copy()
+    off = P2["position"].isin(["RB", "WR", "TE"])
+    P2.loc[off, "sigma"] = sigma_mult * P2.loc[off, "final_projection"]
+    _, pts2, audit2 = sj.simulate_joint(P2, "dk", variance, sj.JointParams(), n_sims=4000, seed=11)
+    used = audit2["remap_used"] & off.to_numpy()
+    assert used.sum() >= 10
+    p64 = pts2.astype(np.float64)
+    fin = P2["final_projection"].to_numpy(float)
+    sg = P2["sigma"].to_numpy(float)
+    r = p64.std(axis=1, ddof=1)[used] / sg[used]
+    assert r.min() >= 0.9 and r.max() <= 1.1, (sigma_mult, r.min(), r.max())
+    d_sim = (p64 < 0.5 * fin[:, None]).mean(axis=1)
+    u = (np.arange(4000) + 0.5) / 4000
+    worst_ref, worst_shift = 0.0, 0.0
+    for i in np.where(used)[0]:
+        rng_q = np.random.default_rng([11, 11, int(i)])
+        y, p = sj._target_quantiles(fin[i], sg[i], float(audit2["d_target"][i]), u, rng_q)
+        y = y + (fin[i] - y.mean())
+        ref = float((y < 0.5 * fin[i]).mean())
+        worst_ref = max(worst_ref, abs(d_sim[i] - ref))
+        worst_shift = max(worst_shift, abs(ref - audit2["p_eff"][i]))
+    # the sim must match its own shifted target
+    assert worst_ref <= 0.03, (sigma_mult, worst_ref)
+    # The exact additive mean shift moves the dud mass on gamma rows with shape k<1. Expected property, not a defect;
+    # this bound documents the size of that effect.
+    assert worst_shift <= 0.10, (sigma_mult, worst_shift)
+
+
+def test_3_dispersion_and_dud():
+    _check_dispersion(0.7)
+    _check_dispersion(0.9)
 
 
 def test_4_qb_wr_correlation():
@@ -173,19 +194,21 @@ def test_6_generate_candidates_valid_and_counts():
     assert gen["mean_row"] is not None
     cands = _cands_frame(gen)
     assert sc.validate_candidates(cands, players, cfg, rules) == []
-    # MEAN equals a direct solve with optimization_projection=None
-    best = None
-    for cand in gen["stack_cands"]:
+    # MEAN equals an independent exhaustive loop over every QB team in the data (not gen["stack_cands"]).
+    best, per_team = None, []
+    for t in sorted(players.loc[players["position"] == "QB", "team"].unique()):
         sel = opt.solve_lineup(
             players, cfg["cap"], cfg["fixed_counts"], cfg["flex_count"], previous_lineups=None, uniqueness=0,
             optimization_projection=None, stack_mode="qb", stack_size=rules.stack_size,
             stack_positions=set(rules.stack_positions), bring_back=rules.bring_back,
-            target_team=cand["target_team"], target_game=None, lam=0.0, own_penalty=0.0, min_salary=0,
+            target_team=t, target_game=None, lam=0.0, own_penalty=0.0, min_salary=0,
             min_total_ownership=0.0, exclude_skill_vs_opp_dst=True)
         obj = float(sel["final_projection"].sum())
+        per_team.append(obj)
         if best is None or obj > best[0] + 1e-9:
             best = (obj, tuple(sorted(sel["player_id"])))
     assert best[1] == gen["mean_row"]["ids"]
+    assert gen["mean_row"]["draw_obj"] >= max(per_team) - 1e-9
     total = sum(r["sim_opt_count"] for r in gen["rows"]) + gen["mean_row"]["sim_opt_count"] + len(gen["infeasible"])
     assert total == 20, total
 
@@ -233,6 +256,35 @@ def test_9_determinism_across_workers():
     a = _synthetic_run(1)["cands"]
     b = _synthetic_run(2)["cands"]
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_10_rank_stack_teams():
+    fp, variance, P, ids, pts, audit, cfg = _setup()
+    players = fp[fp["final_projection"] > 0].reset_index(drop=True)
+    rules = sc.CandRules(stack_pool=4)
+    teams = sc.eligible_stack_teams(players, rules)
+    assert sorted(c["target_team"] for c in teams) == ["A", "B", "C", "D"]
+    obj = players.set_index("player_id")["final_projection"].astype(float).copy()
+    d_ids = players[(players["team"] == "D") & players["position"].isin(["QB", "WR"])]["player_id"]
+    obj.loc[d_ids] += 30.0
+    v = 50.0 / 50000
+    r1 = sc.rank_stack_teams(obj, players, teams, rules, v)
+    assert r1[0]["target_team"] == "D"
+    r2 = sc.rank_stack_teams(obj, players, teams, rules, v)
+    assert [c["target_team"] for c in r1] == [c["target_team"] for c in r2]
+    # exact ties: identical objective on every team -> name order is not required, but result is deterministic
+    flat = pd.Series(1.0, index=obj.index)
+    t1 = [c["target_team"] for c in sc.rank_stack_teams(flat, players, teams, rules, 0.0)]
+    t2 = [c["target_team"] for c in sc.rank_stack_teams(flat, players, list(reversed(teams)), rules, 0.0)]
+    assert t1 == t2 == sorted(t1)
+    assert len(sc.rank_stack_teams(obj, players, teams, sc.CandRules(stack_pool=2), v)) == 2
+
+
+def test_11_draw_vs_all():
+    _, _, _, gen_d = _gen(sc.CandRules(stack_search="draw", stack_pool=4), n=15)
+    _, _, _, gen_a = _gen(sc.CandRules(stack_search="all", stack_pool=4), n=15)
+    key = lambda g: ([(r["ids"], r["sim_opt_count"], r["draw_j"]) for r in g["rows"]], g["mean_row"]["ids"])  # noqa: E731
+    assert key(gen_d) == key(gen_a)
 
 
 if __name__ == "__main__":

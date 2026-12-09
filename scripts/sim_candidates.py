@@ -49,6 +49,10 @@ class CandRules:
     exclude_skill_vs_opp_dst: bool = opt.DEFAULT_EXCLUDE_SKILL_VS_OPP_DST
     min_salary: int = 0
     locked_ids: frozenset = frozenset()
+    # Default "all" (A10 fallback: "draw" missed the 0.5% gap bar, see PLAN cycle 2).
+    # "draw": per draw, solve the top `stack_pool` teams ranked on that draw's objective; "all": every eligible
+    # team per draw; "mean": the fixed top-`stack_pool` teams by implied total (cycle-1 behaviour, reproduction).
+    stack_search: str = "all"
 
 
 # ---------------------------------------------------------------------------
@@ -108,9 +112,9 @@ def build_sim_pool(fp: pd.DataFrame, variance: dict, dud: pd.DataFrame) -> pd.Da
 _W = {}
 
 
-def _init_worker(players, ids, cand_pts, stack_cands, mode, cfg, rules, lams, final):
-    _W.update(players=players, ids=ids, cand_pts=cand_pts, stack_cands=stack_cands, mode=mode, cfg=cfg,
-              rules=rules, lams=lams, final=final)
+def _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final, vpd=0.0):
+    _W.update(players=players, ids=ids, cand_pts=cand_pts, eligible=eligible, mode=mode, cfg=cfg,
+              rules=rules, lams=lams, final=final, vpd=vpd)
 
 
 def make_lams(n: int, cand_lambdas) -> np.ndarray:
@@ -118,6 +122,39 @@ def make_lams(n: int, cand_lambdas) -> np.ndarray:
     L = len(cand_lambdas)
     lv = np.asarray(cand_lambdas, float)
     return lv[np.minimum((np.arange(n) * L) // max(n, 1), L - 1)]
+
+
+def eligible_stack_teams(players: pd.DataFrame, rules: CandRules) -> list:
+    """Every viable QB team (QB + partner present), lock and bring-back aware, ranked by implied total."""
+    if rules.stack_mode != "qb":
+        return [{"target_team": None, "target_game": None}]
+    cands, _, _ = opt.resolve_stack_candidates(
+        players, "qb", set(rules.stack_positions), [], [], None, 999, "auto",
+        bring_back=rules.bring_back,
+        locked_player_ids=(set(rules.locked_ids) if rules.locked_ids else None))
+    return cands
+
+
+def rank_stack_teams(obj: pd.Series, players: pd.DataFrame, teams: list, rules: CandRules,
+                     value_per_dollar: float) -> list:
+    """Top `rules.stack_pool` stack teams for one objective. Team score = max over its QBs of
+    (obj - v*sal)[QB] + sum of the top `stack_size` (obj - v*sal) over its stack_positions players.
+    Ties break by team name (deterministic)."""
+    v = float(value_per_dollar)
+    val = obj.reindex(players["player_id"]).to_numpy(float) - v * players["salary"].to_numpy(float)
+    pos = players["position"].to_numpy(object)
+    team = players["team"].to_numpy(object)
+    scored = []
+    for c in teams:
+        t = c["target_team"]
+        m = team == t
+        qbs = val[m & (pos == "QB")]
+        part = np.sort(val[m & np.isin(pos, list(rules.stack_positions))])[::-1][:rules.stack_size]
+        if len(qbs) == 0 or len(part) < rules.stack_size:
+            continue
+        scored.append((-(float(qbs.max()) + float(part.sum())), str(t), c))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [c for _, _, c in scored[:rules.stack_pool]]
 
 
 def _proj_for(j):
@@ -146,12 +183,24 @@ def _solve_one(proj, cand):
         exclude_skill_vs_opp_dst=rules.exclude_skill_vs_opp_dst)
 
 
+def _teams_for_draw(j, proj):
+    W = _W
+    rules, elig = W["rules"], W["eligible"]
+    if j < 0 or rules.stack_mode != "qb" or rules.stack_search == "all":
+        return elig  # MEAN is always exhaustive
+    if rules.stack_search == "mean":
+        return elig[:rules.stack_pool]
+    return rank_stack_teams(proj, W["players"], elig, rules, W["vpd"])
+
+
 def _solve_draw(j):
-    """Best legal optimum on draw j across the stack candidates. Deterministic; no randomness."""
+    """Best legal optimum on draw j across its stack teams. Deterministic; no randomness."""
     W = _W
     proj = _proj_for(j)
+    teams = _teams_for_draw(j, proj)
+    tried = "|".join(str(c["target_team"]) for c in teams)
     best, reason = None, None
-    for cand in W["stack_cands"]:
+    for cand in teams:
         try:
             sel = _solve_one(proj, cand)
         except RuntimeError as e:
@@ -164,43 +213,43 @@ def _solve_draw(j):
         if best is None or obj > best[0] + 1e-9:
             best = (obj, sel, cand)
     if best is None:
-        return j, None, None, None, None, reason
+        return j, None, None, None, None, reason, tried
     obj, sel, cand = best
     team = cand["target_team"]
     if not team:
         qb = sel[sel["position"] == "QB"]
         team = qb["team"].iloc[0] if len(qb) else ""
-    return j, tuple(sorted(sel["player_id"])), obj, team or "", int(sel["salary"].sum()), None
+    return j, tuple(sorted(sel["player_id"])), obj, team or "", int(sel["salary"].sum()), None, tried
 
 
 def generate_candidates(players, ids, cand_pts, *, rules: CandRules, cfg: dict, cand_lambdas=DEFAULT_CAND_LAMBDAS,
                         workers: int = 1) -> dict:
-    """Candidates = MEAN (always present) + the ILP optimum of final + lam*(draw-final) for each draw, with the n
-    draws split evenly over cand_lambdas. `players` rows align with `ids` and cand_pts rows.
+    """Candidates = MEAN (always present, exhaustive over all eligible stack teams) + the ILP optimum of
+    final + lam*(draw-final) for each draw, with the n draws split evenly over cand_lambdas. Per-draw stack teams
+    follow rules.stack_search. `players` rows align with `ids` and cand_pts rows.
     Returns {"rows", "mean_row", "infeasible", "stack_cands", "draw_keys", "seconds"}."""
-    if rules.stack_mode == "qb":
-        cands, _, _ = opt.resolve_stack_candidates(
-            players, "qb", set(rules.stack_positions), [], [], None, rules.stack_pool, "auto",
-            bring_back=rules.bring_back,
-            locked_player_ids=(set(rules.locked_ids) if rules.locked_ids else None))
-        mode = "qb"
-    else:
-        cands, mode = [{"target_team": None, "target_game": None}], "none"
+    if rules.stack_search not in ("draw", "all", "mean"):
+        raise ValueError(f"stack_search must be draw|all|mean, got {rules.stack_search!r}")
+    mode = "qb" if rules.stack_mode == "qb" else "none"
+    eligible = eligible_stack_teams(players, rules)
     n = cand_pts.shape[1]
     lams = make_lams(n, cand_lambdas)
     final = players["final_projection"].to_numpy(float)
-    init = (players, ids, cand_pts, cands, mode, cfg, rules, lams, final)
     t0 = time.time()
-    order = list(range(n)) + [-1]
+    # MEAN first, in the parent, over every eligible team.
+    _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final, 0.0)
+    mean_r = _solve_draw(-1)
+    vpd = (mean_r[2] / cfg["cap"]) if mean_r[1] is not None else 0.0
+    init = (players, ids, cand_pts, eligible, mode, cfg, rules, lams, final, vpd)
     if workers > 1:
         with mp.get_context("spawn").Pool(workers, initializer=_init_worker, initargs=init) as pool:
-            res = pool.map(_solve_draw, order, chunksize=8)
+            res = pool.map(_solve_draw, list(range(n)), chunksize=8)
     else:
         _init_worker(*init)
-        res = [_solve_draw(j) for j in order]
+        res = [_solve_draw(j) for j in range(n)]
     by_j = {r[0]: r for r in res}
+    by_j[-1] = mean_r
     infeasible = [(j, by_j[j][5]) for j in range(n) if by_j[j][1] is None]
-    mean_r = by_j[-1]
     mean_key = mean_r[1]
     mean_hits = 0
     rows, seen, draw_keys = [], {}, []
@@ -218,12 +267,12 @@ def generate_candidates(players, ids, cand_pts, *, rules: CandRules, cfg: dict, 
             continue
         seen[key] = len(rows)
         rows.append(dict(draw_j=j, ids=key, salary=r[4], stack_team=r[3], sim_opt_count=1, draw_obj=r[2],
-                         lam=float(lams[j])))
+                         lam=float(lams[j]), stack_teams_tried=r[6]))
     mean_row = None
     if mean_key is not None:
         mean_row = dict(draw_j=-1, ids=mean_key, salary=mean_r[4], stack_team=mean_r[3], sim_opt_count=mean_hits,
-                        draw_obj=mean_r[2], lam=0.0)
-    return {"rows": rows, "mean_row": mean_row, "infeasible": infeasible, "stack_cands": cands,
+                        draw_obj=mean_r[2], lam=0.0, stack_teams_tried=mean_r[6])
+    return {"rows": rows, "mean_row": mean_row, "infeasible": infeasible, "stack_cands": eligible,
             "draw_keys": draw_keys, "seconds": time.time() - t0}
 
 
@@ -391,7 +440,8 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
                     player_names="|".join(str(name_of.get(i, i)) for i in r["ids"]), salary=r["salary"],
                     stack_team=r["stack_team"], sim_opt_count=r["sim_opt_count"], draw_obj=round(r["draw_obj"], 6),
                     proj_sum=round(sum(fin_of[i] for i in r["ids"]), 6),
-                    own_sum=round(sum(own_of.get(i, 0.0) for i in r["ids"]), 4))
+                    own_sum=round(sum(own_of.get(i, 0.0) for i in r["ids"]), 4),
+                    stack_teams_tried=r.get("stack_teams_tried", ""))
 
     recs = [rec(f"C{n_:04d}", r) for n_, r in enumerate(gen["rows"], start=1)]
     mean_recs = [rec("MEAN", gen["mean_row"])] if gen["mean_row"] else []
@@ -405,6 +455,8 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
 
     act_off = P["active"].to_numpy(bool) & P["position"].isin(["QB", "RB", "WR", "TE"]).to_numpy()
     pts64 = pts.astype(np.float64)
+    # Only rows with final >= 10 enter the sd/sigma median (near-zero-final rows are intentionally infeasible, see
+    # sim_joint._marginal_remap docstring).
     ratio = {}
     for pos_ in ("QB", "RB", "WR", "TE"):
         sel = readout[(readout["position"] == pos_) & (readout["final_projection"] >= 10)
@@ -428,18 +480,28 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
         "seed": int(seed), "cand_lambdas": list(cand_lambdas), "workers": workers,
         "rules": {"stack_mode": rules.stack_mode, "stack_size": rules.stack_size,
                   "stack_positions": sorted(rules.stack_positions), "bring_back": rules.bring_back,
-                  "stack_pool": rules.stack_pool, "exclude_skill_vs_opp_dst": rules.exclude_skill_vs_opp_dst,
+                  "stack_pool": rules.stack_pool, "stack_search": rules.stack_search, "exclude_skill_vs_opp_dst": rules.exclude_skill_vs_opp_dst,
                   "min_salary": rules.min_salary, "locked_ids": sorted(rules.locked_ids),
                   "excluded_ids": sorted(excluded)},
         "params": dict(params.__dict__), "use_dud_features": use_dud,
         "n_unique_candidates": int(len(cands)), "n_infeasible_draws": len(gen["infeasible"]),
         "n_validation_failures": len(fails),
         "mean_hits": int(gen["mean_row"]["sim_opt_count"]) if gen["mean_row"] else 0,
-        "stack_candidate_teams": [c["target_team"] for c in gen["stack_cands"]],
+        "n_eligible_teams": len(gen["stack_cands"]),
+        "eligible_stack_teams": [c["target_team"] for c in gen["stack_cands"]],
+        "stack_search": rules.stack_search,
+        "n_distinct_stack_teams_used": int(cands["stack_team"].nunique()) if len(cands) else 0,
         "timings_s": {"sim": round(t_sim, 2), "candidate_solve": round(gen["seconds"], 2),
                       "total": round(time.time() - t_start, 2)},
         "sim_audit": audit_summary, "corr_t2_readout": t2,
     }
+    fail_reasons = []
+    if len(gen["infeasible"]) > MAX_INFEASIBLE_FRAC * n_draws:
+        fail_reasons.append(f"{len(gen['infeasible'])} infeasible draws (> {MAX_INFEASIBLE_FRAC:.0%} of {n_draws})")
+    if fails:
+        fail_reasons.append(f"{len(fails)} validation failures, first 5: {fails[:5]}")
+    meta["status"] = "fail" if fail_reasons else "ok"
+    meta["fail_reasons"] = fail_reasons
     return {"cands": cands, "readout": readout, "validation_failures": fails, "infeasible": gen["infeasible"],
             "meta": meta, "audit": audit, "draw_keys": gen["draw_keys"]}
 
@@ -468,7 +530,10 @@ def main(argv=None) -> int:
     ap.add_argument("--stack-size", type=int, default=opt.DEFAULT_STACK_SIZE)
     ap.add_argument("--stack-positions", default=opt.DEFAULT_STACK_POSITIONS)
     ap.add_argument("--bring-back", action="store_true", help="force a bring-back (default off: QB+1 no bring-back)")
-    ap.add_argument("--stack-pool", type=int, default=opt.DEFAULT_STACK_CANDIDATE_POOL)
+    ap.add_argument("--stack-pool", type=int, default=opt.DEFAULT_STACK_CANDIDATE_POOL,
+                    help="stack teams solved PER DRAW (with --stack-search draw|mean)")
+    ap.add_argument("--stack-search", choices=["draw", "all", "mean"], default="all",
+                    help="draw: re-rank teams per draw; all: every eligible team per draw; mean: fixed top teams")
     ap.add_argument("--min-salary", type=int, default=0)
     ap.add_argument("--lock-ids", default="", help="comma list of player_ids in every candidate")
     ap.add_argument("--exclude-ids", default="", help="comma list of player_ids in no candidate")
@@ -489,7 +554,8 @@ def main(argv=None) -> int:
 
     lams = tuple(float(x) for x in str(args.cand_lambda).split(",") if x.strip())
     rules = CandRules(stack_size=args.stack_size, stack_positions=_csv_ids(args.stack_positions),
-                      bring_back=bool(args.bring_back), stack_pool=args.stack_pool, min_salary=args.min_salary,
+                      bring_back=bool(args.bring_back), stack_pool=args.stack_pool,
+                      stack_search=args.stack_search, min_salary=args.min_salary,
                       locked_ids=_csv_ids(args.lock_ids))
     res = run(args.site, args.slate_id, n_draws=args.n_draws, seed=args.seed, cand_lambdas=lams, rules=rules,
               params=sim_joint.load_params(args.params), workers=args.workers, use_dud=not args.no_dud_features,
@@ -511,13 +577,9 @@ def main(argv=None) -> int:
     print(f"sim max mean err: {sa['max_mean_err_float64']:.2e}  median sd/sigma: {sa['median_sim_sd_over_sigma']}")
     print(f"timings (s): {meta['timings_s']}")
     print(f"wrote 3 files under {out}")
-    bad = False
-    if n_inf > MAX_INFEASIBLE_FRAC * args.n_draws:
-        print(f"FAIL: {n_inf} infeasible draws (> {MAX_INFEASIBLE_FRAC:.0%})", file=sys.stderr)
-        bad = True
-    if fails:
-        print(f"FAIL: validation failures: {fails[:5]}", file=sys.stderr)
-        bad = True
+    for msg in meta["fail_reasons"]:
+        print(f"FAIL: {msg}", file=sys.stderr)
+    bad = meta["status"] == "fail"
     return 2 if bad else 0
 
 
