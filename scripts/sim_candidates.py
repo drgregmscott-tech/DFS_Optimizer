@@ -139,7 +139,11 @@ def rank_stack_teams(obj: pd.Series, players: pd.DataFrame, teams: list, rules: 
                      value_per_dollar: float) -> list:
     """Top `rules.stack_pool` stack teams for one objective. Team score = max over its QBs of
     (obj - v*sal)[QB] + sum of the top `stack_size` (obj - v*sal) over its stack_positions players.
-    Ties break by team name (deterministic)."""
+    Ties break by team name (deterministic).
+
+    Heuristic team score for stack_search='draw' only (non-default; the default is 'all' after A10). Scores
+    ignore locks, excludes, min salary and the skill-vs-opposing-DST rule; those are enforced by solve_lineup on the
+    chosen teams. A team that is ranked out is never solved for that draw."""
     v = float(value_per_dollar)
     val = obj.reindex(players["player_id"]).to_numpy(float) - v * players["salary"].to_numpy(float)
     pos = players["position"].to_numpy(object)

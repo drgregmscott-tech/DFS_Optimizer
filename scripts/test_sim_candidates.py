@@ -134,35 +134,40 @@ def _check_dispersion(sigma_mult):
     fp, variance, P, ids, pts, audit, cfg = _setup()
     P2 = P.copy()
     off = P2["position"].isin(["RB", "WR", "TE"])
-    P2.loc[off, "sigma"] = sigma_mult * P2.loc[off, "final_projection"]
+    P2.loc[off, "sigma"] = sigma_mult * P2.loc[off, "final_projection"]  # QB sigma stays as the fixture sets it
     _, pts2, audit2 = sj.simulate_joint(P2, "dk", variance, sj.JointParams(), n_sims=4000, seed=11)
-    used = audit2["remap_used"] & off.to_numpy()
+    used = audit2["remap_used"]
     assert used.sum() >= 10
+    assert (used & (P2["position"] == "QB").to_numpy()).any(), "no QB row in remapped set"
     p64 = pts2.astype(np.float64)
     fin = P2["final_projection"].to_numpy(float)
     sg = P2["sigma"].to_numpy(float)
     r = p64.std(axis=1, ddof=1)[used] / sg[used]
     assert r.min() >= 0.9 and r.max() <= 1.1, (sigma_mult, r.min(), r.max())
     d_sim = (p64 < 0.5 * fin[:, None]).mean(axis=1)
-    u = (np.arange(4000) + 0.5) / 4000
-    worst_ref, worst_shift = 0.0, 0.0
+    gap_p = float(np.abs(d_sim - audit2["p_eff"])[used].max())
+    if sigma_mult <= 0.7:
+        # cycle-1 bar; measured 0.004. MC SE of a proportion at n=4000 is <= 0.008, so 0.03 is about 4 SE.
+        assert gap_p <= 0.03, (sigma_mult, gap_p)
+        return dict(sd_min=float(r.min()), sd_max=float(r.max()), gap_p=gap_p, gap_ref=None)
+    # Shift-aware reference, independent of the sim's RNG: fresh stream, 200k-point u-grid.
+    u = (np.arange(200_000) + 0.5) / 200_000
+    gap_ref = 0.0
     for i in np.where(used)[0]:
-        rng_q = np.random.default_rng([11, 11, int(i)])
-        y, p = sj._target_quantiles(fin[i], sg[i], float(audit2["d_target"][i]), u, rng_q)
+        y, _ = sj._target_quantiles(fin[i], sg[i], float(audit2["d_target"][i]), u, np.random.default_rng([12345, int(i)]))
         y = y + (fin[i] - y.mean())
         ref = float((y < 0.5 * fin[i]).mean())
-        worst_ref = max(worst_ref, abs(d_sim[i] - ref))
-        worst_shift = max(worst_shift, abs(ref - audit2["p_eff"][i]))
-    # the sim must match its own shifted target
-    assert worst_ref <= 0.03, (sigma_mult, worst_ref)
-    # The exact additive mean shift moves the dud mass on gamma rows with shape k<1. Expected property, not a defect;
-    # this bound documents the size of that effect.
-    assert worst_shift <= 0.10, (sigma_mult, worst_shift)
+        gap_ref = max(gap_ref, abs(d_sim[i] - ref))
+    assert gap_ref <= 0.02, (sigma_mult, gap_ref)  # ~2.5 SE of sampling error at n=4000
+    # The exact additive mean shift on gamma rows with shape k<1 moves dud mass away from p_eff. Measured 0.034 on this
+    # fixture; 0.06 leaves ~1.75x headroom plus MC noise. A larger gap would mean the remap changed, not noise.
+    assert gap_p <= 0.06, (sigma_mult, gap_p)
+    return dict(sd_min=float(r.min()), sd_max=float(r.max()), gap_p=gap_p, gap_ref=gap_ref)
 
 
 def test_3_dispersion_and_dud():
-    _check_dispersion(0.7)
-    _check_dispersion(0.9)
+    for m in (0.7, 0.9):
+        print("  test3", m, _check_dispersion(m))
 
 
 def test_4_qb_wr_correlation():
@@ -239,6 +244,16 @@ def test_7_rules_respected():
 def test_8_zero_lambda_all_mean():
     players, cfg, rules, gen = _gen(n=10, lams=(0.0,))
     assert gen["rows"] == []
+    assert gen["mean_row"]["sim_opt_count"] + len(gen["infeasible"]) == 10
+    # draw mode: at lam=0 every draw ranks teams on final, so the top-1 team must be the MEAN stack team.
+    r1 = sc.CandRules(stack_search="draw", stack_pool=1)
+    players, cfg, rules, gen = _gen(r1, n=10, lams=(0.0,))
+    teams = sc.eligible_stack_teams(players, r1)
+    fin = players.set_index("player_id")["final_projection"].astype(float)
+    top = sc.rank_stack_teams(fin, players, teams, r1, gen["mean_row"]["draw_obj"] / cfg["cap"])[0]["target_team"]
+    assert top == gen["mean_row"]["stack_team"], (top, gen["mean_row"]["stack_team"])
+    assert gen["rows"] == []
+    assert len(gen["infeasible"]) == 0
     assert gen["mean_row"]["sim_opt_count"] + len(gen["infeasible"]) == 10
 
 
