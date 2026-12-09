@@ -1,0 +1,230 @@
+# Sim (GPP) build mode: on-demand sims selection layer (DK classic only).
+#
+# Runs scripts/sim_candidates.py (step 1: sim-draw candidate lineups) then scripts/sim_select.py (step 2: score
+# against a simulated ownership field, greedy pick) then scripts/sim_ui_export.py (front-end adapter), and commits ONLY
+# output/ui_requests/{request_id}.* -- the same request-scoped contract run_optimizer_dispatch.yml uses.
+#
+# Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
+# workflow_dispatch (same inputs) so it can be tested from a branch before merge:
+#   gh workflow run run_sims_dispatch.yml --ref <branch> -f slate_id=dk_classic_wk14_main_13Dec2026 -f contest=20max
+#
+# Results are selection from sim results and are UNPROVEN against real contests. Field and candidate caches live in
+# actions/cache (never in git). The existing run_optimizer_dispatch.yml is untouched.
+
+name: Run Sims (On-Demand)
+
+on:
+  repository_dispatch:
+    types: [run_sims_request]
+  workflow_dispatch:
+    inputs:
+      slate_id:
+        description: "DK classic slate id"
+        required: true
+      contest:
+        description: "3max | 20max | se"
+        required: true
+        default: "20max"
+      contest_size:
+        description: "optional real contest size"
+        required: false
+      stack_size:
+        description: "optional stack size (default QB+1)"
+        required: false
+      lock:
+        description: "optional comma list of player_ids"
+        required: false
+      exclude:
+        description: "optional comma list of player_ids"
+        required: false
+      seed:
+        description: "optional seed"
+        required: false
+      client_id:
+        description: "optional client id"
+        required: false
+      request_id:
+        description: "optional request id (default manual-<run id>)"
+        required: false
+
+concurrency:
+  group: run-sims-${{ github.event.client_payload.request_id || github.event.inputs.request_id || github.run_id }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  run_sims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Resolve and validate inputs
+        id: in
+        run: |
+          python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
+          import json, os, re, sys
+          ev = json.loads(os.environ["EVENT_JSON"])
+          if "client_payload" in ev and ev["client_payload"]:
+              p = ev["client_payload"]
+              params = p.get("params", {}) or {}
+              get = lambda k: (p.get(k) if k in ("request_id", "site", "slate_id", "client_id") else params.get(k))
+              site = p.get("site", "dk")
+          else:
+              i = ev.get("inputs", {}) or {}
+              get = lambda k: i.get(k)
+              site = "dk"
+          def bad(msg):
+              print(f"::error::{msg}", file=sys.stderr)
+              sys.exit(1)
+          rid = get("request_id") or f"manual-{os.environ['RUN_ID']}"
+          if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(rid)): bad("invalid request_id")
+          if site != "dk": bad("Sim builds are DraftKings classic only (site must be dk).")
+          slate = get("slate_id") or ""
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", slate): bad("invalid slate_id")
+          contest = get("contest") or ""
+          if contest not in ("3max", "20max", "se"): bad("contest must be 3max, 20max or se.")
+          cid = get("client_id") or "shared"
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(cid)): cid = "shared"
+          def num(k):
+              v = get(k)
+              if v in (None, ""): return ""
+              if not re.fullmatch(r"[0-9]{1,9}", str(v)): bad(f"{k} must be a non-negative integer")
+              return str(v)
+          def ids(k):
+              v = get(k) or ""
+              if v and not re.fullmatch(r"[A-Za-z0-9_.,:-]{1,4000}", v): bad(f"invalid {k}")
+              return v
+          out = dict(request_id=rid, slate_id=slate, contest=contest, client_id=cid, contest_size=num("contest_size"),
+                     stack_size=num("stack_size"), seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"))
+          for k, v in out.items():
+              print(f"{k}={v}")
+          import hashlib
+          print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]]).encode()).hexdigest()[:16])
+          PYEOF
+        env:
+          EVENT_JSON: ${{ toJson(github.event) }}
+          RUN_ID: ${{ github.run_id }}
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+          sparse-checkout: |
+            scripts
+            data
+            output
+          sparse-checkout-cone-mode: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Cache keys include the hash of the slate's projections file and the sim scripts, so a projection/ownership
+      # refresh or a code change invalidates them (a stale field would be wrong).
+      - name: Restore step-2 field cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/fieldcache
+          key: simfield-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ hashFiles('scripts/sim_field.py', 'scripts/sim_select.py', 'scripts/classic_field.py') }}
+
+      - name: Restore step-1 candidates cache
+        id: c1
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/s1
+          key: simcand-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py') }}
+
+      - name: Run sims (step 1, step 2, export)
+        id: run
+        continue-on-error: true
+        run: |
+          set -u
+          exec > >(tee "$RUNNER_TEMP/sims_run_tail.log") 2>&1
+          S1="$RUNNER_TEMP/s1"; S2="$RUNNER_TEMP/s2"; FC="$RUNNER_TEMP/fieldcache"
+          mkdir -p "$S1" "$S2" "$FC"
+          if [ "$C1_HIT" != "true" ]; then
+            a1=(--site dk --slate-id "$SLATE" --workers 4 --out-dir "$S1")
+            [ -n "$STACK" ] && a1+=(--stack-size "$STACK")
+            [ -n "$LOCK" ] && a1+=(--lock-ids "$LOCK")
+            [ -n "$EXCL" ] && a1+=(--exclude-ids "$EXCL")
+            [ -n "$SEED" ] && a1+=(--seed "$SEED")
+            python3 scripts/sim_candidates.py "${a1[@]}" || exit 1
+          fi
+          CAND="$S1/sim_candidates_dk_${SLATE}.csv"
+          a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
+          [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
+          [ -n "$SEED" ] && a2+=(--seed "$SEED")
+          EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
+          [ -f "$EXTRA" ] && a2+=(--extra-lineups "$EXTRA")
+          python3 scripts/sim_select.py "${a2[@]}" || true
+          python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
+        env:
+          C1_HIT: ${{ steps.c1.outputs.cache-hit }}
+          SLATE: ${{ steps.in.outputs.slate_id }}
+          CONTEST: ${{ steps.in.outputs.contest }}
+          CLIENT: ${{ steps.in.outputs.client_id }}
+          RID: ${{ steps.in.outputs.request_id }}
+          CSIZE: ${{ steps.in.outputs.contest_size }}
+          STACK: ${{ steps.in.outputs.stack_size }}
+          SEED: ${{ steps.in.outputs.seed }}
+          LOCK: ${{ steps.in.outputs.lock }}
+          EXCL: ${{ steps.in.outputs.exclude }}
+
+      # Failure path: keep the script's own message for the UI (same idea as run_optimizer_dispatch.yml).
+      - name: Write error marker on failure
+        if: steps.run.outcome == 'failure'
+        run: |
+          mkdir -p output/ui_requests
+          if [ ! -f "output/ui_requests/${RID}.error.txt" ]; then
+            {
+              echo "Sim build failed. Last lines of the run output:"
+              echo ""
+              tail -n 15 "$RUNNER_TEMP/sims_run_tail.log" 2>/dev/null || true
+            } > "output/ui_requests/${RID}.error.txt"
+          fi
+        env:
+          RID: ${{ steps.in.outputs.request_id }}
+
+      - name: Commit request result
+        if: always()
+        run: |
+          git config user.name "dfs-optimizer-bot"
+          git config user.email "actions@users.noreply.github.com"
+          # request-scoped files only: output/ui_requests/{request_id}.* (csv, meta.json, readout.csv, error.txt)
+          git add -- "output/ui_requests/${RID}".* 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No output produced -- nothing to commit."
+            exit 0
+          fi
+          git commit -m "On-demand sims run: ${RID} [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          attempt=1
+          max_attempts=5
+          until git push origin HEAD:"${{ github.ref_name }}"; do
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "git push failed after $attempt attempts -- giving up." >&2
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            sleep "$(( (RANDOM % 5) + 2 ))"
+            git pull --rebase origin "${{ github.ref_name }}" || true
+          done
+        env:
+          RID: ${{ steps.in.outputs.request_id }}
+
+      - name: Fail the run if sims failed
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "sims run failed -- see the 'Run sims' step log and output/ui_requests/${RID}.error.txt"
+          exit 1
+        env:
+          RID: ${{ steps.in.outputs.request_id }}

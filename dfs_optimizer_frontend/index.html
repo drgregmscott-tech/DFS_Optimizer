@@ -927,6 +927,24 @@
   .solve-status.ok { color: var(--good); }
   .solve-status.warn { color: var(--amber); }
 
+  /* Sim (GPP) build mode -- additive */
+  .sim-mode-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .sim-mode-row label { font-size: 13px; color: var(--bone); cursor: pointer; }
+  .sim-mode-row input:disabled + span { color: var(--dimmer); }
+  .sim-controls { display: none; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
+  .sim-controls select, .sim-controls input { background: var(--panel-2); color: var(--bone); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .sim-panel { margin: 18px 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-size: 12px; color: var(--bone); }
+  .sim-panel h4 { margin: 14px 0 6px; font-size: 13px; color: var(--amber); }
+  .sim-banner { border: 1px solid var(--amber); background: var(--amber-dim); border-radius: 8px; padding: 10px 12px; }
+  .sim-banner strong { color: var(--amber); }
+  .sim-panel ul { margin: 6px 0 0 18px; padding: 0; }
+  .sim-panel table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .sim-panel th, .sim-panel td { padding: 4px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
+  .sim-panel th:first-child, .sim-panel td:first-child, .sim-panel th.l, .sim-panel td.l { text-align: left; }
+  .sim-panel th { color: var(--dim); cursor: pointer; position: sticky; top: 0; background: var(--panel); }
+  .sim-panel tr.sim-row:hover { background: var(--panel-2); cursor: pointer; }
+  .sim-scroll { max-height: 420px; overflow: auto; }
+
   .hint {
     font-size: 11px;
     color: var(--dimmer);
@@ -2218,6 +2236,27 @@ in this browser's localStorage.</p>
         <div class="player-list" id="playerList"></div>
       </div>
 
+      <div class="sim-mode-row" id="simModeRow">
+        <span class="field-label" style="margin:0">Build mode</span>
+        <label><input type="radio" name="buildMode" id="buildModeStd" value="std" checked> <span>Standard</span></label>
+        <label><input type="radio" name="buildMode" id="buildModeSim" value="sim"> <span>Sim (GPP)</span></label>
+        <span class="hint" id="simModeReason" style="margin:0"></span>
+      </div>
+      <div class="sim-controls" id="simControls">
+        <div>
+          <span class="field-label">Contest</span>
+          <select id="simContest">
+            <option value="20max" selected>20-max</option>
+            <option value="3max">3-max</option>
+            <option value="se">Single entry</option>
+          </select>
+        </div>
+        <div>
+          <span class="field-label">Contest size (optional)</span>
+          <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
+        </div>
+        <div class="hint" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. The first sim build for a slate takes ~20 min; later builds on unchanged projections ~5 min. DraftKings classic only. Results are unproven against real contests.</div>
+      </div>
       <div class="action-row">
         <button class="action-btn primary" id="btnConfirm">Build Lineups</button>
       </div>
@@ -2229,6 +2268,7 @@ in this browser's localStorage.</p>
   <!-- ================= /Build Lineup panel ================= -->
 
   <div id="viewer"></div>
+  <div id="simPanel" class="sim-panel" style="display:none"></div>
 
   <!-- Ad Hoc Session A7 (moved below the lineup viewer + made collapsible
        per follow-up request) -- Exposure Summary. Same tab/table shape as
@@ -6017,7 +6057,203 @@ in this browser's localStorage.</p>
       });
   }
 
-  document.getElementById("btnConfirm").addEventListener("click", confirmWithRealSolver);
+  // ---------------- Sim (GPP) build mode (additive; Standard path above is untouched) ----------------
+
+  var SIM_MAX_POLL_ATTEMPTS = 270; // ~45 minutes at the Worker's 10s hint
+
+  function simBlockedReason() {
+    if (state.activeSite !== "dk") return "Sim builds are DraftKings classic only.";
+    if (poolIsShowdown("dk")) return "Sim builds are classic only (not Showdown).";
+    return "";
+  }
+
+  function updateBuildModeUi() {
+    var reason = simBlockedReason();
+    var simRadio = document.getElementById("buildModeSim");
+    simRadio.disabled = !!reason;
+    if (reason && simRadio.checked) document.getElementById("buildModeStd").checked = true;
+    var isSim = simRadio.checked;
+    document.getElementById("simModeReason").textContent = reason ? ("Sim (GPP) disabled: " + reason) : "";
+    document.getElementById("simControls").style.display = isSim ? "flex" : "none";
+    document.getElementById("btnConfirm").textContent = isSim ? "Build Sim Lineups" : "Build Lineups";
+  }
+
+  function buildSimParams() {
+    var selVal = document.getElementById("slateSelect").value || "";
+    var params = {
+      site: "dk",
+      slate_id: selVal.split("|").slice(1).join("|") || "",
+      client_id: getClientId(),
+      contest: document.getElementById("simContest").value
+    };
+    var size = parseInt(document.getElementById("simContestSize").value, 10);
+    if (!isNaN(size) && size > 0) params.contest_size = String(size);
+    if (document.getElementById("ctrlStackMode").value === "qb") {
+      params.stack_size = document.getElementById("ctrlStackSize").value;
+    }
+    var lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true; });
+    var excludedIds = Object.keys(state.excluded.dk);
+    if (lockedIds.length) params.lock = lockedIds.join(",");
+    if (excludedIds.length) params.exclude = excludedIds.join(",");
+    return params;
+  }
+
+  function confirmWithSims() {
+    var base = document.getElementById("settingsWorkerUrl").value.trim();
+    var token = document.getElementById("settingsWorkerToken").value.trim();
+    if (!base || !token) { setSolveStatus("Set the Worker URL and Auth Token above first.", "error"); return; }
+    var selVal = document.getElementById("slateSelect").value || "";
+    if (!selVal) { setSolveStatus("Upload and select a slate first.", "error"); return; }
+    var reason = simBlockedReason();
+    if (reason) { setSolveStatus(reason, "error"); return; }
+    if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+    document.getElementById("simPanel").style.display = "none";
+    setSolveStatus("Dispatching sim build (GitHub Actions)…", "");
+    document.getElementById("btnConfirm").disabled = true;
+    var params = buildSimParams();
+    fetch(workerUrl("dispatch_sims", params), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.error) { throw new Error(data.error); }
+        state.activeRequestId = data.request_id;
+        pollForSimResult(data.request_id, 0, Date.now());
+      })
+      .catch(function (err) {
+        setSolveStatus("Sim dispatch failed: " + err.message, "error");
+        document.getElementById("btnConfirm").disabled = false;
+      });
+  }
+
+  function pollForSimResult(requestId, attempt, startedAt) {
+    if (requestId !== state.activeRequestId) return;
+    var elapsed = Math.round((Date.now() - startedAt) / 1000);
+    var mm = Math.floor(elapsed / 60), ss = ("0" + (elapsed % 60)).slice(-2);
+    if (attempt >= SIM_MAX_POLL_ATTEMPTS) {
+      setSolveStatus("Gave up waiting for the sim build after " + mm + ":" + ss + " -- check the repo's Actions tab directly.", "error");
+      document.getElementById("btnConfirm").disabled = false;
+      return;
+    }
+    setSolveStatus("Sim build running (request " + requestId.slice(0, 8) + "…) — " + mm + ":" + ss + " elapsed. First sim build per slate takes ~20 min; later ones ~5 min.", "");
+    fetch(workerUrl("poll_sims", { request_id: requestId }), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (requestId !== state.activeRequestId) return;
+        if (data.error) { throw new Error(data.error); }
+        if (data.status === "complete") {
+          var rows = parseCSV(data.csv);
+          showSolvedLineup("dk", rows, true);
+          renderSimPanel(rows, data.meta || {}, data.readout || "");
+          var got = state.data.dk ? state.data.dk.ids.length : 0;
+          setSolveStatus("Sim build complete — " + got + " lineup(s) in " + mm + ":" + ss + ". Unproven against real contests.", "ok");
+          document.getElementById("btnConfirm").disabled = false;
+        } else if (data.status === "error") {
+          setSolveStatus("Sim build failed: " + data.message, "error");
+          document.getElementById("btnConfirm").disabled = false;
+        } else {
+          state.pollTimer = setTimeout(function () { pollForSimResult(requestId, attempt + 1, startedAt); }, data.poll_retry_hint_ms || 10000);
+        }
+      })
+      .catch(function (err) {
+        setSolveStatus("Sim poll failed: " + err.message, "error");
+        document.getElementById("btnConfirm").disabled = false;
+      });
+  }
+
+  function simFmt(v, d) {
+    var n = parseFloat(v);
+    return isNaN(n) ? "" : n.toFixed(d);
+  }
+
+  function renderSimPanel(rows, meta, readoutCsv) {
+    var el = document.getElementById("simPanel");
+    var h = [];
+    var esc = escapeHtml;
+    h.push('<div class="sim-banner"><strong>Sim (GPP) build — ' + esc(meta.caveat || "Unproven against real contests") + '.</strong>' +
+      '<div style="margin-top:6px">Selection from sim results; it does not validate the sims.</div><ul>');
+    (meta.waived_checks || []).forEach(function (w) { h.push("<li>Waived check: " + esc(w) + "</li>"); });
+    h.push("</ul></div>");
+
+    // per-lineup table
+    var seen = {}, lineRows = [];
+    rows.forEach(function (r) { if (!seen[r.lineup_id]) { seen[r.lineup_id] = true; lineRows.push(r); } });
+    h.push("<h4>Lineups (click a row to view it)</h4><div class='sim-scroll'><table><thead><tr><th>#</th><th class='l'>Source</th><th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
+    lineRows.forEach(function (r) {
+      var src = (r.cand_id || "").indexOf("X_") === 0 ? "optimizer lineup" : "sim candidate";
+      h.push('<tr class="sim-row" data-lid="' + esc(r.lineup_id) + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td><td>" +
+        simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
+    });
+    h.push("</tbody></table></div>");
+
+    // assumptions
+    var fs = meta.field_summary || {};
+    h.push("<h4>Assumptions</h4><ul>");
+    (meta.assumptions || []).forEach(function (a) { h.push("<li>" + esc(a) + "</li>"); });
+    h.push("</ul>");
+    var sizeNote = meta.contest_size_source === "default" ? " (placeholder, not your real contest size)" : "";
+    h.push("<ul style='margin-top:8px'>" +
+      "<li>Contest: " + esc(meta.contest) + ", size " + esc(meta.contest_size) + esc(sizeNote) + "</li>" +
+      "<li>Field size: " + esc(meta.field_n) + ", sims: " + esc(meta.n_sims) + ", seeds: " + esc(JSON.stringify(meta.seeds || {})) + "</li>" +
+      "<li>Field vs ownership targets: MAE " + simFmt(fs.own_mae, 2) + " pp, max error " + simFmt(fs.own_max_err_pp, 2) +
+        " pp, stack-k max error " + simFmt(fs.stack_k_max_err_pp, 2) + " pp</li>" +
+      "<li>Timings (s): " + esc(JSON.stringify(meta.timings_s || {})) + "</li></ul>");
+
+    // player readout
+    var ro = readoutCsv ? parseCSV(readoutCsv) : [];
+    h.push("<h4>Player readout (click a header to sort)</h4><div class='sim-scroll'><table id='simReadoutTable'><thead><tr>" +
+      "<th class='l' data-k='player_name' data-s='1'>Player</th><th class='l' data-k='position' data-s='1'>Pos</th><th class='l' data-k='team' data-s='1'>Team</th>" +
+      "<th data-k='salary'>Salary</th><th data-k='final_projection'>Proj</th><th data-k='field_own_sim_pct'>Field own %</th>" +
+      "<th data-k='portfolio_exposure_pct'>Exposure %</th><th data-k='leverage_pp'>Leverage pp</th><th data-k='top1_rate_when_rostered_pct'>Top-1% when rostered</th>" +
+      "</tr></thead><tbody></tbody></table></div>");
+    el.innerHTML = h.join("");
+    el.style.display = "block";
+
+    function fillReadout(key, asString, dir) {
+      var data = ro.slice().sort(function (a, b) {
+        if (asString) return dir * String(a[key] || "").localeCompare(String(b[key] || ""));
+        return dir * ((parseFloat(a[key]) || 0) - (parseFloat(b[key]) || 0));
+      });
+      var body = el.querySelector("#simReadoutTable tbody");
+      body.innerHTML = data.map(function (r) {
+        return "<tr><td class='l'>" + esc(r.player_name) + "</td><td class='l'>" + esc(r.position) + "</td><td class='l'>" + esc(r.team) + "</td><td>" +
+          esc(r.salary) + "</td><td>" + simFmt(r.final_projection, 1) + "</td><td>" + simFmt(r.field_own_sim_pct, 1) + "</td><td>" +
+          simFmt(r.portfolio_exposure_pct, 1) + "</td><td>" + simFmt(r.leverage_pp, 1) + "</td><td>" + simFmt(r.top1_rate_when_rostered_pct, 2) + "</td></tr>";
+      }).join("");
+    }
+    var sortState = { k: "portfolio_exposure_pct", dir: -1 };
+    fillReadout(sortState.k, false, sortState.dir);
+    el.querySelectorAll("#simReadoutTable th").forEach(function (th) {
+      th.addEventListener("click", function () {
+        var k = th.getAttribute("data-k");
+        sortState.dir = sortState.k === k ? -sortState.dir : (th.getAttribute("data-s") ? 1 : -1);
+        sortState.k = k;
+        fillReadout(k, !!th.getAttribute("data-s"), sortState.dir);
+      });
+    });
+    el.querySelectorAll("tr.sim-row").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        var d = state.data.dk;
+        if (!d) return;
+        var i = d.ids.indexOf(tr.getAttribute("data-lid"));
+        if (i >= 0) { d.currentIndex = i; render(); }
+      });
+    });
+  }
+
+  // Mode switch: Sim only when chosen; Standard calls the untouched confirmWithRealSolver().
+  function onBuildClick() {
+    if (document.getElementById("buildModeSim").checked && !document.getElementById("buildModeSim").disabled) {
+      confirmWithSims();
+    } else {
+      document.getElementById("simPanel").style.display = "none";
+      confirmWithRealSolver();
+    }
+  }
+  document.getElementById("buildModeStd").addEventListener("change", updateBuildModeUi);
+  document.getElementById("buildModeSim").addEventListener("change", updateBuildModeUi);
+  setInterval(updateBuildModeUi, 1000); // site / slate / pool changes happen in many places; cheap to just re-check
+  updateBuildModeUi();
+
+  document.getElementById("btnConfirm").addEventListener("click", onBuildClick);
 
   // ---------------- Init (7.3) ----------------
 
