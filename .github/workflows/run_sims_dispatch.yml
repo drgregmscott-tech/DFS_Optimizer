@@ -10,6 +10,11 @@
 #
 # Results are selection from sim results and are UNPROVEN against real contests. Field and candidate caches live in
 # actions/cache (never in git). The existing run_optimizer_dispatch.yml is untouched.
+#
+# Branch runs: the Worker's poll_sims reads the default branch only, so a workflow_dispatch run from a feature branch
+# is a pre-merge test only. Read its results with:
+#   gh api "repos/{owner}/{repo}/contents/output/ui_requests/<rid>.csv?ref=<branch>"
+# (also .meta.json, .readout.csv, .error.txt).
 
 name: Run Sims (On-Demand)
 
@@ -62,8 +67,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+          sparse-checkout: |
+            scripts
+            data
+            output
+          sparse-checkout-cone-mode: true
+
       - name: Resolve and validate inputs
         id: in
+        continue-on-error: true
         run: |
           python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
           import json, os, re, sys
@@ -78,10 +94,12 @@ jobs:
               get = lambda k: i.get(k)
               site = "dk"
           def bad(msg):
+              print("error_msg=" + str(msg).replace("\n", " ")[:300], flush=True)
               print(f"::error::{msg}", file=sys.stderr)
               sys.exit(1)
           rid = get("request_id") or f"manual-{os.environ['RUN_ID']}"
           if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(rid)): bad("invalid request_id")
+          print(f"request_id={rid}", flush=True)  # first, so the error marker can be written for any later failure
           if site != "dk": bad("Sim builds are DraftKings classic only (site must be dk).")
           slate = get("slate_id") or ""
           if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", slate): bad("invalid slate_id")
@@ -101,7 +119,7 @@ jobs:
           out = dict(request_id=rid, slate_id=slate, contest=contest, client_id=cid, contest_size=num("contest_size"),
                      stack_size=num("stack_size"), seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"))
           for k, v in out.items():
-              print(f"{k}={v}")
+              if k != "request_id": print(f"{k}={v}")
           import hashlib
           print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]]).encode()).hexdigest()[:16])
           PYEOF
@@ -109,41 +127,36 @@ jobs:
           EVENT_JSON: ${{ toJson(github.event) }}
           RUN_ID: ${{ github.run_id }}
 
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 50
-          sparse-checkout: |
-            scripts
-            data
-            output
-          sparse-checkout-cone-mode: true
-
       - name: Set up Python
+        if: steps.in.outcome == 'success'
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
 
       - name: Install dependencies
+        if: steps.in.outcome == 'success'
         run: pip install -r requirements.txt
 
       # Cache keys include the hash of the slate's projections file and the sim scripts, so a projection/ownership
       # refresh or a code change invalidates them (a stale field would be wrong).
       - name: Restore step-2 field cache
+        if: steps.in.outcome == 'success'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/fieldcache
-          key: simfield-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ hashFiles('scripts/sim_field.py', 'scripts/sim_select.py', 'scripts/classic_field.py') }}
+          key: simfield-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ hashFiles('scripts/sim_field.py', 'scripts/sim_select.py', 'scripts/classic_field.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py') }}
 
       - name: Restore step-1 candidates cache
+        if: steps.in.outcome == 'success'
         id: c1
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/s1
-          key: simcand-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py') }}
+          key: simcand-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py', 'scripts/statline_model.py', 'scripts/scoring_rules.py', 'scripts/cheat_sheet.py', 'data/statline_variance.json', 'data/games.parquet', 'data/dst_recal_v2.json', 'data/snap_counts_*.parquet', 'data/weekly_stats_*.parquet', 'data/weekly_rosters_*.parquet') }}
 
       - name: Run sims (step 1, step 2, export)
+        if: steps.in.outcome == 'success'
         id: run
         continue-on-error: true
         run: |
@@ -194,6 +207,15 @@ jobs:
         env:
           RID: ${{ steps.in.outputs.request_id }}
 
+      - name: Write error marker on validation failure
+        if: steps.in.outcome == 'failure' && steps.in.outputs.request_id != ''
+        run: |
+          mkdir -p output/ui_requests
+          printf 'Sim build rejected: %s\n' "$ERR" > "output/ui_requests/${RID}.error.txt"
+        env:
+          RID: ${{ steps.in.outputs.request_id }}
+          ERR: ${{ steps.in.outputs.error_msg }}
+
       - name: Commit request result
         if: always()
         run: |
@@ -206,18 +228,27 @@ jobs:
             exit 0
           fi
           git commit -m "On-demand sims run: ${RID} [skip ci]"
-          git pull --rebase origin "${{ github.ref_name }}" || true
+          git pull --rebase origin "$REF_NAME" || true
           attempt=1
           max_attempts=5
-          until git push origin HEAD:"${{ github.ref_name }}"; do
+          until git push origin HEAD:"$REF_NAME"; do
             if [ "$attempt" -ge "$max_attempts" ]; then
               echo "git push failed after $attempt attempts -- giving up." >&2
               exit 1
             fi
             attempt=$((attempt + 1))
             sleep "$(( (RANDOM % 5) + 2 ))"
-            git pull --rebase origin "${{ github.ref_name }}" || true
+            git pull --rebase origin "$REF_NAME" || true
           done
+        env:
+          RID: ${{ steps.in.outputs.request_id }}
+          REF_NAME: ${{ github.ref_name }}
+
+      - name: Fail the run if validation failed
+        if: steps.in.outcome == 'failure'
+        run: |
+          echo "input validation failed -- see output/ui_requests/${RID}.error.txt"
+          exit 1
         env:
           RID: ${{ steps.in.outputs.request_id }}
 

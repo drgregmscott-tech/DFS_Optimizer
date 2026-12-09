@@ -6175,11 +6175,15 @@ in this browser's localStorage.</p>
 
     // per-lineup table
     var seen = {}, lineRows = [];
-    rows.forEach(function (r) { if (!seen[r.lineup_id]) { seen[r.lineup_id] = true; lineRows.push(r); } });
+    rows.forEach(function (r) {
+      var lid = String(parseInt(r.lineup_id, 10));
+      if (lid === "NaN" || seen[lid]) return;
+      seen[lid] = true; r.__lid = lid; lineRows.push(r);
+    });
     h.push("<h4>Lineups (click a row to view it)</h4><div class='sim-scroll'><table><thead><tr><th>#</th><th class='l'>Source</th><th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
     lineRows.forEach(function (r) {
       var src = (r.cand_id || "").indexOf("X_") === 0 ? "optimizer lineup" : "sim candidate";
-      h.push('<tr class="sim-row" data-lid="' + esc(r.lineup_id) + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td><td>" +
+      h.push('<tr class="sim-row" data-lid="' + r.__lid + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td><td>" +
         simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
     });
     h.push("</tbody></table></div>");
@@ -6233,7 +6237,9 @@ in this browser's localStorage.</p>
       tr.addEventListener("click", function () {
         var d = state.data.dk;
         if (!d) return;
-        var i = d.ids.indexOf(tr.getAttribute("data-lid"));
+        var lid = tr.getAttribute("data-lid");
+        var i = -1;
+        d.ids.forEach(function (x, ix) { if (String(parseInt(x, 10)) === lid) i = ix; });
         if (i >= 0) { d.currentIndex = i; render(); }
       });
     });

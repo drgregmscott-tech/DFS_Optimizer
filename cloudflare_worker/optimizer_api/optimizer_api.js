@@ -834,9 +834,18 @@ async function handleDispatchSims(url, env) {
   const request_id = crypto.randomUUID();
   const params = { contest };
   const simKeys = ["contest_size", "stack_size", "lock", "exclude", "seed"];
+  const simPatterns = {
+    contest_size: /^[0-9]{1,9}$/, stack_size: /^[0-9]{1,9}$/, seed: /^[0-9]{1,9}$/,
+    lock: /^[A-Za-z0-9_.,:-]{1,4000}$/, exclude: /^[A-Za-z0-9_.,:-]{1,4000}$/,
+  };
   for (const key of simKeys) {
     const v = url.searchParams.get(key);
-    if (v !== null && v !== "") params[key] = v;
+    if (v !== null && v !== "") {
+      if (!simPatterns[key].test(v)) {
+        return json({ error: `invalid ${key}: ${key === "lock" || key === "exclude" ? "only letters, digits, _ . , : - allowed (comma-separated player ids)" : "must be a whole number"}.` }, 400);
+      }
+      params[key] = v;
+    }
   }
   const client_payload = { request_id, site, slate_id: slateId, client_id, params };
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
