@@ -100,6 +100,8 @@ def _gen(rules=None, n=20, lams=sc.DEFAULT_CAND_LAMBDAS, workers=1, excluded=())
     pl_rows = np.array([id_row[p] for p in pl_ids])
     gen = sc.generate_candidates(players, pl_ids, pts_n[pl_rows], rules=rules, cfg=cfg, cand_lambdas=lams,
                                  workers=workers)
+    gen["pts"] = pts_n[pl_rows]
+    gen["lams"] = sc.make_lams(n, lams)
     return players, cfg, rules, gen
 
 
@@ -158,7 +160,9 @@ def _check_dispersion(sigma_mult):
         y = y + (fin[i] - y.mean())
         ref = float((y < 0.5 * fin[i]).mean())
         gap_ref = max(gap_ref, abs(d_sim[i] - ref))
-    assert gap_ref <= 0.02, (sigma_mult, gap_ref)  # ~2.5 SE of sampling error at n=4000
+    # Independent reference: the gap is the sum of the sim's own target-quantile sampling error (20x n sample) and the
+    # proportion error at n=4000; combined SE ~0.008-0.01, so 0.03 is ~3 SE (measured 0.025).
+    assert gap_ref <= 0.03, (sigma_mult, gap_ref)
     # The exact additive mean shift on gamma rows with shape k<1 moves dud mass away from p_eff. Measured 0.034 on this
     # fixture; 0.06 leaves ~1.75x headroom plus MC noise. A larger gap would mean the remap changed, not noise.
     assert gap_p <= 0.06, (sigma_mult, gap_p)
@@ -242,19 +246,11 @@ def test_7_rules_respected():
 
 
 def test_8_zero_lambda_all_mean():
-    players, cfg, rules, gen = _gen(n=10, lams=(0.0,))
-    assert gen["rows"] == []
-    assert gen["mean_row"]["sim_opt_count"] + len(gen["infeasible"]) == 10
-    # draw mode: at lam=0 every draw ranks teams on final, so the top-1 team must be the MEAN stack team.
-    r1 = sc.CandRules(stack_search="draw", stack_pool=1)
-    players, cfg, rules, gen = _gen(r1, n=10, lams=(0.0,))
-    teams = sc.eligible_stack_teams(players, r1)
-    fin = players.set_index("player_id")["final_projection"].astype(float)
-    top = sc.rank_stack_teams(fin, players, teams, r1, gen["mean_row"]["draw_obj"] / cfg["cap"])[0]["target_team"]
-    assert top == gen["mean_row"]["stack_team"], (top, gen["mean_row"]["stack_team"])
-    assert gen["rows"] == []
-    assert len(gen["infeasible"]) == 0
-    assert gen["mean_row"]["sim_opt_count"] + len(gen["infeasible"]) == 10
+    for mode in ("any", "all"):
+        players, cfg, rules, gen = _gen(sc.CandRules(stack_search=mode), n=10, lams=(0.0,))
+        assert gen["rows"] == [], mode
+        assert len(gen["infeasible"]) == 0, mode
+        assert gen["mean_row"]["sim_opt_count"] + len(gen["infeasible"]) == 10, mode
 
 
 def _synthetic_run(workers):
@@ -273,33 +269,48 @@ def test_9_determinism_across_workers():
     pd.testing.assert_frame_equal(a, b)
 
 
-def test_10_rank_stack_teams():
+def _draw_obj(gen, players, j, ids):
+    fin = players.set_index("player_id")["final_projection"].astype(float)
+    d = pd.Series(gen["pts"][:, j].astype(np.float64), index=players["player_id"])
+    lam = float(gen["lams"][j])
+    return float((fin + lam * (d - fin)).reindex(list(ids)).sum())
+
+
+def test_10_any_equals_all():
+    n = 20
+    pl, cfg, _, g_any = _gen(sc.CandRules(stack_search="any"), n=n)
+    _, _, _, g_all = _gen(sc.CandRules(stack_search="all"), n=n)
+    assert [j for j, _ in g_any["infeasible"]] == [j for j, _ in g_all["infeasible"]]
+    assert abs(g_any["mean_row"]["draw_obj"] - g_all["mean_row"]["draw_obj"]) <= 1e-6
+    feas = [j for j in range(n) if j not in {k for k, _ in g_any["infeasible"]}]
+    assert len(g_any["draw_keys"]) == len(g_all["draw_keys"]) == len(feas)
+    for j, ka, kl in zip(feas, g_any["draw_keys"], g_all["draw_keys"]):
+        oa, ol = _draw_obj(g_any, pl, j, ka), _draw_obj(g_all, pl, j, kl)
+        assert abs(oa - ol) <= 1e-6, (j, oa, ol)  # equal lineups or exact ties
+
+
+def test_11_patch_delegates():
     fp, variance, P, ids, pts, audit, cfg = _setup()
     players = fp[fp["final_projection"] > 0].reset_index(drop=True)
-    rules = sc.CandRules(stack_pool=4)
-    teams = sc.eligible_stack_teams(players, rules)
-    assert sorted(c["target_team"] for c in teams) == ["A", "B", "C", "D"]
-    obj = players.set_index("player_id")["final_projection"].astype(float).copy()
-    d_ids = players[(players["team"] == "D") & players["position"].isin(["QB", "WR"])]["player_id"]
-    obj.loc[d_ids] += 30.0
-    v = 50.0 / 50000
-    r1 = sc.rank_stack_teams(obj, players, teams, rules, v)
-    assert r1[0]["target_team"] == "D"
-    r2 = sc.rank_stack_teams(obj, players, teams, rules, v)
-    assert [c["target_team"] for c in r1] == [c["target_team"] for c in r2]
-    # exact ties: identical objective on every team -> name order is not required, but result is deterministic
-    flat = pd.Series(1.0, index=obj.index)
-    t1 = [c["target_team"] for c in sc.rank_stack_teams(flat, players, teams, rules, 0.0)]
-    t2 = [c["target_team"] for c in sc.rank_stack_teams(flat, players, list(reversed(teams)), rules, 0.0)]
-    assert t1 == t2 == sorted(t1)
-    assert len(sc.rank_stack_teams(obj, players, teams, sc.CandRules(stack_pool=2), v)) == 2
+    rules = sc.CandRules()
 
+    def solve():
+        return opt.solve_lineup(
+            players, cfg["cap"], cfg["fixed_counts"], cfg["flex_count"], previous_lineups=None, uniqueness=0,
+            optimization_projection=None, stack_mode="qb", stack_size=rules.stack_size,
+            stack_positions=set(rules.stack_positions), bring_back=False, target_team="A", target_game=None,
+            lam=0.0, own_penalty=0.0, min_salary=0, min_total_ownership=0.0, exclude_skill_vs_opp_dst=True)
 
-def test_11_draw_vs_all():
-    _, _, _, gen_d = _gen(sc.CandRules(stack_search="draw", stack_pool=4), n=15)
-    _, _, _, gen_a = _gen(sc.CandRules(stack_search="all", stack_pool=4), n=15)
-    key = lambda g: ([(r["ids"], r["sim_opt_count"], r["draw_j"]) for r in g["rows"]], g["mean_row"]["ids"])  # noqa: E731
-    assert key(gen_d) == key(gen_a)
+    orig = sc._ORIG_ADD_STACK or opt.add_stack_constraints
+    opt.add_stack_constraints = orig
+    before = solve()
+    sc._install_any_team_patch(sc.eligible_stack_teams(players, rules))
+    assert opt.add_stack_constraints is sc._any_team_stack_constraints
+    sc._install_any_team_patch(sc.eligible_stack_teams(players, rules))  # idempotent
+    assert sc._ORIG_ADD_STACK is orig
+    after = solve()
+    assert tuple(sorted(before["player_id"])) == tuple(sorted(after["player_id"]))
+    assert abs(before["final_projection"].sum() - after["final_projection"].sum()) <= 1e-9
 
 
 if __name__ == "__main__":

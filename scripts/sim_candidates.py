@@ -14,6 +14,7 @@ uniqueness, no ownership penalty here; those belong to the selection step.
 Writes ONLY under --out-dir, which must be outside the repo (output/ is git-tracked). Reads output/final_projections_*.
 """
 import argparse
+import dataclasses
 import json
 import multiprocessing as mp
 import subprocess
@@ -45,14 +46,12 @@ class CandRules:
     stack_size: int = opt.DEFAULT_STACK_SIZE
     stack_positions: frozenset = frozenset(opt.DEFAULT_STACK_POSITIONS.split(","))
     bring_back: bool = False
-    stack_pool: int = opt.DEFAULT_STACK_CANDIDATE_POOL
     exclude_skill_vs_opp_dst: bool = opt.DEFAULT_EXCLUDE_SKILL_VS_OPP_DST
     min_salary: int = 0
     locked_ids: frozenset = frozenset()
-    # Default "all" (A10 fallback: "draw" missed the 0.5% gap bar, see PLAN cycle 2).
-    # "draw": per draw, solve the top `stack_pool` teams ranked on that draw's objective; "all": every eligible
-    # team per draw; "mean": the fixed top-`stack_pool` teams by implied total (cycle-1 behaviour, reproduction).
-    stack_search: str = "all"
+    # "any": ONE ILP per draw where the stack team is free (see _any_team_stack_constraints); exact, equals the max over
+    # per-team optima. "all": one ILP per eligible team per draw (audit flag). bring_back forces "all".
+    stack_search: str = "any"
 
 
 # ---------------------------------------------------------------------------
@@ -112,9 +111,62 @@ def build_sim_pool(fp: pd.DataFrame, variance: dict, dud: pd.DataFrame) -> pd.Da
 _W = {}
 
 
-def _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final, vpd=0.0):
+ANY_TEAM = "__ANY_TEAM__"
+_ORIG_ADD_STACK = None
+_ANY_ELIGIBLE = frozenset()
+
+
+def _any_team_stack_constraints(prob, x, players, stack_mode, *args, **kw):
+    """Wrapper around opt.add_stack_constraints. For any target_team other than ANY_TEAM it delegates with identical
+    arguments. For ANY_TEAM (qb mode only) it encodes "exactly one QB from an eligible team E, and that team has at
+    least stack_size partners": exactly the lineups legal for some team in E, so the optimum equals the max over
+    per-team optima. Bring-back is not encoded (the caller falls back to "all" for that)."""
+    if kw.get("target_team") != ANY_TEAM:
+        return _ORIG_ADD_STACK(prob, x, players, stack_mode, *args, **kw)
+    if stack_mode != "qb":
+        raise RuntimeError("ANY_TEAM stack is only defined for stack_mode='qb'")
+    if kw.get("bring_back"):
+        raise RuntimeError("ANY_TEAM stack does not encode bring_back")
+    import pulp
+    stack_size = kw.get("stack_size", opt.DEFAULT_STACK_SIZE)
+    positions = kw.get("stack_positions") or set()
+    E = _ANY_ELIGIBLE
+    team = players["team"].to_numpy(object)
+    pos = players["position"].to_numpy(object)
+    pid = players["player_id"].to_numpy(object)
+    qb_e = []
+    for t_, p_, i_ in zip(team, pos, pid):
+        if p_ == "QB" and i_ in x:
+            if t_ in E:
+                qb_e.append(i_)
+            else:
+                prob += x[i_] == 0, f"any_qb_off_{len(prob.constraints)}"
+    if not qb_e:
+        raise RuntimeError("ANY_TEAM stack impossible: no eligible QB in the candidate pool")
+    prob += pulp.lpSum(x[i] for i in qb_e) == 1, "any_stack_one_qb"
+    for k, t in enumerate(sorted(E)):
+        qbs_t = [i for t_, p_, i in zip(team, pos, pid) if t_ == t and p_ == "QB" and i in x]
+        part_t = [i for t_, p_, i in zip(team, pos, pid) if t_ == t and p_ in positions and i in x]
+        if not qbs_t:
+            continue
+        prob += (pulp.lpSum(x[i] for i in part_t) >= stack_size * pulp.lpSum(x[i] for i in qbs_t),
+                 f"any_stack_partners_{k}")
+
+
+def _install_any_team_patch(eligible_teams):
+    """Idempotent: points opt.add_stack_constraints at the wrapper and records the eligible team set."""
+    global _ORIG_ADD_STACK, _ANY_ELIGIBLE
+    if opt.add_stack_constraints is not _any_team_stack_constraints:
+        _ORIG_ADD_STACK = opt.add_stack_constraints
+        opt.add_stack_constraints = _any_team_stack_constraints
+    _ANY_ELIGIBLE = frozenset(c["target_team"] for c in eligible_teams if c["target_team"])
+
+
+def _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final):
     _W.update(players=players, ids=ids, cand_pts=cand_pts, eligible=eligible, mode=mode, cfg=cfg,
-              rules=rules, lams=lams, final=final, vpd=vpd)
+              rules=rules, lams=lams, final=final)
+    if mode == "qb" and rules.stack_search == "any":
+        _install_any_team_patch(eligible)
 
 
 def make_lams(n: int, cand_lambdas) -> np.ndarray:
@@ -133,32 +185,6 @@ def eligible_stack_teams(players: pd.DataFrame, rules: CandRules) -> list:
         bring_back=rules.bring_back,
         locked_player_ids=(set(rules.locked_ids) if rules.locked_ids else None))
     return cands
-
-
-def rank_stack_teams(obj: pd.Series, players: pd.DataFrame, teams: list, rules: CandRules,
-                     value_per_dollar: float) -> list:
-    """Top `rules.stack_pool` stack teams for one objective. Team score = max over its QBs of
-    (obj - v*sal)[QB] + sum of the top `stack_size` (obj - v*sal) over its stack_positions players.
-    Ties break by team name (deterministic).
-
-    Heuristic team score for stack_search='draw' only (non-default; the default is 'all' after A10). Scores
-    ignore locks, excludes, min salary and the skill-vs-opposing-DST rule; those are enforced by solve_lineup on the
-    chosen teams. A team that is ranked out is never solved for that draw."""
-    v = float(value_per_dollar)
-    val = obj.reindex(players["player_id"]).to_numpy(float) - v * players["salary"].to_numpy(float)
-    pos = players["position"].to_numpy(object)
-    team = players["team"].to_numpy(object)
-    scored = []
-    for c in teams:
-        t = c["target_team"]
-        m = team == t
-        qbs = val[m & (pos == "QB")]
-        part = np.sort(val[m & np.isin(pos, list(rules.stack_positions))])[::-1][:rules.stack_size]
-        if len(qbs) == 0 or len(part) < rules.stack_size:
-            continue
-        scored.append((-(float(qbs.max()) + float(part.sum())), str(t), c))
-    scored.sort(key=lambda x: (x[0], x[1]))
-    return [c for _, _, c in scored[:rules.stack_pool]]
 
 
 def _proj_for(j):
@@ -187,22 +213,20 @@ def _solve_one(proj, cand):
         exclude_skill_vs_opp_dst=rules.exclude_skill_vs_opp_dst)
 
 
-def _teams_for_draw(j, proj):
+def _teams_for_draw():
     W = _W
-    rules, elig = W["rules"], W["eligible"]
-    if j < 0 or rules.stack_mode != "qb" or rules.stack_search == "all":
-        return elig  # MEAN is always exhaustive
-    if rules.stack_search == "mean":
-        return elig[:rules.stack_pool]
-    return rank_stack_teams(proj, W["players"], elig, rules, W["vpd"])
+    if W["mode"] == "qb" and W["rules"].stack_search == "any":
+        return [{"target_team": ANY_TEAM, "target_game": None}]
+    return W["eligible"]
 
 
 def _solve_draw(j):
-    """Best legal optimum on draw j across its stack teams. Deterministic; no randomness."""
+    """Best legal optimum on draw j (one any-team solve, or the best over eligible teams in "all" mode).
+    Deterministic; no randomness."""
     W = _W
     proj = _proj_for(j)
-    teams = _teams_for_draw(j, proj)
-    tried = "|".join(str(c["target_team"]) for c in teams)
+    teams = _teams_for_draw()
+    tried = "ANY" if teams[0]["target_team"] == ANY_TEAM else "|".join(str(c["target_team"]) for c in teams)
     best, reason = None, None
     for cand in teams:
         try:
@@ -220,7 +244,7 @@ def _solve_draw(j):
         return j, None, None, None, None, reason, tried
     obj, sel, cand = best
     team = cand["target_team"]
-    if not team:
+    if not team or team == ANY_TEAM:
         qb = sel[sel["position"] == "QB"]
         team = qb["team"].iloc[0] if len(qb) else ""
     return j, tuple(sorted(sel["player_id"])), obj, team or "", int(sel["salary"].sum()), None, tried
@@ -228,28 +252,31 @@ def _solve_draw(j):
 
 def generate_candidates(players, ids, cand_pts, *, rules: CandRules, cfg: dict, cand_lambdas=DEFAULT_CAND_LAMBDAS,
                         workers: int = 1) -> dict:
-    """Candidates = MEAN (always present, exhaustive over all eligible stack teams) + the ILP optimum of
-    final + lam*(draw-final) for each draw, with the n draws split evenly over cand_lambdas. Per-draw stack teams
-    follow rules.stack_search. `players` rows align with `ids` and cand_pts rows.
+    """Candidates = MEAN (always present) + the ILP optimum of final + lam*(draw-final) for each draw, with the n
+    draws split evenly over cand_lambdas. The stack team is free per solve (rules.stack_search="any") or the best of
+    one solve per eligible team ("all"). `players` rows align with `ids` and cand_pts rows.
     Returns {"rows", "mean_row", "infeasible", "stack_cands", "draw_keys", "seconds"}."""
-    if rules.stack_search not in ("draw", "all", "mean"):
-        raise ValueError(f"stack_search must be draw|all|mean, got {rules.stack_search!r}")
+    if rules.stack_search not in ("any", "all"):
+        raise ValueError(f"stack_search must be any|all, got {rules.stack_search!r}")
+    eff, eff_reason = rules.stack_search, None
+    if eff == "any" and rules.bring_back:
+        eff, eff_reason = "all", "bring_back is not encoded in the any-team model"
+        rules = dataclasses.replace(rules, stack_search="all")
     mode = "qb" if rules.stack_mode == "qb" else "none"
     eligible = eligible_stack_teams(players, rules)
     n = cand_pts.shape[1]
     lams = make_lams(n, cand_lambdas)
     final = players["final_projection"].to_numpy(float)
     t0 = time.time()
-    # MEAN first, in the parent, over every eligible team.
-    _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final, 0.0)
+    init = (players, ids, cand_pts, eligible, mode, cfg, rules, lams, final)
+    # MEAN first, in the parent (objective = final_projection, same stack model as the draws).
+    _init_worker(*init)
     mean_r = _solve_draw(-1)
-    vpd = (mean_r[2] / cfg["cap"]) if mean_r[1] is not None else 0.0
-    init = (players, ids, cand_pts, eligible, mode, cfg, rules, lams, final, vpd)
+    t_mean = time.time() - t0
     if workers > 1:
         with mp.get_context("spawn").Pool(workers, initializer=_init_worker, initargs=init) as pool:
             res = pool.map(_solve_draw, list(range(n)), chunksize=8)
     else:
-        _init_worker(*init)
         res = [_solve_draw(j) for j in range(n)]
     by_j = {r[0]: r for r in res}
     by_j[-1] = mean_r
@@ -277,7 +304,8 @@ def generate_candidates(players, ids, cand_pts, *, rules: CandRules, cfg: dict, 
         mean_row = dict(draw_j=-1, ids=mean_key, salary=mean_r[4], stack_team=mean_r[3], sim_opt_count=mean_hits,
                         draw_obj=mean_r[2], lam=0.0, stack_teams_tried=mean_r[6])
     return {"rows": rows, "mean_row": mean_row, "infeasible": infeasible, "stack_cands": eligible,
-            "draw_keys": draw_keys, "seconds": time.time() - t0}
+            "draw_keys": draw_keys, "seconds": time.time() - t0, "mean_seconds": t_mean,
+            "stack_search_effective": eff, "stack_search_reason": eff_reason}
 
 
 def validate_candidates(cands: pd.DataFrame, players: pd.DataFrame, cfg: dict, rules: CandRules) -> list:
@@ -484,7 +512,7 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
         "seed": int(seed), "cand_lambdas": list(cand_lambdas), "workers": workers,
         "rules": {"stack_mode": rules.stack_mode, "stack_size": rules.stack_size,
                   "stack_positions": sorted(rules.stack_positions), "bring_back": rules.bring_back,
-                  "stack_pool": rules.stack_pool, "stack_search": rules.stack_search, "exclude_skill_vs_opp_dst": rules.exclude_skill_vs_opp_dst,
+                  "stack_search": rules.stack_search, "exclude_skill_vs_opp_dst": rules.exclude_skill_vs_opp_dst,
                   "min_salary": rules.min_salary, "locked_ids": sorted(rules.locked_ids),
                   "excluded_ids": sorted(excluded)},
         "params": dict(params.__dict__), "use_dud_features": use_dud,
@@ -494,6 +522,9 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
         "n_eligible_teams": len(gen["stack_cands"]),
         "eligible_stack_teams": [c["target_team"] for c in gen["stack_cands"]],
         "stack_search": rules.stack_search,
+        "stack_search_effective": gen["stack_search_effective"],
+        "stack_search_reason": gen["stack_search_reason"],
+        "mean_solve_s": round(gen["mean_seconds"], 2),
         "n_distinct_stack_teams_used": int(cands["stack_team"].nunique()) if len(cands) else 0,
         "timings_s": {"sim": round(t_sim, 2), "candidate_solve": round(gen["seconds"], 2),
                       "total": round(time.time() - t_start, 2)},
@@ -534,10 +565,9 @@ def main(argv=None) -> int:
     ap.add_argument("--stack-size", type=int, default=opt.DEFAULT_STACK_SIZE)
     ap.add_argument("--stack-positions", default=opt.DEFAULT_STACK_POSITIONS)
     ap.add_argument("--bring-back", action="store_true", help="force a bring-back (default off: QB+1 no bring-back)")
-    ap.add_argument("--stack-pool", type=int, default=opt.DEFAULT_STACK_CANDIDATE_POOL,
-                    help="stack teams solved PER DRAW (with --stack-search draw|mean)")
-    ap.add_argument("--stack-search", choices=["draw", "all", "mean"], default="all",
-                    help="draw: re-rank teams per draw; all: every eligible team per draw; mean: fixed top teams")
+    ap.add_argument("--stack-search", choices=["any", "all"], default="any",
+                    help="any: one free-team ILP per draw (default); all: one ILP per eligible team (audit; "
+                         "forced when --bring-back)")
     ap.add_argument("--min-salary", type=int, default=0)
     ap.add_argument("--lock-ids", default="", help="comma list of player_ids in every candidate")
     ap.add_argument("--exclude-ids", default="", help="comma list of player_ids in no candidate")
@@ -558,8 +588,7 @@ def main(argv=None) -> int:
 
     lams = tuple(float(x) for x in str(args.cand_lambda).split(",") if x.strip())
     rules = CandRules(stack_size=args.stack_size, stack_positions=_csv_ids(args.stack_positions),
-                      bring_back=bool(args.bring_back), stack_pool=args.stack_pool,
-                      stack_search=args.stack_search, min_salary=args.min_salary,
+                      bring_back=bool(args.bring_back), stack_search=args.stack_search, min_salary=args.min_salary,
                       locked_ids=_csv_ids(args.lock_ids))
     res = run(args.site, args.slate_id, n_draws=args.n_draws, seed=args.seed, cand_lambdas=lams, rules=rules,
               params=sim_joint.load_params(args.params), workers=args.workers, use_dud=not args.no_dud_features,
