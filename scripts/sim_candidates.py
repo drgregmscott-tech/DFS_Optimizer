@@ -127,6 +127,10 @@ def _any_team_stack_constraints(prob, x, players, stack_mode, *args, **kw):
         raise RuntimeError("ANY_TEAM stack is only defined for stack_mode='qb'")
     if kw.get("bring_back"):
         raise RuntimeError("ANY_TEAM stack does not encode bring_back")
+    if ((kw.get("dog_stack_size") and kw.get("dog_teams")) or kw.get("mini_stack_type") is not None
+            or kw.get("target_game") is not None or kw.get("bring_back_games")):
+        raise ValueError("ANY_TEAM stack does not support dog stacks, mini stacks, target_game or bring_back_games "
+                         "(game_stack_min_players is ignored, as in the original qb mode)")
     import pulp
     stack_size = kw.get("stack_size", opt.DEFAULT_STACK_SIZE)
     positions = kw.get("stack_positions") or set()
@@ -154,12 +158,23 @@ def _any_team_stack_constraints(prob, x, players, stack_mode, *args, **kw):
 
 
 def _install_any_team_patch(eligible_teams):
-    """Idempotent: points opt.add_stack_constraints at the wrapper and records the eligible team set."""
+    """Idempotent: points opt.add_stack_constraints at the wrapper and records the eligible team set.
+    Process-global; not thread-safe. Callers must pair it with _uninstall_any_team_patch (generate_candidates does
+    so in finally)."""
     global _ORIG_ADD_STACK, _ANY_ELIGIBLE
     if opt.add_stack_constraints is not _any_team_stack_constraints:
         _ORIG_ADD_STACK = opt.add_stack_constraints
         opt.add_stack_constraints = _any_team_stack_constraints
     _ANY_ELIGIBLE = frozenset(c["target_team"] for c in eligible_teams if c["target_team"])
+
+
+def _uninstall_any_team_patch():
+    """Restore the original opt.add_stack_constraints and clear the eligible set."""
+    global _ORIG_ADD_STACK, _ANY_ELIGIBLE
+    if _ORIG_ADD_STACK is not None:
+        opt.add_stack_constraints = _ORIG_ADD_STACK
+    _ORIG_ADD_STACK = None
+    _ANY_ELIGIBLE = frozenset()
 
 
 def _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final):
@@ -270,14 +285,17 @@ def generate_candidates(players, ids, cand_pts, *, rules: CandRules, cfg: dict, 
     t0 = time.time()
     init = (players, ids, cand_pts, eligible, mode, cfg, rules, lams, final)
     # MEAN first, in the parent (objective = final_projection, same stack model as the draws).
-    _init_worker(*init)
-    mean_r = _solve_draw(-1)
-    t_mean = time.time() - t0
-    if workers > 1:
-        with mp.get_context("spawn").Pool(workers, initializer=_init_worker, initargs=init) as pool:
-            res = pool.map(_solve_draw, list(range(n)), chunksize=8)
-    else:
-        res = [_solve_draw(j) for j in range(n)]
+    try:
+        _init_worker(*init)
+        mean_r = _solve_draw(-1)
+        t_mean = time.time() - t0
+        if workers > 1:
+            with mp.get_context("spawn").Pool(workers, initializer=_init_worker, initargs=init) as pool:
+                res = pool.map(_solve_draw, list(range(n)), chunksize=8)
+        else:
+            res = [_solve_draw(j) for j in range(n)]
+    finally:
+        _uninstall_any_team_patch()
     by_j = {r[0]: r for r in res}
     by_j[-1] = mean_r
     infeasible = [(j, by_j[j][5]) for j in range(n) if by_j[j][1] is None]

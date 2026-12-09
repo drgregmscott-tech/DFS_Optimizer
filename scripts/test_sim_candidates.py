@@ -289,28 +289,57 @@ def test_10_any_equals_all():
         assert abs(oa - ol) <= 1e-6, (j, oa, ol)  # equal lineups or exact ties
 
 
+def _solve_team(players, cfg, rules, target, **extra):
+    return opt.solve_lineup(
+        players, cfg["cap"], cfg["fixed_counts"], cfg["flex_count"], previous_lineups=None, uniqueness=0,
+        optimization_projection=None, stack_mode="qb", stack_size=rules.stack_size,
+        stack_positions=set(rules.stack_positions), bring_back=False, target_team=target, target_game=None,
+        lam=0.0, own_penalty=0.0, min_salary=0, min_total_ownership=0.0, exclude_skill_vs_opp_dst=True, **extra)
+
+
 def test_11_patch_delegates():
     fp, variance, P, ids, pts, audit, cfg = _setup()
     players = fp[fp["final_projection"] > 0].reset_index(drop=True)
     rules = sc.CandRules()
+    teams = ["A", "B", "C", "D"]
+    sc._uninstall_any_team_patch()
+    orig = opt.add_stack_constraints
+    try:
+        before = {t: _solve_team(players, cfg, rules, t) for t in teams}
+        elig = sc.eligible_stack_teams(players, rules)
+        sc._install_any_team_patch(elig)
+        assert opt.add_stack_constraints is sc._any_team_stack_constraints
+        sc._install_any_team_patch(elig)  # idempotent
+        assert sc._ORIG_ADD_STACK is orig
+        after = {t: _solve_team(players, cfg, rules, t) for t in teams}
+        qbteam = lambda sel: sel.loc[sel["position"] == "QB", "team"].iloc[0]  # noqa: E731
+        for t in teams:
+            assert tuple(sorted(before[t]["player_id"])) == tuple(sorted(after[t]["player_id"])), t
+            assert abs(before[t]["final_projection"].sum() - after[t]["final_projection"].sum()) <= 1e-9, t
+            assert qbteam(after[t]) == t, t
+        anyr = _solve_team(players, cfg, rules, sc.ANY_TEAM)
+        assert tuple(sorted(after["D"]["player_id"])) != tuple(sorted(anyr["player_id"]))
+        any_obj = anyr["final_projection"].sum()
+        assert all(any_obj >= after[t]["final_projection"].sum() - 1e-9 for t in teams)
+    finally:
+        sc._uninstall_any_team_patch()
+    assert opt.add_stack_constraints is orig
 
-    def solve():
-        return opt.solve_lineup(
-            players, cfg["cap"], cfg["fixed_counts"], cfg["flex_count"], previous_lineups=None, uniqueness=0,
-            optimization_projection=None, stack_mode="qb", stack_size=rules.stack_size,
-            stack_positions=set(rules.stack_positions), bring_back=False, target_team="A", target_game=None,
-            lam=0.0, own_penalty=0.0, min_salary=0, min_total_ownership=0.0, exclude_skill_vs_opp_dst=True)
 
-    orig = sc._ORIG_ADD_STACK or opt.add_stack_constraints
-    opt.add_stack_constraints = orig
-    before = solve()
-    sc._install_any_team_patch(sc.eligible_stack_teams(players, rules))
-    assert opt.add_stack_constraints is sc._any_team_stack_constraints
-    sc._install_any_team_patch(sc.eligible_stack_teams(players, rules))  # idempotent
-    assert sc._ORIG_ADD_STACK is orig
-    after = solve()
-    assert tuple(sorted(before["player_id"])) == tuple(sorted(after["player_id"]))
-    assert abs(before["final_projection"].sum() - after["final_projection"].sum()) <= 1e-9
+def test_12_any_rejects_unsupported():
+    fp, variance, P, ids, pts, audit, cfg = _setup()
+    players = fp[fp["final_projection"] > 0].reset_index(drop=True)
+    rules = sc.CandRules()
+    try:
+        sc._install_any_team_patch(sc.eligible_stack_teams(players, rules))
+        try:
+            _solve_team(players, cfg, rules, sc.ANY_TEAM, dog_stack_size=2, dog_teams=frozenset({"A"}))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for dog stack in ANY mode")
+    finally:
+        sc._uninstall_any_team_patch()
 
 
 if __name__ == "__main__":
