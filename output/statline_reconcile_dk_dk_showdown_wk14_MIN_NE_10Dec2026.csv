@@ -1,0 +1,7 @@
+team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
+NE,pass,1.0,exclusive,19.81,30.76,1.5525,10.95
+NE,rush,1.0,recent,32.5,26.66,0.8203,5.84
+MIN,recv,1.0,recent,39.91,32.84,0.823,7.07
+NE,recv,1.0,recent,31.61,29.44,0.9311,2.18
+MIN,pass,1.0,exclusive,35.83,33.77,0.9425,2.06
+MIN,rush,1.0,recent,29.76,28.54,0.959,1.22
