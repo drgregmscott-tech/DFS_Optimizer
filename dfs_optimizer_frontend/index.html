@@ -6265,12 +6265,15 @@ in this browser's localStorage.</p>
     (meta.waived_checks || []).forEach(function (w) { h.push("<li>" + (isSdMeta ? "Known gap: " : "Waived check: ") + esc(w) + "</li>"); });
     h.push("</ul></div>");
     var ff = meta.field_fallback || {};
-    if (ff.fired) {
+    if (ff.fired && isSdMeta) {
+      h.push('<div class="sim-banner" style="margin-top:8px"><strong>' + esc(String(ff.message || "Field calibration stopped early; the field was built from the best earlier calibration.")) + '</strong></div>');
+    } else if (ff.fired) {
       h.push('<div class="sim-banner" style="margin-top:8px"><strong>Field calibration stopped early (iteration ' + esc(String(ff.iteration)) +
         ', only ' + esc(String(ff.accepted_at_stop)) + ' lineups passed the salary window). The field was built from the best earlier calibration (iteration ' +
         esc(String(ff.best_iteration)) + '). Field-vs-ownership errors are listed below.</strong></div>');
     }
     (meta.warnings || []).forEach(function (w) {
+      if (isSdMeta && ff.fired && ff.message && String(w) === String(ff.message)) return;
       h.push('<div class="sim-banner" style="margin-top:8px">' + esc(String(w)) + "</div>");
     });
 
