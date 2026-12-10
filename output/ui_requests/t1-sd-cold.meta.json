@@ -1,0 +1,168 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "7016910bb1a66a800d8dfdfe0065ef6742770079",
+  "site": "dk",
+  "slate_id": "dk_showdown_wk14_MIN_NE_10Dec2026",
+  "format": "showdown",
+  "roster_size": 6,
+  "contest": "se",
+  "n_pick": 20,
+  "n_pick_source": "cli",
+  "max_shared": 5,
+  "max_exposure": 1.0,
+  "contest_size": 6000,
+  "contest_size_source": "default",
+  "field_n": 6000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 363
+  },
+  "n_extra_duplicates_dropped": 0,
+  "sd_rules": {
+    "require_cpt_qb": true,
+    "cheap_tier_penalty": 1.0,
+    "cheap_tier_range": [
+      600.0,
+      1000.0
+    ],
+    "stack_cap": 2,
+    "stack_cap_penalty": 0.0,
+    "qb_partner_bonus": 0.75,
+    "exclude_cpt_positions": [
+      "DST"
+    ],
+    "k_cpt_penalty": 1.0,
+    "heavy_side_cpt_penalty": 1.25,
+    "exclude_skill_vs_opp_dst": true,
+    "min_salary": 49000,
+    "locked_ids": [],
+    "lock_roles": {},
+    "excluded_ids": [],
+    "excluded_row_roles": {},
+    "stack_mode": "none (Showdown: sd-* rules only)"
+  },
+  "field_summary": {
+    "n_lineups": 6000,
+    "cpt_own_mae": 0.49079373383060754,
+    "cpt_own_max_err_pp": 6.552089978589873,
+    "flex_own_mae": 0.9361641371361219,
+    "flex_own_max_err_pp": 5.743598405143594,
+    "cpt_team_split": {
+      "1": 0.018333333333333333,
+      "2": 0.12233333333333334,
+      "3": 0.37316666666666665,
+      "4": 0.35683333333333334,
+      "5": 0.12933333333333333
+    },
+    "unique_fraction": 0.45716666666666667,
+    "n_unique_lineups": 2743,
+    "top_lineup_share": 0.009166666666666667,
+    "salary_q10": 48500.0,
+    "salary_q50": 49100.0,
+    "salary_q90": 49800.0,
+    "salary_min": 48500.0,
+    "salary_max": 50000.0,
+    "fallback_fired": true,
+    "field_n": 6000
+  },
+  "field_min_salary": 48500,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": true,
+    "iteration": 6,
+    "best_iteration": 3,
+    "message": "Field calibration stopped early (iteration 6); the field was built from the best earlier calibration (iteration 3). Field-vs-ownership errors are in the field summary."
+  },
+  "warnings": [
+    "Field calibration stopped early (iteration 6); the field was built from the best earlier calibration (iteration 3). Field-vs-ownership errors are in the field summary."
+  ],
+  "timings_s": {
+    "field": 1.95,
+    "sims": 1.12,
+    "scoring": 2.49,
+    "select": 0.04,
+    "confirm": 3.14,
+    "total": 9.18
+  },
+  "waived_checks": [
+    "Field top-lineup share ~0.33x real on 21/22 DK Showdown slates (analysis/sims_showdown/RESULTS.md); duplicates under-counted for chalk lineups. Waived by Greg 2026-12-10.",
+    "Sim field salary use is about $500 below real fields (median $49,200 vs $49,700); the $48,500 floor was fit on Wk1-2 only.",
+    "Our Showdown ownership under-owns the chalk (top-5 CPT -3.4 pp, FLEX -6.1 pp on the logged slates), and the field inherits it.",
+    "Kickers are drawn independently of their offense (v1); correlation parameters come from Classic and are not refit for single games."
+  ],
+  "assumptions": [
+    "field ownership = estimated_ownership_pct from final_projections (CPT and FLEX rows, v2 model), DK only",
+    "field = Showdown lineups (1 CPT + 5 FLEX, cap $50,000, both teams), ownership-calibrated, accumulated batches, no resampling with replacement; salary floor $48,500",
+    "duplicates scaled to contest_size (default SE 6,000 / 3-max 9,000 unless --contest-size is given); equity split = 1/(1 + expected dups)",
+    "metric = dup-adjusted top-1% equity; no payout data exists, so this is not ROI",
+    "CPT points = exactly 1.5 x the same player's FLEX draw; kickers are independent right-skewed draws",
+    "stacking = the sd-* rules only (no QB+N stack, no bring-back); the rule values used are listed in the meta",
+    "sim correlation is the Classic fit, not recalibrated for single games",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $48,500"
+  ],
+  "sim_audit": {
+    "max_mean_err": 2.7780903799623502e-08,
+    "corr_k_own_qb": 0.006614486758626748,
+    "corr_qb_wr1": 0.37474405377572795,
+    "k_model": "independent: mean + sigma*(Gamma(4,1)-4)/2, no offense link (v1)"
+  },
+  "pick_cpt_positions": [
+    "WR",
+    "WR",
+    "WR",
+    "WR",
+    "QB",
+    "WR",
+    "TE",
+    "WR",
+    "QB",
+    "WR",
+    "RB",
+    "WR",
+    "QB",
+    "QB",
+    "WR",
+    "WR",
+    "QB",
+    "QB",
+    "TE",
+    "TE"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 32.09,
+    "coverage_top1_baseline_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": null,
+    "paired_top1_se": null
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "t1-sd-cold",
+  "n_lineups": 20,
+  "step1_summary": {
+    "slate_id": "dk_showdown_wk14_MIN_NE_10Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 363,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 2,
+    "stack_search": null,
+    "stack_search_effective": null,
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.12,
+      "candidate_solve": 23.83,
+      "total": 28.06
+    },
+    "git_head": "7016910bb1a66a800d8dfdfe0065ef6742770079"
+  }
+}
