@@ -806,6 +806,93 @@ async function handlePoll(url, env) {
   }
 }
 
+// ---------------------------------------------------------------------
+// Sim (GPP) build mode -- additive. Dispatches run_sims_dispatch.yml (event
+// type run_sims_request) and polls its request-scoped result files. DK
+// classic only. Does not touch the standard dispatch/poll handlers above.
+// ---------------------------------------------------------------------
+const SIM_POLL_PENDING_RETRY_HINT_MS = 10000;
+
+async function handleDispatchSims(url, env) {
+  const site = url.searchParams.get("site");
+  const slateId = url.searchParams.get("slate_id");
+  if (site !== "dk") {
+    return json({ error: "Sim builds are DraftKings classic only (site must be dk)." }, 400);
+  }
+  if (!validSlateId(slateId)) {
+    return json({ error: "slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
+  }
+  const contest = url.searchParams.get("contest");
+  if (!["3max", "20max", "se"].includes(contest)) {
+    return json({ error: "contest must be 3max, 20max or se." }, 400);
+  }
+  const clientIdRaw = url.searchParams.get("client_id");
+  const client_id = clientIdRaw && /^[A-Za-z0-9_-]{1,64}$/.test(clientIdRaw) ? clientIdRaw : "shared";
+  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+    return json({ error: "Worker is missing required secrets/env vars (GH_DISPATCH_TOKEN, GITHUB_OWNER, GITHUB_REPO)." }, 500);
+  }
+  const request_id = crypto.randomUUID();
+  const params = { contest };
+  const simKeys = ["contest_size", "stack_size", "lock", "exclude", "seed"];
+  const simPatterns = {
+    contest_size: /^[0-9]{1,9}$/, stack_size: /^[0-9]{1,9}$/, seed: /^[0-9]{1,9}$/,
+    lock: /^[A-Za-z0-9_.,:-]{1,4000}$/, exclude: /^[A-Za-z0-9_.,:-]{1,4000}$/,
+  };
+  for (const key of simKeys) {
+    const v = url.searchParams.get(key);
+    if (v !== null && v !== "") {
+      if (!simPatterns[key].test(v)) {
+        return json({ error: `invalid ${key}: ${key === "lock" || key === "exclude" ? "only letters, digits, _ . , : - allowed (comma-separated player ids)" : "must be a whole number"}.` }, 400);
+      }
+      params[key] = v;
+    }
+  }
+  const client_payload = { request_id, site, slate_id: slateId, client_id, params };
+  const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
+  const ghResponse = await fetch(dispatchUrl, {
+    method: "POST",
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
+      "User-Agent": "dfs-optimizer-api-worker",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({ event_type: "run_sims_request", client_payload }),
+  });
+  if (ghResponse.status !== 204) {
+    const errorBody = await ghResponse.text();
+    return json({ error: `GitHub dispatch failed (status ${ghResponse.status}): ${errorBody}` }, 502);
+  }
+  return json({ request_id, poll_retry_hint_ms: SIM_POLL_PENDING_RETRY_HINT_MS });
+}
+
+async function handlePollSims(url, env) {
+  const request_id = url.searchParams.get("request_id");
+  if (!request_id) {
+    return json({ error: "request_id is required." }, 400);
+  }
+  if (!/^[a-zA-Z0-9-]+$/.test(request_id)) {
+    return json({ error: "invalid request_id format." }, 400);
+  }
+  try {
+    const errorText = await fetchRepoFile(env, `output/ui_requests/${request_id}.error.txt`);
+    if (errorText !== null) {
+      return json({ status: "error", message: errorText.trim() });
+    }
+    const csv = await fetchRepoFile(env, `output/ui_requests/${request_id}.csv`);
+    if (csv !== null) {
+      const metaText = await fetchRepoFile(env, `output/ui_requests/${request_id}.meta.json`);
+      const readout = await fetchRepoFile(env, `output/ui_requests/${request_id}.readout.csv`);
+      let meta = null;
+      try { meta = metaText ? JSON.parse(metaText) : null; } catch (e) { meta = null; }
+      return json({ status: "complete", csv, meta, readout });
+    }
+    return json({ status: "pending", poll_retry_hint_ms: SIM_POLL_PENDING_RETRY_HINT_MS });
+  } catch (err) {
+    return json({ error: `Poll failed: ${err.message}` }, 502);
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
@@ -832,6 +919,8 @@ export default {
 
     if (action === "dispatch") return handleDispatch(url, env);
     if (action === "poll") return handlePoll(url, env);
+    if (action === "dispatch_sims") return handleDispatchSims(url, env);
+    if (action === "poll_sims") return handlePollSims(url, env);
     if (action === "save_slate") return handleSaveSlate(request, url, env);
     if (action === "load_slate") return handleLoadSlate(url, env);
     // Session 15, decision #B3 -- see handleLoadPivots()'s own docstring
@@ -846,6 +935,6 @@ export default {
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
     if (action === "ping") return json({ ok: true }); // deliberately no GitHub call -- see docstring
-    return json({ error: "action must be 'dispatch', 'poll', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'." }, 400);
+    return json({ error: "action must be 'dispatch', 'poll', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', 'dispatch_sims', 'poll_sims', or 'ping'." }, 400);
   },
 };
