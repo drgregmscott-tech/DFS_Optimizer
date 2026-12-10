@@ -65,6 +65,7 @@ def test_se_and_3max_legal_and_shape():
             assert str(cpt["site_player_id"]).split(".")[0] == str(want).split(".")[0]
         assert m["contest"] == contest and "sd_rules" in m and m["sd_rules"].get("require_cpt_qb") is True
         assert len(m["waived_checks"]) >= 3 and any("0.33x" in w for w in m["waived_checks"])
+        assert any("waived by greg 2026-12-10" in w.lower() for w in m["waived_checks"])
 
 
 def test_default_contest_sizes():
