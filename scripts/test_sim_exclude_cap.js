@@ -30,7 +30,7 @@ checks.push(["too-long exclude message", /too long \(11000 chars, max 10000\)/.t
 checks.push(["bad-char exclude message names the space", /character " " not allowed/.test(m2)]);
 checks.push(["too-long lock message", /^lock list too long \(10001 chars/.test(m3)]);
 checks.push(["6774-char real-style list passes regex", (() => { const l = realList.padEnd(6774, "x"); return l.length === 6774 && re.test(l); })()]);
-checks.push(["ping carries build marker", /action === "ping"\) return json\(\{ ok: true, build: "sims-cap-10000" \}\)/.test(src)]);
+checks.push(["ping carries build marker", /action === "ping"\) return json\(\{ ok: true, build: "sims-showdown-v1" \}\)/.test(src)]);
 let pass = 0;
 for (const [n, r] of checks) { console.log((r ? "PASS " : "FAIL ") + n); if (r) pass++; }
 console.log(`${pass}/${checks.length} passed (pattern ${m[1]})`);
