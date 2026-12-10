@@ -122,12 +122,12 @@ def load_candidates(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None):
     return df, inc
 
 
-def _inc_ids(inc: np.ndarray) -> np.ndarray:
+def _inc_ids(inc: np.ndarray, roster_size: int = ROSTER_SIZE) -> np.ndarray:
     r, c = np.nonzero(inc > 0)
     counts = np.bincount(r, minlength=inc.shape[0])
-    if not (counts == ROSTER_SIZE).all():
-        raise ValueError("every candidate must have exactly 9 players")
-    return c.reshape(inc.shape[0], ROSTER_SIZE)  # row-major nonzero => sorted per row
+    if not (counts == roster_size).all():
+        raise ValueError(f"every candidate must have exactly {roster_size} players")
+    return c.reshape(inc.shape[0], roster_size)  # row-major nonzero => sorted per row
 
 
 def dup_counts(incidence_ids: np.ndarray, field_mat: np.ndarray, w=None) -> np.ndarray:
@@ -144,16 +144,17 @@ def dup_counts(incidence_ids: np.ndarray, field_mat: np.ndarray, w=None) -> np.n
 # Scoring
 # ---------------------------------------------------------------------------
 
-def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk=250, workers=1, w=None):
+def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk=250, workers=1, w=None,
+                     roster_size=ROSTER_SIZE, field_mat=None):
     """Score every candidate against the field on every sim. inc: [n_cand, m]; pts: [m, S]; field: index dict.
     `w` = optional per-lineup field weights (default all 1): finish percentile = weight of field lineups scoring MORE
     than the candidate / total weight; dup = weight of identical field lineups.
     Returns (metrics_df, top1_ind[n_cand, S] bool, eq_weight[n_cand]); metrics_df.attrs["ind"] holds the top1/top10/cash
     boolean matrices. All sums are done in float64 over exact float32 inputs, so a candidate identical to a field
     lineup scores exactly equal to it (ties are not "above")."""
-    F = sim_field.field_matrix(field)
+    F = sim_field.field_matrix(field) if field_mat is None else np.asarray(field_mat)
     N = F.shape[0]
-    C = _inc_ids(inc)
+    C = _inc_ids(inc, roster_size)
     n_c, S = C.shape[0], pts.shape[1]
     wt = np.ones(N) if w is None else np.asarray(w, float)
     w_tot = float(wt.sum())
@@ -260,7 +261,7 @@ def greedy_select(metrics: pd.DataFrame, top1_ind: np.ndarray, eq_weight: np.nda
     return out
 
 
-def player_readout(fp, inc, top1_ind, pick_rows, field, field_n, w=None) -> pd.DataFrame:
+def player_readout(fp, inc, top1_ind, pick_rows, field, field_n, w=None, field_mat=None) -> pd.DataFrame:
     """Per player: top-1% rate when rostered (across candidates x sims), selected-portfolio exposure, field ownership,
     leverage = portfolio exposure - field ownership. Information only."""
     S = top1_ind.shape[1]
@@ -269,7 +270,7 @@ def player_readout(fp, inc, top1_ind, pick_rows, field, field_n, w=None) -> pd.D
     rate = np.where(n_with > 0, (inc.T @ per_cand) / np.maximum(n_with * S, 1), np.nan) * 100
     exp_ = inc[pick_rows].mean(axis=0) * 100 if len(pick_rows) else np.zeros(inc.shape[1])
     own = pd.to_numeric(fp["estimated_ownership_pct"], errors="coerce").fillna(0.0).to_numpy(float)
-    F = sim_field.field_matrix(field)
+    F = sim_field.field_matrix(field) if field_mat is None else np.asarray(field_mat)
     wt = np.ones(len(F)) if w is None else np.asarray(w, float)
     sim_own = sum(np.bincount(F[:, c], weights=wt, minlength=len(fp)) for c in range(F.shape[1])) / wt.sum() * 100
     return pd.DataFrame({
