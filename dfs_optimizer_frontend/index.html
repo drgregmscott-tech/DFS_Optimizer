@@ -6064,8 +6064,11 @@ in this browser's localStorage.</p>
   // Showdown sims (DK only): SE and 3-max only, no stack size (stacking = the Showdown Construction Rules above).
   // N / M below are the PLANNING estimates for a cold / warm GitHub run; replace them with the measured numbers once
   // one cold and one warm Showdown run have been timed on GitHub (plan item P6).
-  var SIM_SD_COLD_MIN = 2, SIM_SD_WARM_MIN = 1;
-  var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min. DraftKings classic only. Results are unproven against real contests.";
+  // Planning estimates (not yet measured on GitHub; replace with the T1 numbers).
+  var SIM_SD_COLD_MIN = 2, SIM_SD_WARM_MIN = "1-2";
+  var SIM_NOT_USED = "Not used in Sim mode: Randomization %, Lambda, Position Exposure, FLEX Position Cap, Team Exposure Caps, Min Team Players.";
+  var SIM_BUILD_USED = "Sim builds use # Lineups, Max Exposure %, Uniqueness, Minimum Salary, Minimum Projection and the Skill vs. Opposing DST checkbox from the Build panel (a blank # Lineups uses the contest's default count).";
+  var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack size. " + SIM_BUILD_USED + " First sim build for a slate takes about 5 min; later builds about 2-3 min (changing Minimum Salary, Minimum Projection, locks or excludes adds about 1 min). " + SIM_NOT_USED + " DraftKings classic only. Results are unproven against real contests.";
 
   function simIsShowdown() { return poolIsShowdown("dk"); }
 
@@ -6076,8 +6079,8 @@ in this browser's localStorage.</p>
 
   function simWaitHint() {
     return simIsShowdown()
-      ? "First Showdown sim build for a slate takes about " + SIM_SD_COLD_MIN + " min; later builds on unchanged projections about " + SIM_SD_WARM_MIN + " min."
-      : "First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min.";
+      ? "First Showdown sim build for a slate takes about " + SIM_SD_COLD_MIN + " min; later builds about " + SIM_SD_WARM_MIN + " min."
+      : "First sim build for a slate takes about 5 min; later builds about 2-3 min.";
   }
 
   // Contest choices follow the pool: Showdown offers SE and 3-max only (20-max is hidden); Classic keeps all three.
@@ -6095,7 +6098,7 @@ in this browser's localStorage.</p>
     }
     sel.setAttribute("data-sd-forced", sd ? "1" : "0");
     document.getElementById("simHintText").textContent = sd
-      ? "Sim builds use your lock / exclude picks (CPT and FLEX locks keep their role) and the Showdown Construction Rules above; there is no stack size. " + simWaitHint() + " DraftKings only. Results are unproven against real contests."
+      ? "Sim builds use your lock / exclude picks (CPT and FLEX locks keep their role) and the Showdown Construction Rules above; there is no stack size. " + SIM_BUILD_USED + " " + simWaitHint() + " " + SIM_NOT_USED + " DraftKings only. Results are unproven against real contests."
       : SIM_CLASSIC_HINT;
   }
 
@@ -6150,7 +6153,47 @@ in this browser's localStorage.</p>
       if (sd.error) params.__sdError = sd.error;
       else Object.keys(sd.params).forEach(function (k) { params[k] = sd.params[k]; });
     }
+    var bp = buildSimBuildParams(isSd);
+    if (bp.error) params.__sdError = params.__sdError || bp.error;
+    else Object.keys(bp.params).forEach(function (k) { params[k] = bp.params[k]; });
     return params;
+  }
+
+  // Build-panel values for a sim build, read from the SAME controls the standard path reads. Max Exposure is sent as a
+  // whole percent (the standard path sends a fraction). A blank # Lineups is not sent (the contest default count).
+  // Randomization %, Lambda, position caps and team caps are not read: they do not apply in Sim mode.
+  function buildSimBuildParams(isSd) {
+    var g = function (id) { return document.getElementById(id); };
+    var p = {};
+    var n = parseInt(g("ctrlNLineups").value, 10);
+    if (g("ctrlNLineups").value.trim() !== "" ) {
+      if (isNaN(n) || n < 1 || n > 150) return { error: "# Lineups must be a whole number from 1 to 150 for a sim build." };
+      p.n_lineups = String(n);
+    }
+    var ex = parseFloat(g("ctrlMaxExposure").value);
+    if (!isNaN(ex)) {
+      ex = Math.round(ex);
+      if (ex < 1 || ex > 100) return { error: "Max Exposure % must be from 1 to 100 for a sim build." };
+      p.max_exposure = String(ex);
+    }
+    var uq = g("ctrlUniqueness").value.trim();
+    if (uq !== "") {
+      var u = parseInt(uq, 10), umax = isSd ? 5 : 8;
+      if (isNaN(u) || u < 0 || u > umax) return { error: "Uniqueness must be 0 to " + umax + " for a " + (isSd ? "Showdown" : "Classic") + " sim build." };
+      p.uniqueness = String(u);
+    }
+    var ms = parseFloat(g("ctrlMinSalary").value);
+    if (!isNaN(ms) && ms > 0) {
+      if (ms > 50000) return { error: "Minimum Salary cannot be above 50,000." };
+      p.min_salary = String(Math.round(ms));
+    }
+    var mp = parseFloat(g("ctrlMinProjection").value);
+    if (!isNaN(mp) && mp > 0) {
+      if (mp >= 1000) return { error: "Minimum Projection is too large for a sim build." };
+      p.min_projection = String(Math.round(mp * 100) / 100);
+    }
+    if (!isSd) p.allow_skill_vs_opp_dst = g("ctrlAllowSkillVsOppDst").checked ? "true" : "false";
+    return { params: p };
   }
 
   // Showdown sd_* values for a sim build: read from the SAME controls the standard path reads (default = showdown_se
@@ -6202,6 +6245,7 @@ in this browser's localStorage.</p>
     setSolveStatus("Dispatching sim build (GitHub Actions)…", "");
     document.getElementById("btnConfirm").disabled = true;
     var params = buildSimParams();
+    state.simSent = params;
     fetch(workerUrl("dispatch_sims", params), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -6291,6 +6335,19 @@ in this browser's localStorage.</p>
         simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
     });
     h.push("</tbody></table></div>");
+
+    // settings used (what was sent from the Build panel) and what Sim mode ignores
+    var sent = state.simSent || {};
+    var used = [];
+    if (meta.n_pick) used.push("Lineups: " + meta.n_pick + (meta.n_pick_source === "cli" ? " (your # Lineups)" : " (contest default)"));
+    if (sent.max_exposure) used.push("Max Exposure: " + sent.max_exposure + "%");
+    if (meta.max_shared !== undefined && sent.uniqueness !== undefined) used.push("Uniqueness: " + sent.uniqueness + " (picks may share up to " + meta.max_shared + " players)");
+    if (sent.min_salary) used.push("Minimum Salary: " + sent.min_salary);
+    if (sent.min_projection) used.push("Minimum Projection: " + sent.min_projection);
+    if (sent.allow_skill_vs_opp_dst === "true") used.push("Skill players vs. opposing DST allowed");
+    h.push("<h4>Settings used</h4><ul>");
+    used.forEach(function (u) { h.push("<li>" + esc(u) + "</li>"); });
+    h.push("<li>" + esc(SIM_NOT_USED) + "</li></ul>");
 
     // assumptions
     var fs = meta.field_summary || {};
