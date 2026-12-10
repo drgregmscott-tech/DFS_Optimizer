@@ -222,7 +222,7 @@ def player_readout_sd(fp, inc, top1_ind, pick_rows, F, field_n) -> pd.DataFrame:
 
 def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None, n_sims=10000, seed=sm.DEFAULT_SEED,
         max_shared=DEFAULT_MAX_SHARED_SD, extra_lineups=None, workers=4, field_cache_dir=None,
-        params=sim_joint.JointParams(), field_min_salary=sfs.MIN_SALARY, field_batch=150000) -> dict:
+        params=sim_joint.JointParams(), field_min_salary=sfs.MIN_SALARY, field_batch=150000, n_pick=None, max_exposure=None) -> dict:
     """Pure apart from the optional field cache. Returns dict with picks, scores, readout, lineups, meta, confirm."""
     t_all = time.time()
     if contest == "cash":
@@ -234,7 +234,10 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None,
     if site != "dk":
         raise SystemExit("Showdown sims are DraftKings only (--site dk): FanDuel has no ownership data.")
     fp = scs.load_pool(site, slate_id)
-    n_pick = CONTESTS_SD[contest]["n_pick"]
+    n_pick_source = "cli" if n_pick else "contest"
+    n_pick = int(n_pick) if n_pick else CONTESTS_SD[contest]["n_pick"]
+    if not 1 <= n_pick <= 150:
+        raise SystemExit(f"--n-pick must be 1-150 (got {n_pick})")
     size_src = "cli" if contest_size else "default"
     contest_size = int(contest_size or CONTESTS_SD[contest]["size"])
     field_n = int(field_n or contest_size)
@@ -293,7 +296,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None,
     timings["scoring"] = time.time() - t0
 
     t0 = time.time()
-    picks = ss.greedy_select(scores, top1_ind, eq_w, cand_sets, n_pick, max_shared)
+    picks = ss.greedy_select(scores, top1_ind, eq_w, cand_sets, n_pick, max_shared, max_exposure=max_exposure)
     timings["select"] = time.time() - t0
     fail_reasons = []
     if picks.attrs.get("fail_reason"):
@@ -333,7 +336,8 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None,
     meta = {
         "status": "fail" if fail_reasons else "ok", "fail_reasons": fail_reasons, "git_head": ss._git_head(),
         "site": site, "slate_id": slate_id, "format": "showdown", "roster_size": ROSTER_SIZE_SD, "contest": contest,
-        "n_pick": n_pick, "max_shared": max_shared, "contest_size": contest_size, "contest_size_source": size_src,
+        "n_pick": n_pick, "n_pick_source": n_pick_source, "max_shared": max_shared,
+        **({"max_exposure": max_exposure} if max_exposure is not None else {}), "contest_size": contest_size, "contest_size_source": size_src,
         "field_n": field_n, "paid_frac": PAID_FRAC, "n_sims": n_sims,
         "seeds": dict(candidate=seed, scoring=seed + 1, field=seed + 2, confirm=seed + 3),
         "n_candidates": {k_: int(v) for k_, v in cands["source"].value_counts().items()},
@@ -367,6 +371,9 @@ def main(argv=None) -> int:
     ap.add_argument("--n-sims", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=sm.DEFAULT_SEED)
     ap.add_argument("--max-shared", type=int, default=DEFAULT_MAX_SHARED_SD)
+    ap.add_argument("--n-pick", type=int, default=None, help="number of lineups to pick, 1-150 (default: the contest's)")
+    ap.add_argument("--max-exposure", type=float, default=None,
+                    help="percent 1-100: a player is dropped once in floor(pct/100 * n_pick) picks (default off)")
     ap.add_argument("--extra-lineups", default=None, help="Showdown lineups CSV (lineup_id, player_id, roster_role)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--field-cache-dir", default=None)
@@ -388,7 +395,8 @@ def main(argv=None) -> int:
 
     res = run(args.site, args.slate_id, args.candidates, contest=args.contest, contest_size=args.contest_size,
               field_n=args.field_n, n_sims=args.n_sims, seed=args.seed, max_shared=args.max_shared,
-              extra_lineups=args.extra_lineups, workers=args.workers, field_cache_dir=cache)
+              extra_lineups=args.extra_lineups, workers=args.workers, field_cache_dir=cache,
+              n_pick=args.n_pick, max_exposure=(args.max_exposure / 100.0 if args.max_exposure else None))
     tag = f"{args.site}_{args.slate_id}_{args.contest}"
     m = res["meta"]
     (out / f"sim_selection_meta_{tag}.json").write_text(json.dumps(m, indent=2, default=str))

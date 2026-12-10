@@ -364,7 +364,7 @@ def cf_min_salary() -> int:
 def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000, field_n=20000,
         seed=sm.DEFAULT_SEED, max_shared=6, extra_lineups=None, workers=4, field_cache_dir=None,
         field_batch=100000, params=sim_joint.JointParams(), use_dud=True,
-        field_min_salary=cf_min_salary(), weighted_field=False) -> dict:
+        field_min_salary=cf_min_salary(), weighted_field=False, n_pick=None, max_exposure=None) -> dict:
     """Pure apart from the optional field cache. Returns dict with picks, scores, readout, lineups, meta, confirm."""
     t_all = time.time()
     if contest == "cash":
@@ -381,7 +381,10 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     if opt.is_showdown_pool(fp):
         raise SystemExit("Showdown slates are not supported in step 2 (DK classic only).")
     fp["player_id"] = fp["player_id"].astype(str)
-    n_pick = CONTESTS[contest]["n_pick"]
+    n_pick_source = "cli" if n_pick else "contest"
+    n_pick = int(n_pick) if n_pick else CONTESTS[contest]["n_pick"]
+    if not 1 <= n_pick <= 150:
+        raise SystemExit(f"--n-pick must be 1-150 (got {n_pick})")
     size_src = "cli" if contest_size else "default"
     contest_size = int(contest_size or CONTESTS[contest]["size"])
 
@@ -457,7 +460,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     timings["scoring"] = time.time() - t0
 
     t0 = time.time()
-    picks = greedy_select(scores, top1_ind, eq_w, cand_sets, n_pick, max_shared)
+    picks = greedy_select(scores, top1_ind, eq_w, cand_sets, n_pick, max_shared, max_exposure=max_exposure)
     timings["select"] = time.time() - t0
     fail_reasons = []
     if picks.attrs.get("fail_reason"):
@@ -496,6 +499,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     meta = {
         "status": "fail" if fail_reasons else "ok", "fail_reasons": fail_reasons, "git_head": _git_head(),
         "site": site, "slate_id": slate_id, "contest": contest, "n_pick": n_pick, "max_shared": max_shared,
+        "n_pick_source": n_pick_source, **({"max_exposure": max_exposure} if max_exposure is not None else {}),
         "contest_size": contest_size, "contest_size_source": size_src, "field_n": field_n, "paid_frac": PAID_FRAC,
         "n_sims": n_sims, "seeds": dict(candidate=seed, scoring=seed + 1, field=seed + 2, confirm=seed + 3),
         "n_candidates": {k_: int(v) for k_, v in cands["source"].value_counts().items()},
@@ -529,7 +533,10 @@ def main(argv=None) -> int:
     ap.add_argument("--n-sims", type=int, default=10000)
     ap.add_argument("--field-n", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=sm.DEFAULT_SEED)
-    ap.add_argument("--max-shared", type=int, default=6)
+    ap.add_argument("--max-shared", type=int, default=6, help="max players two picks may share (CLI default 6)")
+    ap.add_argument("--n-pick", type=int, default=None, help="number of lineups to pick, 1-150 (default: the contest's)")
+    ap.add_argument("--max-exposure", type=float, default=None,
+                    help="percent 1-100: a player is dropped once in floor(pct/100 * n_pick) picks (default off)")
     ap.add_argument("--extra-lineups", default=None, help="optimizer lineups_multi CSV; ids become X_<lineup_id>")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--field-cache-dir", default=None)
@@ -554,7 +561,8 @@ def main(argv=None) -> int:
     res = run(args.site, args.slate_id, args.candidates, contest=args.contest, contest_size=args.contest_size,
               n_sims=args.n_sims, field_n=args.field_n, seed=args.seed, max_shared=args.max_shared,
               extra_lineups=args.extra_lineups, workers=args.workers, field_cache_dir=cache,
-              field_batch=args.field_batch, weighted_field=args.weighted_field)
+              field_batch=args.field_batch, weighted_field=args.weighted_field, n_pick=args.n_pick,
+              max_exposure=(args.max_exposure / 100.0 if args.max_exposure else None))
     tag = f"{args.site}_{args.slate_id}_{args.contest}"
     m = res["meta"]
     (out / f"sim_selection_meta_{tag}.json").write_text(json.dumps(m, indent=2, default=str))
