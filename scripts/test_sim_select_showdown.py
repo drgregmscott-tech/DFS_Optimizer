@@ -157,6 +157,23 @@ def test_locked_cpt_survives_selection():
     assert fails, "an arbitrary 6-row set must fail legality"
 
 
+def test_validate_min_salary_min_projection():
+    res = _select("3max")
+    fp = scs.load_pool("dk", SLATE)
+    rules = dict(res["meta"]["sd_rules"])
+    # the actual picked row keys
+    pk = res["scores"].set_index("cand_id").loc[res["picks"]["cand_id"], "row_keys"].str.split("|").tolist()
+    pdx = fp.set_index(opt.ROW_KEY_COL)
+    sal = [int(pdx.loc[k, "salary"].sum()) for k in pk]
+    assert sss.validate_picks_sd(pk, fp, {**rules, "min_salary": min(sal)}, 5) == []
+    f = sss.validate_picks_sd(pk, fp, {**rules, "min_salary": max(sal) + 1}, 5)
+    assert f and all("below min salary" in x[1] for x in f), f
+    lo = min(float(pdx.loc[k, "final_projection"].min()) for k in pk)
+    assert sss.validate_picks_sd(pk, fp, {**rules, "min_projection": lo}, 5) == []
+    f2 = sss.validate_picks_sd(pk, fp, {**rules, "min_projection": lo + 0.01}, 5)
+    assert f2 and all("below min projection" in x[1] for x in f2), f2
+
+
 def test_extra_lineups_baseline_and_dedupe():
     path, res1 = _step1()
     fp = scs.load_pool("dk", SLATE)

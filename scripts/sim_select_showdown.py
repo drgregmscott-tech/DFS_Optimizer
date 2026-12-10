@@ -146,6 +146,8 @@ def validate_picks_sd(picks_rowkeys: list, fp: pd.DataFrame, rules: dict, max_sh
     ex_ids = set(r1.get("excluded_ids") or [])
     ex_rr = {k: set(v) for k, v in (r1.get("excluded_row_roles") or {}).items()}
     excl_cpt = set(r1.get("exclude_cpt_positions") or [])
+    min_sal = int(r1.get("min_salary") or 0)
+    min_proj = float(r1.get("min_projection") or 0)
     fails = []
     pdx = fp.set_index(opt.ROW_KEY_COL, drop=False)
     for k, keys in enumerate(picks_rowkeys, start=1):
@@ -158,6 +160,11 @@ def validate_picks_sd(picks_rowkeys: list, fp: pd.DataFrame, rules: dict, max_sh
                 assert ((sel["roster_role"] == "FLEX") & (sel["position"] == "QB")
                         & (sel["team"] == cpt["team"])).any(), "WR/TE captain without own-team QB"
             assert cpt["position"] not in excl_cpt, f"CPT position {cpt['position']} excluded"
+            if min_sal:
+                assert int(sel["salary"].sum()) >= min_sal, f"salary {int(sel['salary'].sum())} below min salary {min_sal}"
+            if min_proj > 0:
+                low = sel[(sel["final_projection"] < min_proj) & ~sel["player_id"].isin(lock_ids)]
+                assert low.empty, f"row below min projection {min_proj}: {sorted(low['player_id'])[:3]}"
             if r1.get("exclude_skill_vs_opp_dst"):
                 dpos = opt.DEFENSE_POSITION_LABELS
                 for _, d in sel[sel["position"].isin(dpos)].iterrows():

@@ -277,6 +277,26 @@ def test_7_pick_legality():
     assert r["validation_failures"] == []
 
 
+def test_7b_pick_legality_min_salary_min_projection():
+    r = _run("3max")
+    fp = tsc._fixture()
+    config = opt.SITE_CONFIGS["dk"]
+    fc, fx = opt.parse_roster_requirements(config["roster_slots"])
+    cfg = dict(cap=config["salary_cap"], fixed_counts=fc, flex_count=fx, roster_slots=config["roster_slots"])
+    sets = [set(g["player_id"]) for _, g in r["lineups"].groupby("lineup_id", sort=True)]
+    pdx = fp.set_index("player_id")
+    sal = [int(pdx.loc[sorted(s_), "salary"].sum()) for s_ in sets]
+    assert ss.validate_picks(sets, fp, cfg, 6, rules={"min_salary": min(sal)}) == []
+    f = ss.validate_picks(sets, fp, cfg, 6, rules={"min_salary": max(sal) + 1})
+    assert len(f) == len(sets) and all("below min salary" in x[1] for x in f), f
+    lo = min(float(pdx.loc[sorted(s_), "final_projection"].min()) for s_ in sets)
+    assert ss.validate_picks(sets, fp, cfg, 6, rules={"min_projection": lo}) == []
+    f2 = ss.validate_picks(sets, fp, cfg, 6, rules={"min_projection": lo + 0.01})
+    assert f2 and all("below min projection" in x[1] for x in f2), f2
+    lock = {pid for s_ in sets for pid in s_ if float(pdx.loc[pid, "final_projection"]) < lo + 0.01}
+    assert ss.validate_picks(sets, fp, cfg, 6, rules={"min_projection": lo + 0.01, "locked_ids": sorted(lock)}) == []
+
+
 def _fixture_field(n=2000):
     fp = tsc._fixture()
     fp = fp[fp["final_projection"] > 0].reset_index(drop=True)

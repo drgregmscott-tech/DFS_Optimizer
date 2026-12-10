@@ -119,6 +119,7 @@ def load_candidates(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None):
     df["own_sum"] = inc @ own
     df["salary"] = inc @ sal
     df.attrs["n_extra_duplicates_dropped"] = n_extra_dupes
+    df.attrs["step1_rules"] = meta.get("rules") or {}
     return df, inc
 
 
@@ -315,8 +316,15 @@ def _lineups_long(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFram
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
-def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: int) -> list:
-    """S4 legality: validate_lineup, validate_stack (QB+1, no bring-back), no skill vs opposing DST, unique, overlap cap."""
+def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: int, rules=None) -> list:
+    """S4 legality: validate_lineup, validate_stack (QB+1, no bring-back), no skill vs opposing DST, unique, overlap cap.
+    `rules` = the step-1 meta rules: min_salary, min_projection (locked ids exempt) and exclude_skill_vs_opp_dst are
+    re-checked per pick. rules=None keeps the original checks only."""
+    r1 = rules or {}
+    min_sal = int(r1.get("min_salary") or 0)
+    min_proj = float(r1.get("min_projection") or 0)
+    locked = set(r1.get("locked_ids") or [])
+    excl_dst = bool(r1.get("exclude_skill_vs_opp_dst", True))
     fails = []
     pdx = fp.set_index("player_id", drop=False)
     for k, ids in enumerate(picks_sets, start=1):
@@ -327,8 +335,14 @@ def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: in
             qbt = sel.loc[sel["position"] == "QB", "team"].iloc[0]
             opt.validate_stack(lineup, "qb", stack_size=1, stack_positions={"WR", "TE"}, bring_back=False,
                                target_team=qbt)
-            dst = sel[sel["position"] == "DST"].iloc[0]
-            assert not ((sel["team"] == dst["opponent"]) & (sel["position"] != "DST")).any(), "skill vs opposing DST"
+            if excl_dst:
+                dst = sel[sel["position"] == "DST"].iloc[0]
+                assert not ((sel["team"] == dst["opponent"]) & (sel["position"] != "DST")).any(), "skill vs opposing DST"
+            if min_sal:
+                assert int(sel["salary"].sum()) >= min_sal, f"salary {int(sel['salary'].sum())} below min salary {min_sal}"
+            if min_proj > 0:
+                low = sel[(sel["final_projection"] < min_proj) & ~sel["player_id"].isin(locked)]
+                assert low.empty, f"player below min projection {min_proj}: {sorted(low['player_id'])[:3]}"
         except Exception as exc:  # noqa: BLE001
             fails.append((k, str(exc)[:120]))
     keys = [tuple(sorted(s)) for s in picks_sets]
@@ -467,7 +481,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         fail_reasons.append(picks.attrs["fail_reason"])
     pick_rows = picks["row"].astype(int).tolist() if len(picks) else []
     pick_sets = [sorted(cand_sets[scores["cand_id"].iat[r]]) for r in pick_rows]
-    legal_fails = validate_picks(pick_sets, fp, cfg, max_shared)
+    legal_fails = validate_picks(pick_sets, fp, cfg, max_shared, rules=cands.attrs.get("step1_rules"))
     if legal_fails:
         fail_reasons.append(f"legality failures: {legal_fails[:5]}")
 
