@@ -93,6 +93,36 @@ const ok = (n, r) => checks.push([n, !!r]);
   r = await call({ site: "fd", slate_id: "fd_classic_wk14_main_13Dec2026", contest: "se" });
   ok("classic FD message unchanged", r.status === 400 && r.body.error === "Sim builds are DraftKings classic only (site must be dk).");
 
+  // ---- build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection, allow_skill_vs_opp_dst) ----
+  const CL = { site: "dk", slate_id: "dk_classic_wk14_main_13Dec2026", contest: "20max" };
+  for (const [fmt, bs] of [["classic", CL], ["showdown", base]]) {
+    for (const v of ["0", "151", "abc", "-1", "1.5", ""]) {
+      r = await call({ ...bs, n_lineups: v });
+      if (v === "") ok(`${fmt} blank n_lineups is ignored (contest default)`, r.status === 200 && JSON.parse(r.calls[0].init.body).client_payload.params.n_lineups === undefined);
+      else ok(`${fmt} n_lineups=${v} rejected 400`, r.status === 400 && /n_lineups/.test(r.body.error) && r.calls.length === 0);
+    }
+    r = await call({ ...bs, n_lineups: "20" });
+    ok(`${fmt} n_lineups=20 passes`, r.status === 200);
+    for (const [k, bads, goods] of [["max_exposure", ["0", "101", "x", "5.5"], ["1", "100"]],
+                                    ["min_salary", ["50001", "123456", "x"], ["0", "49000"]],
+                                    ["min_projection", ["12.555", "1000", "x"], ["0", "7.5"]]]) {
+      for (const v of bads) { r = await call({ ...bs, [k]: v }); ok(`${fmt} bad ${k}=${v} rejected 400`, r.status === 400 && r.body.error.includes(k) && r.calls.length === 0); }
+      for (const v of goods) { r = await call({ ...bs, [k]: v }); ok(`${fmt} good ${k}=${v} accepted`, r.status === 200); }
+    }
+  }
+  r = await call({ ...CL, uniqueness: "8" }); ok("classic uniqueness 8 ok", r.status === 200);
+  r = await call({ ...CL, uniqueness: "9" }); ok("classic uniqueness 9 rejected", r.status === 400 && /uniqueness/.test(r.body.error));
+  r = await call({ ...base, uniqueness: "5" }); ok("showdown uniqueness 5 ok", r.status === 200);
+  r = await call({ ...base, uniqueness: "6" }); ok("showdown uniqueness 6 rejected", r.status === 400 && /uniqueness/.test(r.body.error));
+  r = await call({ ...CL, allow_skill_vs_opp_dst: "maybe" }); ok("classic allow_skill_vs_opp_dst=maybe rejected", r.status === 400);
+  r = await call({ ...CL, allow_skill_vs_opp_dst: "true" });
+  ok("classic allow_skill_vs_opp_dst=true forwarded", r.status === 200 && JSON.parse(r.calls[0].init.body).client_payload.params.allow_skill_vs_opp_dst === "true");
+  r = await call({ ...CL, n_lineups: "20", max_exposure: "100", uniqueness: "1", min_salary: "49000", min_projection: "0", randomization: "5", lambda: "0", team_caps: "MIN:2" });
+  const ps = JSON.parse(r.calls[0].init.body).client_payload.params;
+  ok("screenshot state forwards n_lineups/max_exposure/uniqueness/min_salary only; randomization/lambda/team caps are not sent",
+     r.status === 200 && ps.n_lineups === "20" && ps.max_exposure === "100" && ps.uniqueness === "1" && ps.min_salary === "49000" &&
+     ps.randomization === undefined && ps.lambda === undefined && ps.team_caps === undefined && ps.max_team_players === undefined);
+
   // the diff to existing functions is exactly one added line in handleDispatchSims
   const hook = src.match(/return handleDispatchSimsShowdown\(url, env, slateId\)/g) || [];
   ok("hook line present once in handleDispatchSims", hook.length === 1);

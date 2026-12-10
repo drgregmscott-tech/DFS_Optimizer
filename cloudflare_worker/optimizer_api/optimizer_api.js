@@ -813,6 +813,28 @@ async function handlePoll(url, env) {
 // ---------------------------------------------------------------------
 const SIM_POLL_PENDING_RETRY_HINT_MS = 10000;
 
+// Build-panel keys for Sim mode (both formats). Returns an error Response, or null after copying valid values into
+// `params`. A blank/absent key is simply not sent (the workflow then uses its defaults). The workflow validates again.
+const SIM_BUILD_PATTERNS = {
+  n_lineups: /^(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150)$/,
+  max_exposure: /^(?:[1-9]|[1-9][0-9]|100)$/,
+  min_salary: /^[0-9]{1,5}$/,
+  min_projection: /^[0-9]{1,3}(\.[0-9]{1,2})?$/,
+  allow_skill_vs_opp_dst: /^(true|false)$/,
+};
+function readSimBuildKeys(url, params, isShowdown) {
+  const pats = { ...SIM_BUILD_PATTERNS, uniqueness: isShowdown ? /^[0-5]$/ : /^[0-8]$/ };
+  if (isShowdown) delete pats.allow_skill_vs_opp_dst; // Showdown sends sd_allow_skill_vs_opp_dst
+  for (const key of Object.keys(pats)) {
+    const v = url.searchParams.get(key);
+    if (v === null || v === "") continue;
+    if (!pats[key].test(v)) return json({ error: `invalid ${key}: ${JSON.stringify(v.slice(0, 40))}.` }, 400);
+    if (key === "min_salary" && Number(v) > 50000) return json({ error: "invalid min_salary: cannot exceed 50000." }, 400);
+    params[key] = v;
+  }
+  return null;
+}
+
 async function handleDispatchSims(url, env) {
   const site = url.searchParams.get("site");
   const slateId = url.searchParams.get("slate_id");
@@ -857,6 +879,8 @@ async function handleDispatchSims(url, env) {
       params[key] = v;
     }
   }
+  const buildErrC = readSimBuildKeys(url, params, false);
+  if (buildErrC) return buildErrC;
   const client_payload = { request_id, site, slate_id: slateId, client_id, params };
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
   const ghResponse = await fetch(dispatchUrl, {
@@ -950,6 +974,8 @@ async function handleDispatchSimsShowdown(url, env, slateId) {
       params["sd_" + key] = v;
     }
   }
+  const buildErrS = readSimBuildKeys(url, params, true);
+  if (buildErrS) return buildErrS;
   const request_id = crypto.randomUUID();
   const client_payload = { request_id, site, slate_id: slateId, client_id, params };
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
