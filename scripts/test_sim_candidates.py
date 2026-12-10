@@ -269,6 +269,37 @@ def test_9_determinism_across_workers():
     pd.testing.assert_frame_equal(a, b)
 
 
+def _synthetic_run_rules(rules):
+    fp = _fixture()
+    orig = opt.load_final_projections
+    opt.load_final_projections = lambda site, slate_id: fp.copy()
+    try:
+        return fp, sc.run("dk", SLATE, n_draws=10, seed=7, workers=1, use_dud=False, rules=rules)
+    finally:
+        opt.load_final_projections = orig
+
+
+def test_13_min_projection_flag():
+    fp, base = _synthetic_run_rules(sc.CandRules())
+    proj = dict(zip(fp["player_id"].astype(str), fp["final_projection"]))
+    floor = 7.5
+    fp2, res = _synthetic_run_rules(sc.CandRules(min_projection=floor))
+    assert not res["validation_failures"], res["validation_failures"][:3]
+    for pl in res["cands"]["player_ids"]:
+        assert all(proj[i] >= floor for i in pl.split("|")), pl
+    assert any(v < floor and v > 0 for v in proj.values())  # the filter had something to remove
+    assert res["meta"]["rules"]["min_projection"] == floor
+    assert "min_projection" not in base["meta"]["rules"]  # default: meta unchanged
+
+
+def test_14_allow_skill_vs_opp_dst_flag():
+    _, res = _synthetic_run_rules(sc.CandRules(exclude_skill_vs_opp_dst=False))
+    assert not res["validation_failures"]
+    assert res["meta"]["rules"]["exclude_skill_vs_opp_dst"] is False
+    _, res0 = _synthetic_run_rules(sc.CandRules())
+    assert res0["meta"]["rules"]["exclude_skill_vs_opp_dst"] is True
+
+
 def _draw_obj(gen, players, j, ids):
     fin = players.set_index("player_id")["final_projection"].astype(float)
     d = pd.Series(gen["pts"][:, j].astype(np.float64), index=players["player_id"])

@@ -134,6 +134,29 @@ def test_rules_override_recorded():
         raise AssertionError("unknown rule must raise")
 
 
+def test_min_salary_flag():
+    base = _run()
+    sal = dict(zip(scs.load_pool("dk", SLATE)[opt.ROW_KEY_COL], scs.load_pool("dk", SLATE)["salary"]))
+    floor = 49500
+    res = _run(min_salary=floor)
+    assert res["meta"]["n_validation_failures"] == 0
+    for ks in _rows(res):
+        assert sum(sal[k] for k in ks) >= floor, ks
+    assert res["meta"]["rules"]["min_salary"] == floor
+    assert "min_salary" not in base["meta"]["rules"]
+
+
+def test_min_projection_flag():
+    pool = scs.load_pool("dk", SLATE)
+    proj = dict(zip(pool[opt.ROW_KEY_COL], pool["final_projection"]))
+    floor = float(pool.loc[pool["final_projection"] > 0, "final_projection"].quantile(0.4))
+    res = _run(min_projection=floor)
+    assert res["meta"]["n_validation_failures"] == 0
+    for ks in _rows(res):
+        assert all(proj[k] >= floor for k in ks), ks
+    assert res["meta"]["rules"]["min_projection"] == floor
+
+
 if __name__ == "__main__":
     fails = 0
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]

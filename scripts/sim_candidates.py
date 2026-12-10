@@ -48,6 +48,7 @@ class CandRules:
     bring_back: bool = False
     exclude_skill_vs_opp_dst: bool = opt.DEFAULT_EXCLUDE_SKILL_VS_OPP_DST
     min_salary: int = 0
+    min_projection: float = 0.0  # pool filter (locked ids exempt), same rule as optimizer decision #34
     locked_ids: frozenset = frozenset()
     # "any": ONE ILP per draw where the stack team is free (see _any_team_stack_constraints); exact, equals the max over
     # per-team optima. "all": one ILP per eligible team per draw (audit flag). bring_back forces "all".
@@ -349,6 +350,10 @@ def validate_candidates(cands: pd.DataFrame, players: pd.DataFrame, cfg: dict, r
                 missing = set(rules.locked_ids) - set(sel["player_id"])
                 assert not missing, f"locked ids missing: {sorted(missing)}"
             assert int(sel["salary"].sum()) >= rules.min_salary, "below min salary"
+            if rules.min_projection > 0:
+                low = sel[(sel["final_projection"] < rules.min_projection)
+                          & ~sel["player_id"].isin(set(rules.locked_ids))]
+                assert low.empty, f"player below min projection: {sorted(low['player_id'])[:3]}"
         except Exception as exc:  # noqa: BLE001
             fails.append((cid, str(exc)[:120]))
     return fails
@@ -471,7 +476,10 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
     id_row = {str(pid): i for i, pid in enumerate(ids)}
 
     excluded = {str(x) for x in excluded_ids}
-    players = fp[(fp["final_projection"] > 0) & ~fp["player_id"].isin(excluded)].reset_index(drop=True)
+    keep = (fp["final_projection"] > 0) & ~fp["player_id"].isin(excluded)
+    if rules.min_projection > 0:
+        keep &= (fp["final_projection"] >= rules.min_projection) | fp["player_id"].isin(set(rules.locked_ids))
+    players = fp[keep].reset_index(drop=True)
     pl_ids = players["player_id"].to_numpy(object)
     pl_rows = np.array([id_row[p] for p in pl_ids])
     missing_lock = set(rules.locked_ids) - set(pl_ids)
@@ -532,6 +540,7 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
                   "stack_positions": sorted(rules.stack_positions), "bring_back": rules.bring_back,
                   "stack_search": rules.stack_search, "exclude_skill_vs_opp_dst": rules.exclude_skill_vs_opp_dst,
                   "min_salary": rules.min_salary, "locked_ids": sorted(rules.locked_ids),
+                  **({"min_projection": rules.min_projection} if rules.min_projection > 0 else {}),
                   "excluded_ids": sorted(excluded)},
         "params": dict(params.__dict__), "use_dud_features": use_dud,
         "n_unique_candidates": int(len(cands)), "n_infeasible_draws": len(gen["infeasible"]),
@@ -587,6 +596,10 @@ def main(argv=None) -> int:
                     help="any: one free-team ILP per draw (default); all: one ILP per eligible team (audit; "
                          "forced when --bring-back)")
     ap.add_argument("--min-salary", type=int, default=0)
+    ap.add_argument("--min-projection", type=float, default=0.0,
+                    help="drop players projected below this before the candidate solves (locked ids exempt)")
+    ap.add_argument("--allow-skill-vs-opp-dst", action="store_true",
+                    help="allow skill players against the lineup's own DST (default: excluded)")
     ap.add_argument("--lock-ids", default="", help="comma list of player_ids in every candidate")
     ap.add_argument("--exclude-ids", default="", help="comma list of player_ids in no candidate")
     ap.add_argument("--params", default=None, help="JSON of JointParams overrides")
@@ -607,6 +620,8 @@ def main(argv=None) -> int:
     lams = tuple(float(x) for x in str(args.cand_lambda).split(",") if x.strip())
     rules = CandRules(stack_size=args.stack_size, stack_positions=_csv_ids(args.stack_positions),
                       bring_back=bool(args.bring_back), stack_search=args.stack_search, min_salary=args.min_salary,
+                      min_projection=args.min_projection,
+                      exclude_skill_vs_opp_dst=(False if args.allow_skill_vs_opp_dst else opt.DEFAULT_EXCLUDE_SKILL_VS_OPP_DST),
                       locked_ids=_csv_ids(args.lock_ids))
     res = run(args.site, args.slate_id, n_draws=args.n_draws, seed=args.seed, cand_lambdas=lams, rules=rules,
               params=sim_joint.load_params(args.params), workers=args.workers, use_dud=not args.no_dud_features,

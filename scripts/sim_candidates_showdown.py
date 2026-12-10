@@ -80,7 +80,8 @@ def solver_kwargs(r: dict) -> dict:
                 exclude_cpt_positions=(set(r["exclude_cpt_positions"]) or None),
                 k_cpt_penalty=float(r["k_cpt_penalty"]),
                 heavy_side_cpt_penalty=float(r["heavy_side_cpt_penalty"]),
-                exclude_skill_vs_opp_dst=bool(r["exclude_skill_vs_opp_dst"]))
+                exclude_skill_vs_opp_dst=bool(r["exclude_skill_vs_opp_dst"]),
+                min_salary=int(r.get("min_salary", 0) or 0))
 
 
 # ---------------------------------------------------------------------------
@@ -186,6 +187,11 @@ def validate_candidates_sd(cands: pd.DataFrame, players: pd.DataFrame, rules: di
                 assert ((sel["roster_role"] == "FLEX") & (sel["position"] == "QB")
                         & (sel["team"] == cpt["team"])).any(), "WR/TE captain without own-team QB"
             assert cpt["position"] not in set(rules["exclude_cpt_positions"]), f"CPT position {cpt['position']} excluded"
+            assert int(sel["salary"].sum()) >= int(rules.get("min_salary", 0) or 0), "below min salary"
+            mp = float(rules.get("min_projection", 0) or 0)
+            if mp > 0:
+                low = sel[(sel["final_projection"] < mp) & ~sel["player_id"].isin(set(lock_ids))]
+                assert low.empty, f"row below min projection: {sorted(low['player_id'])[:3]}"
             if rules["exclude_skill_vs_opp_dst"]:
                 for _, d in sel[sel["position"].isin(opt.DEFENSE_POSITION_LABELS)].iterrows():
                     assert not ((sel["team"] == d["opponent"]) & ~sel["position"].isin(opt.DEFENSE_POSITION_LABELS)).any(), \
@@ -242,11 +248,15 @@ def load_pool(site: str, slate_id: str) -> pd.DataFrame:
 
 
 def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_lambdas=DEFAULT_CAND_LAMBDAS,
-        rules=None, params=sim_joint.JointParams(), workers=DEFAULT_WORKERS, lock="", exclude="") -> dict:
+        rules=None, params=sim_joint.JointParams(), workers=DEFAULT_WORKERS, lock="", exclude="", min_salary=0, min_projection=0.0) -> dict:
     """Pure (no file I/O). `lock`/`exclude` are the same comma specs as the optimizer's --lock/--exclude, with
     optional ':CPT'/':FLEX' role suffixes."""
     t_start = time.time()
     rules = rules_dict() if rules is None else rules_dict(**rules)
+    if min_salary and int(min_salary) > 0:
+        rules["min_salary"] = int(min_salary)
+    if min_projection and float(min_projection) > 0:
+        rules["min_projection"] = float(min_projection)
     fp = load_pool(site, slate_id)
     variance = sm.load_variance()
     lock_ids, lock_roles = opt.parse_lock_spec(lock)
@@ -262,7 +272,10 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
 
     players = fp[~fp["player_id"].isin(ex_ids)]
     players = opt.drop_excluded_rows(players, ex_row_roles)
-    players = players[players["final_projection"] > 0].reset_index(drop=True)
+    players = players[players["final_projection"] > 0]
+    if min_projection and float(min_projection) > 0:
+        players = players[(players["final_projection"] >= float(min_projection)) | players["player_id"].isin(lock_ids)]
+    players = players.reset_index(drop=True)
     missing_lock = set(lock_ids) - set(players["player_id"])
     if missing_lock:
         raise SystemExit(f"locked ids not in the playable pool: {sorted(missing_lock)}")
@@ -383,6 +396,9 @@ def main(argv=None) -> int:
     ap.add_argument("--sd-exclude-cpt-positions", default=None, help="comma list; empty string = none")
     ap.add_argument("--sd-k-cpt-penalty", type=float, default=None)
     ap.add_argument("--sd-heavy-side-cpt-penalty", type=float, default=None)
+    ap.add_argument("--min-salary", type=int, default=0, help="lineup salary floor in the candidate ILP (default none)")
+    ap.add_argument("--min-projection", type=float, default=0.0,
+                    help="drop rows projected below this before the solves (locked ids exempt)")
     ap.add_argument("--allow-skill-vs-opp-dst", action="store_true")
     ap.add_argument("--params", default=None, help="JSON of JointParams overrides")
     ap.add_argument("--out-dir", required=True, help="must be outside the repo")
@@ -405,7 +421,8 @@ def main(argv=None) -> int:
     if args.allow_skill_vs_opp_dst:
         over["exclude_skill_vs_opp_dst"] = False
     res = run(args.site, args.slate_id, n_draws=args.n_draws, seed=args.seed, cand_lambdas=lams, rules=over,
-              params=sim_joint.load_params(args.params), workers=args.workers, lock=args.lock, exclude=args.exclude)
+              params=sim_joint.load_params(args.params), workers=args.workers, lock=args.lock, exclude=args.exclude,
+              min_salary=args.min_salary, min_projection=args.min_projection)
     tag = f"{args.site}_{args.slate_id}"
     cands, readout, meta = res["cands"], res["readout"], res["meta"]
     meta["git_head"] = _git_head()
