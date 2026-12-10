@@ -2255,7 +2255,7 @@ in this browser's localStorage.</p>
           <span class="field-label">Contest size (optional)</span>
           <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
         </div>
-        <div class="hint" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min. DraftKings classic only. Results are unproven against real contests.</div>
+        <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min. DraftKings classic only. Results are unproven against real contests.</div>
       </div>
       <div class="action-row">
         <button class="action-btn primary" id="btnConfirm">Build Lineups</button>
@@ -6061,10 +6061,42 @@ in this browser's localStorage.</p>
 
   var SIM_MAX_POLL_ATTEMPTS = 270; // ~45 minutes at the Worker's 10s hint
 
+  // Showdown sims (DK only): SE and 3-max only, no stack size (stacking = the Showdown Construction Rules above).
+  // N / M below are the PLANNING estimates for a cold / warm GitHub run; replace them with the measured numbers once
+  // one cold and one warm Showdown run have been timed on GitHub (plan item P6).
+  var SIM_SD_COLD_MIN = 5, SIM_SD_WARM_MIN = 2;
+  var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min. DraftKings classic only. Results are unproven against real contests.";
+
+  function simIsShowdown() { return poolIsShowdown("dk"); }
+
   function simBlockedReason() {
-    if (state.activeSite !== "dk") return "Sim builds are DraftKings classic only.";
-    if (poolIsShowdown("dk")) return "Sim builds are classic only (not Showdown).";
+    if (state.activeSite !== "dk") return "Sim builds are DraftKings only.";
     return "";
+  }
+
+  function simWaitHint() {
+    return simIsShowdown()
+      ? "First Showdown sim build for a slate takes about " + SIM_SD_COLD_MIN + " min; later builds on unchanged projections about " + SIM_SD_WARM_MIN + " min."
+      : "First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min.";
+  }
+
+  // Contest choices follow the pool: Showdown offers SE and 3-max only (20-max is hidden); Classic keeps all three.
+  var simLastClassicContest = "20max";
+  function updateSimContestOptions() {
+    var sel = document.getElementById("simContest");
+    var sd = simIsShowdown();
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (o.value === "20max") { o.disabled = sd; o.hidden = sd; }
+    });
+    if (sd) {
+      if (sel.value === "20max") { simLastClassicContest = "20max"; sel.value = "se"; }
+    } else if (simLastClassicContest === "20max" && sel.value !== "20max" && sel.getAttribute("data-sd-forced") === "1") {
+      sel.value = "20max";
+    }
+    sel.setAttribute("data-sd-forced", sd ? "1" : "0");
+    document.getElementById("simHintText").textContent = sd
+      ? "Sim builds use your lock / exclude picks (CPT and FLEX locks keep their role) and the Showdown Construction Rules above; there is no stack size. " + simWaitHint() + " DraftKings only. Results are unproven against real contests."
+      : SIM_CLASSIC_HINT;
   }
 
   function updateBuildModeUi() {
@@ -6076,6 +6108,7 @@ in this browser's localStorage.</p>
     document.getElementById("simModeReason").textContent = reason ? ("Sim (GPP) disabled: " + reason) : "";
     document.getElementById("simControls").style.display = isSim ? "flex" : "none";
     document.getElementById("btnConfirm").textContent = isSim ? "Build Sim Lineups" : "Build Lineups";
+    updateSimContestOptions();
   }
 
   function buildSimParams() {
@@ -6088,7 +6121,8 @@ in this browser's localStorage.</p>
     };
     var size = parseInt(document.getElementById("simContestSize").value, 10);
     if (!isNaN(size) && size > 0) params.contest_size = String(size);
-    if (document.getElementById("ctrlStackMode").value === "qb") {
+    var isSd = simIsShowdown();
+    if (!isSd && document.getElementById("ctrlStackMode").value === "qb") {
       params.stack_size = document.getElementById("ctrlStackSize").value;
     }
     // Send only ids present in the loaded DK pool, so stale ids from earlier slates do not pad the list.
@@ -6098,11 +6132,55 @@ in this browser's localStorage.</p>
       state.pool.dk.players.forEach(function (p) { poolIds[String(p.player_id)] = true; });
     }
     var inPool = function (pid) { return !poolIds || poolIds[pid.split(":")[0]] === true; };
-    var lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true && inPool(pid); });
+    var lockedIds;
+    if (isSd) {
+      // Showdown locks hold "CPT"/"FLEX" (not true): send pid:ROLE like the standard path, or the role is lost.
+      lockedIds = Object.keys(state.locked.dk).filter(inPool).map(function (pid) {
+        var v = state.locked.dk[pid];
+        return (v === true) ? pid : (pid + ":" + v);
+      });
+    } else {
+      lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true && inPool(pid); });
+    }
     var excludedIds = Object.keys(state.excluded.dk).filter(inPool);
     if (lockedIds.length) params.lock = lockedIds.join(",");
     if (excludedIds.length) params.exclude = excludedIds.join(",");
+    if (isSd) {
+      var sd = buildSimSdParams();
+      if (sd.error) params.__sdError = sd.error;
+      else Object.keys(sd.params).forEach(function (k) { params[k] = sd.params[k]; });
+    }
     return params;
+  }
+
+  // Showdown sd_* values for a sim build: read from the SAME controls the standard path reads (default = showdown_se
+  // bundle), but every value is sent EXPLICITLY (an unchecked box is "false", never omitted), because the sim script
+  // would otherwise fall back to its own defaults and silently differ from what the controls show.
+  function buildSimSdParams() {
+    var g = function (id) { return document.getElementById(id); };
+    var p = { sd_require_cpt_qb: g("ctrlSdRequireCptQb").checked ? "true" : "false",
+              sd_allow_skill_vs_opp_dst: g("ctrlAllowSkillVsOppDst").checked ? "true" : "false" };
+    var nums = [["ctrlSdCheapTierPenalty", "sd_cheap_tier_penalty", "Cheap-tier penalty"],
+                ["ctrlSdStackCapPenalty", "sd_stack_cap_penalty", "Stack cap penalty"],
+                ["ctrlSdQbPartnerBonus", "sd_qb_partner_bonus", "QB partner bonus"],
+                ["ctrlSdKCptPenalty", "sd_k_cpt_penalty", "K captain penalty"],
+                ["ctrlSdHeavySideCptPenalty", "sd_heavy_side_cpt_penalty", "Heavy-side CPT penalty"]];
+    for (var i = 0; i < nums.length; i++) {
+      var v = parseFloat(g(nums[i][0]).value);
+      if (isNaN(v) || v < 0 || v >= 100) return { error: "Showdown sim builds need a number from 0 to 99.999 in: " + nums[i][2] + "." };
+      p[nums[i][1]] = String(v);
+    }
+    var cap = parseInt(g("ctrlSdStackCap").value, 10);
+    if (isNaN(cap) || cap < 0 || cap > 5) return { error: "Showdown sim builds need a stack cap from 0 to 5 (blank is not supported for sims)." };
+    p.sd_stack_cap = String(cap);
+    var rng = g("ctrlSdCheapTierRange").value.trim();
+    var m = /^([0-9]{1,5}):([0-9]{1,5})$/.exec(rng);
+    if (!m || !(parseInt(m[1], 10) < parseInt(m[2], 10))) return { error: "Showdown sim builds need a cheap-tier range LOW:HIGH with LOW < HIGH." };
+    p.sd_cheap_tier_range = rng;
+    var ex = g("ctrlSdExcludeCptPositions").value.trim().toUpperCase().replace(/\s+/g, "");
+    if (!/^(QB|RB|WR|TE|K|DST)(,(QB|RB|WR|TE|K|DST)){0,5}$/.test(ex)) return { error: "Showdown sim builds need CPT-excluded positions from QB,RB,WR,TE,K,DST (default DST; blank is not supported for sims)." };
+    p.sd_exclude_cpt_positions = ex;
+    return { params: p };
   }
 
   function confirmWithSims() {
@@ -6114,6 +6192,7 @@ in this browser's localStorage.</p>
     var reason = simBlockedReason();
     if (reason) { setSolveStatus(reason, "error"); return; }
     var simCheck = buildSimParams();
+    if (simCheck.__sdError) { setSolveStatus(simCheck.__sdError, "error"); return; }
     if ((simCheck.lock && simCheck.lock.length > 10000) || (simCheck.exclude && simCheck.exclude.length > 10000)) {
       setSolveStatus("The lock/exclusion list is too long for a sim build. Use fewer exclusions and try again.", "error");
       return;
@@ -6145,7 +6224,7 @@ in this browser's localStorage.</p>
       document.getElementById("btnConfirm").disabled = false;
       return;
     }
-    setSolveStatus("Sim build running (request " + requestId.slice(0, 8) + "…) — " + mm + ":" + ss + " elapsed. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min.", "");
+    setSolveStatus("Sim build running (request " + requestId.slice(0, 8) + "…) — " + mm + ":" + ss + " elapsed. " + simWaitHint(), "");
     fetch(workerUrl("poll_sims", { request_id: requestId }), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -6182,7 +6261,8 @@ in this browser's localStorage.</p>
     var esc = escapeHtml;
     h.push('<div class="sim-banner"><strong>Sim (GPP) build — ' + esc(meta.caveat || "Unproven against real contests") + '.</strong>' +
       '<div style="margin-top:6px">Selection from sim results; it does not validate the sims.</div><ul>');
-    (meta.waived_checks || []).forEach(function (w) { h.push("<li>Waived check: " + esc(w) + "</li>"); });
+    var isSdMeta = meta.format === "showdown";
+    (meta.waived_checks || []).forEach(function (w) { h.push("<li>" + (isSdMeta ? "Known gap: " : "Waived check: ") + esc(w) + "</li>"); });
     h.push("</ul></div>");
     var ff = meta.field_fallback || {};
     if (ff.fired) {
@@ -6218,14 +6298,21 @@ in this browser's localStorage.</p>
     h.push("<ul style='margin-top:8px'>" +
       "<li>Contest: " + esc(meta.contest) + ", size " + esc(meta.contest_size) + esc(sizeNote) + "</li>" +
       "<li>Field size: " + esc(meta.field_n) + ", sims: " + esc(meta.n_sims) + ", seeds: " + esc(JSON.stringify(meta.seeds || {})) + "</li>" +
-      "<li>Field vs ownership targets: MAE " + simFmt(fs.own_mae, 2) + " pp, max error " + simFmt(fs.own_max_err_pp, 2) +
-        " pp, stack-k max error " + simFmt(fs.stack_k_max_err_pp, 2) + " pp</li>" +
+      (isSdMeta
+        ? "<li>Field vs ownership targets: CPT MAE " + simFmt(fs.cpt_own_mae, 2) + " pp (max " + simFmt(fs.cpt_own_max_err_pp, 2) +
+          "), FLEX MAE " + simFmt(fs.flex_own_mae, 2) + " pp (max " + simFmt(fs.flex_own_max_err_pp, 2) + ")</li>" +
+          "<li>Field shape: CPT-team split (1-5 players from the captain's team) " +
+          esc(JSON.stringify(Object.keys(fs.cpt_team_split || {}).map(function (k) { return Math.round(100 * fs.cpt_team_split[k]) + "%"; }))) +
+          ", unique lineups " + simFmt(100 * fs.unique_fraction, 1) + "%, most-played lineup " + simFmt(100 * fs.top_lineup_share, 2) + "%</li>" +
+          "<li>Showdown rules used: " + esc(JSON.stringify(meta.sd_rules || {})) + "</li>"
+        : "<li>Field vs ownership targets: MAE " + simFmt(fs.own_mae, 2) + " pp, max error " + simFmt(fs.own_max_err_pp, 2) +
+          " pp, stack-k max error " + simFmt(fs.stack_k_max_err_pp, 2) + " pp</li>") +
       "<li>Timings (s): " + esc(JSON.stringify(meta.timings_s || {})) + "</li></ul>");
 
     // player readout
     var ro = readoutCsv ? parseCSV(readoutCsv) : [];
     h.push("<h4>Player readout (click a header to sort)</h4><div class='sim-scroll'><table id='simReadoutTable'><thead><tr>" +
-      "<th class='l' data-k='player_name' data-s='1'>Player</th><th class='l' data-k='position' data-s='1'>Pos</th><th class='l' data-k='team' data-s='1'>Team</th>" +
+      "<th class='l' data-k='player_name' data-s='1'>Player</th>" + (isSdMeta ? "<th class='l' data-k='roster_role' data-s='1'>Role</th>" : "") + "<th class='l' data-k='position' data-s='1'>Pos</th><th class='l' data-k='team' data-s='1'>Team</th>" +
       "<th data-k='salary'>Salary</th><th data-k='final_projection'>Proj</th><th data-k='field_own_sim_pct'>Field own %</th>" +
       "<th data-k='portfolio_exposure_pct'>Exposure %</th><th data-k='leverage_pp'>Leverage pp</th><th data-k='top1_rate_when_rostered_pct'>Top-1% when rostered</th>" +
       "</tr></thead><tbody></tbody></table></div>");
@@ -6239,7 +6326,7 @@ in this browser's localStorage.</p>
       });
       var body = el.querySelector("#simReadoutTable tbody");
       body.innerHTML = data.map(function (r) {
-        return "<tr><td class='l'>" + esc(r.player_name) + "</td><td class='l'>" + esc(r.position) + "</td><td class='l'>" + esc(r.team) + "</td><td>" +
+        return "<tr><td class='l'>" + esc(r.player_name) + "</td>" + (isSdMeta ? "<td class='l'>" + esc(r.roster_role) + "</td>" : "") + "<td class='l'>" + esc(r.position) + "</td><td class='l'>" + esc(r.team) + "</td><td>" +
           esc(r.salary) + "</td><td>" + simFmt(r.final_projection, 1) + "</td><td>" + simFmt(r.field_own_sim_pct, 1) + "</td><td>" +
           simFmt(r.portfolio_exposure_pct, 1) + "</td><td>" + simFmt(r.leverage_pp, 1) + "</td><td>" + simFmt(r.top1_rate_when_rostered_pct, 2) + "</td></tr>";
       }).join("");
