@@ -47,9 +47,6 @@ DEFAULT_MAX_SHARED_SD = 5  # player-id overlap cap between picks (6-man lineups)
 # Known gaps, from B4 (field_vs_real, 22 real DK Showdown fields, 2026-12-10). Shown in the UI like Classic's waived list.
 KNOWN_GAPS_SD = [
     "Field top-lineup share ~0.33x real on 21/22 DK Showdown slates (analysis/sims_showdown/RESULTS.md); duplicates under-counted for chalk lineups. Waived by Greg 2026-12-10.",
-    "Duplicate head under-modeled: the sim field puts a median 0.33x the real share on the single most-duplicated "
-    "lineup (21 of 22 real DK Showdown fields are below 0.7x), so chalky candidates' equity is overstated. Shipped as "
-    "a warning, no optimizer-chalk share added (owner decision Q5).",
     "Sim field salary use is about $500 below real fields (median $49,200 vs $49,700); the $48,500 floor was fit on "
     "Wk1-2 only.",
     "Our Showdown ownership under-owns the chalk (top-5 CPT -3.4 pp, FLEX -6.1 pp on the logged slates), and the field "
