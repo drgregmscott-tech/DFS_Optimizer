@@ -105,7 +105,8 @@ def _run(contest="3max", workers=1, candidates=None, slate=SLATE, fp=None, **kw)
     orig = _patched_loader(fp)
     try:
         return ss.run("dk", slate, candidates or _cand_path(), contest=contest, n_sims=300, field_n=2000,
-                      seed=7, workers=workers, field_batch=20000, use_dud=False, **{"field_min_salary": FIELD_MIN, **kw})
+                      seed=7, workers=workers, use_dud=False,
+                      **{"field_min_salary": FIELD_MIN, "field_batch": 20000, **kw})
     finally:
         opt.load_final_projections = orig
 
@@ -338,6 +339,35 @@ def test_8_adaptive_and_fallback():
     assert r["meta"]["status"] == "fail"
     assert any("field calibration fallback" in x for x in r["meta"]["fail_reasons"])
     assert len(r["picks"]) == 0
+
+
+def test_13_fallback_is_warning_not_fail():
+    import warnings
+    with warnings.catch_warnings(record=True) as wl:
+        warnings.simplefilter("always")
+        r = _run("3max", field_batch=500)
+    assert r["meta"]["status"] == "ok", r["meta"].get("fail_reasons")
+    assert len(r["picks"]) == 3
+    ff = r["meta"]["field_fallback"]
+    assert ff["fired"] is True and ff["iteration"] == 0, ff
+    assert r["meta"]["warnings"] and ff["message"] in r["meta"]["warnings"]
+    assert any(issubclass(w.category, RuntimeWarning) for w in wl)
+
+
+def test_14_best_iteration_and_iters_cap():
+    fp = _fp_consistent()
+    field, info = sim_field.build_field(fp, 2000, 9, 20000, min_salary=FIELD_MIN)
+    assert len(info["accepted"]) <= 7, info["accepted"]
+    assert 0 <= info["best_iteration"] <= 6, info["best_iteration"]
+    d = Path(tempfile.mkdtemp(prefix="sim_field_cache_test_"))
+    try:
+        _, i1 = sim_field.build_field(fp, 2000, 9, 20000, cache_dir=d, min_salary=FIELD_MIN)
+        _, i2 = sim_field.build_field(fp, 2000, 9, 20000, cache_dir=d, min_salary=FIELD_MIN)
+        assert i1["cache"] == "miss" and i2["cache"] == "hit"
+        assert i2["best_iteration"] == i1["best_iteration"]
+        assert i2["fallback_fired"] == i1["fallback_fired"]
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 if __name__ == "__main__":

@@ -2255,7 +2255,7 @@ in this browser's localStorage.</p>
           <span class="field-label">Contest size (optional)</span>
           <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
         </div>
-        <div class="hint" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. The first sim build for a slate takes ~20 min; later builds on unchanged projections ~5 min. DraftKings classic only. Results are unproven against real contests.</div>
+        <div class="hint" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min. DraftKings classic only. Results are unproven against real contests.</div>
       </div>
       <div class="action-row">
         <button class="action-btn primary" id="btnConfirm">Build Lineups</button>
@@ -6133,7 +6133,7 @@ in this browser's localStorage.</p>
       document.getElementById("btnConfirm").disabled = false;
       return;
     }
-    setSolveStatus("Sim build running (request " + requestId.slice(0, 8) + "…) — " + mm + ":" + ss + " elapsed. First sim build per slate takes ~20 min; later ones ~5 min.", "");
+    setSolveStatus("Sim build running (request " + requestId.slice(0, 8) + "…) — " + mm + ":" + ss + " elapsed. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min.", "");
     fetch(workerUrl("poll_sims", { request_id: requestId }), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -6172,6 +6172,15 @@ in this browser's localStorage.</p>
       '<div style="margin-top:6px">Selection from sim results; it does not validate the sims.</div><ul>');
     (meta.waived_checks || []).forEach(function (w) { h.push("<li>Waived check: " + esc(w) + "</li>"); });
     h.push("</ul></div>");
+    var ff = meta.field_fallback || {};
+    if (ff.fired) {
+      h.push('<div class="sim-banner" style="margin-top:8px"><strong>Field calibration stopped early (iteration ' + esc(String(ff.iteration)) +
+        ', only ' + esc(String(ff.accepted_at_stop)) + ' lineups passed the salary window). The field was built from the best earlier calibration (iteration ' +
+        esc(String(ff.best_iteration)) + '). Field-vs-ownership errors are listed below.</strong></div>');
+    }
+    (meta.warnings || []).forEach(function (w) {
+      h.push('<div class="sim-banner" style="margin-top:8px">' + esc(String(w)) + "</div>");
+    });
 
     // per-lineup table
     var seen = {}, lineRows = [];

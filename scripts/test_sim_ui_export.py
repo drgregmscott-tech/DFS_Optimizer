@@ -74,6 +74,22 @@ def test_missing_meta_and_overcap():
         assert not (dest / "rid4.csv").exists()
 
 
+def test_fallback_meta_passthrough():
+    with tempfile.TemporaryDirectory() as t:
+        out, dest = Path(t) / "o", Path(t) / "d"
+        out.mkdir()
+        tag = _fixture(out)
+        mp = out / f"sim_selection_meta_{tag}.json"
+        m = json.loads(mp.read_text())
+        ff = dict(fired=True, iteration=3, best_iteration=1, accepted_at_stop=1500, message="stopped early")
+        m["field_fallback"], m["warnings"] = ff, ["stopped early"]
+        mp.write_text(json.dumps(m))
+        p = ex.export(out, tag, "rid5", dest)
+        um = json.loads((dest / "rid5.meta.json").read_text())
+        assert um["field_fallback"] == ff and um["warnings"] == ["stopped early"]
+        assert p["csv"].exists()
+
+
 if __name__ == "__main__":
     fails = 0
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]

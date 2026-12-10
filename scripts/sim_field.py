@@ -24,6 +24,15 @@ from classic_field import (  # noqa: E402,F401
 )
 
 
+def _gumbel_pick(w, rng, exclude=None):
+    """Single weighted draw per row via the Gumbel max trick: same RNG consumption and result as
+    classic_field._topk_distinct(w, 1, rng, exclude)[:, 0], but argmax instead of a full sort."""
+    if exclude is not None:
+        w = np.where(exclude, 0.0, w)
+    g = np.log(np.maximum(w, 1e-12)) + rng.gumbel(size=w.shape)
+    return np.argmax(g, axis=1)
+
+
 def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=100000,
                          min_salary=MIN_SALARY, k_calibrate=True, accumulate=True, info=None,
                          adaptive=False, min_accept=2500, max_batches=4, early_stop_pp=1.0):
@@ -76,8 +85,9 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
     wDST = own[idx["DST"]].copy()
     kp = STACK_K_PROBS.copy()
     best = (np.inf, wRB.copy(), wWR.copy(), wTE.copy(), wFLEX.copy(), wQB.copy(), wDST.copy(), kp.copy())
+    best_it = 0
     if info is not None:
-        info.update(fallback_fired=False, fallback_iteration=None, accepted=[], batches=[])
+        info.update(fallback_fired=False, fallback_iteration=None, best_iteration=0, accepted=[], batches=[])
 
     def _slot_weight(is_hot, cand_idx, base_w, qb_team):
         """base_w broadcast to [batch, len(cand_idx)]. A hot slot draws only from the QB's
@@ -114,7 +124,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
         rb_picks, excl_rb = [], np.zeros((batch, len(idx["RB"])), dtype=bool)
         for s in range(N_RB):
             w = _slot_weight(hot[:, s], idx["RB"], wRB, qb_team)
-            pick_local = _topk_distinct(w, 1, rng, exclude=excl_rb)[:, 0]
+            pick_local = _gumbel_pick(w, rng, exclude=excl_rb)
             rb_picks.append(idx["RB"][pick_local])
             excl_rb[np.arange(batch), pick_local] = True
         rb = np.stack(rb_picks, axis=1)
@@ -122,18 +132,18 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
         wr_picks, excl_wr = [], np.zeros((batch, len(idx["WR"])), dtype=bool)
         for s in range(N_WR):
             w = _slot_weight(hot[:, N_RB + s], idx["WR"], wWR, qb_team)
-            pick_local = _topk_distinct(w, 1, rng, exclude=excl_wr)[:, 0]
+            pick_local = _gumbel_pick(w, rng, exclude=excl_wr)
             wr_picks.append(idx["WR"][pick_local])
             excl_wr[np.arange(batch), pick_local] = True
         wr = np.stack(wr_picks, axis=1)
 
         w = _slot_weight(hot[:, N_RB + N_WR], idx["TE"], wTE, qb_team)
-        te = idx["TE"][_topk_distinct(w, 1, rng)[:, 0]]
+        te = idx["TE"][_gumbel_pick(w, rng)]
 
         picked = np.concatenate([rb, wr, te[:, None]], axis=1)  # [batch, 6] global indices
         excl_flex = (skill_idx[None, :] == picked[:, :, None]).any(axis=1)
         w = _slot_weight(hot[:, N_RB + N_WR + 1], skill_idx, wFLEX, qb_team)
-        flex = skill_idx[_topk_distinct(w, 1, rng, exclude=excl_flex)[:, 0]]
+        flex = skill_idx[_gumbel_pick(w, rng, exclude=excl_flex)]
 
         dst_local = rng.choice(len(idx["DST"]), size=batch, p=wDST / wDST.sum())
         dst = idx["DST"][dst_local]
@@ -157,7 +167,8 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
             if got < 2000:
                 import warnings
                 warnings.warn(f"sim_field.simulate_field_accum: only {got} lineups accepted after {nb} batches at "
-                              f"iteration {it} (< 2000): ownership calibration stopped (FALLBACK).",
+                              f"iteration {it} (< 2000): calibration stopped at iteration {it}; field built from "
+                              f"best-so-far weights of iteration {best_it}.",
                               RuntimeWarning, stacklevel=2)
                 if info is not None:
                     info["fallback_fired"] = True
@@ -173,8 +184,8 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
         if not adaptive and ok.sum() < 2000:  # weights drifted to an (almost) infeasible corner: go back to the best so far
             import warnings
             warnings.warn(f"sim_field.simulate_field_accum: only {int(ok.sum())} of {batch} lineups passed the salary "
-                          f"window at iteration {it} (< 2000): ownership calibration stopped and the field is "
-                          f"resampled with replacement. Raise batch.", RuntimeWarning, stacklevel=2)
+                          f"window at iteration {it} (< 2000): calibration stopped at iteration {it}; field built "
+                          f"from best-so-far weights of iteration {best_it}.", RuntimeWarning, stacklevel=2)
             if info is not None:
                 info["fallback_fired"] = True
                 info["fallback_iteration"] = int(it)
@@ -211,6 +222,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
         err = (np.abs(obs_qb - own[idx["QB"]]).sum() + np.abs(obs_dst - own[idx["DST"]]).sum()
                + np.abs(obs_skill[skill_idx] - target_skill[skill_idx]).sum())
         if err < best[0]:
+            best_it = it
             best = (err, wRB.copy(), wWR.copy(), wTE.copy(), wFLEX.copy(), wQB.copy(), wDST.copy(), kp.copy())
         if adaptive:
             skill_all = np.concatenate([rb, wr, te[:, None], flex[:, None]], axis=1)
@@ -237,6 +249,8 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
         wTE = wTE * skill_ratio[idx["TE"]]
         wFLEX = wFLEX * skill_ratio[skill_idx]
 
+    if info is not None:
+        info["best_iteration"] = int(best_it)
     if accumulate:
         _, wRB, wWR, wTE, wFLEX, wQB, wDST, kp = best
         parts, got, empty = [], 0, 0
@@ -333,12 +347,12 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
     """Field from our ownership. Depends only on ownership, salary, team, seed, batch and flags, so it is cached once per
     slate as field_<sha12>.npz in cache_dir (field AND fitted lineup weights). The sampler only needs a rough calibration
     (early_stop_pp, iters); fit_field_weights then matches the weighted ownership to the target.
-    weighted=False (default): plain adaptive sampler (iters 15, early stop 1.0 pp), no lineup weights (info["w"] is None).
+    weighted=False (default): plain adaptive sampler (iters 6, early stop 1.0 pp), no lineup weights (info["w"] is None).
     weighted=True (opt-in, experimental): rough sampler (iters 8, early stop 3.0 pp) + fit_field_weights; on wk14 the 5x
     cap binds (guard G1), see sim_select --weighted-field.
     Returns (field index dict into fp rows, info dict); info["w"] holds the lineup weights (or None)."""
     if iters is None:
-        iters = 8 if weighted else 15
+        iters = 8 if weighted else 6
     if early_stop_pp is None:
         early_stop_pp = 3.0 if weighted else 1.0
     own = pd.to_numeric(fp["estimated_ownership_pct"], errors="coerce").fillna(0.0).to_numpy(float)
@@ -357,7 +371,9 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
         z = np.load(path, allow_pickle=False)
         idx = {k: z[k] for k in keys}
         fi = int(z["fallback_iteration"])
+        bi = int(z["best_iteration"]) if "best_iteration" in z.files else 0
         info = dict(fallback_fired=bool(z["fallback_fired"]), fallback_iteration=(fi if fi >= 0 else None),
+                    best_iteration=bi,
                     accepted=[int(x) for x in z["accepted"]], batches=[int(x) for x in z["batches"]],
                     cache="hit", cache_file=str(path), w=(z["w"] if len(z["w"]) else None),
                     weights=json.loads(str(z["weights_json"])))
@@ -380,6 +396,7 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
             np.savez(path, **idx, fallback_fired=np.array(bool(info.get("fallback_fired"))),
                      accepted=np.array(info.get("accepted", []), dtype=np.int64),
                      batches=np.array(info.get("batches", []), dtype=np.int64),
+                     best_iteration=np.array(int(info.get("best_iteration", 0))),
                      fallback_iteration=np.array(-1 if info.get("fallback_iteration") is None
                                                  else info["fallback_iteration"]),
                      w=(info["w"] if info["w"] is not None else np.zeros(0)),
