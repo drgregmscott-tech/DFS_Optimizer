@@ -199,6 +199,29 @@ def test_write_and_export_roundtrip():
     assert {"row_key", "roster_role"} <= set(ro.columns) and ro["row_key"].is_unique
 
 
+def test_f8_functional_parity_with_classic():
+    """F8 (addendum 2026-12-10): status ok, pick count, 3-max distinct/overlap/legal, MEAN + >1 sim candidate. No outcome bar."""
+    fp = scs.load_pool("dk", SLATE)
+    for contest, n in (("se", 1), ("3max", 3)):
+        res = _select(contest)
+        m, picks, sc = res["meta"], res["picks"], res["scores"]
+        assert m["status"] == "ok", m["fail_reasons"]
+        assert len(picks) == n == m["n_pick"], (len(picks), n)
+        keys = [sc["row_keys"].iat[int(r)].split("|") for r in picks["row"]]
+        assert len({tuple(sorted(k)) for k in keys}) == n, "picks must be distinct"
+        pids = [set(x.split("::")[0] for x in k) for k in keys]
+        for i in range(n):
+            for j in range(i):
+                assert len(pids[i] & pids[j]) <= m["max_shared"]
+        assert sss.validate_picks_sd(keys, fp, m["sd_rules"], m["max_shared"]) == [], "P3 legality"
+        ids = list(sc["cand_id"])
+        n_mean = sum(1 for c in ids if c == "MEAN")
+        n_sim = sum(1 for c in ids if c != "MEAN" and not str(c).startswith("X_"))
+        assert n_mean == 1 and n_sim > 1, (n_mean, n_sim)
+        print(f"F8 {contest}: status={m['status']} picks={len(picks)}/{n} distinct=True max_shared<={m['max_shared']} "
+              f"legal=True candidates={len(ids)} (MEAN={n_mean}, sim={n_sim}) n_candidates_by_source={m['n_candidates']}")
+
+
 if __name__ == "__main__":
     fails = 0
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
