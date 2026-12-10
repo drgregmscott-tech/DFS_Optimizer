@@ -2255,7 +2255,7 @@ in this browser's localStorage.</p>
           <span class="field-label">Contest size (optional)</span>
           <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
         </div>
-        <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~2 min. DraftKings classic only. Results are unproven against real contests.</div>
+        <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack size. First sim build for a slate takes ~5 min; later builds on unchanged projections ~1 min. DraftKings classic only. Results are unproven against real contests.</div>
       </div>
       <div class="action-row">
         <button class="action-btn primary" id="btnConfirm">Build Lineups</button>
@@ -6064,11 +6064,11 @@ in this browser's localStorage.</p>
   // Showdown sims (DK only): SE and 3-max only, no stack size (stacking = the Showdown Construction Rules above).
   // N / M below are the PLANNING estimates for a cold / warm GitHub run; replace them with the measured numbers once
   // one cold and one warm Showdown run have been timed on GitHub (plan item P6).
-  // Planning estimates (not yet measured on GitHub; replace with the T1 numbers).
-  var SIM_SD_COLD_MIN = 2, SIM_SD_WARM_MIN = "1-2";
+  // Measured on GitHub at 20 lineups (2026-12-10, wk14 MIN_NE): cold 1:22, warm 0:51. Rounded up to whole minutes.
+  var SIM_SD_COLD_MIN = 2, SIM_SD_WARM_MIN = 1;
   var SIM_NOT_USED = "Not used in Sim mode: Randomization %, Lambda, Position Exposure, FLEX Position Cap, Team Exposure Caps, Min Team Players.";
   var SIM_BUILD_USED = "Sim builds use # Lineups, Max Exposure %, Uniqueness, Minimum Salary, Minimum Projection and the Skill vs. Opposing DST checkbox from the Build panel (a blank # Lineups uses the contest's default count).";
-  var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack size. " + SIM_BUILD_USED + " First sim build for a slate takes about 5 min; later builds about 2-3 min (changing Minimum Salary, Minimum Projection, locks or excludes adds about 1 min). " + SIM_NOT_USED + " DraftKings classic only. Results are unproven against real contests.";
+  var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack size. " + SIM_BUILD_USED + " First sim build for a slate takes about 5 min; later builds about 1 min. " + SIM_NOT_USED + " DraftKings classic only. Results are unproven against real contests.";
 
   function simIsShowdown() { return poolIsShowdown("dk"); }
 
@@ -6080,7 +6080,7 @@ in this browser's localStorage.</p>
   function simWaitHint() {
     return simIsShowdown()
       ? "First Showdown sim build for a slate takes about " + SIM_SD_COLD_MIN + " min; later builds about " + SIM_SD_WARM_MIN + " min."
-      : "First sim build for a slate takes about 5 min; later builds about 2-3 min.";
+      : "First sim build for a slate takes about 5 min; later builds about 1 min.";
   }
 
   // Contest choices follow the pool: Showdown offers SE and 3-max only (20-max is hidden); Classic keeps all three.
