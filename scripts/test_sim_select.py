@@ -265,6 +265,19 @@ def test_6_refusals():
     assert not inside.exists()
 
 
+def test_6b_confirm_sims_does_not_change_picks():
+    a = _run("3max")
+    b = _run("3max", confirm_sims=100)  # mirrors 10000 -> 2000 in UI runs
+    assert list(a["picks"]["cand_id"]) == list(b["picks"]["cand_id"])
+    pd.testing.assert_frame_equal(a["lineups"], b["lineups"])
+    pd.testing.assert_frame_equal(a["scores"], b["scores"])
+    assert "confirm_sims" not in a["meta"] and b["meta"]["confirm_sims"] == 100
+    assert a["meta"]["n_sims"] == b["meta"]["n_sims"] == 300
+    c = _run("3max", confirm_sims=None)
+    assert c["meta"].keys() == a["meta"].keys()
+    assert len(a["confirm"]["ind_picks"]["top1"][0]) == 300 and len(b["confirm"]["ind_picks"]["top1"][0]) == 100
+
+
 def test_7_pick_legality():
     r = _run("3max")
     fp = tsc._fixture()

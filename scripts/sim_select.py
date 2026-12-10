@@ -378,7 +378,8 @@ def cf_min_salary() -> int:
 def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000, field_n=20000,
         seed=sm.DEFAULT_SEED, max_shared=6, extra_lineups=None, workers=4, field_cache_dir=None,
         field_batch=100000, params=sim_joint.JointParams(), use_dud=True,
-        field_min_salary=cf_min_salary(), weighted_field=False, n_pick=None, max_exposure=None) -> dict:
+        field_min_salary=cf_min_salary(), weighted_field=False, n_pick=None, max_exposure=None,
+        confirm_sims=None) -> dict:
     """Pure apart from the optional field cache. Returns dict with picks, scores, readout, lineups, meta, confirm."""
     t_all = time.time()
     if contest == "cash":
@@ -487,7 +488,8 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
 
     # ---- confirm on an independent sim set (information only) ----
     t0 = time.time()
-    pts_c = _sim_points(P, variance, params, n_sims, seed + 3)
+    n_conf = int(confirm_sims) if confirm_sims else n_sims  # information-only pass; runs after the picks are fixed
+    pts_c = _sim_points(P, variance, params, n_conf, seed + 3)
     base_rows = [i for i, s in enumerate(scores["source"]) if s == "baseline"][:n_pick]
     conf_rows = pick_rows + base_rows
     confirm = {}
@@ -513,7 +515,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     meta = {
         "status": "fail" if fail_reasons else "ok", "fail_reasons": fail_reasons, "git_head": _git_head(),
         "site": site, "slate_id": slate_id, "contest": contest, "n_pick": n_pick, "max_shared": max_shared,
-        "n_pick_source": n_pick_source, **({"max_exposure": max_exposure} if max_exposure is not None else {}),
+        "n_pick_source": n_pick_source, **({"confirm_sims": n_conf} if confirm_sims else {}), **({"max_exposure": max_exposure} if max_exposure is not None else {}),
         "contest_size": contest_size, "contest_size_source": size_src, "field_n": field_n, "paid_frac": PAID_FRAC,
         "n_sims": n_sims, "seeds": dict(candidate=seed, scoring=seed + 1, field=seed + 2, confirm=seed + 3),
         "n_candidates": {k_: int(v) for k_, v in cands["source"].value_counts().items()},
@@ -548,6 +550,8 @@ def main(argv=None) -> int:
     ap.add_argument("--field-n", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=sm.DEFAULT_SEED)
     ap.add_argument("--max-shared", type=int, default=6, help="max players two picks may share (CLI default 6)")
+    ap.add_argument("--confirm-sims", type=int, default=None,
+                    help="sims for the information-only confirm pass (default: same as --n-sims). Picks do not depend on it")
     ap.add_argument("--n-pick", type=int, default=None, help="number of lineups to pick, 1-150 (default: the contest's)")
     ap.add_argument("--max-exposure", type=float, default=None,
                     help="percent 1-100: a player is dropped once in floor(pct/100 * n_pick) picks (default off)")
@@ -575,7 +579,7 @@ def main(argv=None) -> int:
     res = run(args.site, args.slate_id, args.candidates, contest=args.contest, contest_size=args.contest_size,
               n_sims=args.n_sims, field_n=args.field_n, seed=args.seed, max_shared=args.max_shared,
               extra_lineups=args.extra_lineups, workers=args.workers, field_cache_dir=cache,
-              field_batch=args.field_batch, weighted_field=args.weighted_field, n_pick=args.n_pick,
+              field_batch=args.field_batch, weighted_field=args.weighted_field, n_pick=args.n_pick, confirm_sims=args.confirm_sims,
               max_exposure=(args.max_exposure / 100.0 if args.max_exposure else None))
     tag = f"{args.site}_{args.slate_id}_{args.contest}"
     m = res["meta"]
