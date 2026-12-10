@@ -132,6 +132,25 @@ def test_showdown_contract():
         assert m["caveat"] == "Unproven against real contests" and m["format"] == "showdown"
 
 
+def test_twenty_lineups_classic_and_showdown():
+    with tempfile.TemporaryDirectory() as t:
+        out, dest = Path(t) / "o", Path(t) / "d"
+        out.mkdir()
+        tag = _fixture(out, tag="dk_s_20", n_pick=20)
+        p = ex.export(out, tag, "n20c", dest)
+        assert "error" not in p, p
+        df = pd.read_csv(p["csv"])
+        assert len(df) == 9 * 20 and df["lineup_id"].nunique() == 20
+        assert json.loads(p["meta"].read_text())["n_lineups"] == 20
+        tag = _sd_fixture(out, tag="dk_sd_20", n_pick=20)
+        p = ex.export(out, tag, "n20s", dest)
+        assert "error" not in p, p
+        df = pd.read_csv(p["csv"])
+        assert len(df) == 6 * 20 and df["lineup_id"].nunique() == 20
+        assert (df.groupby("lineup_id")["roster_role"].first() == "CPT").all()
+        assert json.loads(p["meta"].read_text())["n_lineups"] == 20
+
+
 def test_showdown_rejects_bad_shape():
     with tempfile.TemporaryDirectory() as t:
         out, dest = Path(t) / "o", Path(t) / "d"
