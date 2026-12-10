@@ -836,7 +836,7 @@ async function handleDispatchSims(url, env) {
   const simKeys = ["contest_size", "stack_size", "lock", "exclude", "seed"];
   const simPatterns = {
     contest_size: /^[0-9]{1,9}$/, stack_size: /^[0-9]{1,9}$/, seed: /^[0-9]{1,9}$/,
-    lock: /^[A-Za-z0-9_.,:-]{1,4000}$/, exclude: /^[A-Za-z0-9_.,:-]{1,4000}$/,
+    lock: /^[A-Za-z0-9_.,:-]{1,10000}$/, exclude: /^[A-Za-z0-9_.,:-]{1,10000}$/,
   };
   for (const key of simKeys) {
     const v = url.searchParams.get(key);

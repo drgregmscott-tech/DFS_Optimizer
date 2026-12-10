@@ -114,7 +114,7 @@ jobs:
               return str(v)
           def ids(k):
               v = get(k) or ""
-              if v and not re.fullmatch(r"[A-Za-z0-9_.,:-]{1,4000}", v): bad(f"invalid {k}")
+              if v and not re.fullmatch(r"[A-Za-z0-9_.,:-]{1,10000}", v): bad(f"invalid {k}")
               return v
           out = dict(request_id=rid, slate_id=slate, contest=contest, client_id=cid, contest_size=num("contest_size"),
                      stack_size=num("stack_size"), seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"))

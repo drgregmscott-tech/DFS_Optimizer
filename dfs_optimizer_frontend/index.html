@@ -6106,6 +6106,11 @@ in this browser's localStorage.</p>
     if (!selVal) { setSolveStatus("Upload and select a slate first.", "error"); return; }
     var reason = simBlockedReason();
     if (reason) { setSolveStatus(reason, "error"); return; }
+    var simCheck = buildSimParams();
+    if ((simCheck.lock && simCheck.lock.length > 10000) || (simCheck.exclude && simCheck.exclude.length > 10000)) {
+      setSolveStatus("The lock/exclusion list is too long for a sim build. Use fewer exclusions and try again.", "error");
+      return;
+    }
     if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
     document.getElementById("simPanel").style.display = "none";
     setSolveStatus("Dispatching sim build (GitHub Actions)…", "");
