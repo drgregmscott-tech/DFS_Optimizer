@@ -842,6 +842,15 @@ async function handleDispatchSims(url, env) {
     const v = url.searchParams.get(key);
     if (v !== null && v !== "") {
       if (!simPatterns[key].test(v)) {
+        if (key === "lock" || key === "exclude") {
+          if (v.length > 10000) {
+            return json({ error: `${key} list too long (${v.length} chars, max 10000). Use fewer ${key === "lock" ? "locks" : "exclusions"}.` }, 400);
+          }
+          const bad = v.match(/[^A-Za-z0-9_.,:-]/);
+          if (bad) {
+            return json({ error: `invalid ${key}: character ${JSON.stringify(bad[0])} not allowed (only letters, digits, _ . , : - ; comma-separated player ids).` }, 400);
+          }
+        }
         return json({ error: `invalid ${key}: ${key === "lock" || key === "exclude" ? "only letters, digits, _ . , : - allowed (comma-separated player ids)" : "must be a whole number"}.` }, 400);
       }
       params[key] = v;
@@ -934,7 +943,7 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true }); // deliberately no GitHub call -- see docstring
+    if (action === "ping") return json({ ok: true, build: "sims-cap-10000" }); // deliberately no GitHub call -- see docstring
     return json({ error: "action must be 'dispatch', 'poll', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', 'dispatch_sims', 'poll_sims', or 'ping'." }, 400);
   },
 };
