@@ -101,7 +101,11 @@ def load_candidates_sd(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None
     n_extra_dupes = 0
     if extra_path:
         ex = pd.read_csv(extra_path, dtype={"player_id": str, "lineup_id": str})
-        for lid, g in ex.groupby("lineup_id", sort=False):
+        if not {"lineup_id", "player_id", "roster_role"} <= set(ex.columns):
+            print(f"NOTE: --extra-lineups {extra_path} has no lineup_id/player_id/roster_role columns "
+                  f"(not a Showdown lineups file); baseline lineups ignored.", file=sys.stderr)
+            ex = None
+        for lid, g in (ex.groupby("lineup_id", sort=False) if ex is not None else []):
             roles = [{"MVP": "CPT", "CAPTAIN": "CPT"}.get(str(r).upper(), str(r).upper()) for r in g["roster_role"]]
             ks = tuple(f"{p}::{r}" for p, r in zip(g["player_id"].astype(str), roles))
             if tuple(sorted(ks)) in seen:

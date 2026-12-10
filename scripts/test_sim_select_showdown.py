@@ -173,6 +173,15 @@ def test_extra_lineups_baseline_and_dedupe():
     assert cands.attrs["n_extra_duplicates_dropped"] == 2 and (cands["source"] == "sim").all()
 
 
+def test_extra_lineups_without_roster_role_ignored():
+    path, _ = _step1()
+    fp = scs.load_pool("dk", SLATE)
+    ex = Path(tempfile.mkdtemp(prefix="sdsel_ex2_")) / "extra.csv"
+    pd.DataFrame([dict(lineup_id="a", player_id="x", roster_slot="QB")]).to_csv(ex, index=False)
+    cands, inc, _ = sss.load_candidates_sd(path, fp, ex, slate_id=SLATE)
+    assert (cands["source"] == "sim").all() and cands.attrs["n_extra_duplicates_dropped"] == 0
+
+
 def test_write_and_export_roundtrip():
     path, _ = _step1()
     out = Path(tempfile.mkdtemp(prefix="sdsel_out_"))
