@@ -58,22 +58,34 @@ def export(out_dir, tag, request_id, dest_dir, s1_dir=None):
     if "projection" not in lin.columns:
         lin["projection"] = lin["final_projection"]
     lin["value"] = (lin["projection"] / (lin["salary"] / 1000.0)).round(2)
-    missing = [c for c in REQUIRED_COLS if c not in lin.columns]
+    is_sd = meta.get("format") == "showdown"
+    roster_size = int(meta.get("roster_size") or 9)
+    req_cols = REQUIRED_COLS + (["roster_role"] if is_sd else [])
+    if is_sd and "slate_format" in lin.columns:
+        lin = lin.drop(columns=["slate_format"])  # the viewer detects Showdown from roster_role alone
+    missing = [c for c in req_cols if c not in lin.columns]
     if missing:
         return _error(dest, request_id, [f"lineups file missing columns {missing}"])
     n_pick = lin["lineup_id"].nunique()
     bad = []
-    if len(lin) != n_pick * 9:
-        bad.append(f"expected {n_pick * 9} rows, found {len(lin)}")
+    if len(lin) != n_pick * roster_size:
+        bad.append(f"expected {n_pick * roster_size} rows, found {len(lin)}")
     sal = lin.groupby("lineup_id")["salary"].sum()
     if (sal > SALARY_CAP).any():
         bad.append(f"{int((sal > SALARY_CAP).sum())} lineups over the ${SALARY_CAP:,} cap")
     if bad:
         return _error(dest, request_id, bad)
-    lin = lin[REQUIRED_COLS + [c for c in lin.columns if c not in REQUIRED_COLS]]
+    if is_sd:
+        first = lin.groupby("lineup_id", sort=False)["roster_role"].first()
+        if not (first == "CPT").all():
+            return _error(dest, request_id, ["a Showdown lineup does not start with its CPT row"])
+        if not (lin.groupby("lineup_id")["roster_role"].apply(lambda r: (r == "CPT").sum() == 1)).all():
+            return _error(dest, request_id, ["a Showdown lineup does not have exactly one CPT row"])
+    lin = lin[req_cols + [c for c in lin.columns if c not in req_cols]]
 
     ui_meta = dict(meta)
-    ui_meta["waived_checks"] = _waived()
+    # Showdown carries its own known-gap lines in the meta; Classic keeps the single source in sim_select
+    ui_meta["waived_checks"] = list(meta["waived_checks"]) if (is_sd and meta.get("waived_checks")) else _waived()
     ui_meta["caveat"] = CAVEAT
     ui_meta["request_id"] = request_id
     ui_meta["n_lineups"] = int(n_pick)
