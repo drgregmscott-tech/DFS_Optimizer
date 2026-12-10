@@ -6091,8 +6091,15 @@ in this browser's localStorage.</p>
     if (document.getElementById("ctrlStackMode").value === "qb") {
       params.stack_size = document.getElementById("ctrlStackSize").value;
     }
-    var lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true; });
-    var excludedIds = Object.keys(state.excluded.dk);
+    // Send only ids present in the loaded DK pool, so stale ids from earlier slates do not pad the list.
+    var poolIds = null;
+    if (state.pool.dk && state.pool.dk.players) {
+      poolIds = {};
+      state.pool.dk.players.forEach(function (p) { poolIds[String(p.player_id)] = true; });
+    }
+    var inPool = function (pid) { return !poolIds || poolIds[pid.split(":")[0]] === true; };
+    var lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true && inPool(pid); });
+    var excludedIds = Object.keys(state.excluded.dk).filter(inPool);
     if (lockedIds.length) params.lock = lockedIds.join(",");
     if (excludedIds.length) params.exclude = excludedIds.join(",");
     return params;
