@@ -4,9 +4,10 @@
 # against a simulated ownership field, greedy pick) then scripts/sim_ui_export.py (front-end adapter), and commits ONLY
 # output/ui_requests/{request_id}.* -- the same request-scoped contract run_optimizer_dispatch.yml uses.
 # Showdown (slate_id starts with dk_showdown_): same three steps with scripts/sim_candidates_showdown.py and
-# scripts/sim_select_showdown.py. SE and 3max only; no stack size (Showdown stacking is the sd-* rules); the sd-* rule
-# values arrive as sd_* keys in the repository_dispatch params, or as one canonical `sd` string ("k=v;k=v") on
-# workflow_dispatch.
+# scripts/sim_select_showdown.py. SE and 3max only; no stack size (Showdown stacking is the sd-* rules). The sd-* rule
+# values and the Build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection,
+# allow_skill_vs_opp_dst) arrive as keys in the repository_dispatch params, or as one `opts` string ("k=v;k=v") on
+# workflow_dispatch (same key names, e.g. "n_lineups=20;min_salary=49000;sd_stack_cap=2").
 #
 # Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
 # workflow_dispatch (same inputs) so it can be tested from a branch before merge:
@@ -55,8 +56,8 @@ on:
       request_id:
         description: "optional request id (default manual-<run id>)"
         required: false
-      sd:
-        description: "Showdown only: canonical sd-* rules, k=v;k=v (e.g. require_cpt_qb=true;stack_cap=2)"
+      opts:
+        description: "optional build keys, k=v;k=v (e.g. n_lineups=20;max_exposure=100;uniqueness=1;min_salary=49000;sd_stack_cap=2)"
         required: false
 
 concurrency:
@@ -91,6 +92,10 @@ jobs:
           python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
           import json, os, re, sys
           ev = json.loads(os.environ["EVENT_JSON"])
+          def bad(msg):
+              print("error_msg=" + str(msg).replace("\n", " ")[:300], flush=True)
+              print(f"::error::{msg}", file=sys.stderr)
+              sys.exit(1)
           if "client_payload" in ev and ev["client_payload"]:
               p = ev["client_payload"]
               params = p.get("params", {}) or {}
@@ -98,12 +103,15 @@ jobs:
               site = p.get("site", "dk")
           else:
               i = ev.get("inputs", {}) or {}
-              get = lambda k: i.get(k)
+              optd = {}
+              for part in str(i.get("opts") or "").split(";"):
+                  if part:
+                      k_, _, v_ = part.partition("=")
+                      if not re.fullmatch(r"(n_lineups|max_exposure|uniqueness|min_salary|min_projection|allow_skill_vs_opp_dst|sd_[a-z_]{3,40})", k_):
+                          bad(f"unknown opts key {k_[:40]!r}")
+                      optd[k_] = v_
+              get = lambda k: (i.get(k) if i.get(k) not in (None, "") else optd.get(k))
               site = "dk"
-          def bad(msg):
-              print("error_msg=" + str(msg).replace("\n", " ")[:300], flush=True)
-              print(f"::error::{msg}", file=sys.stderr)
-              sys.exit(1)
           rid = get("request_id") or f"manual-{os.environ['RUN_ID']}"
           if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(rid)): bad("invalid request_id")
           print(f"request_id={rid}", flush=True)  # first, so the error marker can be written for any later failure
@@ -139,6 +147,27 @@ jobs:
           for k, v in out.items():
               if k != "request_id": print(f"{k}={v}")
           import hashlib
+          bk = dict(n_lineups=r"(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150)", max_exposure=r"(?:[1-9]|[1-9][0-9]|100)",
+                    uniqueness=(r"[0-5]" if fmt == "showdown" else r"[0-8]"), min_salary=r"[0-9]{1,5}",
+                    min_projection=r"[0-9]{1,3}(\.[0-9]{1,2})?", allow_skill_vs_opp_dst=r"true|false")
+          bv = {}
+          for k_, rx_ in bk.items():
+              v_ = get(k_)
+              if v_ in (None, ""): continue
+              v_ = str(v_).lower() if k_ == "allow_skill_vs_opp_dst" else str(v_)
+              if not re.fullmatch(rx_, v_): bad(f"invalid {k_}: {v_[:40]!r}")
+              bv[k_] = v_
+          if "min_salary" in bv and int(bv["min_salary"]) > 50000: bad("min_salary cannot exceed 50000")
+          max_shared = str((6 if fmt == "showdown" else 9) - int(bv["uniqueness"])) if "uniqueness" in bv else ""
+          # only the keys that change the candidate solves go into pkey, so # Lineups / exposure / uniqueness reuse the cache
+          px = [bv[k_] for k_ in ("min_salary", "min_projection") if k_ in bv]
+          if fmt == "classic" and bv.get("allow_skill_vs_opp_dst") == "true": px.append("allow_skill")
+          print(f"n_lineups={bv.get('n_lineups', '')}")
+          print(f"max_exposure={bv.get('max_exposure', '')}")
+          print(f"max_shared={max_shared}")
+          print(f"min_salary={bv.get('min_salary', '')}")
+          print(f"min_projection={bv.get('min_projection', '')}")
+          print(f"allow_dst={bv.get('allow_skill_vs_opp_dst', '') if fmt == 'classic' else ''}")
           sd = ""
           if fmt == "showdown":
               if out["stack_size"]: bad("stack size does not apply to Showdown")
@@ -149,23 +178,20 @@ jobs:
                   exclude_cpt_positions=r"(QB|RB|WR|TE|K|DST)(,(QB|RB|WR|TE|K|DST)){0,5}",
                   allow_skill_vs_opp_dst=r"true|false")
               canon = {}
-              for part in str(get("sd") or "").split(";"):
-                  if part:
-                      k_, _, v_ = part.partition("=")
-                      if k_ not in sd_rules: bad(f"unknown sd rule {k_[:40]!r}")
-                      canon[k_] = v_
               for k_ in sd_rules:
                   v_ = get("sd_" + k_)
                   if v_ not in (None, ""): canon[k_] = str(v_).lower() if k_ in ("require_cpt_qb", "allow_skill_vs_opp_dst") else str(v_)
+              if "allow_skill_vs_opp_dst" not in canon and bv.get("allow_skill_vs_opp_dst"):
+                  canon["allow_skill_vs_opp_dst"] = bv["allow_skill_vs_opp_dst"]
               for k_, v_ in canon.items():
                   if not re.fullmatch(sd_rules[k_], v_): bad(f"invalid sd rule {k_}: {v_[:40]!r}")
               if "cheap_tier_range" in canon:
                   lo_, hi_ = (int(x) for x in canon["cheap_tier_range"].split(":"))
                   if not lo_ < hi_: bad("sd cheap_tier_range must be LOW:HIGH with LOW < HIGH")
               sd = ";".join(f"{k_}={canon[k_]}" for k_ in sorted(canon))
-              print("pkey=" + hashlib.sha256(json.dumps(["showdown", sd, out["seed"], out["lock"], out["exclude"]]).encode()).hexdigest()[:16])
+              print("pkey=" + hashlib.sha256(json.dumps(["showdown", sd, out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           else:
-              print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]]).encode()).hexdigest()[:16])
+              print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           print(f"format={fmt}")
           print(f"sd={sd}")
           PYEOF
@@ -232,6 +258,8 @@ jobs:
               [ -n "$LOCK" ] && a1+=(--lock "$LOCK")
               [ -n "$EXCL" ] && a1+=(--exclude "$EXCL")
               [ -n "$SEED" ] && a1+=(--seed "$SEED")
+              [ -n "$MINSAL" ] && a1+=(--min-salary "$MINSAL")
+              [ -n "$MINPROJ" ] && a1+=(--min-projection "$MINPROJ")
               # sd rules: validated canonical "k=v;k=v" -> explicit CLI flags (never a preset default)
               IFS=';' read -r -a SDP <<< "$SD"
               for kv in "${SDP[@]}"; do
@@ -249,6 +277,9 @@ jobs:
             a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
             [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
             [ -n "$SEED" ] && a2+=(--seed "$SEED")
+            [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
+            [ -n "$MAXEXP" ] && a2+=(--max-exposure "$MAXEXP")
+            [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
             EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
             [ -f "$EXTRA" ] && a2+=(--extra-lineups "$EXTRA")
             python3 scripts/sim_select_showdown.py "${a2[@]}" || true
@@ -261,12 +292,20 @@ jobs:
             [ -n "$LOCK" ] && a1+=(--lock-ids "$LOCK")
             [ -n "$EXCL" ] && a1+=(--exclude-ids "$EXCL")
             [ -n "$SEED" ] && a1+=(--seed "$SEED")
+            [ -n "$MINSAL" ] && a1+=(--min-salary "$MINSAL")
+            [ -n "$MINPROJ" ] && a1+=(--min-projection "$MINPROJ")
+            [ "$ALLOWDST" = "true" ] && a1+=(--allow-skill-vs-opp-dst)
             python3 scripts/sim_candidates.py "${a1[@]}" || exit 1
           fi
           CAND="$S1/sim_candidates_dk_${SLATE}.csv"
           a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
           [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
           [ -n "$SEED" ] && a2+=(--seed "$SEED")
+          [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
+          [ -n "$MAXEXP" ] && a2+=(--max-exposure "$MAXEXP")
+          [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
+          # the confirm pass is information only (picks are fixed before it runs): 2,000 sims in UI runs
+          a2+=(--confirm-sims 2000)
           EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
           [ -f "$EXTRA" ] && a2+=(--extra-lineups "$EXTRA")
           python3 scripts/sim_select.py "${a2[@]}" || true
@@ -284,6 +323,12 @@ jobs:
           SEED: ${{ steps.in.outputs.seed }}
           LOCK: ${{ steps.in.outputs.lock }}
           EXCL: ${{ steps.in.outputs.exclude }}
+          NLIN: ${{ steps.in.outputs.n_lineups }}
+          MAXEXP: ${{ steps.in.outputs.max_exposure }}
+          MAXSH: ${{ steps.in.outputs.max_shared }}
+          MINSAL: ${{ steps.in.outputs.min_salary }}
+          MINPROJ: ${{ steps.in.outputs.min_projection }}
+          ALLOWDST: ${{ steps.in.outputs.allow_dst }}
 
       # Failure path: keep the script's own message for the UI (same idea as run_optimizer_dispatch.yml).
       - name: Write error marker on failure

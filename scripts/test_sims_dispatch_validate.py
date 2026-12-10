@@ -83,8 +83,9 @@ _h = hashlib.sha256(json.dumps(["showdown", o["sd"], "", "", ""]).encode()).hexd
 checks.append(("showdown pkey hashes [showdown, sd, seed, lock, exclude]", o.get("pkey") == _h))
 rc, o4 = _validate(_rd(SD_SLATE, "se", **dict(GOOD_SD, sd_k_cpt_penalty="2.0")))
 checks.append(("showdown pkey changes with sd", rc == 0 and o4.get("pkey") != o.get("pkey")))
-rc, o5 = _validate({"inputs": dict(slate_id=SD_SLATE, contest="se", sd=o["sd"])})
-checks.append(("showdown workflow_dispatch sd string round-trips", rc == 0 and o5.get("sd") == o["sd"] and o5.get("pkey") == o.get("pkey")))
+_opts_sd = ";".join("sd_" + kv for kv in o["sd"].split(";"))
+rc, o5 = _validate({"inputs": dict(slate_id=SD_SLATE, contest="se", opts=_opts_sd)})
+checks.append(("showdown workflow_dispatch opts (sd_ keys) round-trips", rc == 0 and o5.get("sd") == o["sd"] and o5.get("pkey") == o.get("pkey")))
 rc, o6 = _validate(_rd(SD_SLATE, "se"))
 checks.append(("showdown with no sd rules ok (script defaults)", rc == 0 and o6.get("sd") == ""))
 
@@ -120,8 +121,45 @@ for key, goods, bads in _rules:
     # an empty value is treated as "not sent" (script default), so it is only a reject case when non-empty
     ok_bad = all(_validate(_rd(SD_SLATE, "se", **{"sd_" + key: b}))[0] == (1 if b != "" else 0) for b in bads)
     checks.append((f"sd rule {key}: good accepted, bad rejected", ok_good and ok_bad))
-rc, o7 = _validate({"inputs": dict(slate_id=SD_SLATE, contest="se", sd="bogus=1")})
-checks.append(("unknown sd key rejected", rc == 1 and "unknown sd rule" in o7.get("error_msg", "")))
+rc, o7 = _validate({"inputs": dict(slate_id=SD_SLATE, contest="se", opts="bogus=1")})
+checks.append(("unknown opts key rejected", rc == 1 and "unknown opts key" in o7.get("error_msg", "")))
+
+# ---- build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection, allow_skill_vs_opp_dst) ----
+_bk = [("n_lineups", ["1", "20", "99", "150"], ["0", "151", "abc", "-1", "1.5", "200"]),
+       ("max_exposure", ["1", "50", "100"], ["0", "101", "x", "5.5"]),
+       ("uniqueness", ["0", "1", "8"], ["9", "-1", "a"]),
+       ("min_salary", ["0", "49000", "50000"], ["50001", "123456", "x", "-5"]),
+       ("min_projection", ["0", "5", "12.5", "12.55"], ["12.555", "-1", "1000", "x"]),
+       ("allow_skill_vs_opp_dst", ["true", "false"], ["maybe", "0"])]
+for key, goods, bads in _bk:
+    ok_good = all(_validate(_rd(CL_SLATE, "20max", **{key: g}))[0] == 0 for g in goods)
+    ok_bad = all(_validate(_rd(CL_SLATE, "20max", **{key: b_}))[0] == 1 for b_ in bads)
+    checks.append((f"classic build key {key}: good accepted, bad rejected", ok_good and ok_bad))
+rc, o8 = _validate(_rd(SD_SLATE, "se", uniqueness="5"))
+rc2, _o = _validate(_rd(SD_SLATE, "se", uniqueness="6"))
+rc3, _o3 = _validate(_rd(CL_SLATE, "20max", uniqueness="8"))
+checks.append(("uniqueness range: showdown 0-5, classic 0-8", rc == 0 and rc2 == 1 and rc3 == 0))
+rc, o8 = _validate(_rd(CL_SLATE, "20max", n_lineups="20", max_exposure="100", uniqueness="1", min_salary="49000"))
+checks.append(("classic screenshot state: outputs emitted", rc == 0 and o8.get("n_lineups") == "20" and o8.get("max_exposure") == "100"
+               and o8.get("min_salary") == "49000" and o8.get("max_shared") == "8"))
+rc, o8s = _validate(_rd(SD_SLATE, "se", n_lineups="20", uniqueness="1", min_salary="48500"))
+checks.append(("showdown uniqueness 1 -> max_shared 5", rc == 0 and o8s.get("max_shared") == "5" and o8s.get("n_lineups") == "20"))
+rc, o9 = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", n_lineups="20", max_exposure="100", uniqueness="1"))
+checks.append(("classic pkey unchanged by n_lineups/max_exposure/uniqueness (step-2-only keys)", o9.get("pkey") == _want))
+rc, o9b = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", min_salary="49000"))
+_want2 = hashlib.sha256(json.dumps(["1", "7", "a", "b", "49000"]).encode()).hexdigest()[:16]
+checks.append(("classic pkey gains min_salary (step-1 key)", o9b.get("pkey") == _want2 and _want2 != _want))
+rc, o9c = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", allow_skill_vs_opp_dst="true"))
+checks.append(("classic pkey changes with allow_skill_vs_opp_dst=true", rc == 0 and o9c.get("pkey") not in (_want, _want2) and o9c.get("allow_dst") == "true"))
+rc, o9d = _validate({"inputs": dict(slate_id=CL_SLATE, contest="20max", opts="n_lineups=20;min_salary=49000;uniqueness=1")})
+checks.append(("workflow_dispatch opts carries classic build keys", rc == 0 and o9d.get("n_lineups") == "20" and o9d.get("min_salary") == "49000" and o9d.get("max_shared") == "8"))
+rc, o9e = _validate({"inputs": dict(slate_id=CL_SLATE, contest="20max", opts="n_lineups=0")})
+checks.append(("workflow_dispatch opts bad value rejected", rc == 1))
+rc, o9f = _validate(_rd(SD_SLATE, "se", **GOOD_SD))
+rc2, o9g = _validate(_rd(SD_SLATE, "se", min_salary="48500", **GOOD_SD))
+checks.append(("showdown pkey changes with min_salary", rc == 0 and rc2 == 0 and o9f.get("pkey") != o9g.get("pkey")))
+rc, o9h = _validate(_rd(CL_SLATE, "20max"))
+checks.append(("blank build keys emit empty outputs (contest default pick count)", rc == 0 and o9h.get("n_lineups") == "" and o9h.get("max_shared") == ""))
 
 # workflow hygiene
 _runs = []
