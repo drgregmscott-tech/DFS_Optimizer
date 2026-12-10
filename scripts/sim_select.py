@@ -401,7 +401,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
                               err=float(r["err_unw"])) for _, r in pl.nlargest(5, "err_unw").iterrows()])
     winfo = finfo.get("weights") or {}
     wfail = sim_field.weight_guards(winfo, field_n) if winfo else []
-    if wfail and not finfo.get("fallback_fired"):
+    if wfail:
         timings["total"] = time.time() - t_all
         meta = {"status": "fail", "fail_reasons": wfail, "git_head": _git_head(), "site": site, "slate_id": slate_id,
                 "contest": contest, "field_summary": fsum, "field_calibration": field_cal, "field_weights": winfo,
@@ -410,16 +410,22 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         return {"picks": pd.DataFrame(), "scores": pd.DataFrame(), "readout": pd.DataFrame(),
                 "lineups": pd.DataFrame(), "meta": meta, "confirm": {}, "field_summary_df": fsum_df,
                 "validation_failures": []}
-    if finfo.get("fallback_fired"):
-        msg = f"field calibration fallback at iteration {finfo.get('fallback_iteration')}"
-        timings["total"] = time.time() - t_all
-        meta = {"status": "fail", "fail_reasons": [msg], "git_head": _git_head(), "site": site, "slate_id": slate_id,
-                "contest": contest, "field_summary": fsum, "field_calibration": field_cal,
-                "field_min_salary": int(field_min_salary), "timings_s": {k_: round(v, 2) for k_, v in timings.items()},
-                "assumptions": ASSUMPTIONS}
-        return {"picks": pd.DataFrame(), "scores": pd.DataFrame(), "readout": pd.DataFrame(),
-                "lineups": pd.DataFrame(), "meta": meta, "confirm": {}, "field_summary_df": fsum_df,
-                "validation_failures": []}
+    run_warnings = []
+    fired = bool(finfo.get("fallback_fired"))
+    acc = finfo.get("accepted") or []
+    stop_it = finfo.get("fallback_iteration")
+    best_it = finfo.get("best_iteration", 0)
+    fb_msg = None
+    if fired:
+        at_stop = acc[stop_it] if (stop_it is not None and 0 <= stop_it < len(acc)) else (acc[-1] if acc else None)
+        fb_msg = (f"Field calibration stopped early (iteration {stop_it}, only {at_stop} lineups passed the salary "
+                  f"window). The field was built from the best earlier calibration (iteration {best_it}). "
+                  f"Field-vs-ownership errors are in the field summary.")
+        run_warnings.append(fb_msg)
+    field_fallback = dict(fired=fired, iteration=stop_it, best_iteration=best_it,
+                          accepted_at_stop=(at_stop if fired else None), message=fb_msg)
+    for msg in run_warnings:
+        print(f"WARNING: {msg}", file=sys.stderr)
 
     t0 = time.time()
     season, week = opt.infer_season_week_from_slate_id(slate_id)
@@ -482,6 +488,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         "n_extra_duplicates_dropped": int(cands.attrs.get("n_extra_duplicates_dropped", 0)),
         "field_summary": fsum, "field_calibration": field_cal, "field_weights": winfo, "field_min_salary": int(field_min_salary),
         "field_cache": finfo.get("cache", "n/a"),
+        "field_fallback": field_fallback, "warnings": run_warnings,
         "timings_s": {k_: round(v, 2) for k_, v in timings.items()},
         "waived_checks": WAIVED_CHECKS, "weighted_field": bool(weighted_field),
         "assumptions": ASSUMPTIONS + (["field reweighted to match ownership (generalized iterative scaling); cap 5x; "
