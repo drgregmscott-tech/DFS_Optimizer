@@ -816,6 +816,7 @@ const SIM_POLL_PENDING_RETRY_HINT_MS = 10000;
 async function handleDispatchSims(url, env) {
   const site = url.searchParams.get("site");
   const slateId = url.searchParams.get("slate_id");
+  if (typeof slateId === "string" && /^dk_showdown_/.test(slateId)) return handleDispatchSimsShowdown(url, env, slateId);
   if (site !== "dk") {
     return json({ error: "Sim builds are DraftKings classic only (site must be dk)." }, 400);
   }
@@ -856,6 +857,100 @@ async function handleDispatchSims(url, env) {
       params[key] = v;
     }
   }
+  const client_payload = { request_id, site, slate_id: slateId, client_id, params };
+  const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
+  const ghResponse = await fetch(dispatchUrl, {
+    method: "POST",
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
+      "User-Agent": "dfs-optimizer-api-worker",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({ event_type: "run_sims_request", client_payload }),
+  });
+  if (ghResponse.status !== 204) {
+    const errorBody = await ghResponse.text();
+    return json({ error: `GitHub dispatch failed (status ${ghResponse.status}): ${errorBody}` }, 502);
+  }
+  return json({ request_id, poll_retry_hint_ms: SIM_POLL_PENDING_RETRY_HINT_MS });
+}
+
+// ---------------------------------------------------------------------
+// Sim (GPP) build mode, Showdown branch. Reached from handleDispatchSims for dk_showdown_* slates. DK only, SE and
+// 3-max only; no stack_size (Showdown stacking is the sd_* rules); sd_* values are validated here and again by the
+// workflow. Added beside the Classic handler; the Classic patterns/messages above are untouched.
+// ---------------------------------------------------------------------
+const SD_IDS_RE = /^[A-Za-z0-9_.,:-]{1,10000}$/;
+const SD_DEC = /^[0-9]{1,2}(\.[0-9]{1,3})?$/;
+const SD_POS = "(QB|RB|WR|TE|K|DST)";
+const SD_PATTERNS = {
+  require_cpt_qb: /^(true|false)$/,
+  cheap_tier_penalty: SD_DEC, stack_cap_penalty: SD_DEC, qb_partner_bonus: SD_DEC,
+  k_cpt_penalty: SD_DEC, heavy_side_cpt_penalty: SD_DEC,
+  stack_cap: /^[0-5]$/,
+  cheap_tier_range: /^[0-9]{1,5}:[0-9]{1,5}$/,
+  exclude_cpt_positions: new RegExp(`^${SD_POS}(,${SD_POS}){0,5}$`),
+  allow_skill_vs_opp_dst: /^(true|false)$/,
+};
+
+async function handleDispatchSimsShowdown(url, env, slateId) {
+  const site = url.searchParams.get("site");
+  if (site !== "dk") {
+    return json({ error: "Sim builds are DraftKings only; FanDuel has no ownership data." }, 400);
+  }
+  if (!/^dk_showdown_[A-Za-z0-9_-]{1,52}$/.test(slateId)) {
+    return json({ error: "slate_id must be a dk_showdown_ id of 1-64 alphanumeric/hyphen/underscore chars." }, 400);
+  }
+  const contest = url.searchParams.get("contest");
+  if (!["3max", "se"].includes(contest)) {
+    return json({ error: "Showdown sims support se and 3max only." }, 400);
+  }
+  const stackRaw = url.searchParams.get("stack_size");
+  if (stackRaw !== null && stackRaw !== "") {
+    return json({ error: "stack size does not apply to Showdown (stacking comes from the sd_* rules)." }, 400);
+  }
+  const clientIdRaw = url.searchParams.get("client_id");
+  const client_id = clientIdRaw && /^[A-Za-z0-9_-]{1,64}$/.test(clientIdRaw) ? clientIdRaw : "shared";
+  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+    return json({ error: "Worker is missing required secrets/env vars (GH_DISPATCH_TOKEN, GITHUB_OWNER, GITHUB_REPO)." }, 500);
+  }
+  const params = { contest, format: "showdown" };
+  for (const key of ["contest_size", "seed"]) {
+    const v = url.searchParams.get(key);
+    if (v !== null && v !== "") {
+      if (!/^[0-9]{1,9}$/.test(v)) return json({ error: `invalid ${key}: must be a whole number.` }, 400);
+      params[key] = v;
+    }
+  }
+  for (const key of ["lock", "exclude"]) {
+    const v = url.searchParams.get(key);
+    if (v !== null && v !== "") {
+      if (!SD_IDS_RE.test(v)) {
+        if (v.length > 10000) {
+          return json({ error: `${key} list too long (${v.length} chars, max 10000). Use fewer ${key === "lock" ? "locks" : "exclusions"}.` }, 400);
+        }
+        const bad = v.match(/[^A-Za-z0-9_.,:-]/);
+        if (bad) {
+          return json({ error: `invalid ${key}: character ${JSON.stringify(bad[0])} not allowed (only letters, digits, _ . , : - ; comma-separated player ids).` }, 400);
+        }
+        return json({ error: `invalid ${key}: only letters, digits, _ . , : - allowed (comma-separated player ids).` }, 400);
+      }
+      params[key] = v;
+    }
+  }
+  for (const key of Object.keys(SD_PATTERNS)) {
+    const v = url.searchParams.get("sd_" + key);
+    if (v !== null && v !== "") {
+      if (!SD_PATTERNS[key].test(v)) return json({ error: `invalid sd_${key}: ${JSON.stringify(v.slice(0, 40))}.` }, 400);
+      if (key === "cheap_tier_range") {
+        const [lo, hi] = v.split(":").map(Number);
+        if (!(lo < hi)) return json({ error: "invalid sd_cheap_tier_range: must be LOW:HIGH with LOW < HIGH." }, 400);
+      }
+      params["sd_" + key] = v;
+    }
+  }
+  const request_id = crypto.randomUUID();
   const client_payload = { request_id, site, slate_id: slateId, client_id, params };
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
   const ghResponse = await fetch(dispatchUrl, {
