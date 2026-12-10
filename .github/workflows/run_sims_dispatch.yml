@@ -107,7 +107,11 @@ jobs:
               for part in str(i.get("opts") or "").split(";"):
                   if part:
                       k_, _, v_ = part.partition("=")
-                      if not re.fullmatch(r"(n_lineups|max_exposure|uniqueness|min_salary|min_projection|allow_skill_vs_opp_dst|sd_[a-z_]{3,40})", k_):
+                      if k_.startswith("sd_"):
+                          if k_[3:] not in ("require_cpt_qb", "cheap_tier_penalty", "stack_cap_penalty", "qb_partner_bonus", "k_cpt_penalty",
+                                            "heavy_side_cpt_penalty", "stack_cap", "cheap_tier_range", "exclude_cpt_positions", "allow_skill_vs_opp_dst"):
+                              bad(f"unknown sd rule {k_[3:][:40]!r}")
+                      elif k_ not in ("n_lineups", "max_exposure", "uniqueness", "min_salary", "min_projection", "allow_skill_vs_opp_dst"):
                           bad(f"unknown opts key {k_[:40]!r}")
                       optd[k_] = v_
               get = lambda k: (i.get(k) if i.get(k) not in (None, "") else optd.get(k))
@@ -160,7 +164,7 @@ jobs:
           if "min_salary" in bv and int(bv["min_salary"]) > 50000: bad("min_salary cannot exceed 50000")
           max_shared = str((6 if fmt == "showdown" else 9) - int(bv["uniqueness"])) if "uniqueness" in bv else ""
           # only the keys that change the candidate solves go into pkey, so # Lineups / exposure / uniqueness reuse the cache
-          px = [bv[k_] for k_ in ("min_salary", "min_projection") if k_ in bv]
+          px = [f"{k_}={bv[k_]}" for k_ in ("min_salary", "min_projection") if k_ in bv]
           if fmt == "classic" and bv.get("allow_skill_vs_opp_dst") == "true": px.append("allow_skill")
           print(f"n_lineups={bv.get('n_lineups', '')}")
           print(f"max_exposure={bv.get('max_exposure', '')}")

@@ -123,6 +123,10 @@ for key, goods, bads in _rules:
     checks.append((f"sd rule {key}: good accepted, bad rejected", ok_good and ok_bad))
 rc, o7 = _validate({"inputs": dict(slate_id=SD_SLATE, contest="se", opts="bogus=1")})
 checks.append(("unknown opts key rejected", rc == 1 and "unknown opts key" in o7.get("error_msg", "")))
+rc, o7 = _validate({"inputs": dict(slate_id=SD_SLATE, contest="se", opts="sd_bogus=1")})
+checks.append(("unknown sd_ opts key rejected (sd_bogus)", rc == 1 and "unknown sd rule" in o7.get("error_msg", "")))
+rc, o7 = _validate({"inputs": dict(slate_id=CL_SLATE, contest="20max", opts="sd_bogus=1")})
+checks.append(("unknown sd_ opts key rejected on classic too", rc == 1 and "unknown sd rule" in o7.get("error_msg", "")))
 
 # ---- build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection, allow_skill_vs_opp_dst) ----
 _bk = [("n_lineups", ["1", "20", "99", "150"], ["0", "151", "abc", "-1", "1.5", "200"]),
@@ -147,8 +151,11 @@ checks.append(("showdown uniqueness 1 -> max_shared 5", rc == 0 and o8s.get("max
 rc, o9 = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", n_lineups="20", max_exposure="100", uniqueness="1"))
 checks.append(("classic pkey unchanged by n_lineups/max_exposure/uniqueness (step-2-only keys)", o9.get("pkey") == _want))
 rc, o9b = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", min_salary="49000"))
-_want2 = hashlib.sha256(json.dumps(["1", "7", "a", "b", "49000"]).encode()).hexdigest()[:16]
+_want2 = hashlib.sha256(json.dumps(["1", "7", "a", "b", "min_salary=49000"]).encode()).hexdigest()[:16]
 checks.append(("classic pkey gains min_salary (step-1 key)", o9b.get("pkey") == _want2 and _want2 != _want))
+rc, o9m = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", min_salary="500"))
+rc, o9n = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", min_projection="500"))
+checks.append(("classic pkey: min_salary=500 and min_projection=500 do not collide", o9m.get("pkey") and o9n.get("pkey") and o9m["pkey"] != o9n["pkey"]))
 rc, o9c = _validate(_rd(CL_SLATE, "20max", stack_size="1", seed="7", lock="a", exclude="b", allow_skill_vs_opp_dst="true"))
 checks.append(("classic pkey changes with allow_skill_vs_opp_dst=true", rc == 0 and o9c.get("pkey") not in (_want, _want2) and o9c.get("allow_dst") == "true"))
 rc, o9d = _validate({"inputs": dict(slate_id=CL_SLATE, contest="20max", opts="n_lineups=20;min_salary=49000;uniqueness=1")})
