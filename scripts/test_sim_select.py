@@ -164,6 +164,36 @@ def test_3_greedy_order_cap_and_fail():
     assert list(p3["cand_id"])[-1] == "D" and p3.attrs["fail_reason"] is None
 
 
+def test_3b_max_exposure():
+    n, S = 12, 8
+    rng = np.random.default_rng(5)
+    top1 = rng.random((n, S)) < 0.3
+    ids = [f"C{i}" for i in range(n)]
+    metrics = pd.DataFrame({"cand_id": ids, "top10_pct": rng.random(n) * 50, "proj_sum": rng.random(n) * 10 + 100})
+    # every candidate holds shared player 0 plus 8 mostly-distinct players
+    sets = {c: {0} | {100 + 10 * i + k for k in range(8)} for i, c in enumerate(ids)}
+    eq = np.ones(n)
+    base = ss.greedy_select(metrics, top1, eq, sets, 4, 8)
+    same = ss.greedy_select(metrics, top1, eq, sets, 4, 8, max_exposure=None)
+    assert list(base["cand_id"]) == list(same["cand_id"])
+    assert list(ss.greedy_select(metrics, top1, eq, sets, 4, 8, max_exposure=1.0)["cand_id"]) == list(base["cand_id"])
+    # 0.5 with n_pick 4: player 0 allowed in <= 2 picks, so only 2 picks are possible here
+    capped = ss.greedy_select(metrics, top1, eq, sets, 4, 8, max_exposure=0.5)
+    cnt = {}
+    for c in capped["cand_id"]:
+        for pid in sets[c]:
+            cnt[pid] = cnt.get(pid, 0) + 1
+    assert max(cnt.values()) <= 2 and len(capped) == 2 and capped.attrs["fail_reason"]
+    # without the shared player the 4 picks fill and each player appears <= 2 times
+    sets2 = {c: {200 + (i % 3) * 20 + k for k in range(4)} | {300 + 10 * i + k for k in range(5)} for i, c in enumerate(ids)}
+    p = ss.greedy_select(metrics, top1, eq, sets2, 4, 8, max_exposure=0.5)
+    cnt = {}
+    for c in p["cand_id"]:
+        for pid in sets2[c]:
+            cnt[pid] = cnt.get(pid, 0) + 1
+    assert len(p) == 4 and max(cnt.values()) <= 2, (len(p), max(cnt.values()))
+
+
 def test_4_field_fork():
     fp = tsc._fixture()
     fp = fp[fp["final_projection"] > 0].reset_index(drop=True)

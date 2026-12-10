@@ -222,16 +222,20 @@ def paired_diff(a: np.ndarray, b: np.ndarray):
 # ---------------------------------------------------------------------------
 
 def greedy_select(metrics: pd.DataFrame, top1_ind: np.ndarray, eq_weight: np.ndarray, cand_sets: dict,
-                  n_pick: int, max_shared: int) -> pd.DataFrame:
+                  n_pick: int, max_shared: int, max_exposure=None) -> pd.DataFrame:
     """Greedy marginal-coverage pick. metrics needs cand_id, top10_pct, proj_sum (row-aligned with top1_ind).
     gain_c = eq_weight_c * mean_s(top1_c,s and not covered_s); ties by (top10 desc, proj_sum desc, cand_id asc).
-    Fewer than n_pick eligible candidates sets out.attrs["fail_reason"]."""
+    Fewer than n_pick eligible candidates sets out.attrs["fail_reason"].
+    max_exposure (fraction 0-1, None = off): a player is ineligible once he is in floor(max_exposure * n_pick) picks
+    (minimum 1). 1.0 is a no-op."""
     ids = metrics["cand_id"].tolist()
     n, S = top1_ind.shape
     order = sorted(range(n), key=lambda i: (-float(metrics["top10_pct"].iat[i]), -float(metrics["proj_sum"].iat[i]), ids[i]))
     covered = np.zeros(S, dtype=bool)
     picked, rows = [], []
     eligible = np.ones(n, dtype=bool)
+    exp_cap = None if max_exposure is None else max(1, int(np.floor(max_exposure * n_pick + 1e-9)))
+    exp_count: dict = {}
     while len(picked) < n_pick:
         unc = (top1_ind & ~covered[None, :]).sum(axis=1)
         gain = unc * eq_weight / S
@@ -252,10 +256,19 @@ def greedy_select(metrics: pd.DataFrame, top1_ind: np.ndarray, eq_weight: np.nda
         for i in range(n):
             if eligible[i] and len(cand_sets[ids[i]] & cand_sets[ids[best]]) > max_shared:
                 eligible[i] = False
+        if exp_cap is not None:
+            for pid in cand_sets[ids[best]]:
+                exp_count[pid] = exp_count.get(pid, 0) + 1
+            full = {pid for pid, c in exp_count.items() if c >= exp_cap}
+            if full:
+                for i in range(n):
+                    if eligible[i] and (cand_sets[ids[i]] & full):
+                        eligible[i] = False
     out = pd.DataFrame(rows)
     if len(picked) < n_pick:
-        out.attrs["fail_reason"] = (f"only {len(picked)} of {n_pick} picks possible under max_shared={max_shared} "
-                                    f"({n} candidates)")
+        exp_txt = "" if exp_cap is None else f", max_exposure={max_exposure}"
+        out.attrs["fail_reason"] = (f"only {len(picked)} of {n_pick} picks possible under max_shared={max_shared}"
+                                    f"{exp_txt} ({n} candidates)")
     else:
         out.attrs["fail_reason"] = None
     return out
