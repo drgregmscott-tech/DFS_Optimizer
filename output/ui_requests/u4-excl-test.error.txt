@@ -1,0 +1,17 @@
+Sim build failed. Last lines of the run output:
+
+  File "/home/runner/work/DFS_Optimizer/DFS_Optimizer/scripts/sim_candidates.py", line 611, in main
+    res = run(args.site, args.slate_id, n_draws=args.n_draws, seed=args.seed, cand_lambdas=lams, rules=rules,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DFS_Optimizer/DFS_Optimizer/scripts/sim_candidates.py", line 504, in run
+    readout = player_readout(cands, players, pts, id_row, pool=P, audit=audit, draw_keys=gen["draw_keys"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DFS_Optimizer/DFS_Optimizer/scripts/sim_candidates.py", line 381, in player_readout
+    sets = [set(s.split("|")) for s in cands["player_ids"]]
+                                       ~~~~~^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/frame.py", line 4378, in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/indexes/range.py", line 525, in get_loc
+    raise KeyError(key)
+KeyError: 'player_ids'
