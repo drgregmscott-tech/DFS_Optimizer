@@ -16,7 +16,10 @@ Design cleanup vs prior versions (eliminating double-counting & stale model laye
        displayed in the CSV and value bullet).
      - Unified slate-wide z-scoring (not per-position) avoids 1-2 player distortion at QB/K/DST.
   2. Clean quality score Q (for ranking & confidence):
-       Q = 0.60 * _strength (composite_score pct) + 0.30 * role + 0.10 * env
+       Q = 0.80 * _strength (composite_score pct) + 0.20 * role
+     - role = _rs_q (skill; excludes the step-up stability penalty, which stays in display _rs),
+       K_ROLE (K), or DST setup score damped into DST_ROLE_LO..HI (0.25..0.65).
+     - env weight 0: implied_total is already in final_projection and p90.
      - CONF_W_MATCHUP (0.05) and CONF_W_HISTORY (0.07) removed: display DVP hurt accuracy when
        tested, and penalizing projection > season_avg + 3 double-punished step-up/breakout plays.
      - DST _setup_score drops duplicate opp_implied_total points (already in env), keeping
@@ -42,6 +45,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cheat_sheet_sim import load_sim_optimal_pct  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -104,10 +111,12 @@ STARTABLE_MIN_PROJ = {"QB": 12.0, "RB": 5.0, "WR": 5.0, "TE": 4.0, "DST": 0.0}
 
 # ---- Quality / confidence ---------------------------------------------------
 K_ROLE = 0.55
-CONF_W_STRENGTH = 0.60
-CONF_W_ROLE = 0.30
-CONF_W_ENV = 0.10
-CONF_Q_LO, CONF_Q_HI = 0.15, 0.95
+DST_ROLE_LO, DST_ROLE_HI = 0.25, 0.65  # keeps DST realistic vs FLEX correlation limits
+CONF_W_STRENGTH = 0.80
+CONF_W_ROLE = 0.20
+CONF_W_ENV = 0.00  # implied_total already in final_projection and p90
+CONF_Q_LO, CONF_Q_HI = 0.15, 0.92
+SIM_STRENGTH_W = 0.35  # weight of sim top-1% rate pct-rank in _strength (0 = model only)
 ENV_SCORE = {
     "elite": 1.0, "plus": 0.75, "middling": 0.5,
     "low-scoring": 0.25, "tough": 0.25, "bottom-tier": 0.0, "brutal": 0.0,
@@ -570,7 +579,7 @@ def compute_role_security(scored: pd.DataFrame, df_pool: pd.DataFrame, snaps: pd
         if q["_dud_n"].sum() > 0:
             pos_dud[p] = float(q["_dud_games"].sum() / q["_dud_n"].sum())
 
-    out = {k: [] for k in ("_rs", "_risk", "_flags", "_dud_rate", "_usage_eff")}
+    out = {k: [] for k in ("_rs", "_rs_q", "_risk", "_flags", "_dud_rate", "_usage_eff")}
     for _, r in s.iterrows():
         p = r["position"]
         fp = r["final_projection"]
@@ -591,39 +600,48 @@ def compute_role_security(scored: pd.DataFrame, df_pool: pd.DataFrame, snaps: pd
                 S = max(S, 0.5)  # floor at neutral, never downgrade an already-featured share
         N = lin(r["_snap3"], *SNAP_BARS[p]) if _is_num(r["_snap3"]) else np.nan
 
-        T, flags = 1.0, []
+        T_base, flags = 1.0, []
         gp = int(_num(r, "games_played", 0.0))
         if gp <= 2:
-            T -= 0.40
+            T_base -= 0.40
             flags.append("no games yet this season" if gp == 0 else f"only {gp} {'game' if gp == 1 else 'games'} this season")
         elif gp <= 4:
-            T -= 0.20
+            T_base -= 0.20
             flags.append(f"only {gp} games this season")
         pe = _num(r, "participation_effective")
         if _is_num(pe) and pe < 1:
-            T -= 0.5 * (1 - pe)
+            T_base -= 0.5 * (1 - pe)
             flags.append("missed recent time")
         ut = _num(r, "usage_trend_ratio")
         if _is_num(ut):
             if ut <= 0.80:
-                T -= 0.25
+                T_base -= 0.25
                 flags.append("usage trending down")
             elif ut <= 0.90:
-                T -= 0.10
+                T_base -= 0.10
                 flags.append("usage dipping")
             elif ut >= 1.15:
                 flags.append("usage trending up")
-        if frac >= STEPUP_UNPROVEN_FRAC:
-            T -= STEPUP_UNPROVEN_T_SOLE if (STEPUP_USAGE_FROM_ENGINE and r["_sole"]) else 0.35
-        elif frac >= STEPUP_COUNT_FRAC:
-            T -= 0.15
         if str(r.get("injury_status", "")).upper() == "QUESTIONABLE":
-            T -= 0.30
+            T_base -= 0.30
             flags.append("questionable")
-        T = float(np.clip(T, 0.0, 1.0))
 
-        parts = [(W_VOL, V), (W_SHARE, S), (W_STAB, T)] + ([(W_SNAP, N)] if _is_num(N) else [])
-        RS = 100.0 * sum(w * v for w, v in parts) / sum(w for w, _ in parts)
+        # Step-up penalty applies to the displayed role score (_rs: role tier, badges, risk) only;
+        # _rs_q (feeds _q) excludes it so injury step-ups aren't docked in confidence.
+        T_q = float(np.clip(T_base, 0.0, 1.0))
+
+        T_disp = T_base
+        if frac >= STEPUP_UNPROVEN_FRAC:
+            T_disp -= STEPUP_UNPROVEN_T_SOLE if (STEPUP_USAGE_FROM_ENGINE and r["_sole"]) else 0.35
+        elif frac >= STEPUP_COUNT_FRAC:
+            T_disp -= 0.15
+        T = float(np.clip(T_disp, 0.0, 1.0))
+
+        base_parts = [(W_VOL, V), (W_SHARE, S)] + ([(W_SNAP, N)] if _is_num(N) else [])
+        parts_disp = base_parts + [(W_STAB, T)]
+        parts_q = base_parts + [(W_STAB, T_q)]
+        RS = 100.0 * sum(w * v for w, v in parts_disp) / sum(w for w, _ in parts_disp)
+        RS_q = 100.0 * sum(w * v for w, v in parts_q) / sum(w for w, _ in parts_q)
 
         n, duds = r["_dud_n"], r["_dud_games"]
         dud_rate = (duds + DUD_SHRINK_K * pos_dud[p]) / (n + DUD_SHRINK_K)
@@ -631,6 +649,7 @@ def compute_role_security(scored: pd.DataFrame, df_pool: pd.DataFrame, snaps: pd
         risk = 100.0 - (W_RS_IN_RISK * RS + W_CONS_IN_RISK * consistency)
 
         out["_rs"].append(RS)
+        out["_rs_q"].append(RS_q)
         out["_risk"].append(risk)
         out["_flags"].append("; ".join(flags))
         out["_dud_rate"].append(dud_rate)
@@ -862,15 +881,21 @@ def compute_quality(disp: pd.DataFrame) -> pd.DataFrame:
     """Adds _strength, _q, and monotonic confidence (1-10)."""
     s = disp.copy()
     s["_strength"] = (s["composite_score"].rank(method="average") - 0.5) / len(s)
+    # Blend in the sims' per-player FLEX top-1% rate (cheat_sheet_sim.py) when a readout exists
+    # for this slate. Ranked across the whole showdown pool, same scope as _strength.
+    if "sim_optimal_pct" in s.columns and s["sim_optimal_pct"].notna().any():
+        sim_pct = s["sim_optimal_pct"].rank(method="average", pct=True)
+        s["_strength"] = (1 - SIM_STRENGTH_W) * s["_strength"] + SIM_STRENGTH_W * sim_pct.fillna(s["_strength"])
     env = s["_env_tier"].map(ENV_SCORE).fillna(0.5)
 
     def role_term(r):
         if r["position"] == "DST":
             sc = r["_setup_score"]
-            return float(np.clip(((sc if _is_num(sc) else 0.0) + 2) / 6, 0, 1))
+            raw = float(np.clip(((sc if _is_num(sc) else 0.0) + 2) / 6, 0, 1))
+            return DST_ROLE_LO + (DST_ROLE_HI - DST_ROLE_LO) * raw
         if r["position"] == "K":
             return K_ROLE
-        return float(r["_rs"]) / 100.0
+        return float(r["_rs_q"]) / 100.0
 
     role = s.apply(role_term, axis=1)
     s["_q"] = CONF_W_STRENGTH * s["_strength"] + CONF_W_ROLE * role + CONF_W_ENV * env
@@ -1330,7 +1355,7 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
 
     other = flex_all[~flex_all["position"].isin(SKILL_POSITIONS)].copy()
     for c, v in (
-        ("_rs", np.nan), ("_risk", np.nan), ("_flags", ""), ("_role_tier", ""),
+        ("_rs", np.nan), ("_rs_q", np.nan), ("_risk", np.nan), ("_flags", ""), ("_role_tier", ""),
         ("_risk_tier", ""), ("_dud_n", 0), ("_dud_games", 0), ("_snap3", np.nan),
         ("_snap_n", np.nan), ("_share", np.nan), ("_stepup_frac", 0.0),
         ("_stepup_pts", 0.0), ("_usage_eff", np.nan), ("_sole", False),
@@ -1368,6 +1393,7 @@ def build_cheat_sheet_showdown(site: str, slate_id: str, season: int, week: int)
 
     disp = allp[allp["final_projection"] > PROJECTION_THRESHOLD].copy()
     disp = score_showdown_pool(disp)
+    disp["sim_optimal_pct"] = disp["player_id"].astype(str).map(load_sim_optimal_pct(site, slate_id, showdown=True))
     disp = compute_quality(disp)
 
     disp["value_grade"] = np.nan

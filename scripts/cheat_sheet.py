@@ -25,6 +25,9 @@ Design cleanup vs prior versions (eliminating double-counting & stale model laye
        bench players don't distort leverage/composite.
      - _rs_q excludes the step-up stability penalty (kept in display _rs for role tier/badges),
        so injury step-ups aren't docked in Q or cut from the main list (gate is _rs_q >= 45).
+     - When a sims readout exists for the slate (output/ui_requests, see cheat_sheet_sim.py),
+       _strength = 0.65 * model + 0.35 * per-position pct-rank of the sim top-1% rate.
+       DFS_CHEAT_SIM=0 turns this off.
      - CONF_W_MATCHUP (0.05) and CONF_W_HISTORY (0.07) removed: display DVP hurt projection
        accuracy when tested, and penalizing projection > season_avg + 3 double-punished step-up
        and breakout plays.
@@ -54,6 +57,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cheat_sheet_sim import load_sim_optimal_pct  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "output"
@@ -146,6 +153,7 @@ CONF_W_ROLE = 0.20
 CONF_W_ENV = 0.00  # implied_total is already baked into final_projection, p90, and DST game_env
 CONF_Q_LO, CONF_Q_HI = 0.30, 0.93
 RS_MAIN_LIST_MIN = 45.0
+SIM_STRENGTH_W = 0.35  # weight of sim top-1% rate pct-rank in _strength (0 = model only)
 ENV_SCORE = {
     "elite": 1.0, "plus": 0.75, "middling": 0.5,
     "low-scoring": 0.25, "tough": 0.25, "bottom-tier": 0.0, "brutal": 0.0,
@@ -817,6 +825,15 @@ def compute_quality(scored: pd.DataFrame, site: str = None) -> pd.DataFrame:
     for _, g in s[s["_startable"]].groupby("position"):
         s.loc[g.index, "_strength"] = (g["composite_score"].rank(method="average") - 0.5) / len(g)
 
+    # Blend in the sims' per-player top-1% rate (cheat_sheet_sim.py) when a readout exists for this
+    # slate. Ranked per position within the startable pool, same scope as _strength.
+    if "sim_optimal_pct" in s.columns and s["sim_optimal_pct"].notna().any():
+        st = s[s["_startable"]]
+        sim_pct = st.groupby("position")["sim_optimal_pct"].rank(method="average", pct=True)
+        s.loc[st.index, "_strength"] = (
+            (1 - SIM_STRENGTH_W) * st["_strength"] + SIM_STRENGTH_W * sim_pct.fillna(st["_strength"])
+        )
+
     env = s["_env_tier"].map(ENV_SCORE).fillna(0.5)
     role = np.where(
         s["position"] == "DST",
@@ -1365,6 +1382,7 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
         scored_df, df, df_full, team_implied_total, avg_implied_total,
         team_ou, dst_feat, rookie_ids, weather, snaps, week,
     )
+    scored_df["sim_optimal_pct"] = scored_df["player_id"].astype(str).map(load_sim_optimal_pct(site, slate_id))
     scored_df = compute_quality(scored_df, site=site if tiered else None)
 
     scored_df["_pvp"] = np.nan
