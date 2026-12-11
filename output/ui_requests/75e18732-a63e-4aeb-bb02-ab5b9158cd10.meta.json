@@ -1,0 +1,316 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "2f328b85d46130181754f97f195d626af05b562d",
+  "site": "dk",
+  "slate_id": "dk_showdown_wk14_BUF_GB_13Dec2026",
+  "format": "showdown",
+  "roster_size": 6,
+  "contest": "se",
+  "n_pick": 5,
+  "n_pick_source": "cli",
+  "max_shared": 5,
+  "max_exposure": 1.0,
+  "contest_size": 9000,
+  "contest_size_source": "cli",
+  "field_n": 9000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 320
+  },
+  "n_extra_duplicates_dropped": 0,
+  "sd_rules": {
+    "require_cpt_qb": true,
+    "cheap_tier_penalty": 1.0,
+    "cheap_tier_range": [
+      600.0,
+      1000.0
+    ],
+    "stack_cap": 2,
+    "stack_cap_penalty": 0.0,
+    "qb_partner_bonus": 0.75,
+    "exclude_cpt_positions": [
+      "DST"
+    ],
+    "k_cpt_penalty": 1.0,
+    "heavy_side_cpt_penalty": 1.25,
+    "exclude_skill_vs_opp_dst": true,
+    "locked_ids": [],
+    "lock_roles": {},
+    "excluded_ids": [],
+    "excluded_row_roles": {
+      "00-0040363": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0034487": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038685": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039471": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038582": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040222": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040194": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041443": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040598": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039146": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038090": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041272": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040361": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0034577": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040567": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0035500": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040558": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040553": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039144": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0028118": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041252": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040628": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039936": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038589": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0033858": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040352": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036988": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038933": [
+        "CPT"
+      ],
+      "00-0036162": [
+        "CPT"
+      ],
+      "00-0040899": [
+        "CPT"
+      ],
+      "00-0035537": [
+        "CPT"
+      ],
+      "00-0038996": [
+        "CPT"
+      ],
+      "DST_BUF": [
+        "CPT"
+      ],
+      "00-0040009": [
+        "CPT"
+      ],
+      "00-0035689": [
+        "CPT"
+      ],
+      "DST_GB": [
+        "CPT"
+      ],
+      "00-0039901": [
+        "CPT"
+      ],
+      "00-0037091": [
+        "CPT"
+      ],
+      "00-0038098": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039811": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040142": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039875": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040948": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038679": [
+        "CPT",
+        "FLEX"
+      ]
+    },
+    "stack_mode": "none (Showdown: sd-* rules only)"
+  },
+  "field_summary": {
+    "n_lineups": 9000,
+    "cpt_own_mae": 0.13228918939610104,
+    "cpt_own_max_err_pp": 1.0860571645154398,
+    "flex_own_mae": 0.48559632210970255,
+    "flex_own_max_err_pp": 2.165590867891609,
+    "cpt_team_split": {
+      "1": 0.033666666666666664,
+      "2": 0.16,
+      "3": 0.31322222222222224,
+      "4": 0.33555555555555555,
+      "5": 0.15755555555555556
+    },
+    "unique_fraction": 0.5057777777777778,
+    "n_unique_lineups": 4552,
+    "top_lineup_share": 0.003,
+    "salary_q10": 48600.0,
+    "salary_q50": 49200.0,
+    "salary_q90": 49900.0,
+    "salary_min": 48500.0,
+    "salary_max": 50000.0,
+    "fallback_fired": false,
+    "field_n": 9000
+  },
+  "field_min_salary": 48500,
+  "field_cache": "hit",
+  "field_fallback": {
+    "fired": false,
+    "iteration": null,
+    "best_iteration": 7,
+    "message": null
+  },
+  "warnings": [],
+  "timings_s": {
+    "field": 0.02,
+    "sims": 1.33,
+    "scoring": 4.48,
+    "select": 0.02,
+    "confirm": 4.65,
+    "total": 10.85
+  },
+  "waived_checks": [
+    "Field top-lineup share ~0.33x real on 21/22 DK Showdown slates (analysis/sims_showdown/RESULTS.md); duplicates under-counted for chalk lineups. Waived by Greg 2026-12-10.",
+    "Sim field salary use is about $500 below real fields (median $49,200 vs $49,700); the $48,500 floor was fit on Wk1-2 only.",
+    "Our Showdown ownership under-owns the chalk (top-5 CPT -3.4 pp, FLEX -6.1 pp on the logged slates), and the field inherits it.",
+    "Kickers are drawn independently of their offense (v1); correlation parameters come from Classic and are not refit for single games."
+  ],
+  "assumptions": [
+    "field ownership = estimated_ownership_pct from final_projections (CPT and FLEX rows, v2 model), DK only",
+    "field = Showdown lineups (1 CPT + 5 FLEX, cap $50,000, both teams), ownership-calibrated, accumulated batches, no resampling with replacement; salary floor $48,500",
+    "duplicates scaled to contest_size (default SE 6,000 / 3-max 9,000 unless --contest-size is given); equity split = 1/(1 + expected dups)",
+    "metric = dup-adjusted top-1% equity; no payout data exists, so this is not ROI",
+    "CPT points = exactly 1.5 x the same player's FLEX draw; kickers are independent right-skewed draws",
+    "stacking = the sd-* rules only (no QB+N stack, no bring-back); the rule values used are listed in the meta",
+    "sim correlation is the Classic fit, not recalibrated for single games",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $48,500"
+  ],
+  "sim_audit": {
+    "max_mean_err": 3.009268589870828e-08,
+    "corr_k_own_qb": 0.005811386590729095,
+    "corr_qb_wr1": 0.3292878278577101,
+    "k_model": "independent: mean + sigma*(Gamma(4,1)-4)/2, no offense link (v1)"
+  },
+  "pick_cpt_positions": [
+    "WR",
+    "RB",
+    "WR",
+    "QB",
+    "WR"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 10.89,
+    "coverage_top1_baseline_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": null,
+    "paired_top1_se": null
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "75e18732-a63e-4aeb-bb02-ab5b9158cd10",
+  "n_lineups": 5,
+  "step1_summary": {
+    "slate_id": "dk_showdown_wk14_BUF_GB_13Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 320,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 2,
+    "stack_search": null,
+    "stack_search_effective": null,
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.15,
+      "candidate_solve": 12.67,
+      "total": 24.19
+    },
+    "git_head": "2f328b85d46130181754f97f195d626af05b562d"
+  }
+}
