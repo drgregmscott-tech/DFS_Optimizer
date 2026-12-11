@@ -6656,3 +6656,8 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-11T15:10:24.625094+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,status_apply,success
 2026-12-11T15:10:24.625094+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,pivot_finder,skipped
 2026-12-11T15:10:24.625094+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,cheat_sheet,success
+2026-12-11T17:03:29.702895+00:00,light_vegas_refresh,dk,dk_classic_wk14_early_13Dec2026,cheat_sheet,skipped
+2026-12-11T17:02:42.149038+00:00,light_vegas_refresh,dk,dk_classic_wk14_main_13Dec2026,cheat_sheet,success
+2026-12-11T17:02:13.798328+00:00,light_vegas_refresh,dk,dk_showdown_wk14_BUF_GB_13Dec2026,cheat_sheet,skipped
+2026-12-11T17:02:29.278781+00:00,light_vegas_refresh,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,cheat_sheet,skipped
+2026-12-11T17:01:53.592652+00:00,light_vegas_refresh,fd,fd_classic_wk14_main_13Dec2026,cheat_sheet,success
