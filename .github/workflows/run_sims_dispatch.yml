@@ -6,10 +6,9 @@
 # Showdown (slate_id starts with dk_showdown_): same three steps with scripts/sim_candidates_showdown.py and
 # scripts/sim_select_showdown.py. SE and 3max only; no stack size (Showdown stacking is the sd-* rules). The sd-* rule
 # values and the Build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection,
-# allow_skill_vs_opp_dst) and the classic score_mode / target_pct / stack_mode keys arrive as keys in the
-# repository_dispatch params, or as one `opts` string ("k=v;k=v") on workflow_dispatch (same key names, e.g.
-# "n_lineups=20;min_salary=49000;sd_stack_cap=2" or "score_mode=payout;stack_mode=none"). workflow_dispatch is kept
-# at 10 inputs.
+# allow_skill_vs_opp_dst, include_extra_lineups, extra_request_id) and the classic score_mode / target_pct / stack_mode
+# keys arrive as keys in the repository_dispatch params, or as one `opts` string ("k=v;k=v") on workflow_dispatch.
+# workflow_dispatch is kept at 10 inputs.
 #
 # Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
 # workflow_dispatch (same inputs) so it can be tested from a branch before merge:
@@ -54,7 +53,7 @@ on:
         description: "optional request id (default manual-<run id>)"
         required: false
       opts:
-        description: "optional keys, k=v;k=v (e.g. score_mode=payout;target_pct=0.175;stack_mode=none;n_lineups=20;min_salary=49000;sd_stack_cap=2)"
+        description: "optional keys, k=v;k=v (e.g. score_mode=payout;target_pct=0.175;stack_mode=none;n_lineups=20;min_salary=49000;sd_stack_cap=2;include_extra_lineups=false)"
         required: false
 
 concurrency:
@@ -109,7 +108,7 @@ jobs:
                                             "heavy_side_cpt_penalty", "stack_cap", "cheap_tier_range", "exclude_cpt_positions", "allow_skill_vs_opp_dst"):
                               bad(f"unknown sd rule {k_[3:][:40]!r}")
                       elif k_ not in ("n_lineups", "max_exposure", "uniqueness", "min_salary", "min_projection", "allow_skill_vs_opp_dst",
-                                      "score_mode", "target_pct", "stack_mode"):
+                                      "score_mode", "target_pct", "stack_mode", "include_extra_lineups", "extra_request_id"):
                           bad(f"unknown opts key {k_[:40]!r}")
                       optd[k_] = v_
               get = lambda k: (i.get(k) if i.get(k) not in (None, "") else optd.get(k))
@@ -157,6 +156,10 @@ jobs:
                   m = re.search(r"[^A-Za-z0-9_.,:-]", v)
                   bad(f"invalid {k}: character {m.group(0)!r} not allowed" if m else f"invalid {k}")
               return v
+          extra_rid = get("extra_request_id") or ""
+          if extra_rid and not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(extra_rid)):
+              bad("invalid extra_request_id")
+          inc_extra = choice("include_extra_lineups", ("true", "false"))
           out = dict(
               request_id=rid, slate_id=slate, contest=contest, client_id=cid,
               contest_size=num("contest_size"), stack_size=num("stack_size"),
@@ -164,6 +167,7 @@ jobs:
               score_mode=choice("score_mode", ("top1", "payout")),
               target_pct=frac("target_pct"),
               seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"),
+              include_extra_lineups=inc_extra, extra_request_id=str(extra_rid),
           )
           for k, v in out.items():
               if k != "request_id": print(f"{k}={v}")
@@ -274,6 +278,16 @@ jobs:
           exec > >(tee "$RUNNER_TEMP/sims_run_tail.log") 2>&1
           S1="$RUNNER_TEMP/s1"; S2="$RUNNER_TEMP/s2"; FC="$RUNNER_TEMP/fieldcache"
           mkdir -p "$S1" "$S2" "$FC"
+
+          EXTRA=""
+          if [ "${INC_EXTRA:-true}" != "false" ]; then
+            if [ -n "${EXTRA_RID:-}" ] && [ -f "output/ui_requests/${EXTRA_RID}.csv" ]; then
+              EXTRA="output/ui_requests/${EXTRA_RID}.csv"
+            elif [ -f "output/lineups_multi_dk_${SLATE}_${CLIENT}.csv" ]; then
+              EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
+            fi
+          fi
+
           if [ "$FORMAT" = "showdown" ]; then
             if [ "$C1_HIT" != "true" ]; then
               a1=(--site dk --slate-id "$SLATE" --workers 4 --out-dir "$S1")
@@ -302,8 +316,10 @@ jobs:
             [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
             [ -n "$MAXEXP" ] && a2+=(--max-exposure "$MAXEXP")
             [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
-            EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
-            [ -f "$EXTRA" ] && a2+=(--extra-lineups "$EXTRA")
+            if [ -n "$EXTRA" ]; then
+              echo "Including extra lineups: $EXTRA"
+              a2+=(--extra-lineups "$EXTRA")
+            fi
             python3 scripts/sim_select_showdown.py "${a2[@]}" || true
             python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
             exit 0
@@ -331,8 +347,10 @@ jobs:
           [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
           # the confirm pass is information only (picks are fixed before it runs): 2,000 sims in UI runs
           a2+=(--confirm-sims 2000)
-          EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
-          [ -f "$EXTRA" ] && a2+=(--extra-lineups "$EXTRA")
+          if [ -n "$EXTRA" ]; then
+            echo "Including extra lineups: $EXTRA"
+            a2+=(--extra-lineups "$EXTRA")
+          fi
           python3 scripts/sim_select.py "${a2[@]}" || true
           python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
         env:
@@ -357,6 +375,8 @@ jobs:
           MINSAL: ${{ steps.in.outputs.min_salary }}
           MINPROJ: ${{ steps.in.outputs.min_projection }}
           ALLOWDST: ${{ steps.in.outputs.allow_dst }}
+          INC_EXTRA: ${{ steps.in.outputs.include_extra_lineups }}
+          EXTRA_RID: ${{ steps.in.outputs.extra_request_id }}
 
       - name: Write error marker on failure
         if: steps.run.outcome == 'failure'
