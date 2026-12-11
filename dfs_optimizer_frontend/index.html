@@ -6219,14 +6219,15 @@ in this browser's localStorage.</p>
       seen[lid] = true; r.__lid = lid; lineRows.push(r);
     });
     var hasHit = lineRows.some(function (r) { return r.target_hit_pct !== undefined && r.target_hit_pct !== ""; });
+    var hasProxy = lineRows.some(function (r) { return r.proxy_ev !== undefined && r.proxy_ev !== ""; });
     h.push("<h4>Lineups (click a row to view it)</h4><div class='sim-scroll'><table><thead><tr><th>#</th><th class='l'>Source</th>" +
-      (hasHit ? "<th>Hit %</th>" : "") + "<th>Proxy EV</th><th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
+      (hasHit ? "<th>Hit %</th>" : "") + (hasProxy ? "<th>Proxy EV</th>" : "") + "<th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
     lineRows.forEach(function (r) {
       var src = (r.cand_id || "").indexOf("X_") === 0 ? "optimizer lineup" : "sim candidate";
       h.push('<tr class="sim-row" data-lid="' + r.__lid + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td>" +
         (hasHit ? ("<td>" + simFmt(r.target_hit_pct, 1) + "</td>") : "") +
-        "<td>" + simFmt(r.proxy_ev, 2) + "x</td><td>" +
-        simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
+        (hasProxy ? ("<td>" + simFmt(r.proxy_ev, 2) + "x</td>") : "") +
+        "<td>" + simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
     });
     h.push("</tbody></table></div>");
 
