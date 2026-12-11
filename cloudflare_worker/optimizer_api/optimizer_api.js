@@ -5,12 +5,12 @@
  * Session 7.2b -- UI-Optimizer Integration (real-solver dispatch path).
  *
  * WHY THIS EXISTS: the frontend (Session 7.1) is a static, client-only page
- * with no server of its own and no stored credentials -- it can never hold
- * a GitHub token (a private repo's raw files are not publicly fetchable,
- * and a token embedded in shipped JS would be world-readable). This Worker
- * is the credentialed middle layer: it holds the SAME `GH_DISPATCH_TOKEN`
- * secret Session 5.2's scheduled_refresh.js already uses, and does two
- * things with it that a static page cannot do on its own:
+ * with no server of its own -- it can never hold a GitHub token (a private
+ * repo's raw files are not publicly fetchable, and a token embedded in shipped
+ * JS would be world-readable). This Worker is the credentialed middle layer: it
+ * holds the SAME `GH_DISPATCH_TOKEN` secret Session 5.2's scheduled_refresh.js
+ * already uses, and does two things with it that a static page cannot do on
+ * its own:
  *
  *   1. DISPATCH -- fire a `repository_dispatch` event (type
  *      `run_optimizer_request`) carrying the UI's current controls
@@ -448,7 +448,8 @@ async function handlePoll(url, env) {
     }
     const csv = await fetchRepoFile(env, `output/ui_requests/${request_id}.csv`);
     if (csv !== null) {
-      return json({ status: "complete", csv });
+      const lint = await fetchRepoFile(env, `output/ui_requests/${request_id}.lint.txt`);
+      return json({ status: "complete", csv, lint: lint || "" });
     }
     return json({ status: "pending", poll_retry_hint_ms: POLL_PENDING_RETRY_HINT_MS });
   } catch (err) {
@@ -459,7 +460,7 @@ async function handlePoll(url, env) {
 // ---------------------------------------------------------------------
 // Sim (GPP / Multiplier) build mode -- additive. Dispatches
 // run_sims_dispatch.yml (event type run_sims_request) and polls its
-// request-scoped result files. DK classic only.
+// request-scoped result files. DK classic and DK showdown.
 // ---------------------------------------------------------------------
 const SIM_POLL_PENDING_RETRY_HINT_MS = 10000;
 
@@ -471,6 +472,8 @@ const SIM_BUILD_PATTERNS = {
   min_salary: /^[0-9]{1,5}$/,
   min_projection: /^[0-9]{1,3}(\.[0-9]{1,2})?$/,
   allow_skill_vs_opp_dst: /^(true|false)$/,
+  include_extra_lineups: /^(true|false)$/,
+  extra_request_id: /^[A-Za-z0-9-]{1,64}$/,
 };
 function readSimBuildKeys(url, params, isShowdown) {
   const pats = { ...SIM_BUILD_PATTERNS, uniqueness: isShowdown ? /^[0-5]$/ : /^[0-8]$/ };
@@ -722,7 +725,7 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "sims-mult-v1" }); // deliberately no GitHub call -- see docstring
+    if (action === "ping") return json({ ok: true, build: "sims-mult-v2" }); // deliberately no GitHub call -- see docstring
     return json({ error: "action must be 'dispatch', 'poll', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', 'dispatch_sims', 'poll_sims', or 'ping'." }, 400);
   },
 };
