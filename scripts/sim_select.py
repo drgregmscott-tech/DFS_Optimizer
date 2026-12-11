@@ -2,17 +2,23 @@
 sim_select.py -- sims selection layer, build step 2: contest scoring + lineup selection (DK classic only).
 
 Takes the step-1 candidate pool (sim_candidates.py output) and picks lineups by scoring every candidate against a
-simulated ownership field across ~10k joint sims, with duplicates penalized. This selects lineups FROM the sim results;
-it does NOT validate the sims. The selection inherits every error in the sim (correlation not yet recalibrated) and in
-the ownership model. Results are unproven against real contests; no payout data exists, so the metric is dup-adjusted
-top-1% equity, not ROI.
+simulated ownership field across ~10k joint sims, with duplicates penalized for top-heavy GPPs. This selects lineups
+FROM the sim results; it does NOT validate the sims. The selection inherits every error in the sim (correlation not
+yet recalibrated) and in the ownership model. Results are unproven against real contests.
 
 Per sim s: field scores F_s (20k lineups); candidate pct_s = (# field lineups scoring MORE) / field_n;
-top1 = pct < 1%, top10 = pct < 10%, cash = pct < paid_frac (reported only). Duplicates: dup = # field lineups identical
+top1 = pct < 1%, top10 = pct < 10%, cash = pct < paid_frac. Duplicates: dup = # field lineups identical
 to the candidate, dup_exp = dup * contest_size / field_n, equity eq1_s = top1_s / (1 + dup_exp).
-Greedy portfolio: pick 1 = best equity; each next pick maximizes the extra equity in sims where no prior pick already
-finished top-1%, subject to max shared players <= max_shared. A second independent sim set (confirm) reports the numbers.
 
+Contest modes:
+  - GPP (se | 3max | 20max):
+      --score-mode top1   (default): dup-adjusted top-1% equity with greedy marginal coverage.
+      --score-mode payout : tiered DK-style proxy payout curve (dup split on top-1% spike tiers only),
+                            reducing Monte Carlo noise and weighting SE cash/top-10% stability.
+  - Multipliers (3x | 5x | 10x):
+      exact step-function EV: P(pct < target_pct), with no duplicate chop penalty (--target-pct overrides cutoff).
+
+A second independent sim set (confirm) reports the numbers.
 Seeds: candidates = seed (step 1), scoring = seed+1, field = seed+2, confirm = seed+3. Never the global RNG.
 Writes ONLY under --out-dir, which must be outside the repo. Cash contests are refused (cash keeps the optimizer).
 """
@@ -39,7 +45,27 @@ import sim_field  # noqa: E402
 import sim_joint  # noqa: E402
 import statline_model as sm  # noqa: E402
 
-CONTESTS = {"3max": dict(n_pick=3, size=20000), "20max": dict(n_pick=20, size=50000), "se": dict(n_pick=1, size=10000)}
+CONTESTS = {
+    "3max": dict(n_pick=3, size=20000, mode="gpp"),
+    "20max": dict(n_pick=20, size=50000, mode="gpp"),
+    "se": dict(n_pick=1, size=10000, mode="gpp"),
+    # Flat-payout multipliers (exact step-function EV, no dup-chop penalty).
+    # Cutoffs reflect ~10% DK rake; override for any specific contest via --target-pct.
+    "3x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.295),
+    "5x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.175),
+    "10x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.088),
+}
+
+# Tiered proxy payout curve for --score-mode payout: (upper_pct_exclusive, payout_multiple, dup_sensitive).
+# Average uniform field return ~0.842x (~15.8% DK GPP rake); dup split applies only to top-1% spike tiers.
+GPP_PAYOUT_TIERS = (
+    (0.005, 65.0, True),
+    (0.010, 12.0, True),
+    (0.030,  4.5, False),
+    (0.100,  2.5, False),
+    (0.220,  1.6, False),
+)
+
 PAID_FRAC = 0.22
 ROSTER_SIZE = 9
 
@@ -54,8 +80,9 @@ ASSUMPTIONS = [
     "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no "
     "resampling with replacement",
     "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = "
-    "1/(1 + expected dups)",
-    "metric = dup-adjusted top-1% equity; no payout data exists, so this is not ROI",
+    "1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function "
+    "cash probability (3x/5x/10x multipliers)",
     "sim correlation is not recalibrated (step 3)",
     "candidate pool = step-1 sim candidates plus any extra lineups",
     "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
@@ -119,6 +146,7 @@ def load_candidates(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None):
     df["own_sum"] = inc @ own
     df["salary"] = inc @ sal
     df.attrs["n_extra_duplicates_dropped"] = n_extra_dupes
+    df.attrs["step1_rules"] = meta.get("rules", {})
     return df, inc
 
 
@@ -144,13 +172,29 @@ def dup_counts(incidence_ids: np.ndarray, field_mat: np.ndarray, w=None) -> np.n
 # Scoring
 # ---------------------------------------------------------------------------
 
-def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk=250, workers=1, w=None):
+def _proxy_payout_matrix(cg_all: np.ndarray, eq_weight: np.ndarray,
+                         tiers=GPP_PAYOUT_TIERS) -> np.ndarray:
+    """Per-(candidate, sim) proxy payout multiple. Dup split applies only to top-1% spike tiers."""
+    pay = np.zeros_like(cg_all, dtype=np.float64)
+    lo = 0.0
+    for hi, mult, dup_sens in tiers:
+        band = (cg_all >= lo) & (cg_all < hi)
+        if dup_sens:
+            pay += band * (mult * eq_weight[:, None])
+        else:
+            pay += band * mult
+        lo = hi
+    return pay
+
+
+def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk=250, workers=1,
+                     w=None, target_pct=None):
     """Score every candidate against the field on every sim. inc: [n_cand, m]; pts: [m, S]; field: index dict.
     `w` = optional per-lineup field weights (default all 1): finish percentile = weight of field lineups scoring MORE
     than the candidate / total weight; dup = weight of identical field lineups.
-    Returns (metrics_df, top1_ind[n_cand, S] bool, eq_weight[n_cand]); metrics_df.attrs["ind"] holds the top1/top10/cash
-    boolean matrices. All sums are done in float64 over exact float32 inputs, so a candidate identical to a field
-    lineup scores exactly equal to it (ties are not "above")."""
+    Returns (metrics_df, top1_ind[n_cand, S] bool, eq_weight[n_cand]); metrics_df.attrs["ind"] holds the top1/top10/cash/
+    proxy_pay (and target_hit when target_pct is given) matrices. All sums are done in float64 over exact float32 inputs,
+    so a candidate identical to a field lineup scores exactly equal to it (ties are not "above")."""
     F = sim_field.field_matrix(field)
     N = F.shape[0]
     C = _inc_ids(inc)
@@ -194,18 +238,28 @@ def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk
     scale = contest_size / field_n
     dup_exp = dup * scale
     eq_weight = 1.0 / (1.0 + dup_exp)
+    proxy_pay = _proxy_payout_matrix(cg_all, eq_weight)
     out = pd.DataFrame({
         "dup": dup, "dup_exp": dup_exp,
         "top1_pct": top1.mean(axis=1) * 100, "top10_pct": top10.mean(axis=1) * 100,
         "cash_pct": cash.mean(axis=1) * 100,
         "eq1_pct": top1.mean(axis=1) * eq_weight * 100,
+        "proxy_ev": proxy_pay.mean(axis=1),
+        "se_proxy_ev": proxy_pay.std(axis=1, ddof=1) / np.sqrt(S),
         "mean_pts": cs_all.mean(axis=1), "sd_pts": cs_all.std(axis=1, ddof=1),
         "p90_pts": np.percentile(cs_all, 90, axis=1),
     })
     for nm in ("top1", "top10", "cash"):
         p_ = out[f"{nm}_pct"].to_numpy() / 100.0
         out[f"se_{nm}"] = np.sqrt(p_ * (1 - p_) / S) * 100
-    out.attrs["ind"] = {"top1": top1, "top10": top10, "cash": cash}
+    ind = {"top1": top1, "top10": top10, "cash": cash, "proxy_pay": proxy_pay}
+    if target_pct is not None:
+        thit = cg_all < float(target_pct)
+        p_t = thit.mean(axis=1)
+        out["target_hit_pct"] = p_t * 100.0
+        out["se_target_hit"] = np.sqrt(p_t * (1.0 - p_t) / S) * 100.0
+        ind["target_hit"] = thit
+    out.attrs["ind"] = ind
     return out, top1, eq_weight
 
 
@@ -260,6 +314,53 @@ def greedy_select(metrics: pd.DataFrame, top1_ind: np.ndarray, eq_weight: np.nda
     return out
 
 
+def greedy_select_value(metrics: pd.DataFrame, val_mat: np.ndarray, cand_sets: dict,
+                        n_pick: int, max_shared: int, metric_col: str) -> pd.DataFrame:
+    """Greedy selection on a float per-(cand, sim) value matrix (multiplier hit indicator or proxy_pay).
+    For n_pick == 1 this picks the exact argmax of mean_s(val_mat). For n_pick > 1 each next pick maximizes
+    mean_s(max(best_so_far_s, val_mat[c, s]) - best_so_far_s) subject to max_shared."""
+    ids = metrics["cand_id"].tolist()
+    n, S = val_mat.shape
+    tie_col = "cash_pct" if metric_col == "target_hit_pct" else "top10_pct"
+    order = sorted(range(n), key=lambda i: (
+        -float(metrics[tie_col].iat[i]), -float(metrics["proj_sum"].iat[i]), ids[i]
+    ))
+    best_so_far = np.zeros(S, dtype=np.float64)
+    picked, rows = [], []
+    eligible = np.ones(n, dtype=bool)
+    while len(picked) < n_pick:
+        gain = np.maximum(val_mat - best_so_far[None, :], 0.0).mean(axis=1)
+        best = None
+        for i in order:
+            if not eligible[i]:
+                continue
+            if best is None or gain[i] > gain[best] + 1e-15:
+                best = i
+        if best is None:
+            break
+        shared = max([len(cand_sets[ids[best]] & cand_sets[ids[p]]) for p in picked] or [0])
+        scale = 100.0 if metric_col == "target_hit_pct" else 1.0
+        rows.append(dict(
+            pick_rank=len(picked) + 1, cand_id=ids[best],
+            gain_eq1_pct=float(gain[best] * scale),
+            gain_metric=float(gain[best] * scale),
+            max_shared_with_prior_picks=shared, row=best,
+        ))
+        picked.append(best)
+        eligible[best] = False
+        best_so_far = np.maximum(best_so_far, val_mat[best])
+        for i in range(n):
+            if eligible[i] and len(cand_sets[ids[i]] & cand_sets[ids[best]]) > max_shared:
+                eligible[i] = False
+    out = pd.DataFrame(rows)
+    if len(picked) < n_pick:
+        out.attrs["fail_reason"] = (f"only {len(picked)} of {n_pick} picks possible under max_shared={max_shared} "
+                                    f"({n} candidates)")
+    else:
+        out.attrs["fail_reason"] = None
+    return out
+
+
 def player_readout(fp, inc, top1_ind, pick_rows, field, field_n, w=None) -> pd.DataFrame:
     """Per player: top-1% rate when rostered (across candidates x sims), selected-portfolio exposure, field ownership,
     leverage = portfolio exposure - field ownership. Information only."""
@@ -296,13 +397,23 @@ def _lineups_long(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFram
         lu["cand_id"] = c["cand_id"]
         lu["top1_pct"] = float(m["top1_pct"])
         lu["eq1_pct"] = float(m["eq1_pct"])
+        lu["proxy_ev"] = float(m["proxy_ev"])
+        if "target_hit_pct" in metrics.columns:
+            lu["target_hit_pct"] = float(m["target_hit_pct"])
         lu["dup_exp"] = float(m["dup_exp"])
         out.append(lu)
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
-def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: int) -> list:
-    """S4 legality: validate_lineup, validate_stack (QB+1, no bring-back), no skill vs opposing DST, unique, overlap cap."""
+def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: int,
+                   rules: dict = None) -> list:
+    """S4 legality: validates against step-1 rules (defaults to QB+1 WR/TE, no bring-back, no skill vs opp DST)."""
+    r = rules or {}
+    stack_mode = r.get("stack_mode", "qb")
+    stack_size = int(r.get("stack_size", 1))
+    stack_pos = set(r.get("stack_positions", ["WR", "TE"]))
+    bring_back = bool(r.get("bring_back", False))
+    excl_dst = bool(r.get("exclude_skill_vs_opp_dst", True))
     fails = []
     pdx = fp.set_index("player_id", drop=False)
     for k, ids in enumerate(picks_sets, start=1):
@@ -310,11 +421,14 @@ def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: in
             sel = pdx.loc[sorted(ids)].copy().reset_index(drop=True)
             lineup = opt.assign_roster_slots(sel, cfg["fixed_counts"], None, None)
             opt.validate_lineup(lineup, cfg["cap"], cfg["roster_slots"])
-            qbt = sel.loc[sel["position"] == "QB", "team"].iloc[0]
-            opt.validate_stack(lineup, "qb", stack_size=1, stack_positions={"WR", "TE"}, bring_back=False,
-                               target_team=qbt)
-            dst = sel[sel["position"] == "DST"].iloc[0]
-            assert not ((sel["team"] == dst["opponent"]) & (sel["position"] != "DST")).any(), "skill vs opposing DST"
+            if stack_mode == "qb":
+                qbt = sel.loc[sel["position"] == "QB", "team"].iloc[0]
+                opt.validate_stack(lineup, "qb", stack_size=stack_size, stack_positions=stack_pos,
+                                   bring_back=bring_back, target_team=qbt)
+            if excl_dst:
+                dst = sel[sel["position"] == "DST"].iloc[0]
+                assert not ((sel["team"] == dst["opponent"]) & (sel["position"] != "DST")).any(), \
+                    "skill vs opposing DST"
         except Exception as exc:  # noqa: BLE001
             fails.append((k, str(exc)[:120]))
     keys = [tuple(sorted(s)) for s in picks_sets]
@@ -350,7 +464,8 @@ def cf_min_salary() -> int:
 def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000, field_n=20000,
         seed=sm.DEFAULT_SEED, max_shared=6, extra_lineups=None, workers=4, field_cache_dir=None,
         field_batch=100000, params=sim_joint.JointParams(), use_dud=True,
-        field_min_salary=cf_min_salary(), weighted_field=False) -> dict:
+        field_min_salary=cf_min_salary(), weighted_field=False,
+        score_mode="top1", target_pct=None) -> dict:
     """Pure apart from the optional field cache. Returns dict with picks, scores, readout, lineups, meta, confirm."""
     t_all = time.time()
     if contest == "cash":
@@ -367,9 +482,21 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     if opt.is_showdown_pool(fp):
         raise SystemExit("Showdown slates are not supported in step 2 (DK classic only).")
     fp["player_id"] = fp["player_id"].astype(str)
-    n_pick = CONTESTS[contest]["n_pick"]
+
+    contest_cfg = CONTESTS[contest]
+    contest_mode = contest_cfg.get("mode", "gpp")
+    n_pick = contest_cfg["n_pick"]
     size_src = "cli" if contest_size else "default"
-    contest_size = int(contest_size or CONTESTS[contest]["size"])
+    contest_size = int(contest_size or contest_cfg["size"])
+    eff_target_pct = float(target_pct) if target_pct is not None else contest_cfg.get("target_pct")
+    if eff_target_pct is not None and not (0.0 < eff_target_pct < 1.0):
+        raise SystemExit(f"target_pct must be strictly between 0 and 1 (got {eff_target_pct!r})")
+    if contest_mode == "multiplier":
+        eff_score_mode = "multiplier"
+    else:
+        if score_mode not in ("top1", "payout"):
+            raise SystemExit(f"score_mode must be 'top1' or 'payout' (got {score_mode!r})")
+        eff_score_mode = score_mode
 
     cands, inc = load_candidates(candidates, fp, extra_lineups, slate_id=slate_id)
     cand_sets = {cid: set(s.split("|")) for cid, s in zip(cands["cand_id"], cands["player_ids"])}
@@ -438,19 +565,31 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
 
     t0 = time.time()
     metrics, top1_ind, eq_w = score_candidates(inc, field, pts, contest_size=contest_size, field_n=field_n,
-                                               paid_frac=PAID_FRAC, workers=workers, w=fw)
+                                               paid_frac=PAID_FRAC, workers=workers, w=fw,
+                                               target_pct=eff_target_pct)
     scores = pd.concat([cands.reset_index(drop=True), metrics], axis=1)
     timings["scoring"] = time.time() - t0
 
     t0 = time.time()
-    picks = greedy_select(scores, top1_ind, eq_w, cand_sets, n_pick, max_shared)
+    if eff_score_mode == "multiplier":
+        picks = greedy_select_value(
+            scores, metrics.attrs["ind"]["target_hit"].astype(np.float64),
+            cand_sets, n_pick, max_shared, "target_hit_pct",
+        )
+    elif eff_score_mode == "payout":
+        picks = greedy_select_value(
+            scores, metrics.attrs["ind"]["proxy_pay"],
+            cand_sets, n_pick, max_shared, "proxy_ev",
+        )
+    else:
+        picks = greedy_select(scores, top1_ind, eq_w, cand_sets, n_pick, max_shared)
     timings["select"] = time.time() - t0
     fail_reasons = []
     if picks.attrs.get("fail_reason"):
         fail_reasons.append(picks.attrs["fail_reason"])
     pick_rows = picks["row"].astype(int).tolist() if len(picks) else []
     pick_sets = [sorted(cand_sets[scores["cand_id"].iat[r]]) for r in pick_rows]
-    legal_fails = validate_picks(pick_sets, fp, cfg, max_shared)
+    legal_fails = validate_picks(pick_sets, fp, cfg, max_shared, rules=cands.attrs.get("step1_rules"))
     if legal_fails:
         fail_reasons.append(f"legality failures: {legal_fails[:5]}")
 
@@ -462,7 +601,8 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     confirm = {}
     if conf_rows:
         mc, t1c, _ = score_candidates(inc[conf_rows], field, pts_c, contest_size=contest_size, field_n=field_n,
-                                      paid_frac=PAID_FRAC, workers=workers, w=fw)
+                                      paid_frac=PAID_FRAC, workers=workers, w=fw,
+                                      target_pct=eff_target_pct)
         ind = mc.attrs["ind"]
         k = len(pick_rows)
         cov = lambda a: float(a.any(axis=0).mean() * 100) if len(a) else None  # noqa: E731
@@ -470,6 +610,10 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
                        ind_picks={n_: v[:k] for n_, v in ind.items()}, ind_base={n_: v[k:] for n_, v in ind.items()},
                        pick_rows=pick_rows, base_rows=base_rows,
                        coverage_top1_picks_pct=cov(ind["top1"][:k]), coverage_top1_base_pct=cov(ind["top1"][k:]))
+        if k:
+            confirm["pick1_proxy_ev"] = float(mc["proxy_ev"].iat[0])
+            if "target_hit_pct" in mc.columns:
+                confirm["pick1_target_hit_pct"] = float(mc["target_hit_pct"].iat[0])
         if k and len(base_rows):
             confirm["paired_top1_pick1_vs_base1_pp"], confirm["paired_top1_se"] = paired_diff(
                 ind["top1"][0], ind["top1"][k])
@@ -481,7 +625,8 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
 
     meta = {
         "status": "fail" if fail_reasons else "ok", "fail_reasons": fail_reasons, "git_head": _git_head(),
-        "site": site, "slate_id": slate_id, "contest": contest, "n_pick": n_pick, "max_shared": max_shared,
+        "site": site, "slate_id": slate_id, "contest": contest, "score_mode": eff_score_mode,
+        "target_pct": eff_target_pct, "n_pick": n_pick, "max_shared": max_shared,
         "contest_size": contest_size, "contest_size_source": size_src, "field_n": field_n, "paid_frac": PAID_FRAC,
         "n_sims": n_sims, "seeds": dict(candidate=seed, scoring=seed + 1, field=seed + 2, confirm=seed + 3),
         "n_candidates": {k_: int(v) for k_, v in cands["source"].value_counts().items()},
@@ -496,6 +641,8 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         "confirm_summary": ({
             "coverage_top1_picks_pct": confirm.get("coverage_top1_picks_pct"),
             "coverage_top1_baseline_pct": confirm.get("coverage_top1_base_pct"),
+            "pick1_proxy_ev": confirm.get("pick1_proxy_ev"),
+            "pick1_target_hit_pct": confirm.get("pick1_target_hit_pct"),
             "paired_top1_pick1_vs_baseline1_pp": confirm.get("paired_top1_pick1_vs_base1_pp"),
             "paired_top1_se": confirm.get("paired_top1_se"),
         } if confirm else None),
@@ -510,7 +657,12 @@ def main(argv=None) -> int:
     ap.add_argument("--site", default="dk")
     ap.add_argument("--slate-id", required=True)
     ap.add_argument("--candidates", required=True, help="step-1 sim_candidates_<tag>.csv (meta json beside it)")
-    ap.add_argument("--contest", required=True, help="3max | 20max | se (cash is refused)")
+    ap.add_argument("--contest", required=True, help="se | 3max | 20max | 3x | 5x | 10x (cash is refused)")
+    ap.add_argument("--score-mode", choices=["top1", "payout"], default="top1",
+                    help="GPP selection metric: 'top1' (dup-adjusted top-1%%) or 'payout' (tiered SE proxy EV; "
+                         "dup split on top-1%% only). Ignored for 3x/5x/10x multipliers.")
+    ap.add_argument("--target-pct", type=float, default=None,
+                    help="Override multiplier paid fraction (e.g. 0.285 for a specific 3x contest).")
     ap.add_argument("--contest-size", type=int, default=None, help="real contest size (default is a placeholder)")
     ap.add_argument("--n-sims", type=int, default=10000)
     ap.add_argument("--field-n", type=int, default=20000)
@@ -540,7 +692,8 @@ def main(argv=None) -> int:
     res = run(args.site, args.slate_id, args.candidates, contest=args.contest, contest_size=args.contest_size,
               n_sims=args.n_sims, field_n=args.field_n, seed=args.seed, max_shared=args.max_shared,
               extra_lineups=args.extra_lineups, workers=args.workers, field_cache_dir=cache,
-              field_batch=args.field_batch, weighted_field=args.weighted_field)
+              field_batch=args.field_batch, weighted_field=args.weighted_field,
+              score_mode=args.score_mode, target_pct=args.target_pct)
     tag = f"{args.site}_{args.slate_id}_{args.contest}"
     m = res["meta"]
     (out / f"sim_selection_meta_{tag}.json").write_text(json.dumps(m, indent=2, default=str))
@@ -552,7 +705,8 @@ def main(argv=None) -> int:
     res["scores"].to_csv(out / f"sim_selection_scores_{tag}.csv", index=False)
     res["readout"].to_csv(out / f"sim_player_readout_{tag}.csv", index=False)
     fs = m["field_summary"]
-    print(f"slate {args.slate_id} contest {args.contest} (size {m['contest_size']}, {m['contest_size_source']}) "
+    mode_str = f"mode {m['score_mode']}" + (f" (top {m['target_pct']:.1%})" if m.get("target_pct") else "")
+    print(f"slate {args.slate_id} contest {args.contest} [{mode_str}] (size {m['contest_size']}, {m['contest_size_source']}) "
           f"picks {len(res['picks'])}/{m['n_pick']} status {m['status']}")
     print(f"field: own MAE {fs['own_mae']:.2f}pp max {fs['own_max_err_pp']:.2f}pp stack-k max {fs['stack_k_max_err_pp']:.2f}pp "
           f"unique {fs['n_unique_lineups']}/{m['field_n']} fallback {fs['fallback_fired']} cache {m['field_cache']}")

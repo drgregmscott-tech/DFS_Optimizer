@@ -3,13 +3,10 @@ sim_joint.py -- correlated joint DK-points simulation (players x draws), step 1 
 
 Ported from the unmerged D1 branch (d1-part1-correlated-sims, statline_model.simulate_joint) as a SEPARATE module so
 statline_model.py stays byte-identical. Only the rank-preserving marginal remap is kept: one joint pass supplies the
-rank structure (shared QB/receiver TDs, team + game efficiency shocks, Dirichlet target shares), then every player's
-marginal is remapped so that mean == final_projection exactly, sd == CSV sigma, and P(pts < 0.5*mean) == dud target.
-So sims add correlation only; they never contradict the projection pipeline. No scipy: the gamma quantiles come from
-a seeded numpy sample. Never touches the global RNG.
-
-Params are the D1 v2 fit (joint_params_wk10_v2); a known miss (WR avg corr ~0.30 vs 0.338, RB1 too high). Recalibration
-is a later step.
+rank structure (shared QB/receiver TDs, team + game + pass-vs-run script shocks, Dirichlet target shares, and
+correlated DST), then every player's marginal is remapped so that mean == final_projection exactly, sd == CSV sigma,
+and P(pts < 0.5*mean) == dud target. So sims add correlation only; they never contradict the projection pipeline.
+No scipy: the gamma quantiles come from a seeded numpy sample. Never touches the global RNG.
 """
 import json
 import sys
@@ -33,14 +30,16 @@ _POS_DUD = {"QB": 0.066, "RB": 0.206, "WR": 0.225, "TE": 0.277}
 
 @dataclass(frozen=True)
 class JointParams:
-    share_alpha: float = 6.0     # Dirichlet concentration on per-draw target shares
-    team_env_sd: float = 0.04    # log-sd of team efficiency shock
-    game_env_sd: float = 0.24    # log-sd of game efficiency shock shared by both teams
-    rs_tail_beta: float = 0.0    # role-security multiplier on dud target
-    dst_opp_beta: float = 0.0    # DST loading on opponent env shock
-    ls_k_min: float = 0.25       # location-scale fallback: k bounds
+    share_alpha: float = 6.0      # Dirichlet concentration on per-draw target shares
+    team_env_sd: float = 0.14     # log-sd of team-specific efficiency shock
+    game_env_sd: float = 0.17     # log-sd of game-level shootout shock shared by both teams
+    script_sd: float = 0.16       # log-sd of pass-vs-run game-script shock (+lead -> more rush, -pass)
+    rs_tail_beta: float = 0.0     # role-security multiplier on dud target
+    dst_opp_beta: float = 0.35    # standardized DST loading on -(opponent offensive env shock)
+    dst_script_beta: float = 0.25 # standardized DST loading on +(own-team positive game script)
+    ls_k_min: float = 0.25        # location-scale fallback: k bounds
     ls_k_max: float = 2.0
-    neg_floor: float = -3.0      # location-scale fallback: no draw may go below this
+    neg_floor: float = -3.0       # location-scale fallback: no draw may go below this
 
 
 def load_params(path) -> JointParams:
@@ -136,16 +135,41 @@ def _joint_run(P: pd.DataFrame, site: str, variance: dict, params: JointParams, 
     positions = variance["positions"]
 
     teams = sorted(set(team[is_off]))
+    all_teams = sorted(set(team[active]))
     opp_of = {}
-    for t, o in zip(team[is_off], opp[is_off]):
-        opp_of.setdefault(t, o)
-    gkey = {t: tuple(sorted((t, opp_of.get(t) or t))) for t in teams}
+    for t, o in zip(team[active], opp[active]):
+        if o and o != "BYE_OR_UNKNOWN":
+            opp_of.setdefault(t, o)
+    gkey = {t: tuple(sorted((t, opp_of.get(t) or t))) for t in all_teams}
+    gsign = {t: (1.0 if t == gkey[t][0] else -1.0) for t in all_teams}
     games = sorted(set(gkey.values()))
     Gz = {g: rng.standard_normal(n) for g in games}
-    Tz = {t: rng.standard_normal(n) for t in teams}
-    gsd, tsd = float(params.game_env_sd), float(params.team_env_sd)
-    half = 0.5 * (gsd ** 2 + tsd ** 2)
-    ENV = {t: np.exp(gsd * Gz[gkey[t]] + tsd * Tz[t] - half) for t in teams}
+    Mz = {g: rng.standard_normal(n) for g in games}  # game-script/margin shock (+ = g[0] leads)
+    Tz = {t: rng.standard_normal(n) for t in all_teams}
+
+    gsd = float(params.game_env_sd)
+    tsd = float(params.team_env_sd)
+    ssd = float(params.script_sd)
+    env_var = gsd ** 2 + tsd ** 2
+    env_sd = float(np.sqrt(env_var))
+    half = 0.5 * env_var
+    pass_script_coef = -0.4 * ssd  # trailing teams throw more; leading teams throw slightly less
+    half_pass = 0.5 * (env_var + pass_script_coef ** 2)
+    half_rush = 0.5 * (env_var + ssd ** 2)
+
+    ENV = {}
+    ENV_PASS = {}
+    ENV_RUSH = {}
+    Z_OFF = {}
+    Z_SCRIPT = {}
+    for t in all_teams:
+        base_log = gsd * Gz[gkey[t]] + tsd * Tz[t]
+        scr = gsign[t] * Mz[gkey[t]]
+        ENV[t] = np.exp(base_log - half)
+        ENV_PASS[t] = np.exp(base_log + pass_script_coef * scr - half_pass)
+        ENV_RUSH[t] = np.exp(base_log + ssd * scr - half_rush)
+        Z_OFF[t] = (base_log / env_sd) if env_sd > 1e-9 else np.zeros(n, dtype=float)
+        Z_SCRIPT[t] = scr
 
     cols = scoring_rules.STATLINE_COLUMNS
     pts = np.zeros((m, n), dtype=np.float64)
@@ -161,7 +185,8 @@ def _joint_run(P: pd.DataFrame, site: str, variance: dict, params: JointParams, 
             draws["fumbles_lost"] = rng.binomial(touches.astype(np.int64), fr).astype(float)
 
     for t in teams:
-        env = ENV[t]
+        env_p = ENV_PASS[t]
+        env_r = ENV_RUSH[t]
         rows = np.where(is_off & (team == t))[0]
         qb_rows = [i for i in rows if pos[i] == "QB"]
         pass_cfg = tcfg.get("pass")
@@ -190,7 +215,7 @@ def _joint_run(P: pd.DataFrame, site: str, variance: dict, params: JointParams, 
                 c = np.sqrt(qbp["r"] / (qbp["r"] + 1.0))
                 mu_draw = mu_a + shock_scale * c * pass_cfg["pass_through_slope"] * sh_pass
             A, Y, K = _joint_component(rng, n, mu_draw, qbp["r"], yr, tr,
-                                       qbp["yards_cv"], qbp["latent_sd"], env)
+                                       qbp["yards_cv"], qbp["latent_sd"], env_p)
             if alloc is not None:
                 info["alloc_qb"][t] = int(alloc)
 
@@ -248,10 +273,10 @@ def _joint_run(P: pd.DataFrame, site: str, variance: dict, params: JointParams, 
                 draws["pass_att"], draws["pass_yd"], draws["pass_td"] = A, Y, K
                 ir = float(np.clip(_num(int_rate[i], vpos.get("int_per_attempt", 0.0)), 0.0, 0.5))
                 draws["pass_int"] = rng.binomial(A.astype(np.int64), ir).astype(float)
-            elif p_ == "QB" and pass_mu[i] > 1e-9:  # backup QB: independent, same efficiency env
+            elif p_ == "QB" and pass_mu[i] > 1e-9:  # backup QB: independent, same passing env
                 comp = vpos["components"]["pass"]
                 v, y, td_ = _joint_component(rng, n, pass_mu[i], comp["r"], pass_yd[i], pass_td[i],
-                                             comp["yards_cv"], comp["latent_sd"], env)
+                                             comp["yards_cv"], comp["latent_sd"], env_p)
                 draws["pass_att"], draws["pass_yd"], draws["pass_td"] = v, y, td_
                 ir = float(np.clip(_num(int_rate[i], vpos.get("int_per_attempt", 0.0)), 0.0, 0.5))
                 draws["pass_int"] = rng.binomial(v.astype(np.int64), ir).astype(float)
@@ -262,7 +287,7 @@ def _joint_run(P: pd.DataFrame, site: str, variance: dict, params: JointParams, 
                     c = np.sqrt(comp["r"] / (comp["r"] + 1.0))
                     mu_r = mu_r + shock_scale * c * rush_cfg["pass_through_slope"] * rush_share[i] * sh_rush
                 v, y, td_ = _joint_component(rng, n, mu_r, comp["r"], rush_yd[i], rush_td[i],
-                                             comp["yards_cv"], comp["latent_sd"], env)
+                                             comp["yards_cv"], comp["latent_sd"], env_r)
                 draws["rush_att"], draws["rush_yd"], draws["rush_td"] = v, y, td_
             if i in draws_by_row:
                 for kx, vx in draws_by_row[i].items():
@@ -270,16 +295,27 @@ def _joint_run(P: pd.DataFrame, site: str, variance: dict, params: JointParams, 
             add_fumbles(draws, vpos)
             score_row(i, draws)
 
-    # --- DST: independent right-skewed draw, optional opponent-env loading --
+    # --- DST: right-skewed draw correlated with -(opp offense) and +(own script) --
+    w_opp = float(params.dst_opp_beta)
+    w_scr = float(params.dst_script_beta)
     for i in np.where(active & is_def)[0]:
         mu_d = float(P["final_projection"].iat[i])
         sg = float(P["sigma"].iat[i])
         if not np.isfinite(sg) or sg <= 0:
             sg = 4.5
-        z = (rng.gamma(4.0, 1.0, size=n) - 4.0) / 2.0
-        o = ENV.get(opp[i])
-        load = -params.dst_opp_beta * np.log(o) if (o is not None and params.dst_opp_beta) else 0.0
-        pts[i] = mu_d + sg * z + load
+        z_raw = (rng.gamma(4.0, 1.0, size=n) - 4.0) / 2.0  # mean 0, sd 1, right-skewed
+        zo = Z_OFF.get(opp[i])
+        zs = Z_SCRIPT.get(team[i])
+        wo = w_opp if zo is not None else 0.0
+        ws = w_scr if zs is not None else 0.0
+        r2 = min(wo * wo + ws * ws, 0.95)
+        w_id = float(np.sqrt(max(1.0 - r2, 0.05)))
+        z_dst = w_id * z_raw
+        if wo and zo is not None:
+            z_dst = z_dst - wo * zo
+        if ws and zs is not None:
+            z_dst = z_dst + ws * zs
+        pts[i] = mu_d + sg * z_dst
     return pts, info
 
 
@@ -316,7 +352,7 @@ def _marginal_remap(raw, final, sigma, d_target, pos, active, params: JointParam
 
     Per eligible row: order = argsort(raw_i, stable); row[order] = y (target quantiles); row += final_i - row.mean().
     Rows the mixture cannot fit use a location-scale fallback (k clipped to [ls_k_min, ls_k_max] and floored so no
-    draw goes below neg_floor). DST keeps its mean + sigma*Gamma(4) draw. Every active row is finally shifted
+    draw goes below neg_floor). DST keeps its mean + sigma*z_dst draw. Every active row is finally shifted
     additively so mean == final_projection to float64 precision.
 
     Rows with final near 0 and a large sigma (e.g. final 1e-5, sigma 3.0) cannot hit sd = sigma with a

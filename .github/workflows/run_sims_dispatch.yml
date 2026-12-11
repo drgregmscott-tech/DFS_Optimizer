@@ -1,4 +1,4 @@
-# Sim (GPP) build mode: on-demand sims selection layer (DK classic only).
+# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DK classic only).
 #
 # Runs scripts/sim_candidates.py (step 1: sim-draw candidate lineups) then scripts/sim_select.py (step 2: score
 # against a simulated ownership field, greedy pick) then scripts/sim_ui_export.py (front-end adapter), and commits ONLY
@@ -6,15 +6,10 @@
 #
 # Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
 # workflow_dispatch (same inputs) so it can be tested from a branch before merge:
-#   gh workflow run run_sims_dispatch.yml --ref <branch> -f slate_id=dk_classic_wk14_main_13Dec2026 -f contest=20max
+#   gh workflow run run_sims_dispatch.yml --ref <branch> -f slate_id=dk_classic_wk14_main_13Dec2026 -f contest=se -f score_mode=payout
 #
 # Results are selection from sim results and are UNPROVEN against real contests. Field and candidate caches live in
 # actions/cache (never in git). The existing run_optimizer_dispatch.yml is untouched.
-#
-# Branch runs: the Worker's poll_sims reads the default branch only, so a workflow_dispatch run from a feature branch
-# is a pre-merge test only. Read its results with:
-#   gh api "repos/{owner}/{repo}/contents/output/ui_requests/<rid>.csv?ref=<branch>"
-# (also .meta.json, .readout.csv, .error.txt).
 
 name: Run Sims (On-Demand)
 
@@ -27,11 +22,20 @@ on:
         description: "DK classic slate id"
         required: true
       contest:
-        description: "3max | 20max | se"
+        description: "se | 3max | 20max | 3x | 5x | 10x"
         required: true
-        default: "20max"
+        default: "se"
+      score_mode:
+        description: "optional GPP scoring: top1 | payout (ignored for multipliers)"
+        required: false
+      target_pct:
+        description: "optional multiplier paid fraction override (e.g. 0.285)"
+        required: false
       contest_size:
         description: "optional real contest size"
+        required: false
+      stack_mode:
+        description: "optional stack mode: qb (default) | none"
         required: false
       stack_size:
         description: "optional stack size (default QB+1)"
@@ -104,7 +108,8 @@ jobs:
           slate = get("slate_id") or ""
           if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", slate): bad("invalid slate_id")
           contest = get("contest") or ""
-          if contest not in ("3max", "20max", "se"): bad("contest must be 3max, 20max or se.")
+          if contest not in ("3max", "20max", "se", "3x", "5x", "10x"):
+              bad("contest must be 3max, 20max, se, 3x, 5x, or 10x.")
           cid = get("client_id") or "shared"
           if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(cid)): cid = "shared"
           def num(k):
@@ -112,6 +117,18 @@ jobs:
               if v in (None, ""): return ""
               if not re.fullmatch(r"[0-9]{1,9}", str(v)): bad(f"{k} must be a non-negative integer")
               return str(v)
+          def choice(k, allowed):
+              v = get(k)
+              if v in (None, ""): return ""
+              s = str(v).strip()
+              if s not in allowed: bad(f"{k} must be one of {sorted(allowed)}")
+              return s
+          def frac(k):
+              v = get(k)
+              if v in (None, ""): return ""
+              s = str(v).strip()
+              if not re.fullmatch(r"0\.[0-9]{1,4}", s): bad(f"{k} must be a decimal between 0 and 1 (e.g. 0.285)")
+              return s
           def ids(k):
               v = get(k) or ""
               if v and not re.fullmatch(r"[A-Za-z0-9_.,:-]{1,10000}", v):
@@ -119,12 +136,20 @@ jobs:
                   m = re.search(r"[^A-Za-z0-9_.,:-]", v)
                   bad(f"invalid {k}: character {m.group(0)!r} not allowed" if m else f"invalid {k}")
               return v
-          out = dict(request_id=rid, slate_id=slate, contest=contest, client_id=cid, contest_size=num("contest_size"),
-                     stack_size=num("stack_size"), seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"))
+          out = dict(
+              request_id=rid, slate_id=slate, contest=contest, client_id=cid,
+              contest_size=num("contest_size"), stack_size=num("stack_size"),
+              stack_mode=choice("stack_mode", ("qb", "none")),
+              score_mode=choice("score_mode", ("top1", "payout")),
+              target_pct=frac("target_pct"),
+              seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"),
+          )
           for k, v in out.items():
               if k != "request_id": print(f"{k}={v}")
           import hashlib
-          print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]]).encode()).hexdigest()[:16])
+          print("pkey=" + hashlib.sha256(json.dumps(
+              [out["stack_mode"], out["stack_size"], out["seed"], out["lock"], out["exclude"]]
+          ).encode()).hexdigest()[:16])
           PYEOF
         env:
           EVENT_JSON: ${{ toJson(github.event) }}
@@ -169,6 +194,7 @@ jobs:
           mkdir -p "$S1" "$S2" "$FC"
           if [ "$C1_HIT" != "true" ]; then
             a1=(--site dk --slate-id "$SLATE" --workers 4 --out-dir "$S1")
+            [ -n "$SMODE" ] && a1+=(--stack-mode "$SMODE")
             [ -n "$STACK" ] && a1+=(--stack-size "$STACK")
             [ -n "$LOCK" ] && a1+=(--lock-ids "$LOCK")
             [ -n "$EXCL" ] && a1+=(--exclude-ids "$EXCL")
@@ -177,6 +203,8 @@ jobs:
           fi
           CAND="$S1/sim_candidates_dk_${SLATE}.csv"
           a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
+          [ -n "$SCOREMODE" ] && a2+=(--score-mode "$SCOREMODE")
+          [ -n "$TPCT" ] && a2+=(--target-pct "$TPCT")
           [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
           [ -n "$SEED" ] && a2+=(--seed "$SEED")
           EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
@@ -190,12 +218,14 @@ jobs:
           CLIENT: ${{ steps.in.outputs.client_id }}
           RID: ${{ steps.in.outputs.request_id }}
           CSIZE: ${{ steps.in.outputs.contest_size }}
+          SMODE: ${{ steps.in.outputs.stack_mode }}
           STACK: ${{ steps.in.outputs.stack_size }}
+          SCOREMODE: ${{ steps.in.outputs.score_mode }}
+          TPCT: ${{ steps.in.outputs.target_pct }}
           SEED: ${{ steps.in.outputs.seed }}
           LOCK: ${{ steps.in.outputs.lock }}
           EXCL: ${{ steps.in.outputs.exclude }}
 
-      # Failure path: keep the script's own message for the UI (same idea as run_optimizer_dispatch.yml).
       - name: Write error marker on failure
         if: steps.run.outcome == 'failure'
         run: |
@@ -224,7 +254,6 @@ jobs:
         run: |
           git config user.name "dfs-optimizer-bot"
           git config user.email "actions@users.noreply.github.com"
-          # request-scoped files only: output/ui_requests/{request_id}.* (csv, meta.json, readout.csv, error.txt)
           git add -- "output/ui_requests/${RID}".* 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No output produced -- nothing to commit."
@@ -260,5 +289,3 @@ jobs:
         run: |
           echo "sims run failed -- see the 'Run sims' step log and output/ui_requests/${RID}.error.txt"
           exit 1
-        env:
-          RID: ${{ steps.in.outputs.request_id }}
