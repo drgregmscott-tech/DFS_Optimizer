@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "fcaaf440a9e5ad61581975a7586d564dd7bd1c5d",
+  "site": "dk",
+  "slate_id": "dk_classic_wk14_main_13Dec2026",
+  "contest": "se",
+  "score_mode": "payout",
+  "target_pct": null,
+  "n_pick": 5,
+  "max_shared": 8,
+  "n_pick_source": "cli",
+  "confirm_sims": 2000,
+  "max_exposure": 1.0,
+  "contest_size": 9000,
+  "contest_size_source": "cli",
+  "field_n": 20000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 601,
+    "baseline": 100
+  },
+  "n_extra_duplicates_dropped": 0,
+  "field_summary": {
+    "own_mae": 0.11977264037126839,
+    "own_max_err_pp": 1.878051320235592,
+    "stack_k_max_err_pp": 0.9755000000000014,
+    "bring_back_pct": 48.8,
+    "dst_vs_skill_pct": 3.22,
+    "unweighted_own_mae": 0.11977264037126839,
+    "unweighted_own_max_err_pp": 1.878051320235592,
+    "unweighted_stack_k_max_err_pp": 0.9755000000000014,
+    "mean_salary": 49851.68,
+    "n_unique_lineups": 19999,
+    "field_n": 20000,
+    "unique_frac": 0.99995,
+    "fallback_fired": false
+  },
+  "field_calibration": {
+    "accepted": [
+      3875,
+      3775,
+      3791,
+      3688,
+      3466,
+      3370,
+      3215
+    ],
+    "batches": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "fallback_iteration": null,
+    "top5_player_errors_weighted_pp": [
+      {
+        "name": "Jahmyr Gibbs",
+        "target": 17.123051320235593,
+        "field": 15.245000000000001,
+        "err": 1.878051320235592
+      },
+      {
+        "name": "Amon-Ra St. Brown",
+        "target": 23.45371877614266,
+        "field": 21.78,
+        "err": 1.6737187761426604
+      },
+      {
+        "name": "Chuba Hubbard",
+        "target": 34.79508383381041,
+        "field": 33.175,
+        "err": 1.620083833810412
+      },
+      {
+        "name": "Jared Goff",
+        "target": 20.01884570952557,
+        "field": 18.55,
+        "err": 1.4688457095255707
+      },
+      {
+        "name": "Ja'Marr Chase",
+        "target": 6.606587217831445,
+        "field": 5.27,
+        "err": 1.336587217831445
+      }
+    ],
+    "top5_player_errors_unweighted_pp": [
+      {
+        "name": "Jahmyr Gibbs",
+        "target": 17.123051320235593,
+        "field": 15.245000000000001,
+        "err": 1.878051320235592
+      },
+      {
+        "name": "Amon-Ra St. Brown",
+        "target": 23.45371877614266,
+        "field": 21.78,
+        "err": 1.6737187761426604
+      },
+      {
+        "name": "Chuba Hubbard",
+        "target": 34.79508383381041,
+        "field": 33.175,
+        "err": 1.620083833810412
+      },
+      {
+        "name": "Jared Goff",
+        "target": 20.01884570952557,
+        "field": 18.55,
+        "err": 1.4688457095255707
+      },
+      {
+        "name": "Ja'Marr Chase",
+        "target": 6.606587217831445,
+        "field": 5.27,
+        "err": 1.336587217831445
+      }
+    ]
+  },
+  "field_weights": {},
+  "field_min_salary": 49700,
+  "field_cache": "hit",
+  "field_fallback": {
+    "fired": false,
+    "iteration": null,
+    "best_iteration": 6,
+    "accepted_at_stop": null,
+    "message": null
+  },
+  "warnings": [],
+  "timings_s": {
+    "field": 0.08,
+    "sims": 14.32,
+    "scoring": 12.23,
+    "select": 0.2,
+    "confirm": 5.08,
+    "total": 32.45
+  },
+  "waived_checks": [
+    "S5 max player ownership error 5.77 pp vs 2.0 bar (Gibbs 28.1% target, ~22% field), waived by the owner on 2026-12-09. Cause: the real salary window cannot reach the top chalk players' ownership; the bound is unchanged.",
+    "S8 cold run 10.5 min vs 10 min bar: minor miss, noted."
+  ],
+  "weighted_field": false,
+  "assumptions": [
+    "field ownership = estimated_ownership_pct from final_projections (v2 model), DK only",
+    "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no resampling with replacement",
+    "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = 1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function cash probability (3x/5x/10x multipliers)",
+    "sim correlation is not recalibrated (step 3)",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $49,700 (default is the real-contest fit)"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 13.65,
+    "coverage_top1_baseline_pct": 12.2,
+    "pick1_proxy_ev": 2.8010999999999995,
+    "pick1_target_hit_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": -0.05,
+    "paired_top1_se": 0.531639041112499
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "2fccd114-e3ce-439f-a1f3-e4a9337c5893",
+  "n_lineups": 5,
+  "step1_summary": {
+    "slate_id": "dk_classic_wk14_main_13Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 601,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 24,
+    "stack_search": "any",
+    "stack_search_effective": "any",
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.79,
+      "candidate_solve": 19.7,
+      "total": 31.19
+    },
+    "git_head": "049050704bf03058b318f8f1fae5f5fb0a4a52c5"
+  }
+}
