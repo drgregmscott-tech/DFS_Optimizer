@@ -2168,6 +2168,12 @@ in this browser's localStorage.</p>
             <span class="field-label">Paid % (optional)</span>
             <input type="number" id="simTargetPct" min="1" max="50" step="0.5" placeholder="default" style="width:95px">
           </div>
+          <div>
+            <label class="checkbox-row" style="margin-top:0; cursor:pointer;" title="Also test your latest Standard Optimizer pool (thumbs, TE caps, cheap-filler rules) inside the sims alongside sim candidates">
+              <input type="checkbox" id="simIncludeExtra" checked>
+              Include Standard lineups
+            </label>
+          </div>
           <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). First sim build for a slate takes ~5 min; later builds on unchanged projections ~1 min. DraftKings classic only. Results are unproven against real contests.</div>
         </div>
       </div>
@@ -2672,6 +2678,10 @@ in this browser's localStorage.</p>
     contestTarget: null,
     compareSort: { key: "order", dir: "asc" },
     compareShowAll: false,
+    lastStdRequestId: { dk: null, fd: null },
+    // Slate each lastStdRequestId was built for: a sim build only reuses it on that same slate.
+    lastStdSlate: { dk: null, fd: null },
+    lastLint: { dk: "", fd: "" },
     stackTeamSelection: { dk: {}, fd: {} },     // team -> true (chip picker, decision #32)
     stackGameSelection: { dk: {}, fd: {} },     // "TEAM-TEAM" -> true
     // ---- Session 12 additions (decisions #36-38) ----
@@ -3728,6 +3738,7 @@ in this browser's localStorage.</p>
 
       return {
         idx: idx, num: idx + 1, lid: lid,
+        candId: r0.cand_id || "",
         isNearMax: (nearMaxIdx !== undefined) ? idx === nearMaxIdx : rows.some(function (r) { return String(r.near_max_pivot).toLowerCase() === "true"; }),
         buildLabel: buildLabel,
         sal: sal, salLeft: cfg.cap - sal, proj: proj,
@@ -3769,10 +3780,15 @@ in this browser's localStorage.</p>
 
     var rowsHtml = shown.map(function (s) {
       var cur = s.idx === d.currentIndex;
+      var srcTag = s.candId
+        ? (s.candId.indexOf("X_") === 0
+            ? ' <span class="cheat-tag t-val" style="margin-left:4px;">Opt</span>'
+            : ' <span class="cheat-tag t-lev" style="margin-left:4px;">Sim</span>')
+        : "";
       var ownTxt = s.own === null ? "—" : (s.own.toFixed(1) + "%" + (s.ffcOwn !== null ? " / " + s.ffcOwn.toFixed(0) + "%" : ""));
       var confTxt = s.avgConf === null ? "—" : (s.avgConf.toFixed(1) + (s.cntFragile > 0 ? ' <span class="lh-bad">⚠' + s.cntFragile + '</span>' : ""));
       return '<tr class="' + (cur ? "is-current" : "") + '" data-cmp-idx="' + s.idx + '">' +
-        '<td class="l mono">' + s.num + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
+        '<td class="l mono">' + s.num + srcTag + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
         '<td class="l cmp-build" title="' + escapeHtml(s.buildLabel) + '">' + escapeHtml(s.buildLabel) + '</td>' +
         '<td class="mono">' + (isShowdown ? (fmtMoney(s.salLeft) + ' left') : fmtMoney(s.sal)) + '</td>' +
         '<td class="mono" style="color:var(--amber);font-weight:600;">' + s.proj.toFixed(2) + '</td>' +
@@ -4013,8 +4029,14 @@ in this browser's localStorage.</p>
       ' columns of your ' + cfg.label + (isShowdown ? ' Showdown/Single-Game' : '') + ' entries file, in order, one row per entry.' + '</div>' +
       '</div>';
 
+    var lintText = state.lastLint[site] || "";
+    var lintHtml = lintText
+      ? '<details style="margin-top:10px;padding:8px 12px;border:1px solid var(--line-soft);border-radius:8px;font-size:11px;color:var(--dim);">' +
+        '<summary style="cursor:pointer;">Construction Lint (last build)</summary>' +
+        '<pre style="margin:8px 0 0;white-space:pre-wrap;font-family:\'Roboto Mono\',monospace;">' + escapeHtml(lintText.trim()) + '</pre></details>'
+      : "";
     var compareHtml = renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx);
-    viewer.innerHTML = compareHtml + head + rosterHtml + integrityHtml + downloadHtml;
+    viewer.innerHTML = compareHtml + head + rosterHtml + integrityHtml + lintHtml + downloadHtml;
 
     var cmpTable = document.getElementById("compareTable");
     if (cmpTable) {
@@ -6633,6 +6655,9 @@ in this browser's localStorage.</p>
         if (data.error) { throw new Error(data.error); }
         if (data.status === "complete") {
           var rows = parseCSV(data.csv);
+          state.lastStdRequestId[site] = requestId;
+          state.lastStdSlate[site] = state.activeRequestSlate || null;
+          state.lastLint[site] = data.lint || "";
           showSolvedLineup(site, rows, true);
           var got = state.data[site] ? state.data[site].ids.length : 1;
           var requested = state.activeRequestedLineups || got;
@@ -6925,6 +6950,13 @@ in this browser's localStorage.</p>
     var bp = buildSimBuildParams(isSd);
     if (bp.error) params.__sdError = params.__sdError || bp.error;
     else Object.keys(bp.params).forEach(function (k) { params[k] = bp.params[k]; });
+    var incExtraEl = document.getElementById("simIncludeExtra");
+    var incExtra = incExtraEl ? incExtraEl.checked : true;
+    params.include_extra_lineups = incExtra ? "true" : "false";
+    // Only reuse the last Standard build when it was for this same slate (the workflow does not check).
+    if (incExtra && state.lastStdRequestId && state.lastStdRequestId.dk && state.lastStdSlate.dk === params.slate_id) {
+      params.extra_request_id = state.lastStdRequestId.dk;
+    }
     return params;
   }
 
@@ -7045,6 +7077,7 @@ in this browser's localStorage.</p>
         if (data.error) { throw new Error(data.error); }
         if (data.status === "complete") {
           var rows = parseCSV(data.csv);
+          state.lastLint.dk = "";
           showSolvedLineup("dk", rows, true);
           renderSimPanel(rows, data.meta || {}, data.readout || "");
           var got = state.data.dk ? state.data.dk.ids.length : 0;
@@ -7195,6 +7228,8 @@ in this browser's localStorage.</p>
       confirmWithSims();
     } else {
       document.getElementById("simPanel").style.display = "none";
+      // Slate this Standard build is for (read here so confirmWithRealSolver stays untouched); the user may switch slates while it polls.
+      state.activeRequestSlate = (document.getElementById("slateSelect").value || "").split("|").slice(1).join("|");
       confirmWithRealSolver();
     }
   }
