@@ -250,6 +250,16 @@ AUDIT_COLUMNS = ["games_played", "participation_effective"]
 
 
 PROPS_MAX_AGE_HOURS = 72
+# Share of WRW vacancy bump kept when live multi-book sportsbook props already
+# matched the player (sportsbooks already price the injury; prevents double-counting).
+# Override via env DFS_WRW_PROPS_SHARE (e.g. "0.0" to disable WRW on props-matched rows).
+WRW_PROPS_MATCHED_SHARE = 0.25
+
+# Sub-linear scaling exponent for syncing statline_sigma when post-sim shifts
+# (projection_stack, WRW, qb_recal, qb_autopromote) move final_projection away
+# from statline_mean. Keeps boosted backups from looking artificially low-variance
+# in sim_joint.py.
+POST_SHIFT_SIGMA_EXP = 0.65
 
 
 # p10 calibration (see its use in build_statline_projections): per-position
@@ -258,6 +268,94 @@ PROPS_MAX_AGE_HOURS = 72
 # coefficients", QR_final).
 P10_QR_DK = {"QB": (-5.4278, 0.7385), "RB": (-0.6876, 0.3312),
              "WR": (-1.2916, 0.3574), "TE": (-0.8211, 0.2701)}
+
+
+def _wrw_props_scale(df) -> pd.Series:
+    """Per-row WRW multiplier: 1.0 when no live props matched, WRW_PROPS_MATCHED_SHARE
+    when props_matched is True (sportsbooks already price the vacancy)."""
+    try:
+        share = float(os.environ.get("DFS_WRW_PROPS_SHARE", WRW_PROPS_MATCHED_SHARE))
+        share = float(np.clip(share, 0.0, 1.0))
+    except ValueError:
+        share = WRW_PROPS_MATCHED_SHARE
+    if "props_matched" not in df.columns:
+        return pd.Series(1.0, index=df.index, dtype=float)
+    matched = df["props_matched"].fillna(False).astype(bool)
+    return pd.Series(np.where(matched, share, 1.0), index=df.index, dtype=float)
+
+
+def _sync_sigma_and_stats_post_shift(df: pd.DataFrame) -> pd.DataFrame:
+    """Sync statline_sigma and PROJ_STAT_COLUMNS after post-sim shifts (stack, early blend,
+    WRW, qb_recal, qb_autopromote) so sim_joint.py never reads a tiny pre-boost sigma or
+    pre-boost proj_pass_att/proj_targets/proj_rush_att for a materially boosted player.
+
+    - For rows with statline_mean > 0.25 and final_projection > 0:
+        * statline_sigma scales by clip((final / statline_mean) ** 0.65, 0.5, 4.0) when
+          |ratio - 1| > 0.02.
+        * PROJ_STAT_COLUMNS scale proportionally by clip(final / statline_mean, 0.35, 6.0)
+          when |ratio - 1| > 0.05 (leaving implied rates yd/att, td/att, catch_rate intact),
+          with proj_pass_att capped at statline_model.QB_PASS_ATT_CAP.
+    - For qb_autopromoted rows whose proj_pass_att is still < 20 after scaling: floors
+      proj_pass_att at 28.0 (with baseline yards/TDs) so sim_joint picks them as alloc QB.
+    - For any lifted positive-projection row with sigma <= 0: assigns position-median
+      sigma/proj * final_projection so sigma_recalibration never sees a zero-sigma player."""
+    real = ~df["no_real_game_this_week"].fillna(False).astype(bool) \
+        if "no_real_game_this_week" in df.columns else pd.Series(True, index=df.index)
+    fin = pd.to_numeric(df["final_projection"], errors="coerce").fillna(0.0)
+    base = pd.to_numeric(df["statline_mean"], errors="coerce").fillna(0.0)
+    sg = pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0)
+
+    has_base = real & (fin > 0) & (base > 0.25)
+    ratio = pd.Series(1.0, index=df.index, dtype=float)
+    ratio.loc[has_base] = fin[has_base] / base[has_base]
+
+    sig_mask = has_base & (sg > 0) & ((ratio - 1.0).abs() > 0.02)
+    if sig_mask.any():
+        sig_scale = np.clip(ratio[sig_mask].to_numpy(float) ** POST_SHIFT_SIGMA_EXP, 0.5, 4.0)
+        df.loc[sig_mask, "statline_sigma"] = sg[sig_mask].to_numpy(float) * sig_scale
+
+    stat_mask = has_base & ((ratio - 1.0).abs() > 0.05)
+    if stat_mask.any():
+        st_scale = np.clip(ratio[stat_mask].to_numpy(float), 0.35, 6.0)
+        for c in PROJ_STAT_COLUMNS:
+            if c in df.columns:
+                vals = pd.to_numeric(df.loc[stat_mask, c], errors="coerce").fillna(0.0).to_numpy(float)
+                df.loc[stat_mask, c] = vals * st_scale
+        if "proj_pass_att" in df.columns:
+            pa = pd.to_numeric(df["proj_pass_att"], errors="coerce").fillna(0.0)
+            over = stat_mask & (pa > statline_model.QB_PASS_ATT_CAP)
+            if over.any():
+                cap_ratio = statline_model.QB_PASS_ATT_CAP / pa[over].to_numpy(float)
+                for c in ("proj_pass_att", "proj_pass_yd", "proj_pass_td"):
+                    if c in df.columns:
+                        df.loc[over, c] = pd.to_numeric(df.loc[over, c], errors="coerce").fillna(0.0).to_numpy(float) * cap_ratio
+
+    # Ensure qb_autopromoted QBs have starter-grade pass_att so sim_joint picks them as alloc QB
+    if "qb_autopromoted" in df.columns:
+        ap = real & df["qb_autopromoted"].fillna(False).astype(bool) & (fin > 0)
+        if ap.any() and "proj_pass_att" in df.columns:
+            pa = pd.to_numeric(df["proj_pass_att"], errors="coerce").fillna(0.0)
+            low_pa = ap & (pa < 20.0)
+            if low_pa.any():
+                df.loc[low_pa, "proj_pass_att"] = 28.0
+                df.loc[low_pa, "proj_pass_yd"] = 28.0 * 6.8
+                df.loc[low_pa, "proj_pass_td"] = 28.0 * 0.042
+
+    # Backstop: any lifted positive-projection row still at sigma <= 0 gets position-median sigma/proj
+    sg_now = pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0)
+    zero_sg = real & (fin > 0) & (sg_now <= 0)
+    if zero_sg.any():
+        pos = df["position"].astype(str)
+        cv = (sg_now / fin.where(fin > 0)).where(sg_now > 0)
+        med = cv.groupby(pos).median()
+        fb = pos.map(med).fillna(cv.median()).fillna(0.6)
+        df.loc[zero_sg, "statline_sigma"] = (fb * fin)[zero_sg]
+
+    n_sig, n_st, n_z = int(sig_mask.sum()), int(stat_mask.sum()), int(zero_sg.sum())
+    if n_sig or n_st or n_z:
+        print(f"Post-shift sync: rescaled sigma on {n_sig} row(s) (exp {POST_SHIFT_SIGMA_EXP}), "
+              f"proj_* stats on {n_st} row(s), zero-sigma backfilled on {n_z} row(s).")
+    return df
 
 
 def _apply_props_anchor(df, variance, slate_id, props_weight, props_file):
@@ -475,8 +573,10 @@ def _apply_qb_cheap_restack(df, site, showdown):
         sal = pd.to_numeric(df["salary"], errors="coerce")
         eng = pd.to_numeric(df["engine_projection"], errors="coerce")
         imp = pd.to_numeric(df["implied_total"], errors="coerce")
-        rush = pd.to_numeric(df["proj_rush_yd"], errors="coerce") if "proj_rush_yd" in df.columns             else pd.Series(np.nan, index=df.index)
-        no_game = df["no_real_game_this_week"].fillna(False).astype(bool)             if "no_real_game_this_week" in df.columns else pd.Series(False, index=df.index)
+        rush = pd.to_numeric(df["proj_rush_yd"], errors="coerce") if "proj_rush_yd" in df.columns \
+            else pd.Series(np.nan, index=df.index)
+        no_game = df["no_real_game_this_week"].fillna(False).astype(bool) \
+            if "no_real_game_this_week" in df.columns else pd.Series(False, index=df.index)
         m = ((pos == "QB") & (sal < sal_max) & (eng > 0) & (imp > 0) & rush.notna() & ~no_game).fillna(False)
         if not m.any():
             print("qb_cheap_restack: 0 target rows")
@@ -494,7 +594,8 @@ def _apply_qb_cheap_restack(df, site, showdown):
             if col in df.columns:
                 df[col] = (pd.to_numeric(df[col], errors="coerce") + d).clip(lower=0.0).where(m, df[col])
         df["qb_cheap_restack_delta"] = d
-        assert (df.loc[~m, "final_projection"].to_numpy() == others_before.to_numpy()).all(),             "qb_cheap_restack changed a non-target row"
+        assert (df.loc[~m, "final_projection"].to_numpy() == others_before.to_numpy()).all(), \
+            "qb_cheap_restack changed a non-target row"
         assert (d[~m] == 0).all()
         dm = d[m]
         print(f"qb_cheap_restack: {int((dm != 0).sum())} of {int(m.sum())} target QB rows changed; "
@@ -651,13 +752,15 @@ def _apply_qb_autopromote(df, week):
 
 def _apply_wrw_rb(df, season, week):
     """Add statline_model.apply_rb_replacement's wrw_delta_pts to final_projection, shifting
-    p10/p90 by the same amount. Any failure = projections unchanged (loud warning)."""
+    p10/p90 by the same amount. Gated down on props_matched rows (WRW_PROPS_MATCHED_SHARE)
+    to avoid double-counting injuries already priced by sportsbooks. Any failure = unchanged."""
     try:
         df = statline_model.apply_rb_replacement(df, season, week, statline_model.load_injury_status(week))
         d = pd.to_numeric(df["wrw_delta_pts"], errors="coerce").fillna(0.0)
         # a zero-sigma row (no simulated distribution) must stay as is: sigma recal fails loud on
         # "positive projection, sigma 0" (hit on the 2024 wk16 rebuild).
         d = d.where(pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0) > 0, 0.0)
+        d = d * _wrw_props_scale(df)
         df["wrw_delta_pts"] = d
         m = d > 0
         if m.any():
@@ -673,12 +776,15 @@ def _apply_wrw_rb(df, season, week):
 
 def _apply_wrw_te(df, season, week):
     """Add statline_model.apply_te_replacement's wrw_te_delta_pts (TE OUT -> remaining TEs' vacated-target
-    redistribution, analysis/role_bump_chalk_gap) to final_projection and p10/p90. Off: DFS_WRW_TE=0.
-    Any failure = projections unchanged (loud warning)."""
+    redistribution, analysis/role_bump_chalk_gap) to final_projection and p10/p90. Gated down on
+    props_matched rows (WRW_PROPS_MATCHED_SHARE). Underpowered WR/TE step-up defaults OFF here
+    (enable with DFS_WRTE_STEPUP=1). Off: DFS_WRW_TE=0. Any failure = projections unchanged."""
+    os.environ.setdefault("DFS_WRTE_STEPUP", "0")
     try:
         df = statline_model.apply_te_replacement(df, season, week, statline_model.load_injury_status(week))
         d = pd.to_numeric(df["wrw_te_delta_pts"], errors="coerce").fillna(0.0)
         d = d.where(pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0) > 0, 0.0)
+        d = d * _wrw_props_scale(df)
         df["wrw_te_delta_pts"] = d
         m = d > 0
         if m.any():
@@ -694,14 +800,17 @@ def _apply_wrw_te(df, season, week):
 
 def _apply_wrw_wr(df, season, week):
     """Add statline_model.apply_wr_replacement's wrw_wr_delta_pts (WR OUT -> remaining WR2/WR3 vacated-target
-    redistribution, analysis/wr_out_redistribution) to final_projection and p10/p90. Off: DFS_WRW_WR=0.
-    Any failure = projections unchanged (loud warning)."""
+    redistribution, analysis/wr_out_redistribution) to final_projection and p10/p90. Gated down on
+    props_matched rows (WRW_PROPS_MATCHED_SHARE). Underpowered WR/TE step-up defaults OFF here
+    (enable with DFS_WRTE_STEPUP=1). Off: DFS_WRW_WR=0. Any failure = projections unchanged."""
+    os.environ.setdefault("DFS_WRTE_STEPUP", "0")
     try:
         df = statline_model.apply_wr_replacement(df, season, week, statline_model.load_injury_status(week))
         d = pd.to_numeric(df["wrw_wr_delta_pts"], errors="coerce").fillna(0.0)
         # zero-sigma rows stay as is (same as WRW RB/TE); a row already projected 0 is never revived by the bump.
         d = d.where((pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0) > 0)
                     & (pd.to_numeric(df["final_projection"], errors="coerce").fillna(0.0) > 0), 0.0)
+        d = d * _wrw_props_scale(df)
         df["wrw_wr_delta_pts"] = d
         m = d > 0
         if m.any():
@@ -720,16 +829,11 @@ SNAP_ROLE_CLIP_PTS = 1.5
 
 def _apply_snap_role(df, site, season, week):
     """Snap-role projection adjustment (analysis/snap_role_projection_confirm §6; features/coefficients in
-    statline_model.snap_role_adjust_pts, data/snap_role_adjust_dk.json): RB/WR/TE whose recent PFR snap share is high
-    for their target/carry share get points added, the reverse get points taken off -- what the snap lags add on top
-    of the usage lags, fit on 2021-25 current-code residuals (held out LOSO: RMSE 5.389->5.371, MAE 3.594->3.557,
-    5/5 seasons). Added AFTER the stack/blends/WRW (the stack keeps only ~42% of an engine-side change), clipped to
-    +/-SNAP_ROLE_CLIP_PTS, to final_projection and p10/p90; audit column snap_adj_pts. Ownership is computed on the
-    pre-snap projection (final_projection - snap_adj_pts; it measured slightly worse seeing it).
-    DK only (fit on DK points). Default ON by owner decision 2026-10-22 (2026 wk2-6 did not confirm the history
-    effect; re-grade after wk9). Off: DFS_PROJ_SNAP=0. Any failure = projections unchanged (loud warning)."""
+    statline_model.snap_role_adjust_pts, data/snap_role_adjust_dk.json). Default OFF (2026 wk2-6 did not
+    confirm the 0.018 RMSE history lift and it hurt ownership). Re-enable with DFS_PROJ_SNAP=1.
+    Any failure = projections unchanged (loud warning)."""
     df["snap_adj_pts"] = 0.0
-    if os.environ.get("DFS_PROJ_SNAP", "1") == "0" or site != "dk":
+    if os.environ.get("DFS_PROJ_SNAP", "0") in ("0", "false", "False") or site != "dk":
         return df
     try:
         p = json.loads(statline_model.SNAP_ROLE_PARAMS.read_text(encoding="utf-8"))
@@ -751,7 +855,7 @@ def _apply_snap_role(df, site, season, week):
         for c in ("final_projection", "statline_p10", "statline_p90"):
             df[c] = (pd.to_numeric(df[c], errors="coerce").fillna(0.0) + d).clip(lower=0.0)
         df["snap_adj_pts"] = d
-        names =df["player_name"].astype(str) if "player_name" in df.columns else df["player_id"].astype(str)
+        names = df["player_name"].astype(str) if "player_name" in df.columns else df["player_id"].astype(str)
         big = d.abs().sort_values(ascending=False).index[:6]
         print(f"Snap-role adjustment (week {week}): {n} RB/WR/TE row(s) adjusted, net {d.sum():+.1f} pts, "
               f"mean |adj| {d[d.ne(0)].abs().mean():.2f}; largest: "
@@ -851,29 +955,8 @@ def _ownership_on_pre_snap(out, own_fn):
 
 
 # Share of the Q-return engine-level delta added AFTER the stack (analysis/q_return_poststack, 2026-10-01).
-# The stack keeps ~52% of the volume fix's engine change on these rows (2021-25 rebuilds, n=43 active Q-return RB1s,
-# final delta +1.86 of an engine delta +3.55); Q-return RB1s were still under-projected +2.34 (FC +0.84). The
-# leave-one-season-out fit of the extra post-stack share was .43-.69 (mean .58, in-build engine delta); adding the FULL
-# engine delta (1.0) overshoots to bias -1.6. Held-out (LOSO s): bias +2.34 -> +0.11, RMSE 9.55 -> 9.23 (4/5 seasons).
+# Default OFF (extra counterfactual re-sim); re-enable with DFS_Q_RETURN_POST=1.
 Q_RETURN_POST_SCALE = 0.6
-
-# The floor itself (Q_RETURN_PE, statline_model.py) restores mu to mu_raw regardless of how low
-# pe_old (the player's pre-floor participation_effective) was, so the engine delta this add is 0.6x
-# of grows roughly with mu_raw*(1-pe_old) -- unbounded, and never checked at the extreme low end,
-# because no historical case has ever BEEN at the extreme low end: a direct re-check against real DK
-# outcomes (2026-10-31, analysis/q_return_backup/rebuild_postcap.py + postcap_analysis.py, current
-# code, 42 historical active Q-return RB cases, 2021-25) found the LOWEST pe_old ever observed is
-# 0.32 (Gus Edwards, 2022wk8) -- and the add clearly helps at every observed level from there up
-# (RMSE and bias both improve in all three buckets, (.3,.5]/(.5,.7]/(.7,1.0]). It has NEVER fired on
-# a case anywhere near as low as Breece Hall's NYJ Wk8 2026 pe_old=0.27 -- that is genuine
-# out-of-sample extrapolation, not the low end of a validated range, and the 0.6 scale carries no
-# evidence either way there. Independent real-world checks on that live case (not a backtest: his
-# own 2026 wk1-3 average 15.17 DK/g, matching his real 2024-25 season averages of ~14-15; DK's own
-# $6,000 mid-tier RB2 price; a below-average 23.3 implied team total) all point to the engine value
-# ALONE (12.97, no add) being close to right, while the add (+5.6) would push him ~25% over his real
-# rate. Given zero track record below this point either way, the conservative default is to not
-# extrapolate the add into never-tested territory rather than assume it still holds; everything at or
-# above every historical case stays exactly as validated.
 Q_RETURN_POST_MIN_PE_OLD = 0.3
 
 
@@ -884,19 +967,8 @@ def _apply_qb_out_teammates(df, week):
     over-projected 0.44/0.18 pts the first week a new, unproven backup starts -- gone once the backup
     has started before. RB showed no gap (excluded; including it made the held-out fit worse).
 
-    Trigger (production-style, LOSO-validated): the team's ACTUAL starter (depth-chart rank 1 at QB,
-    per statline_model.load_depth_chart()) is marked OUT/DOUBTFUL and had started before
-    (qb_starts_with_team >= 1), AND the next QB up the chart (lowest rank among the remaining,
-    non-OUT/DOUBTFUL QBs) has NOT started this season (qb_starts_with_team == 0) -- i.e. a genuinely
-    new starter, not an already-established backup (Bagent-after-week-1 case correctly does not
-    re-fire). 2026-10-16 fix: this used to flag a team as soon as ANY QB on the roster, in ANY depth
-    spot, was OUT/DOUBTFUL with starts>=1 -- so a healthy, active, well-established starter (e.g.
-    Jayden Daniels, 3 starts, ACTIVE) got his own WR/TE corps dampened just because the real QB2
-    (Mariota, DOUBTFUL) existed and some never-played 4th-string arm (Hartman, 0 starts) was also on
-    the roster. Depth-chart rank now identifies who's actually QB1 and who actually replaces him.
-    Multiplier 0.93, softened to 0.965 for rows the props anchor already matched (props_matched) as
-    an untested guess at how much the market has already closed. Off: DFS_QB_OUT_TEAMMATES=0. No
-    depth chart available, or any other failure, degrades to a no-op -- never breaks a build."""
+    Multiplier 0.93, softened to 0.965 for rows the props anchor already matched (props_matched).
+    Off: DFS_QB_OUT_TEAMMATES=0. No depth chart available, or any other failure, degrades to a no-op."""
     df["qb_out_teammates_flag"] = False
     df["qb_out_teammates_mult"] = 1.0
     if os.environ.get("DFS_QB_OUT_TEAMMATES", "1") == "0":
@@ -957,19 +1029,10 @@ def _apply_qb_out_teammates(df, week):
 
 
 def _apply_q_return_post(df, engine_input, site, variance, n_sims, seed):
-    """Q-return RB1 (statline_model._apply_q_return_and_backup_discount, q_return_flag): add
-    Q_RETURN_POST_SCALE x the engine-level points delta of the volume fix to final_projection and p10/p90,
-    after the stack -- the same pattern as the WRW RB/TE points (_apply_wrw_rb / _apply_wrw_te).
-    Engine delta = simulate(flagged rows as built) - simulate(same rows with each {comp}_mu scaled back by
-    q_return_cf_ratio_{comp}), same seed (common random numbers). Backups are NOT touched (a post-stack add
-    hurt them in testing). Gated off below Q_RETURN_POST_MIN_PE_OLD (see its own comment) -- genuine
-    out-of-sample territory (no 2021-25 case has ever had a pre-floor participation this low), not the
-    low end of a validated range, so this stays conservative there rather than extrapolate.
-    Off: DFS_Q_RETURN=0 (no flags) or DFS_Q_RETURN_POST=0. Audit: q_return_engine_delta,
-    q_return_post_pts. Any failure = projections unchanged (loud warning)."""
+    """Q-return RB1 post-stack counterfactual re-sim. Default OFF (opt-in via DFS_Q_RETURN_POST=1)."""
     df["q_return_engine_delta"] = 0.0
     df["q_return_post_pts"] = 0.0
-    if os.environ.get("DFS_Q_RETURN_POST", "1") == "0" or os.environ.get("DFS_Q_RETURN", "1") == "0":
+    if os.environ.get("DFS_Q_RETURN_POST", "0") in ("0", "false", "False") or os.environ.get("DFS_Q_RETURN", "1") == "0":
         return df
     try:
         if "q_return_flag" not in engine_input.columns:
@@ -1012,29 +1075,15 @@ def _apply_q_return_post(df, engine_input, site, variance, n_sims, seed):
     return df
 
 
-# Full (not LOSO-fit) engine delta, unlike Q_RETURN_POST_SCALE above: this isn't correcting an
-# empirically-measured bias, it's making the joint-reconciliation share cap (statline_model.
-# RECONCILE_SHARE_CAP) actually land in final_projection instead of being re-absorbed by
-# reconcile_team_shares' team-total rescale (2026-10-31, owner-approved follow-up to commit
-# 7e131649 -- see analysis/q_return_backup for the live Hall/Allen Wk8 case this was built from).
 RECONCILE_POST_SCALE = 1.0
 
 
 def _apply_backup_reconcile_post(df, engine_input, site, variance, n_sims, seed):
-    """Joint-reconciliation backup cut (statline_model._apply_q_return_and_backup_discount,
-    q_return_backup_reconciled): subtract RECONCILE_POST_SCALE x the engine-level points delta the
-    extra joint-cap cut made, after the stack -- the mirror image of _apply_q_return_post above
-    (that one only ever raises a returning #1's points; this one only ever lowers a backup's,
-    since the joint cap only ever cuts the backup further, never the #1).
-    Engine delta = simulate(flagged rows as built, i.e. with the FULL joint-cap cut already in mu)
-    - simulate(same rows with each {comp}_mu scaled UP by q_return_backup_reconcile_cf_ratio, i.e.
-    with only the ordinary backup-discount ratio, no joint cap) -- same seed (common random
-    numbers), so the delta isolates just the extra cut. Off: DFS_BACKUP_DISCOUNT=0, DFS_Q_RETURN=0,
-    or DFS_Q_RETURN_BACKUP_RECONCILE_POST=0. Audit: backup_reconcile_engine_delta,
-    backup_reconcile_post_pts. Any failure = projections unchanged (loud warning)."""
+    """Joint-reconciliation backup post-stack counterfactual re-sim. Default OFF
+    (opt-in via DFS_Q_RETURN_BACKUP_RECONCILE_POST=1)."""
     df["backup_reconcile_engine_delta"] = 0.0
     df["backup_reconcile_post_pts"] = 0.0
-    if (os.environ.get("DFS_Q_RETURN_BACKUP_RECONCILE_POST", "1") == "0"
+    if (os.environ.get("DFS_Q_RETURN_BACKUP_RECONCILE_POST", "0") in ("0", "false", "False")
             or os.environ.get("DFS_BACKUP_DISCOUNT", "1") == "0"
             or os.environ.get("DFS_Q_RETURN", "1") == "0"):
         return df
@@ -1129,21 +1178,10 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
               f"k {prior_k if prior_k is not None else volume_prior.DEFAULT_COLD_START_K}, "
               f"role-change {'on' if role_change else 'OFF'}.")
     matchup = load_matchup_factors(site, season, week)
-    # Session 14.0 FIX: was load_vegas_implied_totals(week) -- crashed on
-    # any real slate, since Session 13.5-pause keyed that function's vegas
-    # file by slate_id, not week. Same default convention as the legacy
-    # engine: falls back to slate_id when vegas_slate_id isn't given.
     vegas = load_vegas_implied_totals(vegas_slate_id if vegas_slate_id else slate_id)
     salaries = load_salaries(site, slate_id)
     schedule = load_schedule(season)
     if canonical_teams:
-        # Opt-in (default False = production behavior unchanged). Historical
-        # backtests only: pre-2020 schedules carry era codes (OAK/SD/STL)
-        # while vegas files and team_stats use current codes (LV/LAC/LA), so
-        # the schedule opponent map never matched -> DST abort "no team stats
-        # could be found for their opponent" and missing opponents for those
-        # teams' skill players. RotoGuru 2014-16 salaries also carry 'SDG'.
-        # Identity on every 2020+ schedule (verified), but kept opt-in anyway.
         _canon = {**BASE_TEAM_ABBREV_MAP, "SDG": "LAC"}
         schedule = schedule.copy()
         for _c in ("home_team", "away_team"):
@@ -1154,13 +1192,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
 
     opponent_map = build_opponent_map(schedule, week)
 
-    # Session 14.0: Showdown/Single-Game support, ported from
-    # build_projections.py's build_final_projections() (Session 13.3).
-    # Same reasoning as there -- run the whole pipeline on FLEX-priced rows
-    # only, derive CPT/MVP rows afterward via apply_captain_multiplier()
-    # rather than double-running the pipeline. This engine previously had
-    # no Showdown handling at all. Must happen BEFORE the opponent-map
-    # fallback below, which needs build_salaries.
     showdown = is_showdown_slate(salaries)
     if showdown:
         build_salaries = salaries[salaries["roster_role"] == "FLEX"].copy()
@@ -1179,17 +1210,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         build_salaries = salaries
         captain_salaries = None
 
-    # Session 14.0 FIX (found via a real run, not caught in the original
-    # audit): decision #9 from build_projections.py -- if the schedule has
-    # no entries for any slate team (true for EVERY slate right now, since
-    # DFS_Weekly_Process.md's --week 23 sentinel exists specifically to
-    # guarantee that), fall back to inferring matchups from the salary
-    # file's own Game Info column. This engine had no fallback at all,
-    # meaning vegas_factor silently went neutral 1.0 for everyone AND the
-    # Vegas-anchored team volume in apply_volume_prior() below had no real
-    # per-team implied_total to anchor to -- which is what actually tripped
-    # the share-reconciliation fail-loud on the real Week 1 slate that
-    # surfaced this gap.
     slate_teams = set(build_salaries["normalized_team"].dropna().unique())
     schedule_covered = slate_teams & set(opponent_map.keys())
     if not schedule_covered:
@@ -1221,28 +1241,15 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     # Decision #7: identical team-drift handling to the legacy engine.
     week_was_played, real_team_this_week = load_real_team_for_week(season, week)
     if ignore_played_week and week_was_played:
-        # Backtest rebuilds of an already-played week (--backtest-no-leak): skip
-        # BOTH the team-drift correction and the confirmed-no-game zero-out, which
-        # read that week's real results and would leak them into the projection.
         print(f"BACKTEST: ignoring week-{week} real results (no team-drift correction, "
               f"no no-game zero-out).")
         week_was_played = False
     players["no_real_game_this_week"] = False
-    # ROOT-CAUSE FIX (2026-11-13, Wk10 deadline: Cousins LV->MIN, Allen IND->SF, Downs IND->KC).
-    # Team came ONLY from the DK/FD slate file, which keeps the old team after a trade, while
-    # our own ESPN roster pull (status_check.py -> player_status_*.csv) already had the new one.
-    # Nothing ever compared the two, so movers kept their old team's opponent, implied total,
-    # target share and stack. Now: the ESPN roster team wins when it differs and is a team with
-    # a game on this slate; every change is printed and written to output/team_mismatch_wk{N}.csv.
     try:
         _st = statline_model.load_injury_status(week)
         _st = _st[_st["team"].notna()].drop_duplicates("player_id").set_index("player_id")["team"]
         _esp = players["player_id"].map(_st)
         _mism = _esp.notna() & (_esp != players["team"]) & _esp.isin(set(opponent_map.keys()))
-        # Gate on SLATE teams, not every team playing this week (2026-11-19, Lauter NO->MIN: MIN
-        # plays SF but is off the main slate; the move made him the only MIN player and
-        # reconcile_team_shares gave him all of MIN's targets). Off-slate mismatches are kept
-        # in the CSV with applied=False and the player keeps the slate-file team.
         _diff = _mism & _esp.isin(slate_teams)
         if _mism.any():
             _rep = players.loc[_mism, ["player_id", "player_name", "position", "team", "salary"]].copy()
@@ -1261,13 +1268,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         corrected = players["player_id"].map(real_team_this_week)
         played = corrected.notna()
         players.loc[played, "team"] = corrected[played]
-        # A week is "played" as soon as ANY game has stats (e.g. Thursday
-        # night), so a player whose own team hasn't kicked off yet has no
-        # stats row by definition -- that is not "no real game". Only flag
-        # players whose team already played and who still have no row.
-        # Without this, a real Sunday slate after TNF flagged every
-        # non-TNF player as no-game and simulate() crashed on an empty
-        # frame (2026-09-19/20 CI failures).
         teams_played = set(real_team_this_week.dropna().unique())
         not_yet_played = ~played & ~players["team"].isin(teams_played)
         players["no_real_game_this_week"] = ~played & ~not_yet_played
@@ -1287,11 +1287,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         print(f"No usage history before week {week}: building from the price "
               f"prior alone (statline_model decision #14).")
 
-    # Session 15.2: hist_team is kept now (was dropped here before) --
-    # reconcile_team_shares() needs it to tell "this player's own real
-    # recent production" apart from "whichever team he happens to be
-    # rostered under after an offseason trade." Only "position" collides
-    # with the salary file's own column and needs dropping.
     df = players.merge(usage.drop(columns=["position"], errors="ignore"),
                        on="player_id", how="left")
     n_no_history = int(df["games_played"].isna().sum()) if "games_played" in df else len(df)
@@ -1301,8 +1296,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         df["qb_starts_with_team"] = df["qb_starts_with_team"].fillna(0).astype(int)
 
     if prior_art is not None:
-        # Decision #17. Must run BEFORE the rates are used for anything --
-        # a cold-start player's volume is worthless multiplied by a NaN rate.
         df = statline_model.fill_cold_start_rates(df, variance)
 
     df["opponent"] = df["team"].map(opponent_map)
@@ -1313,18 +1306,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         lambda r: matchup_lookup.get((r["opponent"], r["position"])), axis=1)
     df["matchup_factor"] = df["matchup_factor"].fillna(1.0)
     if neutral_skill_matchup:
-        # 2026-09-24 (Step B1, analysis/proj_b1/b1_report.md): on the guarded,
-        # leak-free wk1/wk2 rebuilds the matchup factor HURT skill positions
-        # (Pearson .438 -> .484, MAE 6.56 -> 6.30 with it off; residual slope
-        # -0.8, i.e. it points the wrong way). Neutralised for QB/RB/WR/TE.
-        # REVISITED 2026-10-26 and re-checked 2026-11-03 with full 2021-25
-        # history (12,363 player-weeks) + 8 weeks of 2026
-        # (analysis/proj_b1_revisit/RESULTS.md, local-only): full strength
-        # still hurts everywhere, a "vegas-orthogonal" rebuild only closes
-        # ~40% of the damage and still isn't better than off, RB is still
-        # wrong-way (CI excludes zero). Verdict stands: keep neutralised.
-        # DST's factor is display-only and left as-is. Revert with
-        # --restore-matchup.
         df.loc[df["position"].isin(["QB", "RB", "WR", "TE"]), "matchup_factor"] = 1.0
 
     merge_cols = ["team", "vegas_factor", "implied_total"]
@@ -1339,9 +1320,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     # Decision #10 of statline_model: the market factor scales efficiency.
     df["market_factor"] = df["matchup_factor"] * df["vegas_factor"]
 
-    # Weather (scripts/weather.py): per-team multipliers on pass/receiving and
-    # rushing efficiency, read by statline_model.simulate(). Neutral 1.0 when
-    # disabled, when no weather file exists, or for indoor/failed games.
     _wx_cols = list(weather_mod.NEUTRAL)
     weather_factors = (weather_mod.load_weather_factors(season, week) if use_weather
                        else pd.DataFrame(columns=["team", *_wx_cols]))
@@ -1356,16 +1334,9 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
             f"{t} pass eff x{r.pass_eff_factor:.3f}/vol x{r.pass_vol_factor:.3f}/rush vol x{r.rush_vol_factor:.3f}"
             for t, r in _adj.groupby("team").first().iterrows()))
 
-    # Share reconciliation (statline_model decision #7) -- mandatory per the
-    # ROADMAP, because an incoherent QB/receiver pair corrupts stacking.
     team_vol = statline_model.team_volume_history(season, week)
 
     if prior_art is not None:
-        # Team-level spread. build_vegas_factors() drops it (it only ever
-        # needed implied_total), but the fitted team-volume specification
-        # requires BOTH terms -- volume_prior.py decision #7 -- so it is
-        # taken from the raw vegas frame here rather than by widening a
-        # Session 2.3 contract that nothing else uses.
         vg = vegas.copy()
         vg["expected_opponent"] = vg["team"].map(opponent_map)
         vg = vg[vg["opponent"] == vg["expected_opponent"]].drop_duplicates("team")
@@ -1376,16 +1347,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         pool_teams = sorted(df.loc[~df["no_real_game_this_week"], "team"]
                             .dropna().astype(str).unique().tolist())
 
-        # Session 15.2b: opponent run-defense strength, the rush
-        # with_history spec's new term (probed and validated on real,
-        # held-out data -- see SESSION_LOG.md Session 15.2b). Resolved
-        # here, not inside vegas_anchored_team_volume(), because this is
-        # the one place that already has both team_defense_history()'s
-        # per-team numbers AND opponent_map -- passing both into that
-        # function would just move the same lookup one level down for no
-        # benefit. Harmless no-op for a site/artifact not yet refit with
-        # the new term (volume_prior.py's own terms check decides whether
-        # it's actually used).
         team_defense = statline_model.team_defense_history(season, week)
         defense_by_team = team_defense.set_index("team")["carries_allowed"] \
             if not team_defense.empty else pd.Series(dtype=float)
@@ -1397,16 +1358,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
             team_vol, vg, prior_art, teams=pool_teams,
             opp_rush_allowed=opp_rush_allowed)
 
-        # Session 15 -- AUDIT_COLUMNS. Captured BEFORE the fill below --
-        # statline_model.apply_volume_prior() unconditionally fillna(0)s
-        # both games_played and participation internally (it has to, for
-        # its own math), so this is the only point where "never had a
-        # usage row at all" (a true zero-history rookie/first career game)
-        # is still distinguishable from "has history, currently near zero."
-        # Only the former should be exempt from optimizer.py's floor.
-        # Restored (not applied yet -- several later steps still need the
-        # 0.0-filled working values for their own math) right before
-        # skill_out is built, below.
         df["_no_usage_history"] = (
             df["games_played"].isna() if "games_played" in df.columns
             else pd.Series(True, index=df.index)
@@ -1414,23 +1365,12 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         for c in ("participation", "games_played"):
             if c not in df.columns:
                 df[c] = 0.0
-        # Loaded here (was previously loaded further down, only under
-        # `if confirmed_starter_override`) so apply_volume_prior() can also
-        # use it -- see that function's `depth_chart` param docstring
-        # (2026-09-23 fix: QB backup price-share suppression). Unconditional
-        # and cheap/non-fatal (load_depth_chart() degrades to an empty frame
-        # on a missing pull), so loading it even when confirmed_starter_
-        # override=False costs nothing and keeps the two consumers in sync
-        # on one read instead of two.
         depth_chart = statline_model.load_depth_chart()
         depth_chart = statline_model.promote_depth_for_out_qbs(
             depth_chart, statline_model.load_injury_status(week))
         df = statline_model.apply_volume_prior(
             df, prior_art, team_vol, weight_floor=prior_floor, k=prior_k,
             role_change=role_change,
-            # Real regular-season weeks only: week 23 is the preseason /
-            # real-Week-1 sentinel (2025 lookback), where zero history means
-            # rookie, not absent -- see apply_volume_prior()'s docstring.
             absent_discount=(week <= 18),
             depth_chart=depth_chart,
             floor_share_fix=floor_share_fix)
@@ -1440,23 +1380,7 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
               f"{n_cold} player(s) at 0-1 games of history "
               f"(mean price weight {df['volume_prior_weight'].mean():.3f}).")
 
-        # Session 15.2 -- the confirmed-starter override. Same position in
-        # the pipeline the role-change override above already occupies:
-        # AFTER apply_volume_prior(), BEFORE reconciliation, so a fixed
-        # player's restored volume flows through reconciliation like
-        # everyone else's. See statline_model.apply_confirmed_starter_
-        # override()'s docstring for the full "why" -- short version, the
-        # role-change override just above this can never fire for a player
-        # at raw participation EXACTLY 0.0 (Sam LaPorta, Tucker Kraft,
-        # Garrett Wilson, Rome Odunze, Kyler Murray on the real Week 1 2026
-        # slates), so this checks a real depth chart instead of trying to
-        # infer role from price.
         if confirmed_starter_override:
-            # Ad Hoc Session A4, decision #1 -- real in-week OUT news
-            # (status_check.py pull, applied here BEFORE final_projections
-            # exist, not just post-hoc zeroing after the fact) can now also
-            # boost a real depth-chart backup's participation, same
-            # mechanism as the confirmed-#1-returning case above.
             injury_status = statline_model.load_injury_status(week)
             df = statline_model.apply_confirmed_starter_override(
                 df, team_vol, depth_chart, injury_status=injury_status)
@@ -1467,50 +1391,16 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
                   f"confirmed #1 depth-chart role, {n_injury_flag} "
                   f"backup(s) boosted for a real in-week OUT starter.")
 
-            # Session (this change) -- depth-chart usage-share prior. Moved
-            # here (real bug found live) rather than before apply_volume_
-            # prior(): that function's own decision #15 role-change block
-            # unconditionally recomputes every {comp}_mu from {comp}_mu_raw
-            # * participation_effective for ALL rows (statline_model.py,
-            # apply_volume_prior(), ~line 1133-1137) -- not gated to the
-            # rows role_change_participation() actually flagged. Confirmed
-            # live by tracing Kenny Gainwell (TB RB2) through each stage:
-            # this prior correctly cut his recv_mu from 6.95 to 6.23 (ratio
-            # 0.897), but apply_volume_prior() immediately reset it straight
-            # back to 6.95, silently discarding the correction entirely.
-            # apply_confirmed_starter_override() does the equivalent recompute
-            # too, but ONLY for the specific rows it flags eligible -- so
-            # running this prior after BOTH (last, right before
-            # reconciliation) is the only position where nothing downstream
-            # can overwrite it.
             df = statline_model.apply_depth_chart_usage_prior(df, team_vol, depth_chart)
-            # Manual, week-by-week-only escape hatch for real breaking news
-            # (e.g. a coach announcing a role change mid-week) the data
-            # can't reflect yet -- see load_manual_role_overrides()'s
-            # docstring. No-op unless data/manual_role_overrides_{season}_
-            # {week}.csv has been created/edited by hand for this week.
             manual_overrides = statline_model.load_manual_role_overrides(season, week)
             df = statline_model.apply_manual_role_overrides(df, team_vol, manual_overrides)
     else:
-        # Session 15 -- AUDIT_COLUMNS never get computed without
-        # --volume-prior (games_played/participation only exist as a
-        # by-product of that branch). optimizer.py's participation floor
-        # treats a missing/NaN value as exempt (see AUDIT_COLUMNS comment
-        # above), so an all-NaN column here is the correct, honest "we
-        # have nothing to judge this pool by" state -- NOT a reason to
-        # invent a 0.0 that would look like real thin-history evidence.
         df["_no_usage_history"] = True
         df["games_played"] = np.nan
         df["participation_effective"] = np.nan
 
     recon_pool = df[~df["no_real_game_this_week"]].copy()
     if not recon_pool.empty and not team_vol.empty:
-        # `usage` (built above, before any slate-specific salary merge) is
-        # the full league-wide reference passed as `full_usage` -- fixes a
-        # real bug where a subset slate (afternoon/early-only) silently
-        # dropped a traded player's own historical share numerator just
-        # because his CURRENT team's game wasn't in this particular slate.
-        # See reconcile_team_shares()'s docstring for the full "why".
         recon_pool, recon_report = statline_model.reconcile_team_shares(
             recon_pool, team_vol, reconcile_threshold, full_usage=usage)
         for col in ("recv_mu", "rush_mu", "pass_mu"):
@@ -1522,23 +1412,12 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
             print(f"Share reconciliation: {len(recon_report)} team/component pair(s) "
                   f"rescaled; largest "
                   f"{', '.join(f'{r.team}/{r.component} {r.scale:.2f}x' for r in worst.itertuples())}.")
-            # Decision #8: reconciliation moves real volume on ~80 team/component
-            # pairs a week, and until now none of it was inspectable after the
-            # fact. Written every run so a surprising projection can be traced
-            # to the rescale that produced it.
             OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
             recon_report.sort_values(
                 "scale", key=lambda c: (c - 1.0).abs(), ascending=False
-            # Session 14.0 FIX: was named by {week}, same collision class as
-            # the main output filename bug -- see that fix's comment.
             ).to_csv(OUTPUT_DIR / f"statline_reconcile_{site}_{slate_id}.csv", index=False)
 
     # --- simulate ----------------------------------------------------------
-    # Belt-and-suspenders with statline_model._num(): a player with no usage
-    # history merges in as NaN across every usage column, and NaN is truthy in
-    # Python so the idiomatic `x or 0.0` does not catch it. Guarded in the draw
-    # path AND here, the same two-place pattern Session 10.1's bug #2 ($0
-    # salary -> NaN value) settled on.
     usage_cols = [c for c in df.columns
                   if c.endswith(("_mu", "_mu_raw", "_yd_rate", "_td_rate",
                                  "_hist_vol", "_price_share", "_price_volume"))
@@ -1547,15 +1426,10 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     for c in usage_cols:
         df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0)
 
-    # Opt-in QB rush-volume multiplier (default 1.0 = unchanged). Tested on the
-    # 2014-2021 backtest (analysis/backtest_multi/REPORT_followups.md item 3).
     if qb_rush_scale != 1.0 and "rush_mu" in df.columns:
         df.loc[df["position"].astype(str) == "QB", "rush_mu"] *= qb_rush_scale
 
     # --- player-prop market anchor (props_model.py; WK2_POSTMORTEM.md) ------
-    # Off unless props_weight > 0 AND a props snapshot exists for this slate
-    # (data/props/props_{slate_id}.csv from props_ingest.py). No file, an
-    # unreadable file, or a stale one all mean "engine only" -- never an error.
     df_engine_only = df.copy()
     df = _apply_props_anchor(df, variance, slate_id, props_weight, props_file)
     props_matched_any = ("props_matched" in df.columns
@@ -1563,13 +1437,7 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
 
     sim_input = df[~df["no_real_game_this_week"]].copy()
     sim = statline_model.simulate(sim_input, site, variance, n_sims=n_sims, seed=seed)
-    # Engine-only points E (no props), needed by the projection stack below
-    # whenever props changed some players' inputs; otherwise E == the sim above.
     stack_active = bool(use_stack and site == "dk" and not showdown)
-    # D2 item (c): FD projection stack, default ON as of 2026-11-18 owner approval
-    # ("1" = dksal block with no-salary fallback; "nosal" = no-salary only; "0" = off).
-    # Requires data/projection_stack_fd.json (local, FC-derived, not committed).
-    # Does NOT switch on the DK-validated Q-return/backup-reconcile post steps (those stay keyed on stack_active).
     fd_mode = os.environ.get("DFS_D2_FD_STACK", "1")
     fd_stack_active = bool(use_stack and site == "fd" and not showdown and fd_mode in ("1", "nosal"))
     if (stack_active or fd_stack_active) and props_matched_any:
@@ -1581,7 +1449,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
                     on="player_id", how="left")
 
     df = df.merge(sim, on="player_id", how="left")
-    # Decision #6: no history -> 0.0, never dropped.
     for c in ["statline_mean", "statline_sigma", "statline_p10", "statline_p90"] + PROJ_STAT_COLUMNS:
         if c not in df.columns:
             df[c] = 0.0
@@ -1597,20 +1464,14 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         df["fd_stack_block"] = ""
         df["fd_stack_dk_salary"] = np.nan
         df = _apply_projection_stack(df, site, season, week, slate_id=slate_id, fd_mode=fd_mode)
-    # Opt-in FantasyPros ECR blend (RB/TE), AFTER the stack and BEFORE the no-game
-    # zeroing below so confirmed-no-game rows still end at 0. OFF by default; live DK
-    # classic builds only (needs the current week's ECR file). See scripts/ecr_blend.py.
     if ecr_blend_rb > 0 or ecr_blend_te > 0:
         if site != "dk" or showdown or ignore_played_week:
             print("NOTE: ECR blend requested but it only applies to a live DK classic build; skipped.")
         else:
             df = _apply_ecr_blend(df, slate_id, ecr_blend_rb, ecr_blend_te)
-    # Salary-line blend, config-driven by week (fit on post-stack harness projections;
-    # DK classic only -- salary lines are DK classic prices).
     df["early_blend_delta"] = 0.0
     if early_blend and site == "dk" and not showdown:
         df = _apply_early_season_blend(df, week, early_blend_config or EARLY_BLEND_CONFIG)
-    # QB wk3+ recal (analysis/qb_depth/RESULTS.md), DK classic only, right after the blend.
     df["qb_recal_delta"] = 0.0
     if qb_recal and site == "dk" and not showdown:
         df = _apply_qb_recal(df, week, qb_recal_config or QB_RECAL_CONFIG)
@@ -1618,26 +1479,17 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     else:
         df["qb_autopromote_delta"] = 0.0
         df["qb_autopromoted"] = False
-    # Who-replaces-whom RB reallocation (analysis/who_replaces_whom): an OUT/DOUBTFUL RB's vacated
-    # carry/target share goes to the remaining RBs by depth rank. Added as points AFTER the stack /
-    # blends (the validated quantity; the stack shrinks engine-side changes). Off: DFS_WRW_RB=0.
+    # WRW vacancy reallocations (props-gated to prevent double-counting live sportsbook props)
     df = _apply_wrw_rb(df, season, week)
-    # TE OUT -> remaining TEs (analysis/role_bump_chalk_gap). Off: DFS_WRW_TE=0.
     df = _apply_wrw_te(df, season, week)
-    # WR OUT -> remaining WR2/WR3 (analysis/wr_out_redistribution). Off: DFS_WRW_WR=0.
     df = _apply_wrw_wr(df, season, week)
-    # Snap-role adjustment (analysis/snap_role_projection_confirm): PFR snap share vs usage share, points added
-    # post-stack, clipped +/-1.5; ownership sees the pre-snap projection. DK only. Off: DFS_PROJ_SNAP=0.
+    # Snap-role adjustment (default OFF; opt-in via DFS_PROJ_SNAP=1)
     df = _apply_snap_role(df, site, season, week)
-    # D2 step 8 role-change (fresh same-position vacancy, RB/WR/TE, DK): default OFF, adds nothing when off.
-    # On: DFS_D2_ROLE_CHANGE=1. Ownership sees the pre-RC projection.
+    # D2 step 8 role-change (default OFF; opt-in via DFS_D2_ROLE_CHANGE=1)
     df = _apply_role_change(df, site, season, week)
     # Same-team WR/TE down-adjustment when a starting QB is newly OUT/DOUBTFUL
-    # (analysis/qb_out_teammate_adjustment). Off: DFS_QB_OUT_TEAMMATES=0.
     df = _apply_qb_out_teammates(df, week)
-    # Q-return RB1 (analysis/q_return_poststack): part of the volume fix's engine delta added as points after the
-    # stack, which keeps only ~half of it. Stack builds only (no stack = the engine change already lands in full).
-    # Off: DFS_Q_RETURN=0 or DFS_Q_RETURN_POST=0.
+    # Counterfactual post-stack re-sims (default OFF; opt-in via DFS_Q_RETURN_POST=1 / DFS_Q_RETURN_BACKUP_RECONCILE_POST=1)
     if stack_active:
         df = _apply_q_return_post(df, df_engine_only, site, variance, n_sims, seed)
         df = _apply_backup_reconcile_post(df, df_engine_only, site, variance, n_sims, seed)
@@ -1646,11 +1498,12 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         df["q_return_post_pts"] = 0.0
         df["backup_reconcile_engine_delta"] = 0.0
         df["backup_reconcile_post_pts"] = 0.0
-    # qb_cheap_restack (analysis/qb_candidate): cheap-tier QB (<$5,500, DK) stack refit, after the stack/recal and
-    # every post-stack layer, before no-game zeroing. Local coef file; off: DFS_QB_CHEAP_RESTACK=0.
     df = _apply_qb_cheap_restack(df, site, showdown)
-    # Audit: the depth-chart backup boost for a real in-week OUT starter (apply_confirmed_starter_override),
-    # previously dropped before the CSV. False when that step did not run.
+
+    # Sync statline_sigma and PROJ_STAT_COLUMNS with post-sim projection shifts so sim_joint.py
+    # sees realistic variance and stat shares for boosted backups / autopromoted QBs.
+    df = _sync_sigma_and_stats_post_shift(df)
+
     df["role_change_injury_flag"] = (df["role_change_injury_flag"].fillna(False).astype(bool)
                                      if "role_change_injury_flag" in df.columns else False)
     df["q_return_flag"] = (df["q_return_flag"].fillna(False).astype(bool)
@@ -1670,23 +1523,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     safe_factor = df["market_factor"].replace(0, np.nan)
     df["season_avg"] = (df["final_projection"] / safe_factor).fillna(0.0).round(4)
 
-    # WK9 Item D fix (2026-11-09, WK9_POSTMORTEM_CHECKLIST.md): recent_form used to be set to
-    # df["season_avg"] unconditionally -- byte-identical for 100% of rows, confirmed live on Wk9
-    # data, because this engine had no second recency scheme. It now uses each player's own
-    # PRIMARY-component mu_raw_short (last-2-game recency weight, build_usage()) against his
-    # mu_raw (the longer ~5-game window season_avg is built from) to scale season_avg by his real
-    # recent-vs-longer-run usage trend. Falls back to trend_ratio=1.0 (recent_form == season_avg,
-    # the prior behavior) whenever there's no reliable basis to differ -- games_played < 2, a
-    # missing/empty mu_raw, or a near-zero mu_raw denominator -- so a cold-start/low-history
-    # player is unaffected. Clipped to [0.5, 1.5]: a genuine recency swing, not a single-game
-    # outlier blown up into a 10x number. This is an honest, non-circular recency signal (distinct
-    # from season_avg, built from real recency-weighted usage, not re-derived from
-    # final_projection) but it is NOT validated as a ranking input -- cheat_sheet.py already
-    # documents why it doesn't trust this column for ranking/badging, and that stays true. The
-    # actual validated fix for the Coleman-type miss this column was named after is in
-    # statline_model._wrw_trailing_usage's carry-share blend (RB-vacancy reallocation only,
-    # analysis/wk9_item_d_usage_trend/RESULTS.md), which already changed final_projection upstream
-    # of this line.
     _PRIMARY_COMPONENT = {"QB": "pass", "RB": "rush", "WR": "recv", "TE": "recv"}
     _mu_raw = pd.Series(np.nan, index=df.index)
     _mu_raw_short = pd.Series(np.nan, index=df.index)
@@ -1715,13 +1551,6 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     df["implied_total"] = df["implied_total"].fillna(0.0)
     df["over_under"] = df["over_under"].fillna(0.0)
 
-    # Session 15 -- AUDIT_COLUMNS, restored now that every earlier step that
-    # needed 0.0-filled working values (reconciliation, the volume blend,
-    # simulation) is done. A confirmed-no-game player (bye, injury this
-    # exact week -- decision #7 above) is ALSO exempted here, same reasoning
-    # as a true rookie: his final_projection is already forced to 0.0, so a
-    # participation-based exclusion would be redundant at best and a
-    # misleading NOTE at worst.
     df.loc[df["_no_usage_history"] | no_game, "games_played"] = np.nan
     df.loc[df["_no_usage_history"] | no_game, "participation_effective"] = np.nan
 
@@ -1744,40 +1573,10 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
                    + (["d2_rc_on", "d2_rc_vac_snap", "d2_rc_vac_use", "d2_rc_pts"] if "d2_rc_pts" in df.columns else [])]
 
     # --- DST (decisions #2, #3; Session 10.4) ------------------------------
-    # Session 14.0 FIX: was build_dst_projections(salaries, ...). Now takes
-    # build_salaries, matching build_projections.py's own
-    # build_final_projections() call exactly -- keeps this engine's Showdown
-    # handling consistent with the skill pool above, which already uses
-    # build_salaries.
-    #
-    # Session 15.3 FIX: this call was never updated to pass opponent_map/
-    # vegas_factors -- both already built above (lines ~282, ~338) for the
-    # skill-player pool -- through to build_dst_projections(). Without them,
-    # _build_dst_distributional() silently fell back to its pre-fix
-    # behavior (Session 13.5-pause Bug Fix A never actually took effect
-    # through this engine): a defense's opponent/opp_implied/own_implied/
-    # over_under were resolved from the raw vegas file's real-schedule
-    # opponent column, with no check that it matches this slate's real
-    # in-slate pairing. On any slate where the two differ -- preseason
-    # Showdown, Madden Sim -- that meant a defense's SIMULATION ran against
-    # the wrong offense's rates (not just a display mismatch), and its
-    # displayed implied_total/over_under silently carried a different real
-    # team's numbers instead of falling back to the same 0.0 "no real line"
-    # default every skill player on that same team correctly gets. Confirmed
-    # via a real preseason ARI/CAR Showdown slate (Session 15.3): the
-    # Cardinals/Panthers DST rows carried Arizona's/Carolina's real Week 1
-    # REGULAR-SEASON implied_total (17.89 / 21.51) while every other player
-    # on those same two teams correctly showed 0.0. No effect on any real
-    # Classic regular-season slate -- there, opponent_map already agrees
-    # with the vegas file's own opponent column, so this is a no-op.
     dst_out = build_dst_projections(build_salaries, vegas, site, model=dst_model_mode,
                                     season=season, week=week,
                                     opponent_map=opponent_map, vegas_factors=vegas_factors)
     if "sigma" in dst_out.columns:
-        # Session 10.4's distributional path returns a real simulated sigma,
-        # conditioned on the opponent's implied total. This is the column
-        # Session 10.5's objective actually wants; the placeholder below
-        # existed only because this did not exist yet.
         dst_out = dst_out.drop(columns=[c for c in ("dst_p10", "dst_p90")
                                         if c in dst_out.columns])
         dst_out = dst_out.assign(
@@ -1801,13 +1600,8 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         )
     for c in PROJ_STAT_COLUMNS:
         dst_out[c] = 0.0
-    # Session 15 -- AUDIT_COLUMNS. DST never goes through the skill-position
-    # usage model, so NaN here (== "not applicable"), not 0.0 -- 0.0 would
-    # read as "real thin-history evidence" to optimizer.py's floor and
-    # exclude every defense by accident.
     for c in AUDIT_COLUMNS:
         dst_out[c] = np.nan
-    # Projection-stack audit columns: DST/kickers are not stacked.
     dst_out["engine_projection"] = dst_out["final_projection"]
     dst_out["stack_delta"] = 0.0
     if fd_stack_active:
@@ -1833,38 +1627,22 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     dst_out["q_return_flag"] = False
     dst_out["q_return_post_pts"] = 0.0
     dst_out["role_change_injury_flag"] = False
-    # DST never goes through build_usage()'s recency windows (no mu_raw/mu_raw_short), so there's
-    # no basis for a trend ratio -- 1.0 keeps recent_form == season_avg for defenses, same as the
-    # pre-Item-D-fix behavior everywhere, rather than a fabricated number.
     dst_out["usage_trend_ratio"] = 1.0
     dst_out = dst_out[skill_out.columns]
 
-    # --- Kicker (Session 13.1 -- this engine never had it wired in at all)
-    # Only produces rows for a Showdown/Single-Game pool (classic DK/FD carry
-    # no K slot at all, same as build_projections.py's own
-    # _build_kicker_projections() docstring notes), but must be built
-    # unconditionally -- a classic slate just gets an empty, correctly-
-    # columned frame back, same behavior as the legacy engine.
+    # --- Kicker (Session 13.1) ---------------------------------------------
     kicker_out = _build_kicker_projections(build_salaries, site, opponent_map)
     if len(kicker_out):
-        # kicker_out's schema is LEGACY_COLUMNS + sigma/dst_p10/dst_p90 (the
-        # legacy engine's naming) -- reconcile onto this engine's own
-        # sigma_source/statline_p10/statline_p90/PROJ_STAT_COLUMNS schema
-        # rather than teaching _build_kicker_projections() a second output
-        # shape.
         kicker_out = kicker_out.rename(
             columns={"dst_p10": "statline_p10", "dst_p90": "statline_p90"})
         _kf = weather_factors.set_index("team")["kicker_factor"]
-        kicker_out["final_projection"] = kicker_out["final_projection"] *             kicker_out["team"].map(_kf).fillna(1.0)
+        kicker_out["final_projection"] = kicker_out["final_projection"] * \
+            kicker_out["team"].map(_kf).fillna(1.0)
         kicker_out["sigma_source"] = np.where(
             kicker_out["final_projection"] > 0,
             "kicker_session_13_1", "no_game")
         for c in PROJ_STAT_COLUMNS:
             kicker_out[c] = 0.0
-        # Session 15 -- AUDIT_COLUMNS. Same reasoning as DST above: kickers
-        # never go through the skill-position usage model, so NaN (exempt),
-        # not 0.0 (which would look like real evidence and get every
-        # kicker excluded by the participation floor).
         for c in AUDIT_COLUMNS:
             kicker_out[c] = np.nan
         kicker_out["engine_projection"] = kicker_out["final_projection"]
@@ -1893,42 +1671,15 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         kicker_out["q_return_flag"] = False
         kicker_out["q_return_post_pts"] = 0.0
         kicker_out["role_change_injury_flag"] = False
-        # Same reasoning as DST's usage_trend_ratio above: kickers never go through build_usage().
         kicker_out["usage_trend_ratio"] = 1.0
     kicker_out = kicker_out[skill_out.columns] if len(kicker_out) else \
         pd.DataFrame(columns=skill_out.columns)
 
     out = pd.concat([skill_out, dst_out, kicker_out], ignore_index=True)
 
-    # Session 10.4b (decision #12 of this file) -- sigma dispersion
-    # recalibration. OFF by default, so an existing stat-line run is
-    # byte-for-byte unchanged. Applied AFTER the skill+DST concat because the
-    # artifact is fit per position across the whole pool, and BEFORE the
-    # ownership columns purely for readability -- ownership derives from
-    # final_projection and is untouched by sigma either way.
-    #
-    # Why this exists: probe_sigma_quality.py's probe B3 measured the
-    # engine's per-player sigma to be correctly RANKED (Spearman +0.31 to
-    # +0.45) but massively OVER-DISPERSED (realized/projected ratio falling
-    # ~2.1-2.7 -> ~0.58-0.69 across sigma quintiles at every position). The
-    # LEVEL was already right, which is why Session 10.3a's capability gate
-    # passed and this went unnoticed. Session 10.5's objective squares sigma,
-    # and because the distortion is non-linear while lambda is a scalar, no
-    # lambda can undo it. See sigma_recalibration.py's module docstring.
+    # Session 10.4b -- sigma dispersion recalibration
     if sigma_recal:
         out = sigma_recalibration.apply_recalibration(out, site)
-        # 2026-09-24 p10 calibration (analysis/backtest_multi/REPORT_followups.md
-        # item 2). The raw MC statline_p10 is mis-shaped: far too HIGH for
-        # low projections (proj < 6: 15-66% of actuals below it) and too LOW
-        # for rosterable players (4-9% below). Replaced for DK classic skill
-        # players by a per-position linear 10% quantile regression of real DK
-        # points on final_projection, p10 = max(0, a + b*final), fit on DK
-        # 2014-2021 (backtest baseline, played players). Leave-one-season-out:
-        # pinball-10 loss -0.112 [-0.117, -0.108] vs the MC value, better in
-        # 8/8 seasons at every position; 10.4% below overall. A sigma term was
-        # tested and rejected (QB coefficients unstable across folds). DST/K,
-        # Showdown and FD keep the MC value (not fit there). Only consumer:
-        # optimizer.py's MME dart filter (see the report for its threshold).
         if p10_calibration and site == "dk" and not showdown:
             _ab = out["position"].map(P10_QR_DK)
             _m = _ab.notna() & (out["sigma"] > 0)
@@ -1938,10 +1689,7 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
             print(f"p10 calibration: statline_p10 = max(0, a + b*final) for {int(_m.sum())} "
                   f"skill player(s) ({P10_QR_DK}).")
 
-    # Session 14.0: derive CPT/MVP rows from the FLEX-priced projections
-    # just built (same pattern as build_projections.py's Session 13.3),
-    # and route to the Showdown-aware ownership grouping. This engine
-    # previously had neither.
+    # Session 14.0: Showdown CPT/MVP derivation + ownership
     if showdown:
         out["roster_role"] = "FLEX"
         captain_out = apply_captain_multiplier(out, captain_salaries, site)
@@ -1949,17 +1697,10 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         out["slate_format"] = "showdown"
         out = _ownership_on_pre_snap(out, lambda o: add_showdown_ownership_columns(o, site))
     else:
-        # Ownership review 2026-09-23: DK's own displayed AvgPointsPerGame is
-        # what the field sees in the lobby; ownership_model.py uses it (as
-        # pub_val = points per $K) -- the one pre-lock signal found that
-        # explains the layered model's residual. DK only (FD's column is FPPG).
         _avg_col = next((c for c in ("AvgPointsPerGame", "FPPG") if c in build_salaries.columns), None)
         if _avg_col is not None and "player_id" in build_salaries.columns:
             _avg = build_salaries.drop_duplicates("player_id").set_index("player_id")[_avg_col]
             out["dk_avg_ppg"] = pd.to_numeric(out["player_id"].map(_avg), errors="coerce")
-        # Public projected ownership (FFC, scripts/ingest_public_ownership.py) --
-        # optional; when the slate has a saved table the ownership model uses its
-        # FFC variant. Absent file -> no column -> pub_val-only artifact.
         try:
             import ingest_public_ownership as _ipo
             _pub = _ipo.load_public(site, slate_id)
@@ -2001,113 +1742,58 @@ if __name__ == "__main__":
     parser.add_argument("--statline-seed", type=int, default=statline_model.DEFAULT_SEED,
                         help="Seed for this engine's OWN Generator. Never touches "
                              "the global numpy RNG (statline_model decision #2).")
-    # Session 10.4 -- forwarded straight to build_dst_projections(). Default
-    # legacy, so an existing stat-line run is unchanged.
     parser.add_argument("--dst-model", choices=["legacy", "distributional"],
                         default="distributional",
                         help="DST projection model (Session 10.4, DEFAULT "
-                             "since that session). 'distributional' also "
-                             "replaces the placeholder DST sigma with a real "
-                             "simulated one, which is what Session 10.5's "
-                             "objective needs. 'legacy' restores the "
-                             "pre-10.4 DST and its unconditional sigma.")
-    # Session 10.3b (decision #9). One flag turns on all three mechanisms,
-    # because probe C measured that they are not separable.
+                             "since that session).")
     parser.add_argument("--volume-prior", action="store_true",
-                        help="Enable the Session 10.3b volume prior: price as "
-                             "a cold-start prior on volume, Vegas-anchored "
-                             "team volume, and the role-change participation "
-                             "override. OFF by default -- this card ships on "
-                             "a capability gate, not a measured improvement.")
+                        help="Enable the Session 10.3b volume prior.")
     parser.add_argument("--volume-prior-floor", type=float, default=None,
                         help="Mid-season asymptotic weight on the price side "
-                             f"(default {volume_prior.DEFAULT_WEIGHT_FLOOR} = "
-                             "cold start only; probe A measured price losing "
-                             "to history at every games-played level, so "
-                             "raising this is not a free win).")
+                             f"(default {volume_prior.DEFAULT_WEIGHT_FLOOR}).")
     parser.add_argument("--volume-prior-k", type=float, default=None,
                         help="Half-weight point of the cold-start schedule "
-                             f"(default {volume_prior.DEFAULT_COLD_START_K}, "
-                             "ARBITRARY and unfit -- first retuning target).")
+                             f"(default {volume_prior.DEFAULT_COLD_START_K}).")
     parser.add_argument("--no-role-change", action="store_true",
-                        help="Disable the participation override only, "
-                             "keeping cold start and Vegas team volume. For "
-                             "attributing a result to one mechanism.")
-    # Session 15.2. ON by default alongside --volume-prior (both gated on
-    # the same flag, not a separate opt-in, since a player at raw
-    # participation 0.0 has no usable projection at all without it -- this
-    # isn't a measured-improvement card the way --volume-prior itself was,
-    # it's a fix for a confirmed real bug). Opt-out kept for attributing a
-    # result to one mechanism, same reasoning as --no-role-change above.
+                        help="Disable the participation override only.")
     parser.add_argument("--no-confirmed-starter-override", action="store_true",
-                        help="Disable the Session 15.2 confirmed-starter "
-                             "override only, keeping the rest of the "
-                             "volume prior. For attributing a result to "
-                             "one mechanism, or if data/depth_charts_"
-                             "current.parquet is known stale.")
-    # Session 10.4b. OFF by default: this session ships the correction, and
-    # the default is flipped only once the probe re-run confirms probe B3's
-    # ratio column flattens. "Never silently change existing behavior."
+                        help="Disable the Session 15.2 confirmed-starter override only.")
     parser.add_argument("--sigma-recalibration", action="store_true",
-                        help="Apply the Session 10.4b per-position sigma "
-                             "dispersion correction from "
-                             "data/sigma_recalibration_{site}.json. OFF by default. "
-                             "Corrects a measured over-dispersion that no "
-                             "single lambda in Session 10.5's objective could "
-                             "undo, because the distortion is non-linear in "
-                             "sigma. Fails loud if the artifact is missing or "
-                             "was fit for a different site.")
+                        help="Apply the Session 10.4b per-position sigma dispersion correction.")
     parser.add_argument("--props-weight", type=float, default=0.5,
                         help="Weight on the player-prop market in the stat-line means "
-                             "(props_model.py). Applies only when data/props/props_{slate_id}.csv "
-                             "exists and is fresh; 0 disables. Default 0.5.")
+                             "(props_model.py). Default 0.5.")
     parser.add_argument("--props-file", default=None,
                         help="Override the props snapshot path (default data/props/props_{slate_id}.csv).")
     parser.add_argument("--no-stack", action="store_true",
-                        help="Skip the calibrated projection stack (projection_stack.py). Default: on for "
-                             "DK classic when data/projection_stack_dk.csv's fit exists.")
+                        help="Skip the calibrated projection stack (projection_stack.py).")
     parser.add_argument("--no-p10-calibration", action="store_true",
-                        help="Keep the raw Monte Carlo statline_p10 (pre-2026-09-24 behaviour). Default: DK "
-                             "classic skill p10 = max(0, a + b*final), a per-position 10%% quantile "
-                             "regression (analysis/backtest_multi/REPORT_followups.md item 2).")
+                        help="Keep the raw Monte Carlo statline_p10.")
     parser.add_argument("--no-weather", action="store_true",
-                        help="Skip the game-day weather adjustment (scripts/weather.py); "
-                             "every player gets neutral 1.0 factors.")
+                        help="Skip the game-day weather adjustment (scripts/weather.py).")
     parser.add_argument("--restore-matchup", action="store_true",
-                        help="Apply the opponent matchup factor to QB/RB/WR/TE again (default: "
-                             "neutralised to 1.0 since 2026-09-24, see analysis/proj_b1).")
+                        help="Apply the opponent matchup factor to QB/RB/WR/TE again.")
     parser.add_argument("--backtest-no-leak", action="store_true",
-                        help="Backtest rebuilds of an already-played week only: ignore that "
-                             "week's real results (played-week team correction and the "
-                             "confirmed-no-game zero-out, decisions #4a/#4b) so the projection "
-                             "is what could have been known before kickoff. Never use for a live slate.")
+                        help="Backtest rebuilds of an already-played week only.")
     parser.add_argument("--ecr-blend-rb", type=float, default=0.0,
-                        help="Weight (0-1) on FantasyPros weekly ECR for DK classic RB projections "
-                             "(final = (1-w)*final + w*map(ecr)). Default 0.0 = OFF. Tested 2026-09-25 "
-                             "(analysis/proj_ecr/ecr_report.md): w=0.5 is the tested RB setting.")
+                        help="Weight (0-1) on FantasyPros weekly ECR for DK classic RB projections.")
     parser.add_argument("--ecr-blend-te", type=float, default=0.0,
-                        help="Same for TE. Default 0.0 = OFF; evidence is weak (w<=0.3 if ever used).")
+                        help="Same for TE. Default 0.0 = OFF.")
     parser.add_argument("--early-blend", dest="early_blend", action="store_true", default=True,
-                        help="Salary-line blend for DK classic QB/RB/WR/TE (default ON). Weights by week from "
-                             "data/early_season_blend_config.json (tracked; missing = no-op); "
-                             "weeks absent from the config are unchanged. See analysis/projection_v2/RESULTS.md.")
+                        help="Salary-line blend for DK classic QB/RB/WR/TE (default ON).")
     parser.add_argument("--no-early-blend", dest="early_blend", action="store_false",
                         help="Turn the salary-line blend off.")
     parser.add_argument("--early-blend-config", default=None,
                         help="Override the blend config path.")
     parser.add_argument("--qb-recal", dest="qb_recal", action="store_true", default=True,
-                        help="DK classic wk3+ QB recal (default ON): top-projected QB per team with proj>=8 -> "
-                             "a + b*proj + c*implied + d*spread + e*rush_pts. Coefficients from "
-                             "data/qb_recal_config.json (tracked; "
-                             "missing = no-op). See analysis/qb_depth/RESULTS.md.")
+                        help="DK classic wk3+ QB recal (default ON).")
     parser.add_argument("--no-qb-recal", dest="qb_recal", action="store_false",
                         help="Turn the QB recal off.")
     parser.add_argument("--qb-recal-config", default=None,
                         help="Override the QB recal config path.")
     parser.add_argument("--reconcile-threshold", type=float,
                         default=statline_model.RECONCILE_FAIL_THRESHOLD,
-                        help="Max proportional share-reconciliation rescale before "
-                             "hard error (statline_model decision #7).")
+                        help="Max proportional share-reconciliation rescale before hard error.")
     args = parser.parse_args()
 
     result = build_statline_projections(
@@ -2146,10 +1832,6 @@ if __name__ == "__main__":
     result["site_player_id"] = result["site_player_id"].map(_clean_site_id)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    # Session 14.0 FIX: was named by {week}, not {slate_id} -- the exact bug
-    # Session 2.4 already fixed in the legacy engine. Two slates sharing a
-    # week (Madden Sim, Showdown/classic same week, etc.) would silently
-    # overwrite each other's output.
     out_path = OUTPUT_DIR / f"final_projections_{args.site}_{args.slate_id}.csv"
     result.to_csv(out_path, index=False)
 

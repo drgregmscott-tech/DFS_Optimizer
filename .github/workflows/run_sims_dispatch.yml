@@ -1,4 +1,4 @@
-# Sim (GPP) build mode: on-demand sims selection layer (DraftKings; Classic and Showdown).
+# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DraftKings; Classic and Showdown).
 #
 # Classic: runs scripts/sim_candidates.py (step 1: sim-draw candidate lineups) then scripts/sim_select.py (step 2: score
 # against a simulated ownership field, greedy pick) then scripts/sim_ui_export.py (front-end adapter), and commits ONLY
@@ -6,20 +6,17 @@
 # Showdown (slate_id starts with dk_showdown_): same three steps with scripts/sim_candidates_showdown.py and
 # scripts/sim_select_showdown.py. SE and 3max only; no stack size (Showdown stacking is the sd-* rules). The sd-* rule
 # values and the Build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection,
-# allow_skill_vs_opp_dst) arrive as keys in the repository_dispatch params, or as one `opts` string ("k=v;k=v") on
-# workflow_dispatch (same key names, e.g. "n_lineups=20;min_salary=49000;sd_stack_cap=2").
+# allow_skill_vs_opp_dst) and the classic score_mode / target_pct / stack_mode keys arrive as keys in the
+# repository_dispatch params, or as one `opts` string ("k=v;k=v") on workflow_dispatch (same key names, e.g.
+# "n_lineups=20;min_salary=49000;sd_stack_cap=2" or "score_mode=payout;stack_mode=none"). workflow_dispatch is kept
+# at 10 inputs.
 #
 # Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
 # workflow_dispatch (same inputs) so it can be tested from a branch before merge:
-#   gh workflow run run_sims_dispatch.yml --ref <branch> -f slate_id=dk_classic_wk14_main_13Dec2026 -f contest=20max
+#   gh workflow run run_sims_dispatch.yml --ref <branch> -f slate_id=dk_classic_wk14_main_13Dec2026 -f contest=se -f opts="score_mode=payout"
 #
 # Results are selection from sim results and are UNPROVEN against real contests. Field and candidate caches live in
 # actions/cache (never in git). The existing run_optimizer_dispatch.yml is untouched.
-#
-# Branch runs: the Worker's poll_sims reads the default branch only, so a workflow_dispatch run from a feature branch
-# is a pre-merge test only. Read its results with:
-#   gh api "repos/{owner}/{repo}/contents/output/ui_requests/<rid>.csv?ref=<branch>"
-# (also .meta.json, .readout.csv, .error.txt).
 
 name: Run Sims (On-Demand)
 
@@ -32,9 +29,9 @@ on:
         description: "DK slate id (classic, or dk_showdown_...)"
         required: true
       contest:
-        description: "3max | 20max | se (Showdown: 3max | se)"
+        description: "se | 3max | 20max | 3x | 5x | 10x (Showdown: 3max | se)"
         required: true
-        default: "20max"
+        default: "se"
       contest_size:
         description: "optional real contest size"
         required: false
@@ -57,7 +54,7 @@ on:
         description: "optional request id (default manual-<run id>)"
         required: false
       opts:
-        description: "optional build keys, k=v;k=v (e.g. n_lineups=20;max_exposure=100;uniqueness=1;min_salary=49000;sd_stack_cap=2)"
+        description: "optional keys, k=v;k=v (e.g. score_mode=payout;target_pct=0.175;stack_mode=none;n_lineups=20;min_salary=49000;sd_stack_cap=2)"
         required: false
 
 concurrency:
@@ -111,7 +108,8 @@ jobs:
                           if k_[3:] not in ("require_cpt_qb", "cheap_tier_penalty", "stack_cap_penalty", "qb_partner_bonus", "k_cpt_penalty",
                                             "heavy_side_cpt_penalty", "stack_cap", "cheap_tier_range", "exclude_cpt_positions", "allow_skill_vs_opp_dst"):
                               bad(f"unknown sd rule {k_[3:][:40]!r}")
-                      elif k_ not in ("n_lineups", "max_exposure", "uniqueness", "min_salary", "min_projection", "allow_skill_vs_opp_dst"):
+                      elif k_ not in ("n_lineups", "max_exposure", "uniqueness", "min_salary", "min_projection", "allow_skill_vs_opp_dst",
+                                      "score_mode", "target_pct", "stack_mode"):
                           bad(f"unknown opts key {k_[:40]!r}")
                       optd[k_] = v_
               get = lambda k: (i.get(k) if i.get(k) not in (None, "") else optd.get(k))
@@ -129,7 +127,8 @@ jobs:
               if not re.fullmatch(r"dk_showdown_[A-Za-z0-9_-]{1,52}", slate): bad("invalid slate_id")
               fmt = "showdown"
           contest = get("contest") or ""
-          if contest not in ("3max", "20max", "se"): bad("contest must be 3max, 20max or se.")
+          if contest not in ("3max", "20max", "se", "3x", "5x", "10x"):
+              bad("contest must be 3max, 20max, se, 3x, 5x, or 10x.")
           if fmt == "showdown" and contest not in ("3max", "se"):
               bad("Showdown sims support se and 3max only.")
           cid = get("client_id") or "shared"
@@ -139,6 +138,18 @@ jobs:
               if v in (None, ""): return ""
               if not re.fullmatch(r"[0-9]{1,9}", str(v)): bad(f"{k} must be a non-negative integer")
               return str(v)
+          def choice(k, allowed):
+              v = get(k)
+              if v in (None, ""): return ""
+              s = str(v).strip()
+              if s not in allowed: bad(f"{k} must be one of {sorted(allowed)}")
+              return s
+          def frac(k):
+              v = get(k)
+              if v in (None, ""): return ""
+              s = str(v).strip()
+              if not re.fullmatch(r"0\.[0-9]{1,4}", s): bad(f"{k} must be a decimal between 0 and 1 (e.g. 0.285)")
+              return s
           def ids(k):
               v = get(k) or ""
               if v and not re.fullmatch(r"[A-Za-z0-9_.,:-]{1,10000}", v):
@@ -146,8 +157,14 @@ jobs:
                   m = re.search(r"[^A-Za-z0-9_.,:-]", v)
                   bad(f"invalid {k}: character {m.group(0)!r} not allowed" if m else f"invalid {k}")
               return v
-          out = dict(request_id=rid, slate_id=slate, contest=contest, client_id=cid, contest_size=num("contest_size"),
-                     stack_size=num("stack_size"), seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"))
+          out = dict(
+              request_id=rid, slate_id=slate, contest=contest, client_id=cid,
+              contest_size=num("contest_size"), stack_size=num("stack_size"),
+              stack_mode=choice("stack_mode", ("qb", "none")),
+              score_mode=choice("score_mode", ("top1", "payout")),
+              target_pct=frac("target_pct"),
+              seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"),
+          )
           for k, v in out.items():
               if k != "request_id": print(f"{k}={v}")
           import hashlib
@@ -195,6 +212,7 @@ jobs:
               sd = ";".join(f"{k_}={canon[k_]}" for k_ in sorted(canon))
               print("pkey=" + hashlib.sha256(json.dumps(["showdown", sd, out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           else:
+              if out["stack_mode"] == "none": px.append("stack_mode=none")  # unstacked candidates; qb/default keeps the old key
               print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           print(f"format={fmt}")
           print(f"sd={sd}")
@@ -292,6 +310,7 @@ jobs:
           fi
           if [ "$C1_HIT" != "true" ]; then
             a1=(--site dk --slate-id "$SLATE" --workers 4 --out-dir "$S1")
+            [ -n "$SMODE" ] && a1+=(--stack-mode "$SMODE")
             [ -n "$STACK" ] && a1+=(--stack-size "$STACK")
             [ -n "$LOCK" ] && a1+=(--lock-ids "$LOCK")
             [ -n "$EXCL" ] && a1+=(--exclude-ids "$EXCL")
@@ -303,6 +322,8 @@ jobs:
           fi
           CAND="$S1/sim_candidates_dk_${SLATE}.csv"
           a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
+          [ -n "$SCOREMODE" ] && a2+=(--score-mode "$SCOREMODE")
+          [ -n "$TPCT" ] && a2+=(--target-pct "$TPCT")
           [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
           [ -n "$SEED" ] && a2+=(--seed "$SEED")
           [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
@@ -323,7 +344,10 @@ jobs:
           CLIENT: ${{ steps.in.outputs.client_id }}
           RID: ${{ steps.in.outputs.request_id }}
           CSIZE: ${{ steps.in.outputs.contest_size }}
+          SMODE: ${{ steps.in.outputs.stack_mode }}
           STACK: ${{ steps.in.outputs.stack_size }}
+          SCOREMODE: ${{ steps.in.outputs.score_mode }}
+          TPCT: ${{ steps.in.outputs.target_pct }}
           SEED: ${{ steps.in.outputs.seed }}
           LOCK: ${{ steps.in.outputs.lock }}
           EXCL: ${{ steps.in.outputs.exclude }}
@@ -334,7 +358,6 @@ jobs:
           MINPROJ: ${{ steps.in.outputs.min_projection }}
           ALLOWDST: ${{ steps.in.outputs.allow_dst }}
 
-      # Failure path: keep the script's own message for the UI (same idea as run_optimizer_dispatch.yml).
       - name: Write error marker on failure
         if: steps.run.outcome == 'failure'
         run: |
@@ -363,7 +386,6 @@ jobs:
         run: |
           git config user.name "dfs-optimizer-bot"
           git config user.email "actions@users.noreply.github.com"
-          # request-scoped files only: output/ui_requests/{request_id}.* (csv, meta.json, readout.csv, error.txt)
           git add -- "output/ui_requests/${RID}".* 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No output produced -- nothing to commit."
@@ -399,5 +421,3 @@ jobs:
         run: |
           echo "sims run failed -- see the 'Run sims' step log and output/ui_requests/${RID}.error.txt"
           exit 1
-        env:
-          RID: ${{ steps.in.outputs.request_id }}

@@ -5,8 +5,8 @@ Opt-in tool; nothing in the production optimizer calls it. Pipeline:
   (a) sim_joint.simulate_joint -> (players x draws) DK points, correlated (shared QB/receiver TDs, team + game shocks),
       with every player's marginal pinned to final_projection (mean) and CSV sigma (sd).
   (b) one real ILP optimum (optimizer.solve_lineup) per draw, objective = final + lam*(draw - final), with the
-      structural rules (QB+stack_size, no bring-back by default, no skill vs opposing DST) passed explicitly.
-      The MEAN lineup (objective = final_projection) is always included.
+      structural rules (QB+stack_size or unstacked via --stack-mode none, no bring-back by default, no skill vs
+      opposing DST) passed explicitly. The MEAN lineup (objective = final_projection) is always included.
   (c) validate every candidate, write candidates + per-player readout + meta json under --out-dir.
 
 Output is a candidate POOL, not a play-ready lineup set: step 2 (contest scoring) ranks it. No exposure caps, no
@@ -359,6 +359,24 @@ def validate_candidates(cands: pd.DataFrame, players: pd.DataFrame, cfg: dict, r
     return fails
 
 
+CAND_COLUMNS = ["cand_id", "lam", "draw_j", "player_ids", "player_names", "salary", "stack_team", "sim_opt_count",
+                "draw_obj", "proj_sum", "own_sum", "stack_teams_tried"]
+_DK_MIN_BY_POS = {"QB": 1, "RB": 2, "WR": 3, "TE": 1, "DST": 1}
+
+
+def pool_shortage_reason(players: pd.DataFrame, n_excluded: int):
+    """Plain-language reason if the remaining pool cannot fill a DK classic lineup (1 QB, 2 RB, 3 WR, 1 TE,
+    1 FLEX from RB/WR/TE, 1 DST); None if the position counts are enough."""
+    have = {p: int((players["position"] == p).sum()) for p in _DK_MIN_BY_POS}
+    short = [f"{p} (have {have[p]}, need {need})" for p, need in _DK_MIN_BY_POS.items() if have[p] < need]
+    if not short and have["RB"] + have["WR"] + have["TE"] < 7:
+        short = [f"RB/WR/TE for FLEX (have {have['RB'] + have['WR'] + have['TE']}, need 7)"]
+    if not short:
+        return None
+    return (f"no feasible lineups: only {len(players)} players remain after {n_excluded} exclusions; too few "
+            f"eligible players at " + ", ".join(short) + ". Remove some exclusions.")
+
+
 def player_readout(cands, players, pts, id_row, *, pool=None, audit=None, draw_keys=None) -> pd.DataFrame:
     """Per-player sim distribution + candidate-pool exposure. `pts` is the full sim matrix, `id_row` maps
     player_id -> row of `pts` (and of `pool`/`audit` arrays)."""
@@ -383,7 +401,7 @@ def player_readout(cands, players, pts, id_row, *, pool=None, audit=None, draw_k
         out["remap_used"] = audit["remap_used"][rows]
     if pool is not None:
         out["dud_source"] = pool["dud_source"].to_numpy()[rows]
-    sets = [set(s.split("|")) for s in cands["player_ids"]]
+    sets = [set(s.split("|")) for s in cands["player_ids"]] if "player_ids" in cands.columns else []
     n_c = max(len(sets), 1)
     pid = out["player_id"].astype(str)
     out["cand_exposure_pct"] = [100.0 * sum(1 for s in sets if p in s) / n_c for p in pid]
@@ -507,6 +525,8 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
     if len(body):
         body = body.sort_values("proj_sum", ascending=False, kind="stable")
     cands = pd.concat([pd.DataFrame(mean_recs), body], ignore_index=True)
+    if cands.empty:  # nothing feasible: keep the expected columns so every downstream step is safe
+        cands = pd.DataFrame(columns=CAND_COLUMNS)
 
     fails = validate_candidates(cands, players, cfg, rules)
     readout = player_readout(cands, players, pts, id_row, pool=P, audit=audit, draw_keys=gen["draw_keys"])
@@ -558,7 +578,15 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
         "sim_audit": audit_summary, "corr_t2_readout": t2,
     }
     fail_reasons = []
-    if len(gen["infeasible"]) > MAX_INFEASIBLE_FRAC * n_draws:
+    shortage = pool_shortage_reason(players, len(excluded))
+    if shortage:
+        fail_reasons.append(shortage)
+    elif cands.empty:
+        fail_reasons.append(f"no feasible lineups: all {n_draws} draws were infeasible under the lock/exclude/"
+                            f"stack settings ({len(players)} players remain). Loosen the locks, exclusions or stack.")
+    if shortage or cands.empty:
+        pass  # the infeasible-draw count below would only repeat the same cause
+    elif len(gen["infeasible"]) > MAX_INFEASIBLE_FRAC * n_draws:
         fail_reasons.append(f"{len(gen['infeasible'])} infeasible draws (> {MAX_INFEASIBLE_FRAC:.0%} of {n_draws})")
     if fails:
         fail_reasons.append(f"{len(fails)} validation failures, first 5: {fails[:5]}")
@@ -589,6 +617,8 @@ def main(argv=None) -> int:
     ap.add_argument("--cand-lambda", "--cand-lambdas", dest="cand_lambda",
                     default=",".join(str(x) for x in DEFAULT_CAND_LAMBDAS),
                     help="comma list: objective = final + lam*(draw-final); draws split evenly. MEAN always added.")
+    ap.add_argument("--stack-mode", choices=["qb", "none"], default="qb",
+                    help="qb (default, GPPs/5x/10x) or none (unstacked, optional for 3x multipliers)")
     ap.add_argument("--stack-size", type=int, default=opt.DEFAULT_STACK_SIZE)
     ap.add_argument("--stack-positions", default=opt.DEFAULT_STACK_POSITIONS)
     ap.add_argument("--bring-back", action="store_true", help="force a bring-back (default off: QB+1 no bring-back)")
@@ -615,10 +645,13 @@ def main(argv=None) -> int:
         raise SystemExit("sim_candidates step 1 is DK classic only (--site dk).")
     if "showdown" in args.slate_id.lower():
         raise SystemExit("Showdown slates are not supported in step 1 (DK classic only).")
+    if args.stack_mode == "none" and args.bring_back:
+        raise SystemExit("--bring-back requires --stack-mode qb.")
     out.mkdir(parents=True, exist_ok=True)
 
     lams = tuple(float(x) for x in str(args.cand_lambda).split(",") if x.strip())
-    rules = CandRules(stack_size=args.stack_size, stack_positions=_csv_ids(args.stack_positions),
+    rules = CandRules(stack_mode=args.stack_mode, stack_size=args.stack_size,
+                      stack_positions=_csv_ids(args.stack_positions),
                       bring_back=bool(args.bring_back), stack_search=args.stack_search, min_salary=args.min_salary,
                       min_projection=args.min_projection,
                       exclude_skill_vs_opp_dst=(False if args.allow_skill_vs_opp_dst else opt.DEFAULT_EXCLUDE_SKILL_VS_OPP_DST),
@@ -637,7 +670,7 @@ def main(argv=None) -> int:
     n_inf = len(res["infeasible"])
     fails = res["validation_failures"]
     sa = meta["sim_audit"]
-    print(f"slate {args.slate_id}  draws {args.n_draws}  seed {args.seed}  lambdas {lams}")
+    print(f"slate {args.slate_id}  draws {args.n_draws}  seed {args.seed}  lambdas {lams}  stack {args.stack_mode}")
     print(f"unique candidates (incl MEAN): {len(cands)}  MEAN hits: {meta['mean_hits']}  "
           f"infeasible draws: {n_inf}  validation failures: {len(fails)}")
     print(f"sim max mean err: {sa['max_mean_err_float64']:.2e}  median sd/sigma: {sa['median_sim_sd_over_sigma']}")

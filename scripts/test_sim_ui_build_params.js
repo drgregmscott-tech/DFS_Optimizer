@@ -35,7 +35,7 @@ function makeCtx(controls, opts) {
 const SCREENSHOT = { slateSelect: "x|dk_classic_wk14_main_13Dec2026", simContest: "20max", simContestSize: "", ctrlStackMode: "qb", ctrlStackSize: "1",
   ctrlNLineups: "20", ctrlMaxExposure: "100", ctrlUniqueness: "1", ctrlRandomization: "5", ctrlMinSalary: "49000", ctrlMinProjection: "0",
   ctrlLambda: "0", ctrlAllowSkillVsOppDst: false };
-const SIMFNS = ["simIsShowdown", "buildSimParams", "buildSimSdParams", "buildSimBuildParams"];
+const SIMFNS = ["simIsShowdown", "isSimMultiplier", "buildSimParams", "buildSimSdParams", "buildSimBuildParams"];
 function load(ctx, src) { SIMFNS.forEach((n) => vm.runInContext(grab(src, n), ctx)); }
 function sim(controls, opts = {}) {
   const ctx = makeCtx({ ...SCREENSHOT, ...controls }, opts);
@@ -76,6 +76,16 @@ ok("showdown: n_lineups=20, uniqueness=1, max_exposure=100, min_salary=48500", p
 ok("showdown: sd_* rules still sent, no stack_size, no plain allow_skill key", p.sd_stack_cap === "2" && p.sd_allow_skill_vs_opp_dst === "false" && p.stack_size === undefined && p.allow_skill_vs_opp_dst === undefined);
 ok("showdown uniqueness 6 blocked, 5 ok", /Uniqueness/.test(sim({ ...SD, ctrlUniqueness: "6" }, { showdown: true }).__sdError || "") && sim({ ...SD, ctrlUniqueness: "5" }, { showdown: true }).uniqueness === "5");
 
+// GPP scoring vs multiplier params (Classic)
+p = sim({ simScoreMode: "payout", simContestSize: "5000" });
+ok("classic GPP: score_mode=payout and contest_size sent, no target_pct/stack_mode", p.score_mode === "payout" && p.contest_size === "5000" && p.target_pct === undefined && p.stack_mode === undefined);
+p = sim({ simContest: "5x", simTargetPct: "17.5", simContestSize: "5000", simScoreMode: "payout" });
+ok("classic 5x: target_pct=0.175, no score_mode/contest_size, stack_size still sent", p.contest === "5x" && p.target_pct === "0.175" && p.score_mode === undefined && p.contest_size === undefined && p.stack_size === "1");
+p = sim({ simContest: "3x", ctrlStackMode: "none" });
+ok("classic 3x with Stack Mode None: stack_mode=none, no stack_size, no target_pct when blank", p.stack_mode === "none" && p.stack_size === undefined && p.target_pct === undefined);
+p = sim({ ...SD, simScoreMode: "payout", simContestSize: "500" }, { showdown: true });
+ok("showdown: no score_mode/target_pct/stack_mode, contest_size still sent", p.score_mode === undefined && p.target_pct === undefined && p.stack_mode === undefined && p.contest_size === "500");
+
 // Standard dispatch path: byte-identical to origin/main
 if (base) {
   for (const fn of ["buildDispatchParams", "confirmWithRealSolver", "workerUrl"]) ok(`standard path: ${fn} source identical to origin/main`, grab(cur, fn) === grab(base, fn));
@@ -103,7 +113,7 @@ if (base) {
   const ctx = makeCtx({ ...SCREENSHOT, settingsWorkerUrl: "https://w.example", settingsWorkerToken: "t" }, {});
   ctx.fetch = (u) => { urls.push(u); return new Promise(() => {}); };
   ctx.simBlockedReason = () => ""; ctx.state.pollTimer = null;
-  ["simIsShowdown", "buildSimParams", "buildSimSdParams", "buildSimBuildParams", "workerUrl", "confirmWithSims"].forEach((n) => vm.runInContext(grab(cur, n), ctx));
+  ["simIsShowdown", "isSimMultiplier", "buildSimParams", "buildSimSdParams", "buildSimBuildParams", "workerUrl", "confirmWithSims"].forEach((n) => vm.runInContext(grab(cur, n), ctx));
   vm.runInContext("confirmWithSims()", ctx);
   const u = new URL(urls[0]);
   ok("stubbed fetch URL: action=dispatch_sims with n_lineups=20 min_salary=49000 uniqueness=1 max_exposure=100",

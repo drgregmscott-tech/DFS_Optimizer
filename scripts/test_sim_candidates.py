@@ -373,6 +373,24 @@ def test_12_any_rejects_unsupported():
         sc._uninstall_any_team_patch()
 
 
+def test_13_all_infeasible_fails_cleanly():
+    """Excluding nearly everyone leaves no feasible lineup: no exception, status fail, readable reason."""
+    fp = _fixture()
+    keep = set(fp.sort_values("final_projection", ascending=False).head(5)["player_id"].astype(str))
+    excl = frozenset(set(fp["player_id"].astype(str)) - keep)
+    orig = opt.load_final_projections
+    opt.load_final_projections = lambda site, slate_id: fp.copy()
+    try:
+        res = sc.run("dk", SLATE, n_draws=10, seed=7, workers=1, use_dud=False, excluded_ids=excl)
+    finally:
+        opt.load_final_projections = orig
+    assert res["meta"]["status"] == "fail"
+    reasons = " ".join(res["meta"]["fail_reasons"])
+    assert "no feasible lineups" in reasons and "too few" in reasons, reasons
+    assert len(res["cands"]) == 0 and list(res["cands"].columns) == sc.CAND_COLUMNS
+    assert len(res["readout"]) == len(fp[(fp["final_projection"] > 0) & fp["player_id"].astype(str).isin(keep)])
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     passed, failed = 0, 0

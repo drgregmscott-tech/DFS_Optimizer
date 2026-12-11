@@ -3,8 +3,11 @@ sim_field.py -- simulated DK classic field for the sims selection layer (step 2)
 
 A FORK of classic_field.simulate_field (classic_field.py is not edited): main's sampler ends by resampling the accepted
 lineups with replacement, which on wk14 gave ~5.5k unique of 20k and would corrupt the duplicate penalty. The fork adds
-D1 Part 1's opt-in k_calibrate + accumulate (from the unmerged branch d1-part1-correlated-sims), and keeps everything else
-identical. Field ownership comes from the slate's estimated_ownership_pct (DK only; FD has no real ownership).
+D1 Part 1's opt-in k_calibrate + accumulate, plus realistic field structure:
+  - WR/TE-biased hot stack slots (~88% WR/TE vs ~12% RB, instead of uniform across RB/WR/TE/FLEX)
+  - Opposing-team bring-backs on ~38% of stacked field lineups
+  - Avoidance of DST vs own offensive skill players on ~85% of field lineups
+Field ownership comes from the slate's estimated_ownership_pct (DK only; FD has no real ownership).
 Also holds build_field (cached once per slate), field_matrix and field_summary.
 """
 import hashlib
@@ -23,56 +26,47 @@ from classic_field import (  # noqa: E402,F401
     CAP_SALARY, DEFENSE_POSITION_LABELS, MIN_SALARY, N_RB, N_WR, STACK_K_PROBS, _topk_distinct,
 )
 
+# Relative slot weights for QB-stack hot slots across [RB0, RB1, WR0, WR1, WR2, TE, FLEX].
+# Biases stacks heavily toward WR/TE (~88% WR/TE, ~12% RB) instead of uniform (~35% RB).
+SLOT_STACK_WEIGHTS = np.array([0.22, 0.12, 1.80, 1.50, 1.00, 1.25, 0.70], dtype=float)
+# Relative slot weights for opposing-team bring-back slot across [RB0, RB1, WR0, WR1, WR2, TE, FLEX].
+SLOT_BB_WEIGHTS = np.array([0.85, 0.55, 1.60, 1.40, 1.00, 0.85, 0.90], dtype=float)
+BRING_BACK_PROB = 0.38
+AVOID_DST_VS_SKILL_PROB = 0.85
+
 
 def _gumbel_pick(w, rng, exclude=None):
-    """Single weighted draw per row via the Gumbel max trick: same RNG consumption and result as
-    classic_field._topk_distinct(w, 1, rng, exclude)[:, 0], but argmax instead of a full sort."""
+    """Single weighted draw per row via the Gumbel max trick; excluded columns get -inf."""
+    logw = np.log(np.maximum(w, 1e-12))
     if exclude is not None:
-        w = np.where(exclude, 0.0, w)
-    g = np.log(np.maximum(w, 1e-12)) + rng.gumbel(size=w.shape)
-    return np.argmax(g, axis=1)
+        logw = np.where(exclude, -np.inf, logw)
+    return np.argmax(logw + rng.gumbel(size=w.shape), axis=1)
 
 
 def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=100000,
                          min_salary=MIN_SALARY, k_calibrate=True, accumulate=True, info=None,
-                         adaptive=False, min_accept=2500, max_batches=4, early_stop_pp=1.0):
-    """pool needs columns: position, team, salary, own (target ownership %).
+                         adaptive=False, min_accept=2500, max_batches=4, early_stop_pp=1.0,
+                         bring_back_prob=BRING_BACK_PROB,
+                         avoid_dst_vs_skill_prob=AVOID_DST_VS_SKILL_PROB):
+    """pool needs columns: position, team, salary, own (target ownership %); optional `opponent`
+    enables realistic bring-backs and DST-vs-skill avoidance.
     Returns a dict of index arrays {qb, rb[n,2], wr[n,3], te, flex, dst} into
-    `pool`'s row order, for n accepted lineups.
-
-    FORK of classic_field.simulate_field (unchanged on main since e6ef707d) with D1 Part 1's opt-in fix D-c:
-      k_calibrate: also iterate the per-lineup k probabilities with the same damped ratio rule as the ownership
-        weights so the stack-k mix survives the salary filter.
-      accumulate: after calibration, draw batches at the best weights until n lineups are accepted and keep the
-        first n (NO resampling with replacement, so no duplicate-inflated field).
-      info: optional dict filled with {"fallback_fired": bool, "fallback_iteration": int|None, "accepted": [...],
-        "batches": [...]}.
-      adaptive (default off): each calibration iteration draws `batch`-sized batches (kept rows only) until at least
-        `min_accept` lineups are accepted or `max_batches` batches were drawn; IPF/k-calibration run on all of them.
-        If fewer than 2000 are accepted after max_batches the fallback flag is set (loud warning, never silent) and
-        calibration stops. Early stop: once max player error <= early_stop_pp AND stack-k max error <= early_stop_pp
-        (percentage points) the best weights go straight to accumulate. The rng is consumed sequentially, so the
-        result is deterministic.
-    With k_calibrate=False, accumulate=False and the same batch it reproduces classic_field.simulate_field exactly.
-
-    Each lineup's QB-teammate count is drawn directly from STACK_K_PROBS (the
-    real per-lineup distribution), then that many of the lineup's 7 skill
-    slots are randomly chosen to draw from the QB's own teammates only; the
-    rest draw unboosted. See module docstring point 2."""
+    `pool`'s row order, for n accepted lineups."""
     rng = np.random.default_rng(seed)
     pos = pool.position.to_numpy(dtype=object)
     team = pool.team.to_numpy(dtype=object)
     sal = pool.salary.to_numpy(float)
     own = np.maximum(pool.own.to_numpy(float), 1e-4) / 100.0
     m = len(pool)
-    # 2026-09-23 fix: "DST" is DK's own label -- FD's real defense position
-    # value is "D" (optimizer.py's SITE_CONFIGS["fd"]["defense_position_values"],
-    # confirmed against a real FD export). A literal `pos == "DST"` match left
-    # idx["DST"] empty for every FD pool, so wDST.sum() was 0 and
-    # rng.choice(0, ...) crashed with "a must be a positive integer" -- FD
-    # never got past this line. DEFENSE_POSITION_LABELS (optimizer.py, Session
-    # 1.3) is this codebase's existing single source of truth for every real
-    # defense label across both sites; used here instead of hardcoding one.
+
+    has_opp = "opponent" in pool.columns
+    opp = (pool["opponent"].fillna("").astype(str).to_numpy(dtype=object)
+           if has_opp else np.full(m, "", dtype=object))
+    all_t = sorted({str(t) for t in team if t} | {str(o) for o in opp if o and o != "BYE_OR_UNKNOWN"})
+    t2i = {t: i for i, t in enumerate(all_t)}
+    team_id = np.array([t2i.get(str(t), -1) for t in team], dtype=np.int32)
+    opp_id = np.array([t2i.get(str(o), -1) if o != "BYE_OR_UNKNOWN" else -1 for o in opp], dtype=np.int32)
+
     idx = {p: np.where(pos == p)[0] for p in ("QB", "RB", "WR", "TE")}
     idx["DST"] = np.where(np.isin(pos, list(DEFENSE_POSITION_LABELS)))[0]
     skill_idx = np.where(np.isin(pos, ("RB", "WR", "TE")))[0]
@@ -89,41 +83,63 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
     if info is not None:
         info.update(fallback_fired=False, fallback_iteration=None, best_iteration=0, accepted=[], batches=[])
 
-    def _slot_weight(is_hot, cand_idx, base_w, qb_team):
-        """base_w broadcast to [batch, len(cand_idx)]. A hot slot draws only from the QB's
-        own teammates among cand_idx; a cold slot draws only from NON-teammates -- each with
-        a fallback to the unrestricted pool if that row has none available (e.g. already
-        picked, or the pool here has only/none of the QB's team). Without the cold-slot
-        exclusion, non-hot slots still incidentally pick the QB's (often above-average-owned)
-        teammates at their natural rate, double-counting correlation on top of the hot slots
-        and overshooting the target k -- confirmed 2026-10-28 (stack>=2 landed at ~52% vs the
-        ~38% STACK_K_PROBS implies, before this exclusion was added)."""
-        team_match = team[cand_idx][None, :] == qb_team[:, None]
+    log_stack_w = np.log(SLOT_STACK_WEIGHTS)[None, :]
+    log_bb_w = np.log(SLOT_BB_WEIGHTS)[None, :]
+    eff_bb_prob = float(bring_back_prob) if has_opp else 0.0
+    eff_avoid_dst = float(avoid_dst_vs_skill_prob) if has_opp else 0.0
+    dst_oid = opp_id[idx["DST"]]
+    valid_dst_opp = dst_oid >= 0
+
+    def _slot_weight(is_hot, is_bb, cand_idx, base_w, qb_tid, qb_oid, exclude=None):
+        """Per-row weights over cand_idx: hot -> QB teammates; bb -> QB opponents; cold -> non-teammates.
+        Falls back smoothly to unrestricted non-excluded pool if the targeted subset is empty."""
+        cand_tid = team_id[cand_idx]
+        team_match = cand_tid[None, :] == qb_tid[:, None]
         base = np.broadcast_to(base_w[None, :], team_match.shape)
-        teammate_only = np.where(team_match, base, 0.0)
-        non_teammate_only = np.where(team_match, 0.0, base)
-        hot_weight = np.where(teammate_only.sum(axis=1, keepdims=True) > 0, teammate_only, base)
-        cold_weight = np.where(non_teammate_only.sum(axis=1, keepdims=True) > 0, non_teammate_only, base)
-        return np.where(is_hot[:, None], hot_weight, cold_weight)
+        if exclude is not None:
+            avail = np.where(exclude, 0.0, base)
+        else:
+            avail = base
+        teammate_only = np.where(team_match, avail, 0.0)
+        non_teammate_only = np.where(team_match, 0.0, avail)
+        hot_weight = np.where(teammate_only.sum(axis=1, keepdims=True) > 0, teammate_only, avail)
+        cold_weight = np.where(non_teammate_only.sum(axis=1, keepdims=True) > 0, non_teammate_only, avail)
+        out = np.where(is_hot[:, None], hot_weight, cold_weight)
+        if is_bb is not None and is_bb.any():
+            opp_match = (qb_oid[:, None] >= 0) & (cand_tid[None, :] == qb_oid[:, None])
+            opp_only = np.where(opp_match, avail, 0.0)
+            bb_weight = np.where(opp_only.sum(axis=1, keepdims=True) > 0, opp_only, cold_weight)
+            out = np.where(is_bb[:, None], bb_weight, out)
+        return out
 
     def _draw_batch(wQB, wRB, wWR, wTE, wFLEX, wDST):
         qb_local = rng.choice(len(idx["QB"]), size=batch, p=wQB / wQB.sum())
         qb = idx["QB"][qb_local]
-        qb_team = team[qb]
+        qb_tid = team_id[qb]
+        qb_oid = opp_id[qb]
 
-        # draw this lineup's teammate count k, then pick which k of the 7 skill slots
-        # (RB,RB,WR,WR,WR,TE,FLEX) are "hot" (uniformly at random among the 7)
+        # Draw lineup's teammate count k, then pick k hot slots biased toward WR/TE (Gumbel top-k)
         k = rng.choice(len(STACK_K_PROBS), size=batch, p=(kp / kp.sum() if k_calibrate else STACK_K_PROBS))
-        hot_noise = rng.standard_normal((batch, 7))
-        order = np.argsort(-hot_noise, axis=1)
+        hot_score = log_stack_w + rng.gumbel(size=(batch, 7))
+        order = np.argsort(-hot_score, axis=1)
         rank = np.empty_like(order)
         rows = np.arange(batch)[:, None]
         rank[rows, order] = np.arange(7)[None, :]
         hot = rank < k[:, None]
 
+        # Optional bring-back slot (disjoint from hot slots) on stacked lineups with a valid opponent
+        if eff_bb_prob > 0.0:
+            has_bb = (k >= 1) & (qb_oid >= 0) & (rng.random(batch) < eff_bb_prob)
+            bb_score = np.where(hot, -1e9, log_bb_w + rng.gumbel(size=(batch, 7)))
+            bb_slot = np.argmax(bb_score, axis=1)
+            bb = has_bb[:, None] & (np.arange(7)[None, :] == bb_slot[:, None]) & ~hot
+        else:
+            bb = None
+
         rb_picks, excl_rb = [], np.zeros((batch, len(idx["RB"])), dtype=bool)
         for s in range(N_RB):
-            w = _slot_weight(hot[:, s], idx["RB"], wRB, qb_team)
+            w = _slot_weight(hot[:, s], (bb[:, s] if bb is not None else None),
+                             idx["RB"], wRB, qb_tid, qb_oid, exclude=excl_rb)
             pick_local = _gumbel_pick(w, rng, exclude=excl_rb)
             rb_picks.append(idx["RB"][pick_local])
             excl_rb[np.arange(batch), pick_local] = True
@@ -131,21 +147,43 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
 
         wr_picks, excl_wr = [], np.zeros((batch, len(idx["WR"])), dtype=bool)
         for s in range(N_WR):
-            w = _slot_weight(hot[:, N_RB + s], idx["WR"], wWR, qb_team)
+            slot_i = N_RB + s
+            w = _slot_weight(hot[:, slot_i], (bb[:, slot_i] if bb is not None else None),
+                             idx["WR"], wWR, qb_tid, qb_oid, exclude=excl_wr)
             pick_local = _gumbel_pick(w, rng, exclude=excl_wr)
             wr_picks.append(idx["WR"][pick_local])
             excl_wr[np.arange(batch), pick_local] = True
         wr = np.stack(wr_picks, axis=1)
 
-        w = _slot_weight(hot[:, N_RB + N_WR], idx["TE"], wTE, qb_team)
+        te_slot = N_RB + N_WR
+        w = _slot_weight(hot[:, te_slot], (bb[:, te_slot] if bb is not None else None),
+                         idx["TE"], wTE, qb_tid, qb_oid)
         te = idx["TE"][_gumbel_pick(w, rng)]
 
         picked = np.concatenate([rb, wr, te[:, None]], axis=1)  # [batch, 6] global indices
         excl_flex = (skill_idx[None, :] == picked[:, :, None]).any(axis=1)
-        w = _slot_weight(hot[:, N_RB + N_WR + 1], skill_idx, wFLEX, qb_team)
+        fl_slot = N_RB + N_WR + 1
+        w = _slot_weight(hot[:, fl_slot], (bb[:, fl_slot] if bb is not None else None),
+                         skill_idx, wFLEX, qb_tid, qb_oid, exclude=excl_flex)
         flex = skill_idx[_gumbel_pick(w, rng, exclude=excl_flex)]
 
-        dst_local = rng.choice(len(idx["DST"]), size=batch, p=wDST / wDST.sum())
+        if eff_avoid_dst > 0.0 and valid_dst_opp.any():
+            off_tids = np.column_stack([
+                qb_tid, team_id[rb[:, 0]], team_id[rb[:, 1]],
+                team_id[wr[:, 0]], team_id[wr[:, 1]], team_id[wr[:, 2]],
+                team_id[te], team_id[flex],
+            ])
+            conflict = np.zeros((batch, len(idx["DST"])), dtype=bool)
+            for c in range(8):
+                conflict |= valid_dst_opp[None, :] & (dst_oid[None, :] == off_tids[:, c:c + 1])
+            avoid_row = rng.random(batch) < eff_avoid_dst
+            block = avoid_row[:, None] & conflict
+            w_dst_mat = np.broadcast_to(wDST[None, :], conflict.shape)
+            allowed_w = np.where(block, 0.0, w_dst_mat)
+            w_dst_eff = np.where(allowed_w.sum(axis=1, keepdims=True) > 0, allowed_w, w_dst_mat)
+            dst_local = _gumbel_pick(w_dst_eff, rng)
+        else:
+            dst_local = rng.choice(len(idx["DST"]), size=batch, p=wDST / wDST.sum())
         dst = idx["DST"][dst_local]
         return qb, rb, wr, te, flex, dst
 
@@ -181,7 +219,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
             ok = (tot <= CAP_SALARY) & (tot >= min_salary)
             if info is not None:
                 info["accepted"].append(int(ok.sum()))
-        if not adaptive and ok.sum() < 2000:  # weights drifted to an (almost) infeasible corner: go back to the best so far
+        if not adaptive and ok.sum() < 2000:
             import warnings
             warnings.warn(f"sim_field.simulate_field_accum: only {int(ok.sum())} of {batch} lineups passed the salary "
                           f"window at iteration {it} (< 2000): calibration stopped at iteration {it}; field built "
@@ -210,10 +248,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
 
         obs_qb = obs_marginal(qb)[idx["QB"]]
         obs_dst = obs_marginal(dst)[idx["DST"]]
-        # total exposure per skill player = dedicated-slot appearances + flex appearances
         obs_skill = obs_marginal(rb, wr, te[:, None], flex[:, None])
-        obs_rb, obs_wr, obs_te = obs_skill[idx["RB"]], obs_skill[idx["WR"]], obs_skill[idx["TE"]]
-        obs_flex_pool = obs_skill[skill_idx]
 
         target_skill = np.zeros(m)
         target_skill[idx["RB"]] = own[idx["RB"]]
@@ -226,7 +261,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
             best = (err, wRB.copy(), wWR.copy(), wTE.copy(), wFLEX.copy(), wQB.copy(), wDST.copy(), kp.copy())
         if adaptive:
             skill_all = np.concatenate([rb, wr, te[:, None], flex[:, None]], axis=1)
-            kk = np.minimum((team[skill_all] == team[qb][:, None]).sum(axis=1), 4)
+            kk = np.minimum((team_id[skill_all] == team_id[qb][:, None]).sum(axis=1), 4)
             obs_k = np.bincount(kk, minlength=5) / len(kk)
             pl_err = max(float(np.abs(obs_qb - own[idx["QB"]]).max()), float(np.abs(obs_dst - own[idx["DST"]]).max()),
                          float(np.abs(obs_skill[skill_idx] - target_skill[skill_idx]).max())) * 100
@@ -238,7 +273,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
 
         if k_calibrate:
             skill_all = np.concatenate([rb, wr, te[:, None], flex[:, None]], axis=1)
-            kk = np.minimum((team[skill_all] == team[qb][:, None]).sum(axis=1), 4)
+            kk = np.minimum((team_id[skill_all] == team_id[qb][:, None]).sum(axis=1), 4)
             obs_k = np.bincount(kk, minlength=5) / len(kk)
             kp = kp * np.clip(STACK_K_PROBS / np.maximum(obs_k, 1e-4), 0.5, 2.0) ** 0.6
         wQB = wQB * np.clip(own[idx["QB"]] / np.maximum(obs_qb, 1e-4), 0.5, 2.0) ** 0.6
@@ -329,7 +364,8 @@ def weight_guards(info, field_n):
 
 def field_cache_key(fpool: pd.DataFrame, n: int, seed: int, batch: int, flags: dict) -> str:
     h = hashlib.sha256()
-    for col in ("player_id", "position", "team"):
+    cols = ("player_id", "position", "team", "opponent") if "opponent" in fpool.columns else ("player_id", "position", "team")
+    for col in cols:
         h.update("|".join(map(str, fpool[col])).encode())
         h.update(b"#")
     h.update(np.ascontiguousarray(fpool["salary"].to_numpy(float)).tobytes())
@@ -343,13 +379,10 @@ def field_cache_key(fpool: pd.DataFrame, n: int, seed: int, batch: int, flags: d
 def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, *, k_calibrate: bool = True,
                 accumulate: bool = True, cache_dir=None, min_salary: int = MIN_SALARY, adaptive: bool = True,
                 w_cap: float = 5.0, weighted: bool = False, early_stop_pp: float | None = None,
-                iters: int | None = None):
-    """Field from our ownership. Depends only on ownership, salary, team, seed, batch and flags, so it is cached once per
-    slate as field_<sha12>.npz in cache_dir (field AND fitted lineup weights). The sampler only needs a rough calibration
-    (early_stop_pp, iters); fit_field_weights then matches the weighted ownership to the target.
-    weighted=False (default): plain adaptive sampler (iters 6, early stop 1.0 pp), no lineup weights (info["w"] is None).
-    weighted=True (opt-in, experimental): rough sampler (iters 8, early stop 3.0 pp) + fit_field_weights; on wk14 the 5x
-    cap binds (guard G1), see sim_select --weighted-field.
+                iters: int | None = None, bring_back_prob: float = BRING_BACK_PROB,
+                avoid_dst_vs_skill_prob: float = AVOID_DST_VS_SKILL_PROB):
+    """Field from our ownership. Depends only on ownership, salary, team, opponent, seed, batch and flags, so it is
+    cached once per slate as field_<sha12>.npz in cache_dir.
     Returns (field index dict into fp rows, info dict); info["w"] holds the lineup weights (or None)."""
     if iters is None:
         iters = 8 if weighted else 6
@@ -358,12 +391,20 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
     own = pd.to_numeric(fp["estimated_ownership_pct"], errors="coerce").fillna(0.0).to_numpy(float)
     fin = pd.to_numeric(fp["final_projection"], errors="coerce").fillna(0.0).to_numpy(float)
     sel = np.where((own > 0) & (fin > 0))[0]
-    fpool = pd.DataFrame({"player_id": fp["player_id"].astype(str).to_numpy()[sel],
-                          "position": fp["position"].to_numpy()[sel], "team": fp["team"].to_numpy()[sel],
-                          "salary": fp["salary"].to_numpy(float)[sel], "own": own[sel]})
+    fpool_data = {
+        "player_id": fp["player_id"].astype(str).to_numpy()[sel],
+        "position": fp["position"].to_numpy()[sel],
+        "team": fp["team"].to_numpy()[sel],
+        "salary": fp["salary"].to_numpy(float)[sel],
+        "own": own[sel],
+    }
+    if "opponent" in fp.columns:
+        fpool_data["opponent"] = fp["opponent"].fillna("").astype(str).to_numpy()[sel]
+    fpool = pd.DataFrame(fpool_data)
     flags = dict(k_calibrate=bool(k_calibrate), accumulate=bool(accumulate), min_salary=int(min_salary),
                  adaptive=bool(adaptive), w_cap=float(w_cap), early_stop_pp=float(early_stop_pp), iters=int(iters),
-                 weights=("gis_v1" if weighted else "none"))
+                 weights=("gis_v1" if weighted else "none"),
+                 bring_back_prob=float(bring_back_prob), avoid_dst_vs_skill_prob=float(avoid_dst_vs_skill_prob))
     key = field_cache_key(fpool, field_n, seed, batch, flags)
     path = Path(cache_dir) / f"field_{key[:12]}.npz" if cache_dir else None
     keys = ("qb", "rb", "wr", "te", "flex", "dst")
@@ -379,9 +420,12 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
                     weights=json.loads(str(z["weights_json"])))
     else:
         info = {}
-        idx = simulate_field_accum(fpool[["position", "team", "salary", "own"]], n=field_n, seed=seed, batch=batch,
+        sim_cols = [c for c in ("position", "team", "opponent", "salary", "own") if c in fpool.columns]
+        idx = simulate_field_accum(fpool[sim_cols], n=field_n, seed=seed, batch=batch,
                                    min_salary=min_salary, k_calibrate=k_calibrate, accumulate=accumulate, info=info,
-                                   adaptive=adaptive, iters=iters, early_stop_pp=early_stop_pp)
+                                   adaptive=adaptive, iters=iters, early_stop_pp=early_stop_pp,
+                                   bring_back_prob=bring_back_prob,
+                                   avoid_dst_vs_skill_prob=avoid_dst_vs_skill_prob)
         info["cache"] = "miss"
         tgt_full = np.zeros(len(fp))
         tgt_full[sel] = own[sel]
@@ -417,10 +461,19 @@ def field_summary(fp: pd.DataFrame, field, field_n: int, w=None):
     own = pd.to_numeric(fp["estimated_ownership_pct"], errors="coerce").fillna(0.0).to_numpy(float)
     fin = pd.to_numeric(fp["final_projection"], errors="coerce").fillna(0.0).to_numpy(float)
     team = fp["team"].to_numpy(object)
+    opp = (fp["opponent"].fillna("").astype(str).to_numpy(object)
+           if "opponent" in fp.columns else np.full(m, "", dtype=object))
     sel = (own > 0) & (fin > 0)
     qb_t = team[field["qb"]]
+    qb_o = opp[field["qb"]]
     skill = np.column_stack([field["rb"], field["wr"], field["te"], field["flex"]])
     kk = (team[skill] == qb_t[:, None]).sum(axis=1)
+
+    # Bring-back and DST-vs-skill diagnostics
+    has_bb = (qb_o != "") & (qb_o != "BYE_OR_UNKNOWN") & (team[skill] == qb_o[:, None]).any(axis=1)
+    off_t = team[np.column_stack([field["qb"], skill])]
+    dst_o = opp[field["dst"]]
+    dst_vs_skill = (dst_o != "") & (dst_o != "BYE_OR_UNKNOWN") & (off_t == dst_o[:, None]).any(axis=1)
 
     def stats(wt):
         wt = np.ones(len(F)) if wt is None else np.asarray(wt, float)
@@ -430,10 +483,12 @@ def field_summary(fp: pd.DataFrame, field, field_n: int, w=None):
             cnt += np.bincount(F[:, c], weights=wt, minlength=m)
         cnt = cnt / tot * 100.0
         kd = [float(wt[kk == i].sum() / tot) for i in range(4)] + [float(wt[kk >= 4].sum() / tot)]
-        return cnt, kd
+        bb_pct = float(wt[has_bb].sum() / tot * 100.0)
+        dvs_pct = float(wt[dst_vs_skill].sum() / tot * 100.0)
+        return cnt, kd, bb_pct, dvs_pct
 
-    cnt_w, kd_w = stats(w)
-    cnt_u, kd_u = stats(None)
+    cnt_w, kd_w, bb_w, dvs_w = stats(w)
+    cnt_u, kd_u, _, _ = stats(None)
     rows = []
     for i in np.where(sel)[0]:
         rows.append(dict(kind="player", key=fp["player_id"].iat[i], name=fp["player_name"].iat[i],
@@ -449,6 +504,8 @@ def field_summary(fp: pd.DataFrame, field, field_n: int, w=None):
     d = dict(own_mae=float(np.mean(np.abs(cnt_w[sel] - own[sel]))),
              own_max_err_pp=float(np.max(np.abs(cnt_w[sel] - own[sel]))),
              stack_k_max_err_pp=float(max(abs(a - b) for a, b in zip(STACK_K_PROBS, kd_w)) * 100),
+             bring_back_pct=round(bb_w, 2),
+             dst_vs_skill_pct=round(dvs_w, 2),
              unweighted_own_mae=float(np.mean(np.abs(cnt_u[sel] - own[sel]))),
              unweighted_own_max_err_pp=float(np.max(np.abs(cnt_u[sel] - own[sel]))),
              unweighted_stack_k_max_err_pp=float(max(abs(a - b) for a, b in zip(STACK_K_PROBS, kd_u)) * 100),

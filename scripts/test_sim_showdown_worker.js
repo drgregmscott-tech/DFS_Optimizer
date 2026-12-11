@@ -89,7 +89,7 @@ const ok = (n, r) => checks.push([n, !!r]);
   const pc = JSON.parse(r.calls[0].init.body).client_payload.params;
   ok("classic dispatch unchanged (stack_size forwarded, no format key)", r.status === 200 && pc.stack_size === "1" && pc.format === undefined);
   r = await call({ site: "dk", slate_id: "dk_classic_wk14_main_13Dec2026", contest: "10max" });
-  ok("classic bad-contest message unchanged", r.status === 400 && r.body.error === "contest must be 3max, 20max or se.");
+  ok("classic bad-contest message lists all six contests", r.status === 400 && r.body.error === "contest must be 3max, 20max, se, 3x, 5x, or 10x.");
   r = await call({ site: "fd", slate_id: "fd_classic_wk14_main_13Dec2026", contest: "se" });
   ok("classic FD message unchanged", r.status === 400 && r.body.error === "Sim builds are DraftKings classic only (site must be dk).");
 
