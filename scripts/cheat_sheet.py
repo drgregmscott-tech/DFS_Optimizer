@@ -19,7 +19,12 @@ Design cleanup vs prior versions (eliminating double-counting & stale model laye
      - Zero-variance columns (e.g. neutralized skill matchup_factor == 1.0) are skipped instead
        of inflating weight_sum.
   2. Clean quality score Q (for ranking & confidence):
-       Q = 0.60 * _strength (composite_score pct within startable) + 0.30 * role + 0.10 * env
+       Q = 0.80 * _strength (composite_score pct within startable) + 0.20 * role (_rs_q)
+     - env weight 0: implied_total is already in final_projection, p90 and DST game_env.
+     - Composite z-scores are anchored to the startable pool (zscore_ref) so sub-threshold
+       bench players don't distort leverage/composite.
+     - _rs_q excludes the step-up stability penalty (kept in display _rs for role tier/badges),
+       so injury step-ups aren't docked in Q or cut from the main list (gate is _rs_q >= 45).
      - CONF_W_MATCHUP (0.05) and CONF_W_HISTORY (0.07) removed: display DVP hurt projection
        accuracy when tested, and penalizing projection > season_avg + 3 double-punished step-up
        and breakout plays.
@@ -27,8 +32,8 @@ Design cleanup vs prior versions (eliminating double-counting & stale model laye
        and env), keeping pass-rush/INT/game-script/injury/weather facts cleanly separated.
   3. Unified DK/FD grading:
      - Removed the 58-coefficient historical logistic regression (GRADE_FROM_HIT_PROB). Both DK
-       and FD now use within-(position, price_tier) percentile rank of Q for `confidence`
-       (absolute Q preserved in `confidence_abs`) and keep `pts_vs_price` active.
+       and FD now grade `confidence` = `confidence_abs` (absolute Q scaled over CONF_Q_LO..HI
+       = 0.30..0.93); the within-tier percentile override was removed. `pts_vs_price` stays active.
   4. Bonus & Role Security fixes:
      - Value Pick and Leverage Pick bonus pools are gated to startable players.
      - Step-up share adjustment uses max(share_score, 0.5) so featured players aren't downgraded.
@@ -136,10 +141,10 @@ DEFAULT_POS_DUD_RATE = {"QB": 0.066, "RB": 0.206, "WR": 0.225, "TE": 0.277}
 
 # ---- Quality / confidence / grading -----------------------------------------
 STARTABLE_MIN_PROJ = {"QB": 12.0, "RB": 5.0, "WR": 5.0, "TE": 4.0, "DST": 0.0}
-CONF_W_STRENGTH = 0.60
-CONF_W_ROLE = 0.30
-CONF_W_ENV = 0.10
-CONF_Q_LO, CONF_Q_HI = 0.40, 1.00
+CONF_W_STRENGTH = 0.80
+CONF_W_ROLE = 0.20
+CONF_W_ENV = 0.00  # implied_total is already baked into final_projection, p90, and DST game_env
+CONF_Q_LO, CONF_Q_HI = 0.30, 0.93
 RS_MAIN_LIST_MIN = 45.0
 ENV_SCORE = {
     "elite": 1.0, "plus": 0.75, "middling": 0.5,
@@ -385,6 +390,16 @@ def zscore(series: pd.Series) -> pd.Series:
     return (series - series.mean()) / std
 
 
+def zscore_ref(series: pd.Series, ref_mask: pd.Series) -> pd.Series:
+    ref = series[ref_mask].dropna()
+    if len(ref) < 3:
+        return zscore(series)
+    std = ref.std(ddof=0)
+    if not std or np.isnan(std):
+        return pd.Series(0.0, index=series.index)
+    return (series - ref.mean()) / std
+
+
 def usage_value(row: pd.Series) -> float:
     pos = row["position"]
     if pos == "QB":
@@ -400,6 +415,9 @@ def score_position_group(group: pd.DataFrame, team_implied_total: dict) -> pd.Da
     g = group.copy()
     pos = g["position"].iloc[0]
     sal_k = g["salary"].replace(0, np.nan) / 1000.0
+    ref_mask = g["final_projection"] >= STARTABLE_MIN_PROJ.get(pos, 0.0)
+    if ref_mask.sum() < 3:
+        ref_mask = pd.Series(True, index=g.index)
 
     g["_value_raw"] = g["final_projection"] / sal_k
     g["_ceiling_raw"] = g["statline_p90"]
@@ -407,7 +425,10 @@ def score_position_group(group: pd.DataFrame, team_implied_total: dict) -> pd.Da
     g["_matchup_raw"] = g["matchup_factor"]
     g["_game_env_raw"] = -g["opponent"].map(team_implied_total) if pos == "DST" else g["implied_total"]
     g["_usage_raw"] = g.apply(usage_value, axis=1)
-    g["_leverage_raw"] = zscore(g["_ceiling_value_raw"]) - LEVERAGE_OWN_PENALTY * zscore(g["estimated_ownership_pct"])
+    g["_leverage_raw"] = (
+        zscore_ref(g["_ceiling_value_raw"], ref_mask)
+        - LEVERAGE_OWN_PENALTY * zscore_ref(g["estimated_ownership_pct"], ref_mask)
+    )
     g["_team_pos_rank"] = g.groupby("team")["_usage_raw"].rank(ascending=False, method="first")
 
     factor_cols = {
@@ -424,23 +445,23 @@ def score_position_group(group: pd.DataFrame, team_implied_total: dict) -> pd.Da
     composite = pd.Series(0.0, index=g.index)
     for factor, w in weights.items():
         col = factor_cols[factor]
-        if g[col].isna().all():
+        if g.loc[ref_mask, col].isna().all():
             continue
-        std = g[col].std(ddof=0)
+        std = g.loc[ref_mask, col].std(ddof=0)
         if not std or np.isnan(std):
             continue  # skip flat/neutralized signals instead of diluting weight_sum
-        z = zscore(g[col])
+        z = zscore_ref(g[col], ref_mask)
         composite += w * z
         weight_sum += w
         g[f"_z_{factor}"] = z
 
     if "_z_value" not in g.columns:
-        g["_z_value"] = zscore(g["_value_raw"])
+        g["_z_value"] = zscore_ref(g["_value_raw"], ref_mask)
     if "_z_leverage" not in g.columns:
-        g["_z_leverage"] = zscore(g["_leverage_raw"])
+        g["_z_leverage"] = zscore_ref(g["_leverage_raw"], ref_mask)
 
     g["composite_score"] = np.where(weight_sum > 0, composite / weight_sum, 0.0)
-    g["composite_z"] = zscore(g["composite_score"])
+    g["composite_z"] = zscore_ref(g["composite_score"], ref_mask)
     return g
 
 
@@ -525,7 +546,7 @@ def compute_role_security(scored: pd.DataFrame, df_pool: pd.DataFrame, snaps: pd
         if q["_dud_n"].sum() > 0:
             pos_dud[p] = float(q["_dud_games"].sum() / q["_dud_n"].sum())
 
-    out = {k: [] for k in ("_rs", "_risk", "_flags", "_dud_rate", "_usage_eff")}
+    out = {k: [] for k in ("_rs", "_rs_q", "_risk", "_flags", "_dud_rate", "_usage_eff")}
     for _, r in s.iterrows():
         p = r["position"]
         if p == "DST":
@@ -550,39 +571,48 @@ def compute_role_security(scored: pd.DataFrame, df_pool: pd.DataFrame, snaps: pd
                 S = max(S, 0.5)  # floor at neutral, never downgrade an already-featured share
         N = lin(r["_snap3"], *SNAP_BARS[p]) if _is_num(r["_snap3"]) else np.nan
 
-        T, flags = 1.0, []
+        T_base, flags = 1.0, []
         gp = int(_num(r, "games_played", 0.0))
         if gp <= 2:
-            T -= 0.40
+            T_base -= 0.40
             flags.append("no games yet this season" if gp == 0 else f"only {gp} {'game' if gp == 1 else 'games'} this season")
         elif gp <= 4:
-            T -= 0.20
+            T_base -= 0.20
             flags.append(f"only {gp} games this season")
         pe = _num(r, "participation_effective")
         if _is_num(pe) and pe < 1:
-            T -= 0.5 * (1 - pe)
+            T_base -= 0.5 * (1 - pe)
             flags.append("missed recent time")
         ut = _num(r, "usage_trend_ratio")
         if _is_num(ut):
             if ut <= 0.80:
-                T -= 0.25
+                T_base -= 0.25
                 flags.append("usage trending down")
             elif ut <= 0.90:
-                T -= 0.10
+                T_base -= 0.10
                 flags.append("usage dipping")
             elif ut >= 1.15:
                 flags.append("usage trending up")
-        if frac >= STEPUP_UNPROVEN_FRAC:
-            T -= STEPUP_UNPROVEN_T_SOLE if (STEPUP_USAGE_FROM_ENGINE and r["_sole"]) else 0.35
-        elif frac >= STEPUP_COUNT_FRAC:
-            T -= 0.15
         if str(r.get("injury_status", "")).upper() == "QUESTIONABLE":
-            T -= 0.30
+            T_base -= 0.30
             flags.append("questionable")
-        T = float(np.clip(T, 0.0, 1.0))
 
-        parts = [(W_VOL, V), (W_SHARE, S), (W_STAB, T)] + ([(W_SNAP, N)] if _is_num(N) else [])
-        RS = 100.0 * sum(w * v for w, v in parts) / sum(w for w, _ in parts)
+        # Step-up penalty applies to the displayed role score (_rs: role tier, badges, risk) only;
+        # _rs_q (feeds _q and the main-list gate) excludes it so injury step-ups aren't docked.
+        T_q = float(np.clip(T_base, 0.0, 1.0))
+
+        T_disp = T_base
+        if frac >= STEPUP_UNPROVEN_FRAC:
+            T_disp -= STEPUP_UNPROVEN_T_SOLE if (STEPUP_USAGE_FROM_ENGINE and r["_sole"]) else 0.35
+        elif frac >= STEPUP_COUNT_FRAC:
+            T_disp -= 0.15
+        T = float(np.clip(T_disp, 0.0, 1.0))
+
+        base_parts = [(W_VOL, V), (W_SHARE, S)] + ([(W_SNAP, N)] if _is_num(N) else [])
+        parts_disp = base_parts + [(W_STAB, T)]
+        parts_q = base_parts + [(W_STAB, T_q)]
+        RS = 100.0 * sum(w * v for w, v in parts_disp) / sum(w for w, _ in parts_disp)
+        RS_q = 100.0 * sum(w * v for w, v in parts_q) / sum(w for w, _ in parts_q)
 
         n, duds = r["_dud_n"], r["_dud_games"]
         dud_rate = (duds + DUD_SHRINK_K * pos_dud[p]) / (n + DUD_SHRINK_K)
@@ -590,6 +620,7 @@ def compute_role_security(scored: pd.DataFrame, df_pool: pd.DataFrame, snaps: pd
         risk = 100.0 - (W_RS_IN_RISK * RS + W_CONS_IN_RISK * consistency)
 
         out["_rs"].append(RS)
+        out["_rs_q"].append(RS_q)
         out["_risk"].append(risk)
         out["_flags"].append("; ".join(flags))
         out["_dud_rate"].append(dud_rate)
@@ -779,7 +810,7 @@ def compute_dst_setup(scored: pd.DataFrame, df_pool: pd.DataFrame, df_full: pd.D
 # =============================================================================
 
 def compute_quality(scored: pd.DataFrame, site: str = None) -> pd.DataFrame:
-    """Adds _startable, _strength, _q, confidence_abs, and within-tier confidence."""
+    """Adds _startable, _strength, _q, confidence_abs, and unified confidence."""
     s = scored.copy()
     s["_startable"] = s.apply(lambda r: r["final_projection"] >= STARTABLE_MIN_PROJ[r["position"]], axis=1)
     s["_strength"] = 0.0
@@ -790,20 +821,13 @@ def compute_quality(scored: pd.DataFrame, site: str = None) -> pd.DataFrame:
     role = np.where(
         s["position"] == "DST",
         np.clip((s["_setup_score"].fillna(0) + 2) / 6, 0, 1),
-        s["_rs"].fillna(0) / 100.0,
+        s["_rs_q"].fillna(0) / 100.0,
     )
     s["_q"] = CONF_W_STRENGTH * s["_strength"] + CONF_W_ROLE * role + CONF_W_ENV * env
 
     conf_abs = 1 + 9 * ((s["_q"] - CONF_Q_LO) / (CONF_Q_HI - CONF_Q_LO)).clip(0, 1)
     s["confidence_abs"] = conf_abs.round().astype(int)
     s["confidence"] = s["confidence_abs"]
-
-    if site is not None:
-        s["_ptier"] = [price_tier(site, p, sal) for p, sal in zip(s["position"], s["salary"])]
-        st = s[s["_startable"]]
-        pct = st.groupby(["position", "_ptier"])["_q"].rank(method="average", pct=True)
-        s["confidence"] = 1
-        s.loc[pct.index, "confidence"] = (1 + 9 * pct).round().astype(int)
     return s
 
 
@@ -1370,7 +1394,7 @@ def build_cheat_sheet(site: str, slate_id: str, season: int, week: int,
             continue
 
         startable_pool = pool[pool["_startable"]]
-        elig = startable_pool if pos == "DST" else startable_pool[startable_pool["_rs"] >= RS_MAIN_LIST_MIN]
+        elig = startable_pool if pos == "DST" else startable_pool[startable_pool["_rs_q"] >= RS_MAIN_LIST_MIN]
         if len(elig) < top_n and not tiered:
             print(f"NOTE: only {len(elig)}/{top_n} eligible {pos} players found for {site}/{slate_id}.", file=sys.stderr)
 
