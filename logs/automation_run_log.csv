@@ -6564,3 +6564,15 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-11T00:12:51.931972+00:00,full_refresh_dispatch,fd,fd_classic_wk14_main_13Dec2026,status_apply,success
 2026-12-11T00:12:51.931972+00:00,full_refresh_dispatch,fd,fd_classic_wk14_main_13Dec2026,pivot_finder,skipped
 2026-12-11T00:12:51.931972+00:00,full_refresh_dispatch,fd,fd_classic_wk14_main_13Dec2026,cheat_sheet,success
+2026-12-11T11:17:56.200483+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_early_13Dec2026,build_projections,success
+2026-12-11T11:17:56.200483+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_early_13Dec2026,status_apply,success
+2026-12-11T11:17:56.200483+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_early_13Dec2026,pivot_finder,success
+2026-12-11T11:17:56.200483+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_early_13Dec2026,cheat_sheet,skipped
+2026-12-11T11:18:11.584303+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_main_13Dec2026,build_projections,success
+2026-12-11T11:18:11.584303+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_main_13Dec2026,status_apply,success
+2026-12-11T11:18:11.584303+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_main_13Dec2026,pivot_finder,success
+2026-12-11T11:18:11.584303+00:00,manual_workflow_dispatch,dk,dk_classic_wk14_main_13Dec2026,cheat_sheet,success
+2026-12-11T11:16:48.706218+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,build_projections,success
+2026-12-11T11:16:48.706218+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,status_apply,success
+2026-12-11T11:16:48.706218+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,pivot_finder,skipped
+2026-12-11T11:16:48.706218+00:00,manual_workflow_dispatch,fd,fd_classic_wk14_main_13Dec2026,cheat_sheet,success
