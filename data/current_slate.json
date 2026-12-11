@@ -576,6 +576,22 @@
       "season": 2026,
       "week": 14,
       "lock_time_utc": "2026-12-11T01:15:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk14_BUF_GB_13Dec2026",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 14,
+      "lock_time_utc": "2026-12-14T01:20:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk14_PIT_JAX_14Dec2026",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 14,
+      "lock_time_utc": "2026-12-15T01:15:00Z"
     }
   ]
 }

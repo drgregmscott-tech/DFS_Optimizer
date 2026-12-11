@@ -1,0 +1,7 @@
+team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
+PIT,pass,1.0,exclusive,14.58,31.14,2.1359,16.56
+JAX,recv,0.948,recent,41.51,31.08,0.7488,10.43
+JAX,rush,0.9773,recent,33.37,26.79,0.8027,6.58
+PIT,rush,0.9852,recent,30.16,26.19,0.8685,3.97
+JAX,pass,1.0,exclusive,36.73,33.48,0.9114,3.25
+PIT,recv,0.9926,recent,29.98,29.65,0.989,0.33
