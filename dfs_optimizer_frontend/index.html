@@ -1883,6 +1883,170 @@
        so long rationale text can't widen the columns and push PROJ / VAL / OWN off screen. */
     .pool-cheat-detail { width: 0; min-width: 100%; box-sizing: border-box; }
   }
+  /* ---------------- Step 3: Contest Bar, Advanced Drawer & Comparison Desk ---------------- */
+  .contest-bar {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--ink-raised);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .contest-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .contest-pill {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--dim);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 6px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .contest-pill:hover { border-color: var(--amber); color: var(--bone); }
+  .contest-pill.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--ink);
+  }
+  .contest-bar .sim-mode-row {
+    margin-top: 10px;
+    margin-bottom: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .contest-bar .sim-controls {
+    margin-top: 10px;
+    margin-bottom: 0;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-soft);
+  }
+
+  .adv-drawer {
+    margin-top: 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    background: var(--ink-raised);
+    padding: 10px 14px;
+  }
+  .adv-drawer > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: 'Barlow Condensed', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dim);
+    user-select: none;
+  }
+  .adv-drawer > summary:hover { color: var(--bone); }
+  .adv-drawer-summary-tags {
+    font-family: 'Inter', system-ui, sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--amber);
+  }
+
+  .build-panel.sim-mode-active .sim-ignored {
+    opacity: 0.42;
+    position: relative;
+  }
+  .sim-ignored-note {
+    display: none;
+    font-size: 10px;
+    color: var(--amber);
+    margin-left: 6px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .build-panel.sim-mode-active .sim-ignored .sim-ignored-note { display: inline; }
+
+  /* Top-Candidates Comparison Table */
+  .compare-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .compare-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .compare-head-row .title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .compare-scroll {
+    max-height: 290px;
+    overflow: auto;
+    border: 1px solid var(--line-soft);
+    border-radius: 7px;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .compare-table th.l, .compare-table td.l { text-align: left; }
+  .compare-table th {
+    position: sticky;
+    top: 0;
+    background: var(--panel-2);
+    color: var(--dimmer);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    z-index: 1;
+  }
+  .compare-table th:hover { color: var(--bone); }
+  .compare-table th.active { color: var(--amber); }
+  .compare-table tbody tr { cursor: pointer; }
+  .compare-table tbody tr:hover { background: rgba(255,255,255,0.035); }
+  .compare-table tbody tr.is-current {
+    background: rgba(245,166,35,0.12);
+    outline: 1px solid rgba(245,166,35,0.35);
+  }
+  .compare-table .cmp-build {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compare-table .lh-bad { color: var(--bad); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -1960,6 +2124,55 @@ in this browser's localStorage.</p>
     </div>
     <div class="build-body">
 
+      <!-- Contest Target + Engine Bar (Step 3) -->
+      <div class="contest-bar">
+        <span class="field-label">Contest Target</span>
+        <div class="contest-pills" id="contestPills">
+          <button type="button" class="contest-pill" data-contest-target="se_gpp">SE GPP</button>
+          <button type="button" class="contest-pill" data-contest-target="mult_3x">3x Mult</button>
+          <button type="button" class="contest-pill" data-contest-target="mult_5x">5x Mult</button>
+          <button type="button" class="contest-pill" data-contest-target="mult_10x">10x Mult</button>
+          <button type="button" class="contest-pill" data-contest-target="cash">Cash / Floor</button>
+          <button type="button" class="contest-pill" data-contest-target="mme">MME (20–150)</button>
+        </div>
+        <div class="sim-mode-row" id="simModeRow">
+          <span class="field-label" style="margin:0">Engine</span>
+          <label><input type="radio" name="buildMode" id="buildModeStd" value="std" checked> <span>Optimizer ILP (Fast)</span></label>
+          <label><input type="radio" name="buildMode" id="buildModeSim" value="sim"> <span>Sim Engine (Contest EV)</span></label>
+          <span class="hint" id="simModeReason" style="margin:0"></span>
+        </div>
+        <div class="sim-controls" id="simControls">
+          <div>
+            <span class="field-label">Sim Contest</span>
+            <select id="simContest">
+              <option value="se" selected>Single entry (GPP)</option>
+              <option value="3x">3x Multiplier (~top 29.5%)</option>
+              <option value="5x">5x Multiplier (~top 17.5%)</option>
+              <option value="10x">10x Multiplier (~top 8.8%)</option>
+              <option value="3max">3-max (GPP)</option>
+              <option value="20max">20-max (GPP)</option>
+            </select>
+          </div>
+          <div id="wrapSimScoreMode">
+            <span class="field-label">GPP Scoring</span>
+            <select id="simScoreMode">
+              <option value="payout" selected>Tiered Payout EV (recommended)</option>
+              <option value="top1">Top-1% Equity only</option>
+            </select>
+          </div>
+          <div id="wrapSimContestSize">
+            <span class="field-label">Contest size (optional)</span>
+            <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
+          </div>
+          <div id="wrapSimTargetPct" style="display:none">
+            <span class="field-label">Paid % (optional)</span>
+            <input type="number" id="simTargetPct" min="1" max="50" step="0.5" placeholder="default" style="width:95px">
+          </div>
+          <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). First sim build for a slate takes ~5 min; later builds on unchanged projections ~1 min. DraftKings classic only. Results are unproven against real contests.</div>
+        </div>
+      </div>
+
+      <!-- Core Controls (always visible) -->
       <div class="controls-grid">
         <div>
           <span class="field-label"># Lineups</span>
@@ -1982,281 +2195,14 @@ in this browser's localStorage.</p>
             <option value="mini">Mini Stack</option>
           </select>
         </div>
-        <div>
-          <span class="field-label">Randomization %</span>
+        <div class="sim-ignored">
+          <span class="field-label">Randomization %<span class="sim-ignored-note">(ignored in Sim)</span></span>
           <input type="number" id="ctrlRandomization" min="0" max="100" value="0">
         </div>
         <div>
           <span class="field-label">Minimum Salary</span>
           <input type="number" id="ctrlMinSalary" min="0" max="50000" step="100" value="49700" placeholder="e.g. 49700">
           <input type="range" id="ctrlMinSalarySlider" min="0" max="50000" step="100" value="49700" style="width:100%; margin-top:6px;">
-        </div>
-        <div id="wrapMinProjectionField">
-          <span class="field-label">Minimum Projection<span class="field-label-hint" title="Excludes any player projected below this many points from the pool entirely, before the solver runs (0 = no floor). Locked players are always exempt.">?</span></span>
-          <input type="number" id="ctrlMinProjection" min="0" step="0.5" value="0" placeholder="0 = no floor">
-        </div>
-        <div id="wrapMinTotalOwnershipField">
-          <span class="field-label">Minimum Total Ownership<span class="field-label-hint" title="Requires the lineup's summed ownership to be at least this much (0 = no floor; same units as &quot;Total Own&quot; on a built lineup, e.g. 130). Set very high to see a &quot;super chalk&quot; build for comparison against the true optimal.">?</span></span>
-          <input type="number" id="ctrlMinTotalOwnership" min="0" step="1" value="0" placeholder="0 = no floor">
-        </div>
-        <div id="wrapParticipationFloorsField">
-          <span class="field-label">Participation Floors<span class="field-label-hint" title="Excludes a player from the pool if his participation (share of his team's last 5 played games he actually appeared in) falls below his position's floor here -- catches a backup or a still-injured player a point projection alone can miss. ON by default. Locked players are always exempt. Format: POSITION:FLOOR comma-separated, 0.0-1.0. Clear the field to disable entirely.">?</span></span>
-          <input type="text" id="ctrlParticipationFloors" value="QB:0.6,RB:0.4,TE:0.4" placeholder="e.g. QB:0.6,RB:0.4,TE:0.4 -- blank disables">
-        </div>
-        <div>
-          <span class="field-label">Lambda (variance penalty)</span>
-          <input type="number" id="ctrlLambda" step="0.001" value="0" placeholder="0 = pure point-maximization">
-        </div>
-        <div id="wrapPositionExposureField">
-          <span class="field-label">Position Exposure<span class="field-label-hint" title="Wk8 postmortem (2026-10-28): every player at a named position shares a max-exposure ceiling across this batch instead of the shared Max Exposure default -- positions not named here are unaffected. Fixes a single cheap, high-value player at a thin position (e.g. the chalk TE) dominating the whole 100-lineup pool; an explicit per-player override above still wins. Format: POSITION:PCT comma-separated, 0.0-1.0 (e.g. TE:0.4). Classic only. Blank disables.">?</span></span>
-          <input type="text" id="ctrlPositionExposure" value="" placeholder="e.g. TE:0.4 -- blank disables">
-        </div>
-        <div id="wrapFlexPositionCapField">
-          <span class="field-label">FLEX Position Cap<span class="field-label-hint" title="Wk8 postmortem (2026-10-28), same-day follow-up to Position Exposure above: that field caps one PLAYER's own exposure -- it does nothing about the AGGREGATE share of the pool rostering ANY player of that position in FLEX. This caps that directly (e.g. &quot;TE:0.35&quot; -- at most 35% of this batch's lineups may have a TE in FLEX at all, regardless of which TE), to match real-field FLEX-position rates (WK3_ROOT_CAUSE_FINDINGS.md: 21-33% FLEX=TE). Positions not named are uncapped. Format: POSITION:PCT comma-separated, 0.0-1.0. Classic only. Blank disables.">?</span></span>
-          <input type="text" id="ctrlFlexPositionCap" value="" placeholder="e.g. TE:0.35 -- blank disables">
-        </div>
-        <div id="wrapDartExposureField" style="grid-column:1/-1;">
-          <span class="field-label">Dart Exposure Cap<span class="field-label-hint" title="Any non-DST player whose simulated 10th-percentile outcome (statline_p10) falls below the Floor Threshold is a &quot;dart&quot; -- capped at Cap % of this batch's lineups, unless he's on this batch's own stack team. DST is always exempt (every DST's floor simulates as a flat 0 regardless of matchup -- use the DST's own opponent implied total instead). Classic slates only; needs the same --sigma-recalibration build as Lambda.">?</span></span>
-          <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
-            <input type="checkbox" id="ctrlDartExposureEnabled">
-            Cap dead-money "dart" plays across this batch
-          </label>
-          <div id="dartExposureFields" style="display:none; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
-            <div>
-              <span class="field-label">Cap %</span>
-              <input type="number" id="ctrlDartExposureCap" min="1" max="100" step="1" value="10">
-            </div>
-            <div>
-              <span class="field-label">Floor Threshold</span>
-              <input type="number" id="ctrlDartFloorThreshold" min="0" step="0.1" value="1.0">
-            </div>
-          </div>
-        </div>
-        <div id="wrapCheapFillerExposureField" style="grid-column:1/-1;">
-          <span class="field-label">Cheap Filler Exposure Cap<span class="field-label-hint" title="Cheap-filler-pattern item (2026-10-30): a non-DST player priced at or below Salary Max is capped at Cap % of this batch's lineups, unless he's on this batch's own stack team. Different failure mode from Dart Exposure Cap above -- that guards a player whose own projection is genuinely bad; this guards a player whose projection may be perfectly reasonable for his price but who still dominates exposure purely because being cheap frees up salary cap elsewhere (confirmed recurring across 5 real weeks' pools, e.g. Wk7's Ted Hurst III at 50-59/100 exposure, a real pre-existing miss). Classic slates only.">?</span></span>
-          <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
-            <input type="checkbox" id="ctrlCheapFillerExposureEnabled">
-            Cap cheap salary-filler plays across this batch
-          </label>
-          <div id="cheapFillerExposureFields" style="display:none; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
-            <div>
-              <span class="field-label">Cap %</span>
-              <input type="number" id="ctrlCheapFillerExposureCap" min="1" max="100" step="1" value="25">
-            </div>
-            <div>
-              <span class="field-label">Salary Max</span>
-              <input type="number" id="ctrlCheapFillerSalaryMax" min="0" step="100" value="3600">
-            </div>
-          </div>
-        </div>
-        <!-- WK3 postmortem §2 parking-lot #2 (2026-09-29) -- Showdown construction rules. Defaults below = data/optimizer_presets.json's showdown_se bundle; always sent on a Showdown pool. -->
-        <div id="wrapSdRulesField" style="grid-column:1/-1; display:none;">
-          <details>
-            <summary class="field-label" style="cursor:pointer;">Showdown Construction Rules</summary>
-            <div style="margin-top:8px;">
-              <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
-                <input type="checkbox" id="ctrlSdRequireCptQb" checked>
-                Require CPT QB (a WR/TE captain must have his own QB in FLEX)
-              </label>
-              <div style="display:grid; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
-                <div>
-                  <span class="field-label">Cheap-tier penalty</span>
-                  <input type="number" id="ctrlSdCheapTierPenalty" min="0" step="0.25" value="1.0">
-                </div>
-                <div>
-                  <span class="field-label">Cheap-tier range</span>
-                  <input type="text" id="ctrlSdCheapTierRange" value="600:1000" placeholder="LOW:HIGH">
-                </div>
-                <div>
-                  <span class="field-label">Stack cap</span>
-                  <input type="number" id="ctrlSdStackCap" min="0" max="5" step="1" value="2" placeholder="blank = no cap">
-                </div>
-                <div>
-                  <span class="field-label">Stack cap penalty</span>
-                  <input type="number" id="ctrlSdStackCapPenalty" min="0" step="0.25" value="0">
-                </div>
-                <div>
-                  <span class="field-label">QB-partner bonus</span>
-                  <input type="number" id="ctrlSdQbPartnerBonus" min="0" step="0.25" value="0.75">
-                </div>
-                <div>
-                  <span class="field-label">Exclude CPT positions</span>
-                  <input type="text" id="ctrlSdExcludeCptPositions" value="DST" placeholder="e.g. DST">
-                </div>
-                <div>
-                  <span class="field-label">K-CPT penalty</span>
-                  <input type="number" id="ctrlSdKCptPenalty" min="0" step="0.25" value="1.0">
-                </div>
-                <div>
-                  <span class="field-label">Heavy-side-CPT penalty</span>
-                  <input type="number" id="ctrlSdHeavySideCptPenalty" min="0" step="0.25" value="1.25">
-                </div>
-              </div>
-            </div>
-          </details>
-        </div>
-        <!-- 2026-09-29 -- classic construction soft terms (optimizer.py --cl-*). Default 0 = off; only nonzero values are sent. -->
-        <div id="wrapClRulesField" style="grid-column:1/-1;">
-          <details>
-            <summary class="field-label" style="cursor:pointer;">Classic Construction Rules (soft)</summary>
-            <div style="display:grid; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
-              <div>
-                <span class="field-label">DST $2.8-3.1k bonus</span>
-                <input type="number" id="ctrlClDstBandBonus" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">DST $3.5k+ penalty</span>
-                <input type="number" id="ctrlClDstExpensivePenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">Zero-punt penalty</span>
-                <input type="number" id="ctrlClZeroPuntPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">3+ punt penalty</span>
-                <input type="number" id="ctrlClThreePlusPuntPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">Same-position 2+ punt penalty</span>
-                <input type="number" id="ctrlClSamePosPuntPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">FLEX=RB bonus (superseded, see rule 3)</span>
-                <input type="number" id="ctrlClFlexRbBonus" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">FLEX=WR flat penalty (superseded, see rule 3)</span>
-                <input type="number" id="ctrlClFlexWrPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">WR $6.3k+ FLEX bonus</span>
-                <input type="number" id="ctrlClFlexWrHighpriceBonus" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">WR $4.9-6.3k FLEX penalty</span>
-                <input type="number" id="ctrlClFlexWrMidpricePenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">4 WR with no $6.3k+ WR penalty</span>
-                <input type="number" id="ctrlClFourWrNoStudPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">QB + 2 pass-catcher bonus</span>
-                <input type="number" id="ctrlClQbDoubleStackBonus" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">QB + 2 bring-back bonus</span>
-                <input type="number" id="ctrlClQbDoubleStackBringbackBonus" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">QB favored by 7-9.5 penalty</span>
-                <input type="number" id="ctrlClQbMidFavPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">4+ players under 5% owned penalty</span>
-                <input type="number" id="ctrlClLowOwnCountPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">RB/WR under 2% owned penalty (each)</span>
-                <input type="number" id="ctrlClVeryLowOwnPenalty" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">Home QB bonus</span>
-                <input type="number" id="ctrlClHomeQbBonus" min="0" step="0.25" value="0">
-              </div>
-              <div>
-                <span class="field-label">Home TE bonus (each)</span>
-                <input type="number" id="ctrlClHomeTeBonus" min="0" step="0.25" value="0">
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <!-- Session 17, decision #56 -->
-      <div class="controls-grid">
-        <div id="wrapAllowSkillVsOppDst" style="grid-column:1/-1;">
-          <span class="field-label">Skill Player vs. Opposing DST</span>
-          <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
-            <input type="checkbox" id="ctrlAllowSkillVsOppDst">
-            Allow skill players from the team your DST is playing against
-          </label>
-        </div>
-      </div>
-
-      <div class="stack-explain" id="stackExplain" style="display:none"></div>
-
-      <div class="controls-grid">
-        <div style="grid-column:1/-1;">
-          <span class="field-label">Team Exposure Caps (optional -- max players from a specific team, applies to every generated lineup)</span>
-          <div class="preset-row">
-            <select id="teamCapTeamSelect"></select>
-            <input type="number" id="teamCapValueInput" min="0" max="9" value="2" style="width:70px">
-            <button class="upload-btn" id="btnAddTeamCap" type="button">Add Cap</button>
-          </div>
-          <div class="chip-select" id="teamCapList"></div>
-        </div>
-        <div id="wrapGameCapsField" style="grid-column:1/-1;">
-          <span class="field-label">Game Exposure Caps (optional -- max combined players from both teams in a game)</span>
-          <div class="preset-row">
-            <select id="gameCapGameSelect"></select>
-            <input type="number" id="gameCapValueInput" min="0" max="9" value="4" style="width:70px">
-            <button class="upload-btn" id="btnAddGameCap" type="button">Add Cap</button>
-          </div>
-          <div class="chip-select" id="gameCapList"></div>
-        </div>
-        <!-- Session 13.5 -- Showdown-only min-team-players floor (decision
-             #47), the mirror of Team Exposure Caps above. Only shown when
-             the loaded pool is a Showdown pool -- see updateControlsVisibility(). -->
-        <div id="wrapMinTeamPlayersField" style="grid-column:1/-1; display:none;">
-          <span class="field-label">Min Team Players (Showdown only -- force a one-sided lineup)</span>
-          <div class="preset-row">
-            <select id="minTeamTeamSelect"></select>
-            <input type="number" id="minTeamValueInput" min="0" max="9" value="4" style="width:70px">
-            <button class="upload-btn" id="btnAddMinTeamFloor" type="button">Add Floor</button>
-          </div>
-          <div class="chip-select" id="minTeamList"></div>
-        </div>
-        <!-- Require-N-From-Group -- classic-only hard "at least N of these
-             specific players" floor. Which N of the picked pool end up in
-             a given lineup is left to the solver (and can differ lineup to
-             lineup in a batch) -- this is NOT the same as Lock above, which
-             pins the SAME player into every lineup. Hidden on Showdown --
-             see updateControlsVisibility(). -->
-        <div id="wrapGroupMinField" style="grid-column:1/-1;">
-          <span class="field-label">Require N From Group (classic only -- force at least N of these specific players into every lineup; which ones is left to the solver)</span>
-          <div class="preset-row">
-            <select id="groupPlayerSelect"></select>
-            <button class="upload-btn" id="btnAddGroupPlayer" type="button">Add to Group</button>
-          </div>
-          <div class="chip-select" id="groupPlayerList"></div>
-          <div class="preset-row" style="margin-top:6px;">
-            <span class="field-label" style="margin:0;">Minimum required in every lineup</span>
-            <input type="number" id="groupMinCountInput" min="1" max="20" value="1" style="width:70px">
-          </div>
-        </div>
-      </div>
-
-      <div class="controls-grid">
-        <div id="wrapFlexPositionsField">
-          <span class="field-label">FLEX Eligible Positions</span>
-          <div class="controls-grid" style="grid-template-columns:repeat(3,auto); gap:16px; margin-top:6px;">
-            <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexRb" checked> RB</label>
-            <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexWr" checked> WR</label>
-            <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexTe" checked> TE</label>
-          </div>
-        </div>
-        <div style="grid-column:1/-1;">
-          <span class="field-label">Settings Presets</span>
-          <div class="preset-row">
-            <select id="presetSelect">
-              <option value="">— Load a preset —</option>
-            </select>
-            <button class="upload-btn" id="btnLoadPreset" type="button">Load</button>
-            <button class="upload-btn" id="btnSavePreset" type="button">Save as Preset…</button>
-            <button class="upload-btn" id="btnDeletePreset" type="button" style="color:var(--bad); border-color:var(--bad);">Delete</button>
-          </div>
-          <div class="solve-status" id="presetStatus" style="margin-top:6px;"></div>
         </div>
       </div>
 
@@ -2272,20 +2218,20 @@ in this browser's localStorage.</p>
           <input type="text" id="ctrlStackPositions" value="WR,TE">
           <div class="hint" style="margin-top:4px">WR/TE correlate with their own QB's passing stats -- RB production is mostly independent (rushing, not passing), so it's left out of the default. Add RB here if you specifically want it as an option.</div>
         </div>
-        <div id="wrapStackDogCandidates">
-          <span class="field-label">Extra Underdog Stack Teams</span>
+        <div id="wrapStackDogCandidates" class="sim-ignored">
+          <span class="field-label">Extra Underdog Stack Teams<span class="sim-ignored-note">(ignored in Sim)</span></span>
           <input type="number" id="ctrlStackDogCandidates" min="0" max="5" value="0">
         </div>
-        <div id="wrapDogStackSize">
-          <span class="field-label">Underdog QB Min Partners</span>
+        <div id="wrapDogStackSize" class="sim-ignored">
+          <span class="field-label">Underdog QB Min Partners<span class="sim-ignored-note">(ignored in Sim)</span></span>
           <input type="number" id="ctrlDogStackSize" min="0" max="4" value="0">
         </div>
-        <div id="wrapStackTeam" style="grid-column:1/-1">
-          <span class="field-label">Stack Team(s) (optional -- pick 1 or more, or leave blank to auto-select)</span>
+        <div id="wrapStackTeam" class="sim-ignored" style="grid-column:1/-1">
+          <span class="field-label">Stack Team(s) (optional -- pick 1 or more, or leave blank to auto-select)<span class="sim-ignored-note">(ignored in Sim)</span></span>
           <div class="chip-select" id="stackTeamOptions"></div>
         </div>
-        <div id="wrapStackGame" style="grid-column:1/-1">
-          <span class="field-label">Stack Game(s) (optional -- pick 1 or more, or leave blank to auto-select)</span>
+        <div id="wrapStackGame" class="sim-ignored" style="grid-column:1/-1">
+          <span class="field-label">Stack Game(s) (optional -- pick 1 or more, or leave blank to auto-select)<span class="sim-ignored-note">(ignored in Sim)</span></span>
           <div class="chip-select" id="stackGameOptions"></div>
         </div>
         <div id="wrapGameStackMin" style="display:none">
@@ -2299,11 +2245,216 @@ in this browser's localStorage.</p>
             <option value="opposing-pass-catchers">Opposing pass-catchers</option>
           </select>
         </div>
-        <div class="checkbox-row" id="wrapBringBack">
+        <div class="checkbox-row sim-ignored" id="wrapBringBack">
           <input type="checkbox" id="ctrlBringBack">
-          <label for="ctrlBringBack">Bring-back</label>
+          <label for="ctrlBringBack">Bring-back<span class="sim-ignored-note">(ignored in Sim)</span></label>
         </div>
       </div>
+
+      <div class="stack-explain" id="stackExplain" style="display:none"></div>
+
+      <!-- Advanced Rules, Caps & Presets Drawer -->
+      <details class="adv-drawer" id="advancedBuildDrawer">
+        <summary>
+          <span>Advanced Rules, Caps &amp; Presets &#9662;</span>
+          <span class="adv-drawer-summary-tags" id="advDrawerSummary"></span>
+        </summary>
+        <div class="controls-grid" style="margin-top:14px;">
+          <div id="wrapMinProjectionField">
+            <span class="field-label">Minimum Projection<span class="field-label-hint" title="Excludes any player projected below this many points from the pool entirely, before the solver runs (0 = no floor). Locked players are always exempt.">?</span></span>
+            <input type="number" id="ctrlMinProjection" min="0" step="0.5" value="0" placeholder="0 = no floor">
+          </div>
+          <div id="wrapMinTotalOwnershipField" class="sim-ignored">
+            <span class="field-label">Minimum Total Ownership<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Requires the lineup's summed ownership to be at least this much (0 = no floor).">?</span></span>
+            <input type="number" id="ctrlMinTotalOwnership" min="0" step="1" value="0" placeholder="0 = no floor">
+          </div>
+          <div id="wrapParticipationFloorsField" class="sim-ignored">
+            <span class="field-label">Participation Floors<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Excludes a player from the pool if his participation falls below his position's floor here. Locked players exempt. Clear to disable.">?</span></span>
+            <input type="text" id="ctrlParticipationFloors" value="QB:0.6,RB:0.4,TE:0.4" placeholder="e.g. QB:0.6,RB:0.4,TE:0.4 -- blank disables">
+          </div>
+          <div class="sim-ignored">
+            <span class="field-label">Lambda (variance penalty)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <input type="number" id="ctrlLambda" step="0.001" value="0" placeholder="0 = pure point-maximization">
+          </div>
+          <div id="wrapPositionExposureField" class="sim-ignored">
+            <span class="field-label">Position Exposure<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Caps every player at a named position across this batch (e.g. TE:0.4). Classic only.">?</span></span>
+            <input type="text" id="ctrlPositionExposure" value="" placeholder="e.g. TE:0.4 -- blank disables">
+          </div>
+          <div id="wrapFlexPositionCapField" class="sim-ignored">
+            <span class="field-label">FLEX Position Cap<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Caps the aggregate share of lineups with that position in FLEX (e.g. TE:0.35). Classic only.">?</span></span>
+            <input type="text" id="ctrlFlexPositionCap" value="" placeholder="e.g. TE:0.35 -- blank disables">
+          </div>
+          <div id="wrapDartExposureField" class="sim-ignored" style="grid-column:1/-1;">
+            <span class="field-label">Dart Exposure Cap<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+              <input type="checkbox" id="ctrlDartExposureEnabled">
+              Cap dead-money "dart" plays across this batch
+            </label>
+            <div id="dartExposureFields" style="display:none; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+              <div>
+                <span class="field-label">Cap %</span>
+                <input type="number" id="ctrlDartExposureCap" min="1" max="100" step="1" value="10">
+              </div>
+              <div>
+                <span class="field-label">Floor Threshold</span>
+                <input type="number" id="ctrlDartFloorThreshold" min="0" step="0.1" value="1.0">
+              </div>
+            </div>
+          </div>
+          <div id="wrapCheapFillerExposureField" class="sim-ignored" style="grid-column:1/-1;">
+            <span class="field-label">Cheap Filler Exposure Cap<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+              <input type="checkbox" id="ctrlCheapFillerExposureEnabled">
+              Cap cheap salary-filler plays across this batch
+            </label>
+            <div id="cheapFillerExposureFields" style="display:none; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+              <div>
+                <span class="field-label">Cap %</span>
+                <input type="number" id="ctrlCheapFillerExposureCap" min="1" max="100" step="1" value="25">
+              </div>
+              <div>
+                <span class="field-label">Salary Max</span>
+                <input type="number" id="ctrlCheapFillerSalaryMax" min="0" step="100" value="3600">
+              </div>
+            </div>
+          </div>
+          <div id="wrapSdRulesField" style="grid-column:1/-1; display:none;">
+            <details>
+              <summary class="field-label" style="cursor:pointer;">Showdown Construction Rules</summary>
+              <div style="margin-top:8px;">
+                <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+                  <input type="checkbox" id="ctrlSdRequireCptQb" checked>
+                  Require CPT QB (a WR/TE captain must have his own QB in FLEX)
+                </label>
+                <div style="display:grid; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div>
+                    <span class="field-label">Cheap-tier penalty</span>
+                    <input type="number" id="ctrlSdCheapTierPenalty" min="0" step="0.25" value="1.0">
+                  </div>
+                  <div>
+                    <span class="field-label">Cheap-tier range</span>
+                    <input type="text" id="ctrlSdCheapTierRange" value="600:1000" placeholder="LOW:HIGH">
+                  </div>
+                  <div>
+                    <span class="field-label">Stack cap</span>
+                    <input type="number" id="ctrlSdStackCap" min="0" max="5" step="1" value="2" placeholder="blank = no cap">
+                  </div>
+                  <div>
+                    <span class="field-label">Stack cap penalty</span>
+                    <input type="number" id="ctrlSdStackCapPenalty" min="0" step="0.25" value="0">
+                  </div>
+                  <div>
+                    <span class="field-label">QB-partner bonus</span>
+                    <input type="number" id="ctrlSdQbPartnerBonus" min="0" step="0.25" value="0.75">
+                  </div>
+                  <div>
+                    <span class="field-label">Exclude CPT positions</span>
+                    <input type="text" id="ctrlSdExcludeCptPositions" value="DST" placeholder="e.g. DST">
+                  </div>
+                  <div>
+                    <span class="field-label">K-CPT penalty</span>
+                    <input type="number" id="ctrlSdKCptPenalty" min="0" step="0.25" value="1.0">
+                  </div>
+                  <div>
+                    <span class="field-label">Heavy-side-CPT penalty</span>
+                    <input type="number" id="ctrlSdHeavySideCptPenalty" min="0" step="0.25" value="1.25">
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div id="wrapClRulesField" class="sim-ignored" style="grid-column:1/-1;">
+            <details>
+              <summary class="field-label" style="cursor:pointer;">Classic Construction Rules (soft)<span class="sim-ignored-note">(ignored in Sim)</span></summary>
+              <div style="display:grid; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+                <div><span class="field-label">DST $2.8-3.1k bonus</span><input type="number" id="ctrlClDstBandBonus" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">DST $3.5k+ penalty</span><input type="number" id="ctrlClDstExpensivePenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">Zero-punt penalty</span><input type="number" id="ctrlClZeroPuntPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">3+ punt penalty</span><input type="number" id="ctrlClThreePlusPuntPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">Same-position 2+ punt penalty</span><input type="number" id="ctrlClSamePosPuntPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">FLEX=RB bonus (superseded)</span><input type="number" id="ctrlClFlexRbBonus" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">FLEX=WR flat penalty (superseded)</span><input type="number" id="ctrlClFlexWrPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">WR $6.3k+ FLEX bonus</span><input type="number" id="ctrlClFlexWrHighpriceBonus" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">WR $4.9-6.3k FLEX penalty</span><input type="number" id="ctrlClFlexWrMidpricePenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">4 WR with no $6.3k+ WR penalty</span><input type="number" id="ctrlClFourWrNoStudPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">QB + 2 pass-catcher bonus</span><input type="number" id="ctrlClQbDoubleStackBonus" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">QB + 2 bring-back bonus</span><input type="number" id="ctrlClQbDoubleStackBringbackBonus" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">QB favored by 7-9.5 penalty</span><input type="number" id="ctrlClQbMidFavPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">4+ players under 5% owned penalty</span><input type="number" id="ctrlClLowOwnCountPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">RB/WR under 2% owned penalty (each)</span><input type="number" id="ctrlClVeryLowOwnPenalty" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">Home QB bonus</span><input type="number" id="ctrlClHomeQbBonus" min="0" step="0.25" value="0"></div>
+                <div><span class="field-label">Home TE bonus (each)</span><input type="number" id="ctrlClHomeTeBonus" min="0" step="0.25" value="0"></div>
+              </div>
+            </details>
+          </div>
+          <div id="wrapAllowSkillVsOppDst" style="grid-column:1/-1;">
+            <span class="field-label">Skill Player vs. Opposing DST</span>
+            <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+              <input type="checkbox" id="ctrlAllowSkillVsOppDst">
+              Allow skill players from the team your DST is playing against
+            </label>
+          </div>
+          <div class="sim-ignored" style="grid-column:1/-1;">
+            <span class="field-label">Team Exposure Caps (max players from a team)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <div class="preset-row">
+              <select id="teamCapTeamSelect"></select>
+              <input type="number" id="teamCapValueInput" min="0" max="9" value="2" style="width:70px">
+              <button class="upload-btn" id="btnAddTeamCap" type="button">Add Cap</button>
+            </div>
+            <div class="chip-select" id="teamCapList"></div>
+          </div>
+          <div id="wrapGameCapsField" class="sim-ignored" style="grid-column:1/-1;">
+            <span class="field-label">Game Exposure Caps (max combined players in a game)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <div class="preset-row">
+              <select id="gameCapGameSelect"></select>
+              <input type="number" id="gameCapValueInput" min="0" max="9" value="4" style="width:70px">
+              <button class="upload-btn" id="btnAddGameCap" type="button">Add Cap</button>
+            </div>
+            <div class="chip-select" id="gameCapList"></div>
+          </div>
+          <div id="wrapMinTeamPlayersField" class="sim-ignored" style="grid-column:1/-1; display:none;">
+            <span class="field-label">Min Team Players (Showdown only -- force a one-sided lineup)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <div class="preset-row">
+              <select id="minTeamTeamSelect"></select>
+              <input type="number" id="minTeamValueInput" min="0" max="9" value="4" style="width:70px">
+              <button class="upload-btn" id="btnAddMinTeamFloor" type="button">Add Floor</button>
+            </div>
+            <div class="chip-select" id="minTeamList"></div>
+          </div>
+          <div id="wrapGroupMinField" class="sim-ignored" style="grid-column:1/-1;">
+            <span class="field-label">Require N From Group (classic only)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <div class="preset-row">
+              <select id="groupPlayerSelect"></select>
+              <button class="upload-btn" id="btnAddGroupPlayer" type="button">Add to Group</button>
+            </div>
+            <div class="chip-select" id="groupPlayerList"></div>
+            <div class="preset-row" style="margin-top:6px;">
+              <span class="field-label" style="margin:0;">Minimum required in every lineup</span>
+              <input type="number" id="groupMinCountInput" min="1" max="20" value="1" style="width:70px">
+            </div>
+          </div>
+          <div id="wrapFlexPositionsField" class="sim-ignored">
+            <span class="field-label">FLEX Eligible Positions<span class="sim-ignored-note">(ignored in Sim)</span></span>
+            <div class="controls-grid" style="grid-template-columns:repeat(3,auto); gap:16px; margin-top:6px;">
+              <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexRb" checked> RB</label>
+              <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexWr" checked> WR</label>
+              <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexTe" checked> TE</label>
+            </div>
+          </div>
+          <div style="grid-column:1/-1;">
+            <span class="field-label">Settings Presets</span>
+            <div class="preset-row">
+              <select id="presetSelect">
+                <option value="">— Load a preset —</option>
+              </select>
+              <button class="upload-btn" id="btnLoadPreset" type="button">Load</button>
+              <button class="upload-btn" id="btnSavePreset" type="button">Save as Preset…</button>
+              <button class="upload-btn" id="btnDeletePreset" type="button" style="color:var(--bad); border-color:var(--bad);">Delete</button>
+            </div>
+            <div class="solve-status" id="presetStatus" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </details>
 
       <div id="slateOverview"></div>
 
@@ -2381,41 +2532,6 @@ in this browser's localStorage.</p>
         <div class="player-list" id="playerList"></div>
       </div>
 
-      <div class="sim-mode-row" id="simModeRow">
-        <span class="field-label" style="margin:0">Build mode</span>
-        <label><input type="radio" name="buildMode" id="buildModeStd" value="std" checked> <span>Standard</span></label>
-        <label><input type="radio" name="buildMode" id="buildModeSim" value="sim"> <span>Sim (GPP)</span></label>
-        <span class="hint" id="simModeReason" style="margin:0"></span>
-      </div>
-      <div class="sim-controls" id="simControls">
-        <div>
-          <span class="field-label">Contest</span>
-          <select id="simContest">
-            <option value="se" selected>Single entry (GPP)</option>
-            <option value="3x">3x Multiplier (~top 29.5%)</option>
-            <option value="5x">5x Multiplier (~top 17.5%)</option>
-            <option value="10x">10x Multiplier (~top 8.8%)</option>
-            <option value="3max">3-max (GPP)</option>
-            <option value="20max">20-max (GPP)</option>
-          </select>
-        </div>
-        <div id="wrapSimScoreMode">
-          <span class="field-label">GPP Scoring</span>
-          <select id="simScoreMode">
-            <option value="payout" selected>Tiered Payout EV (recommended)</option>
-            <option value="top1">Top-1% Equity only</option>
-          </select>
-        </div>
-        <div id="wrapSimContestSize">
-          <span class="field-label">Contest size (optional)</span>
-          <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
-        </div>
-        <div id="wrapSimTargetPct" style="display:none">
-          <span class="field-label">Paid % (optional)</span>
-          <input type="number" id="simTargetPct" min="1" max="50" step="0.5" placeholder="default" style="width:95px">
-        </div>
-        <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). First sim build for a slate takes ~5 min; later builds on unchanged projections ~1 min. DraftKings classic only. Results are unproven against real contests.</div>
-      </div>
       <div class="action-row">
         <button class="action-btn primary" id="btnConfirm">Build Lineups</button>
       </div>
@@ -2553,6 +2669,9 @@ in this browser's localStorage.</p>
     poolFilters: { salMin:"", salMax:"", projMin:"", projMax:"", valMin:"", valMax:"", ownMin:"", ownMax:"",
                    confMin:"", csOnly:false, hideFragile:false, onlySolidVal:false, onlyLeverage:false },
     expandedPoolCheat: { dk: {}, fd: {} },
+    contestTarget: null,
+    compareSort: { key: "order", dir: "asc" },
+    compareShowAll: false,
     stackTeamSelection: { dk: {}, fd: {} },     // team -> true (chip picker, decision #32)
     stackGameSelection: { dk: {}, fd: {} },     // "TEAM-TEAM" -> true
     // ---- Session 12 additions (decisions #36-38) ----
@@ -3508,9 +3627,17 @@ in this browser's localStorage.</p>
   // Near-max pivot: among the loaded lineups projecting within NEAR_MAX_PROJ_PCT of the best one, the
   // one with the lowest total ownership (model). Returns -1 when ownership is missing, only one lineup is
   // loaded, or the lowest-owned near-max lineup is the top-projected lineup itself (nothing to pivot to).
-  var NEAR_MAX_PROJ_PCT = 0.01;
+  // 2% = optimizer.py _tag_near_max_pivot's default band (the one that held up on real history).
+  var NEAR_MAX_PROJ_PCT = 0.02;
   function findNearMaxPivotIndex(d, ownershipByKey, ownKey) {
     if (!d || d.ids.length < 2) return -1;
+    // Prefer the optimizer's own near_max_pivot tag when the build carries it, so the viewer and the CSV agree.
+    var hasTagCol = false, tagged = -1;
+    d.ids.forEach(function (lid, i) {
+      var lr = d.lineups[lid] || [];
+      if (lr.length && lr[0].near_max_pivot !== undefined && lr[0].near_max_pivot !== "") hasTagCol = true;
+      if (tagged < 0 && lr.some(function (r) { return String(r.near_max_pivot).toLowerCase() === "true"; })) tagged = i;
+    });
     var stats = d.ids.map(function (lid) {
       var lr = d.lineups[lid] || [];
       var proj = lr.reduce(function (s, r) { return s + (parseFloat(r.projection) || 0); }, 0);
@@ -3520,6 +3647,7 @@ in this browser's localStorage.</p>
     });
     var maxIdx = 0;
     stats.forEach(function (st, i) { if (st.proj > stats[maxIdx].proj) maxIdx = i; });
+    if (hasTagCol) return (tagged < 0 || tagged === maxIdx) ? -1 : tagged;
     var floor = stats[maxIdx].proj * (1 - NEAR_MAX_PROJ_PCT);
     var best = -1;
     stats.forEach(function (st, i) {
@@ -3527,6 +3655,161 @@ in this browser's localStorage.</p>
       if (best < 0 || st.own < stats[best].own - 1e-9 || (Math.abs(st.own - stats[best].own) <= 1e-9 && st.proj > stats[best].proj)) best = i;
     });
     return best === maxIdx ? -1 : best;
+  }
+
+  function shortLastName(name) {
+    var parts = String(name || "").trim().split(/\s+/);
+    if (parts.length <= 1) return parts[0] || "";
+    var last = parts[parts.length - 1];
+    if (/^(Jr\.?|Sr\.?|II|III|IV)$/i.test(last) && parts.length > 2) {
+      last = parts[parts.length - 2];
+    }
+    return last;
+  }
+
+  // nearMaxIdx (optional): the viewer's own ★ near-max pivot index, so the Pivot tag here matches the scoreboard badge.
+  function renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx) {
+    if (!d || !d.ids || d.ids.length <= 1) return "";
+    var ownKey = function (o) { return o.roster_role ? (o.player_id + ":" + o.roster_role) : o.player_id; };
+    var poolByKey = {};
+    if (pool) pool.players.forEach(function (p) { poolByKey[ownKey(p)] = p; });
+
+    var summaries = d.ids.map(function (lid, idx) {
+      var rows = d.lineups[lid] || [];
+      var sal = 0, proj = 0, own = 0, ffcOwn = 0, ownMissing = false, hasAnyFfc = false;
+      var p10 = 0, p90 = 0, pCnt = 0;
+      var confSum = 0, confCnt = 0, minRS = null, cntFragile = 0;
+      rows.forEach(function (r) {
+        sal += parseFloat(r.salary) || 0;
+        proj += parseFloat(r.projection) || 0;
+        var pp = poolByKey[ownKey(r)];
+        if (pp && pp.ownership != null) {
+          own += pp.ownership;
+          if (pp.ffc != null) { ffcOwn += pp.ffc; hasAnyFfc = true; } else { ffcOwn += pp.ownership; }
+        } else { ownMissing = true; }
+        if (pp && !isDefensePosition(r.position) && pp.statline_p90 != null && pp.statline_p90 > 0) {
+          p10 += (pp.statline_p10 || 0);
+          p90 += pp.statline_p90;
+          pCnt++;
+        }
+        var cs = cheatByPid[r.player_id];
+        if (cs) {
+          var c = parseInt(cs.confidence, 10);
+          if (!isNaN(c) && c > 0) { confSum += c; confCnt++; }
+          var rs = parseFloat(cs.role_security);
+          if (!isNaN(rs)) minRS = (minRS === null) ? rs : Math.min(minRS, rs);
+          if (/Fragile Chalk/i.test(cs.badge || "")) cntFragile++;
+        }
+      });
+
+      var buildLabel = "";
+      if (isShowdown && rows.length) {
+        var cpt = rows[0];
+        var tc = {};
+        rows.forEach(function (r) { tc[r.team] = (tc[r.team] || 0) + 1; });
+        var split = Object.keys(tc).sort().map(function (t) { return tc[t]; }).join("-");
+        buildLabel = "CPT " + shortLastName(cpt.player_name) + " (" + split + ")";
+      } else {
+        var qb = rows.find(function (r) { return r.position === "QB"; });
+        if (qb) {
+          var samePc = rows.filter(function (r) { return r.team === qb.team && (r.position === "WR" || r.position === "TE"); }).length;
+          var oppSk = rows.filter(function (r) { return r.team === qb.opponent && !isDefensePosition(r.position); }).length;
+          buildLabel = qb.team + " (" + shortLastName(qb.player_name) + (samePc ? "+" + samePc : "") + (oppSk ? " · " + oppSk + " opp" : "") + ")";
+        } else {
+          buildLabel = "Unstacked";
+        }
+      }
+
+      var r0 = rows[0] || {};
+      var hit = parseFloat(r0.target_hit_pct);
+      var pev = parseFloat(r0.proxy_ev);
+      var top1 = parseFloat(r0.top1_pct);
+      var dup = parseFloat(r0.dup_exp);
+
+      return {
+        idx: idx, num: idx + 1, lid: lid,
+        isNearMax: (nearMaxIdx !== undefined) ? idx === nearMaxIdx : rows.some(function (r) { return String(r.near_max_pivot).toLowerCase() === "true"; }),
+        buildLabel: buildLabel,
+        sal: sal, salLeft: cfg.cap - sal, proj: proj,
+        own: ownMissing ? null : own,
+        ffcOwn: (!ownMissing && hasAnyFfc) ? ffcOwn : null,
+        p10: pCnt > 0 ? p10 : null, p90: pCnt > 0 ? p90 : null,
+        avgConf: confCnt > 0 ? (confSum / confCnt) : null,
+        minRS: minRS, cntFragile: cntFragile,
+        hitPct: isNaN(hit) ? null : hit,
+        proxyEv: isNaN(pev) ? null : pev,
+        top1Pct: isNaN(top1) ? null : top1,
+        dupExp: isNaN(dup) ? null : dup
+      };
+    });
+
+    var hasHit = summaries.some(function (s) { return s.hitPct !== null; });
+    var hasProxy = summaries.some(function (s) { return s.proxyEv !== null; });
+    var hasTop1 = summaries.some(function (s) { return s.top1Pct !== null; });
+    var hasRange = summaries.some(function (s) { return s.p90 !== null; });
+    var hasOwn = summaries.some(function (s) { return s.own !== null; });
+    var hasConf = summaries.some(function (s) { return s.avgConf !== null; });
+
+    var sk = state.compareSort.key, sd = state.compareSort.dir === "asc" ? 1 : -1;
+    var sorted = summaries.slice().sort(function (a, b) {
+      if (sk === "order") return sd * (a.idx - b.idx);
+      var av = a[sk] == null ? -1e9 : a[sk];
+      var bv = b[sk] == null ? -1e9 : b[sk];
+      return sd * (av - bv) || (a.idx - b.idx);
+    });
+
+    var limit = state.compareShowAll ? sorted.length : Math.min(15, sorted.length);
+    var shown = sorted.slice(0, limit);
+
+    var th = function (key, label, left) {
+      var act = sk === key;
+      var arrow = act ? (state.compareSort.dir === "asc" ? " ↑" : " ↓") : "";
+      return '<th class="' + (left ? "l " : "") + (act ? "active" : "") + '" data-cmp-sort="' + key + '">' + label + arrow + '</th>';
+    };
+
+    var rowsHtml = shown.map(function (s) {
+      var cur = s.idx === d.currentIndex;
+      var ownTxt = s.own === null ? "—" : (s.own.toFixed(1) + "%" + (s.ffcOwn !== null ? " / " + s.ffcOwn.toFixed(0) + "%" : ""));
+      var confTxt = s.avgConf === null ? "—" : (s.avgConf.toFixed(1) + (s.cntFragile > 0 ? ' <span class="lh-bad">⚠' + s.cntFragile + '</span>' : ""));
+      return '<tr class="' + (cur ? "is-current" : "") + '" data-cmp-idx="' + s.idx + '">' +
+        '<td class="l mono">' + s.num + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
+        '<td class="l cmp-build" title="' + escapeHtml(s.buildLabel) + '">' + escapeHtml(s.buildLabel) + '</td>' +
+        '<td class="mono">' + (isShowdown ? (fmtMoney(s.salLeft) + ' left') : fmtMoney(s.sal)) + '</td>' +
+        '<td class="mono" style="color:var(--amber);font-weight:600;">' + s.proj.toFixed(2) + '</td>' +
+        (hasRange ? '<td class="mono">' + (s.p90 !== null ? (s.p10.toFixed(0) + '–' + s.p90.toFixed(0)) : '—') + '</td>' : '') +
+        (hasOwn ? '<td class="mono">' + ownTxt + '</td>' : '') +
+        (hasHit ? '<td class="mono" style="color:var(--good);">' + (s.hitPct !== null ? s.hitPct.toFixed(1) + '%' : '—') + '</td>' : '') +
+        (hasProxy ? '<td class="mono">' + (s.proxyEv !== null ? s.proxyEv.toFixed(2) + 'x' : '—') + '</td>' : '') +
+        (hasTop1 ? '<td class="mono">' + (s.top1Pct !== null ? s.top1Pct.toFixed(2) + '%' : '—') + '</td>' : '') +
+        (hasTop1 ? '<td class="mono">' + (s.dupExp !== null ? s.dupExp.toFixed(2) : '—') + '</td>' : '') +
+        (hasConf ? '<td class="mono">' + confTxt + '</td>' : '') +
+        (hasConf ? '<td class="mono">' + (s.minRS !== null ? s.minRS.toFixed(0) : '—') + '</td>' : '') +
+        '</tr>';
+    }).join("");
+
+    var toggleBtn = sorted.length > 15
+      ? '<button type="button" class="upload-btn" id="btnCompareToggleAll" style="font-size:11px;padding:4px 10px;">' + (state.compareShowAll ? "Top 15" : "Show all " + sorted.length) + '</button>'
+      : "";
+
+    return '<div class="compare-card">' +
+      '<div class="compare-head-row">' +
+      '<div class="title">Candidate Comparison (' + sorted.length + ' lineups — click row to inspect)</div>' +
+      toggleBtn +
+      '</div>' +
+      '<div class="compare-scroll"><table class="compare-table" id="compareTable"><thead><tr>' +
+      th("order", "#", true) +
+      '<th class="l">' + (isShowdown ? "CPT / Split" : "Stack / QB") + '</th>' +
+      th(isShowdown ? "salLeft" : "sal", isShowdown ? "$ Left" : "Sal", false) +
+      th("proj", "Proj", false) +
+      (hasRange ? th("p90", "p10–p90", false) : "") +
+      (hasOwn ? th("own", "Own%", false) : "") +
+      (hasHit ? th("hitPct", "Hit%", false) : "") +
+      (hasProxy ? th("proxyEv", "Proxy EV", false) : "") +
+      (hasTop1 ? th("top1Pct", "Top-1%", false) : "") +
+      (hasTop1 ? th("dupExp", "Dups", false) : "") +
+      (hasConf ? th("avgConf", "Conf", false) : "") +
+      (hasConf ? th("minRS", "Min RS", false) : "") +
+      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div>';
   }
 
   function render() {
@@ -3730,7 +4013,38 @@ in this browser's localStorage.</p>
       ' columns of your ' + cfg.label + (isShowdown ? ' Showdown/Single-Game' : '') + ' entries file, in order, one row per entry.' + '</div>' +
       '</div>';
 
-    viewer.innerHTML = head + rosterHtml + integrityHtml + downloadHtml;
+    var compareHtml = renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx);
+    viewer.innerHTML = compareHtml + head + rosterHtml + integrityHtml + downloadHtml;
+
+    var cmpTable = document.getElementById("compareTable");
+    if (cmpTable) {
+      cmpTable.onclick = function (e) {
+        var th = e.target.closest("th[data-cmp-sort]");
+        if (th) {
+          var key = th.getAttribute("data-cmp-sort");
+          if (state.compareSort.key === key) {
+            state.compareSort.dir = (state.compareSort.dir === "asc") ? "desc" : "asc";
+          } else {
+            state.compareSort = { key: key, dir: (key === "order" || key === "own" || key === "dupExp") ? "asc" : "desc" };
+          }
+          render();
+          return;
+        }
+        var tr = e.target.closest("tr[data-cmp-idx]");
+        if (tr) {
+          d.currentIndex = parseInt(tr.getAttribute("data-cmp-idx"), 10) || 0;
+          state.expandedPivotRow[site] = null;
+          render();
+        }
+      };
+    }
+    var cmpToggle = document.getElementById("btnCompareToggleAll");
+    if (cmpToggle) {
+      cmpToggle.onclick = function () {
+        state.compareShowAll = !state.compareShowAll;
+        render();
+      };
+    }
 
     var prevBtn = document.getElementById("prevBtn");
     var nextBtn = document.getElementById("nextBtn");
@@ -4111,6 +4425,7 @@ in this browser's localStorage.</p>
     });
     updateControlsVisibility();
     updateMinSalaryBounds();
+    updateAdvDrawerSummary();
   }
 
   function setPresetStatus(text, kind) {
@@ -6417,7 +6732,147 @@ in this browser's localStorage.</p>
     if (smEl) smEl.style.display = (mult || sdPool) ? "none" : "";
     if (csEl) csEl.style.display = mult ? "none" : "";
     if (tpEl) tpEl.style.display = mult ? "" : "none";
+    var bpEl = document.getElementById("buildPanel");
+    if (bpEl) bpEl.classList.toggle("sim-mode-active", isSim);
+    updateAdvDrawerSummary();
   }
+
+  function updateAdvDrawerSummary() {
+    var el = document.getElementById("advDrawerSummary");
+    if (!el) return;
+    var tags = [];
+    var isSd = poolIsShowdown(state.activeSite);
+    var minProj = parseFloat(document.getElementById("ctrlMinProjection").value);
+    if (!isNaN(minProj) && minProj > 0) tags.push("MinProj " + minProj);
+    if (!isSd) {
+      var pe = document.getElementById("ctrlPositionExposure").value.trim();
+      if (pe) tags.push("PosCap " + pe);
+      var fpc = document.getElementById("ctrlFlexPositionCap").value.trim();
+      if (fpc) tags.push("FLEX " + fpc);
+      if (document.getElementById("ctrlCheapFillerExposureEnabled").checked) {
+        tags.push("Filler <=" + document.getElementById("ctrlCheapFillerSalaryMax").value + "@" + document.getElementById("ctrlCheapFillerExposureCap").value + "%");
+      }
+      if (document.getElementById("ctrlDartExposureEnabled").checked) {
+        tags.push("Dart @" + document.getElementById("ctrlDartExposureCap").value + "%");
+      }
+      var lam = parseFloat(document.getElementById("ctrlLambda").value);
+      if (!isNaN(lam) && lam !== 0) tags.push("λ=" + lam);
+    } else {
+      tags.push("SD rules active");
+    }
+    el.textContent = tags.join(" · ");
+  }
+
+  function applyContestTarget(target) {
+    state.contestTarget = target;
+    document.querySelectorAll("#contestPills .contest-pill").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-contest-target") === target);
+    });
+    var site = state.activeSite;
+    var isSd = poolIsShowdown(site);
+    var canSim = !simBlockedReason();
+    var simRadio = document.getElementById("buildModeSim");
+    var stdRadio = document.getElementById("buildModeStd");
+    var simContestEl = document.getElementById("simContest");
+    var floorVal = isSd ? "0" : (site === "fd" ? "59500" : "49700");
+
+    if (target === "cash") {
+      stdRadio.checked = true;
+      applyPresetValues(BUILTIN_PRESETS[isSd ? "Showdown SE" : "Cash"]);
+      if (isSd) {
+        document.getElementById("ctrlRandomization").value = "0";
+        document.getElementById("ctrlNLineups").value = "3";
+      }
+    } else if (target === "mme") {
+      stdRadio.checked = true;
+      applyPresetValues(BUILTIN_PRESETS[isSd ? "Showdown GPP" : "MME GPP (20-150)"]);
+    } else if (target === "se_gpp") {
+      if (isSd) {
+        applyPresetValues(BUILTIN_PRESETS["Showdown SE"]);
+        document.getElementById("ctrlNLineups").value = (canSim && simRadio.checked) ? "5" : "10";
+        document.getElementById("ctrlUniqueness").value = (canSim && simRadio.checked) ? "1" : "3";
+        simContestEl.value = "se";
+      } else {
+        applyPresetValues(BUILTIN_PRESETS["SE3Max Pool (100)"]);
+        if (canSim && simRadio.checked) {
+          simContestEl.value = "se";
+          document.getElementById("simScoreMode").value = "payout";
+          document.getElementById("ctrlNLineups").value = "5";
+          document.getElementById("ctrlUniqueness").value = "1";
+        }
+      }
+    } else if (target === "mult_3x" || target === "mult_5x" || target === "mult_10x") {
+      var code = target.replace("mult_", "");
+      if (isSd) {
+        stdRadio.checked = true;
+        applyPresetValues(BUILTIN_PRESETS["Showdown SE"]);
+        document.getElementById("ctrlNLineups").value = "10";
+        document.getElementById("ctrlUniqueness").value = "2";
+        document.getElementById("ctrlRandomization").value = (code === "3x" ? "0" : "3");
+      } else if (canSim) {
+        simRadio.checked = true;
+        simContestEl.value = code;
+        applyPresetValues(BUILTIN_PRESETS["SE / 3-Max GPP"]);
+        document.getElementById("ctrlNLineups").value = "5";
+        document.getElementById("ctrlMaxExposure").value = "100";
+        document.getElementById("ctrlUniqueness").value = "1";
+        document.getElementById("ctrlStackMode").value = (code === "3x") ? "none" : "qb";
+        document.getElementById("ctrlStackSize").value = "1";
+        document.getElementById("ctrlBringBack").checked = false;
+      } else {
+        stdRadio.checked = true;
+        applyPresetValues(BUILTIN_PRESETS["SE / 3-Max GPP"]);
+        document.getElementById("ctrlNLineups").value = "10";
+        document.getElementById("ctrlMaxExposure").value = "100";
+        document.getElementById("ctrlStackMode").value = (code === "3x") ? "none" : "qb";
+        document.getElementById("ctrlRandomization").value = (code === "3x" ? "0" : "3");
+      }
+    }
+
+    document.getElementById("ctrlMinSalary").value = floorVal;
+    document.getElementById("ctrlMinSalarySlider").value = floorVal;
+    lastAutoMinSalary = floorVal;
+    updateMinSalaryBounds();
+    updateControlsVisibility();
+    updateBuildModeUi();
+    setPresetStatus("Configured for " + target.toUpperCase().replace("_", " ") + ".", "ok");
+  }
+
+  document.getElementById("contestPills").addEventListener("click", function (e) {
+    var pill = e.target.closest("button[data-contest-target]");
+    if (!pill) return;
+    applyContestTarget(pill.getAttribute("data-contest-target"));
+  });
+
+  // Keep engine toggle sensible if user switches between Optimizer ILP and Sim Engine on SE GPP / MME
+  document.getElementById("buildModeSim").addEventListener("change", function () {
+    if (!this.checked) return;
+    if (state.contestTarget === "cash") {
+      state.contestTarget = "se_gpp";
+      document.querySelectorAll("#contestPills .contest-pill").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-contest-target") === "se_gpp");
+      });
+    }
+    if (state.contestTarget === "se_gpp") {
+      document.getElementById("simContest").value = "se";
+      document.getElementById("simScoreMode").value = "payout";
+      document.getElementById("ctrlNLineups").value = "5";
+      document.getElementById("ctrlUniqueness").value = "1";
+    } else if (state.contestTarget === "mme") {
+      document.getElementById("simContest").value = poolIsShowdown(state.activeSite) ? "3max" : "20max";
+      document.getElementById("ctrlNLineups").value = "20";
+    }
+    updateBuildModeUi();
+  });
+  document.getElementById("buildModeStd").addEventListener("change", function () {
+    if (!this.checked) return;
+    if (state.contestTarget === "se_gpp") applyContestTarget("se_gpp");
+    else if (state.contestTarget === "mme") applyContestTarget("mme");
+    else updateBuildModeUi();
+  });
+
+  document.getElementById("advancedBuildDrawer").addEventListener("change", updateAdvDrawerSummary);
+  document.getElementById("advancedBuildDrawer").addEventListener("input", updateAdvDrawerSummary);
 
   function buildSimParams() {
     var selVal = document.getElementById("slateSelect").value || "";
