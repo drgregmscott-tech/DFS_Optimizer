@@ -1751,6 +1751,138 @@
     .filter-group { min-width: 0; width: 100%; }
     .filter-clear-btn { margin-left: 0; align-self: stretch; text-align: center; }
   }
+  /* ---------------- Cheat Sheet integration (player pool, viewer, cheat sheet panel) ---------------- */
+  .player-list-head {
+    grid-template-columns: 58px 1fr 62px 54px 48px 64px 42px !important;
+  }
+  .player-row {
+    grid-template-columns: 58px 1fr 62px 54px 48px 64px 42px !important;
+  }
+  .player-row .pconf {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    text-align: right;
+  }
+  .pcheat-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  .pcheat-line .cheat-tag, .roster-row .cheat-tag, .pivot-candidate .cheat-tag { font-size: 9px; padding: 1px 5px; }
+  .roster-row .cheat-conf-badge, .pivot-candidate .cheat-conf-badge { margin-left: 4px; vertical-align: middle; }
+  .cheat-detail-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--dim);
+    border-radius: 4px;
+    font-size: 10px;
+    padding: 0 5px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .cheat-detail-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .pool-cheat-detail {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding: 8px 10px;
+    background: var(--ink-raised);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+  }
+  .cheat-actions {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .cheat-actions .icon-btn.role-lock-btn {
+    width: auto;
+    padding: 0 6px;
+    font-size: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .quick-filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    padding-top: 4px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .quick-filter-pills .tab-btn { font-size: 10px; padding: 4px 10px; }
+
+  /* Lineup health strip & near-max pivot badge in #viewer */
+  .lineup-health {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 12px;
+    color: var(--dim);
+    align-items: center;
+  }
+  .lineup-health .lh-item strong { color: var(--bone); font-weight: 600; }
+  .lineup-health .lh-good { color: var(--good); font-weight: 600; }
+  .lineup-health .lh-warn { color: var(--amber); font-weight: 600; }
+  .lineup-health .lh-bad  { color: var(--bad); font-weight: 600; }
+  .near-max-badge {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--amber);
+    border-radius: 5px;
+    padding: 2px 7px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .jump-pivot-btn {
+    appearance: none;
+    border: 1px solid var(--amber);
+    background: var(--amber-dim);
+    color: var(--amber);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .jump-pivot-btn:hover { background: var(--amber); color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .player-list-head {
+      display: flex !important;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      padding: 8px 12px;
+    }
+    .player-list-head > div:nth-child(1) { display: none; }
+    .player-row {
+      grid-template-columns: 54px max-content max-content max-content max-content !important;
+      grid-template-areas:
+        "act  name  name  name  name"
+        "act  price proj  value own";
+    }
+    .player-row .pconf { display: none; } /* mobile sees the Conf pill inline in .pcheat-line */
+    /* width 0 + min-width 100%: the notes panel fills the row but adds nothing to the max-content tracks,
+       so long rationale text can't widen the columns and push PROJ / VAL / OWN off screen. */
+    .pool-cheat-detail { width: 0; min-width: 100%; box-sizing: border-box; }
+  }
 </style>
 </head>
 <body>
@@ -2225,7 +2357,20 @@ in this browser's localStorage.</p>
               <input type="number" id="fOwnMax" placeholder="Max" step="1">
             </div>
           </div>
+          <div class="filter-group" style="max-width:110px;">
+            <div class="filter-label">Conf Min (1–10)</div>
+            <div class="filter-inputs">
+              <input type="number" id="fConfMin" placeholder="Min" min="1" max="10" step="1">
+            </div>
+          </div>
           <button class="filter-clear-btn" id="btnFilterClear" type="button">Clear filters</button>
+          <div class="quick-filter-pills" id="quickFilterPills">
+            <span class="filter-label" style="margin-right:4px;">Cheat Sheet:</span>
+            <button type="button" class="tab-btn" data-qf="csOnly">On Sheet Only</button>
+            <button type="button" class="tab-btn" data-qf="hideFragile">Hide Fragile Chalk</button>
+            <button type="button" class="tab-btn" data-qf="onlySolidVal">Solid Value</button>
+            <button type="button" class="tab-btn" data-qf="onlyLeverage">GPP Leverage</button>
+          </div>
         </div>
         <div class="bulk-action-row" id="bulkActionRow">
           <span class="bulk-count" id="bulkCount"></span>
@@ -2405,7 +2550,9 @@ in this browser's localStorage.</p>
     poolSort: { key: "final_projection", dir: "desc" },
     // ---- Ad Hoc Session A7 addition -- Exposure Summary table ----
     exposureTabs: { ALL: true },               // same multi-select shape as poolTabs above
-    poolFilters: { salMin:"", salMax:"", projMin:"", projMax:"", valMin:"", valMax:"", ownMin:"", ownMax:"" },
+    poolFilters: { salMin:"", salMax:"", projMin:"", projMax:"", valMin:"", valMax:"", ownMin:"", ownMax:"",
+                   confMin:"", csOnly:false, hideFragile:false, onlySolidVal:false, onlyLeverage:false },
+    expandedPoolCheat: { dk: {}, fd: {} },
     stackTeamSelection: { dk: {}, fd: {} },     // team -> true (chip picker, decision #32)
     stackGameSelection: { dk: {}, fd: {} },     // "TEAM-TEAM" -> true
     // ---- Session 12 additions (decisions #36-38) ----
@@ -2913,6 +3060,11 @@ in this browser's localStorage.</p>
         // whitelist did) made the two indistinguishable in the UI.
         slate_format: r.slate_format || "classic",
         roster_role: r.roster_role || "",
+        // Statline distribution & participation (already in final_projections_*.csv)
+        statline_p10: (r.statline_p10 !== undefined && r.statline_p10 !== "") ? parseFloat(r.statline_p10) : null,
+        statline_p90: (r.statline_p90 !== undefined && r.statline_p90 !== "") ? parseFloat(r.statline_p90) : null,
+        sigma: (r.sigma !== undefined && r.sigma !== "") ? parseFloat(r.sigma) : null,
+        participation_effective: (r.participation_effective !== undefined && r.participation_effective !== "") ? parseFloat(r.participation_effective) : null,
         // status_check.py apply's columns; blank/absent = no designation.
         injury_status: r.injury_status || "",
         injury_raw_status: r.injury_raw_status || ""
@@ -3303,6 +3455,80 @@ in this browser's localStorage.</p>
     return n.toFixed(2);
   }
 
+  // ---------------- Cheat Sheet lookup & badge helpers ----------------
+  // The cheat sheet CSV carries the same player_id as the pool (GSIS id), one row per player
+  // (Showdown included -- a player's CPT and FLEX pool rows both map to his one sheet row).
+  function buildCheatSheetMap(site) {
+    var sheet = state.cheatSheet[site];
+    var m = {};
+    if (sheet && sheet.rows) {
+      sheet.rows.forEach(function (r) { if (r.player_id && !m[r.player_id]) m[r.player_id] = r; });
+    }
+    return m;
+  }
+  // Pivot candidates only carry name + team (pivot_suggestions.csv), so match the sheet that way.
+  function findCheatSheetByNameTeam(site, name, team) {
+    var sheet = state.cheatSheet[site];
+    if (!sheet || !sheet.rows) return null;
+    var n = String(name || "").trim().toLowerCase(), t = String(team || "").trim().toUpperCase();
+    for (var i = 0; i < sheet.rows.length; i++) {
+      var r = sheet.rows[i];
+      if (String(r.player_name || "").trim().toLowerCase() === n && String(r.team || "").trim().toUpperCase() === t) return r;
+    }
+    return null;
+  }
+  function cheatBadgeToneClass(b) {
+    return /Leverage/.test(b) ? " t-lev" : /Fragile Chalk/.test(b) ? " t-chalk"
+      : /Dart/.test(b) ? " t-dart" : /Value/.test(b) ? " t-val" : "";
+  }
+  // Compact badge chips (no "Bonus --" prefix; that only means something inside the cheat sheet panel's ranking).
+  function cheatBadgesHtml(cs) {
+    if (!cs || !cs.badge) return "";
+    return String(cs.badge).split(",").map(function (b) {
+      b = b.trim();
+      return b ? ('<span class="cheat-tag' + cheatBadgeToneClass(b) + '">' + escapeHtml(b) + '</span>') : "";
+    }).join("");
+  }
+  // v4 color-coded tag bar ("tone:text" items joined by ";"); "" for older CSVs without it.
+  function cheatTagBarHtml(cs) {
+    if (!cs || !cs.tag_bar) return "";
+    return '<div class="cheat-chips">' + String(cs.tag_bar).split(";").map(function (it) {
+      var k = it.indexOf(":");
+      var tone = k > 0 ? it.slice(0, k) : "neu";
+      var text = k > 0 ? it.slice(k + 1) : it;
+      return '<span class="cheat-chip ' + (/^(prem|mid|val|pos|neg|warn|neu)$/.test(tone) ? tone : "neu") + '">' + escapeHtml(text) + '</span>';
+    }).join("") + '</div>';
+  }
+  function cheatConfPillHtml(cs) {
+    if (!cs) return "";
+    var c = parseInt(cs.confidence, 10) || 0;
+    return ' <span class="cheat-conf-badge ' + confidenceBadgeClass(c) + '" style="font-size:10px;padding:1px 5px;" title="Cheat sheet confidence">' + c + '/10</span>';
+  }
+
+  // Near-max pivot: among the loaded lineups projecting within NEAR_MAX_PROJ_PCT of the best one, the
+  // one with the lowest total ownership (model). Returns -1 when ownership is missing, only one lineup is
+  // loaded, or the lowest-owned near-max lineup is the top-projected lineup itself (nothing to pivot to).
+  var NEAR_MAX_PROJ_PCT = 0.01;
+  function findNearMaxPivotIndex(d, ownershipByKey, ownKey) {
+    if (!d || d.ids.length < 2) return -1;
+    var stats = d.ids.map(function (lid) {
+      var lr = d.lineups[lid] || [];
+      var proj = lr.reduce(function (s, r) { return s + (parseFloat(r.projection) || 0); }, 0);
+      var own = 0, ok = lr.length > 0;
+      lr.forEach(function (r) { var o = ownershipByKey[ownKey(r)]; if (o == null) ok = false; else own += o; });
+      return { proj: proj, own: ok ? own : null };
+    });
+    var maxIdx = 0;
+    stats.forEach(function (st, i) { if (st.proj > stats[maxIdx].proj) maxIdx = i; });
+    var floor = stats[maxIdx].proj * (1 - NEAR_MAX_PROJ_PCT);
+    var best = -1;
+    stats.forEach(function (st, i) {
+      if (st.own == null || st.proj < floor) return;
+      if (best < 0 || st.own < stats[best].own - 1e-9 || (Math.abs(st.own - stats[best].own) <= 1e-9 && st.proj > stats[best].proj)) best = i;
+    });
+    return best === maxIdx ? -1 : best;
+  }
+
   function render() {
     var viewer = document.getElementById("viewer");
     var site = state.activeSite;
@@ -3374,15 +3600,49 @@ in this browser's localStorage.</p>
       segsHtml += '<div class="' + cls + '"></div>';
     }
 
+    var cheatByPid = buildCheatSheetMap(site);
+    var nearMaxIdx = findNearMaxPivotIndex(d, ownershipById, ownKey);
+    var isNearMax = nearMaxIdx === d.currentIndex;
+
     var navHtml =
       '<div class="lineup-nav">' +
       '<button class="nav-btn" id="prevBtn" ' + (d.currentIndex === 0 ? "disabled" : "") + '>&#8249;</button>' +
       '<div class="lineup-title">LINEUP ' + (d.currentIndex + 1) +
-      (d.ids.length > 1 ? ' <span class="count">/ ' + d.ids.length + '</span>' : '') + '</div>' +
+      (d.ids.length > 1 ? ' <span class="count">/ ' + d.ids.length + '</span>' : '') +
+      (isNearMax ? '<span class="near-max-badge" title="Projects within ' + (NEAR_MAX_PROJ_PCT * 100) + '% of the best loaded lineup with the lowest total ownership">\u2605 Near-max pivot</span>' : '') +
+      '</div>' +
       '<button class="nav-btn" id="nextBtn" ' + (d.currentIndex === d.ids.length - 1 ? "disabled" : "") + '>&#8250;</button>' +
       '</div>';
 
     var lineupValue = totalSalary > 0 ? totalPts / (totalSalary / 1000) : 0;
+
+    // Lineup health strip: cheat-sheet coverage/confidence/badges for this lineup, its p10-p90 range from the
+    // pool's statline columns, and the near-max pivot jump. Items whose data isn't loaded are simply left out.
+    var poolRowByKey = {};
+    if (pool) pool.players.forEach(function (p) { poolRowByKey[ownKey(p)] = p; });
+    var onSheet = rows.map(function (r) { return cheatByPid[r.player_id]; }).filter(function (c) { return !!c; });
+    var healthItems = [];
+    if (state.cheatSheet[site] && state.cheatSheet[site].rows && state.cheatSheet[site].rows.length) {
+      healthItems.push('<span class="lh-item">On sheet <strong>' + onSheet.length + '/' + rows.length + '</strong></span>');
+      if (onSheet.length) {
+        var avgConf = onSheet.reduce(function (s2, c) { return s2 + (parseInt(c.confidence, 10) || 0); }, 0) / onSheet.length;
+        healthItems.push('<span class="lh-item">Avg conf <span class="' + (avgConf >= 7 ? "lh-good" : avgConf >= 5 ? "lh-warn" : "lh-bad") + '">' + avgConf.toFixed(1) + '/10</span></span>');
+      }
+      var fragile = onSheet.filter(function (c) { return /Fragile Chalk/i.test(c.badge || ""); }).length;
+      healthItems.push('<span class="lh-item">Fragile chalk <span class="' + (fragile === 0 ? "lh-good" : fragile === 1 ? "lh-warn" : "lh-bad") + '">' + fragile + '</span></span>');
+      var lev = onSheet.filter(function (c) { return /Leverage/i.test(c.badge || "") || /GPP leverage/i.test(c.tag_bar || ""); }).length;
+      healthItems.push('<span class="lh-item">Leverage <strong>' + lev + '</strong></span>');
+    }
+    var rangeRows = rows.map(function (r) { return poolRowByKey[ownKey(r)]; });
+    if (rangeRows.length && rangeRows.every(function (p) { return p && p.statline_p10 != null && p.statline_p90 != null; })) {
+      var p10 = rangeRows.reduce(function (s2, p) { return s2 + p.statline_p10; }, 0);
+      var p90 = rangeRows.reduce(function (s2, p) { return s2 + p.statline_p90; }, 0);
+      healthItems.push('<span class="lh-item" title="Sum of each player\u2019s statline p10 / p90 (not a joint lineup distribution)">p10\u2013p90 <strong>' + p10.toFixed(1) + '\u2013' + p90.toFixed(1) + '</strong></span>');
+    }
+    if (nearMaxIdx >= 0 && !isNearMax) {
+      healthItems.push('<button type="button" class="jump-pivot-btn" id="btnJumpNearMax" title="Lineup ' + (nearMaxIdx + 1) + ' projects within ' + (NEAR_MAX_PROJ_PCT * 100) + '% of the best loaded lineup with the lowest total ownership">\u2605 Jump to near-max pivot (#' + (nearMaxIdx + 1) + ')</button>');
+    }
+    var healthHtml = healthItems.length ? '<div class="lineup-health">' + healthItems.join("") + '</div>' : "";
 
     var head =
       '<div class="scoreboard">' +
@@ -3402,7 +3662,7 @@ in this browser's localStorage.</p>
       '<div class="cap-labels"><span>SALARY USED</span>' +
       '<span class="cap-amount mono ' + (overCap ? "over" : "") + '">' + fmtMoney(totalSalary) + ' / ' + fmtMoney(cfg.cap) + '</span></div>' +
       '<div class="cap-meter">' + segsHtml + '</div>' +
-      '</div></div>';
+      '</div>' + healthHtml + '</div>';
 
     var expandedIdx = state.expandedPivotRow[site];
     var pivotStore = state.pivots[site];
@@ -3419,11 +3679,15 @@ in this browser's localStorage.</p>
       var value = salaryNum > 0 ? projNum / (salaryNum / 1000) : 0;
       var isExpanded = expandedIdx === i;
       var swappedFlag = state.swappedSlots[site][id + "|" + r.roster_slot] ? '<span class="pivot-swapped-flag">SWAPPED</span>' : "";
+      var rCs = cheatByPid[r.player_id];
+      var rConfPill = cheatConfPillHtml(rCs);
+      var rBadgeHtml = rCs ? cheatBadgesHtml(rCs) : "";
       var rowHtml = '<div class="roster-row pivot-clickable' + (isExpanded ? " pivot-expanded" : "") + '" data-row-index="' + i + '">' +
         '<div class="slot-badge">' + r.roster_slot + '</div>' +
         '<div class="player-cell"><div class="player-name">' + escapeHtml(r.player_name.trim()) + (injuryById[r.player_id] || "") +
-        (isZero ? '<span class="zero-flag">0 PTS</span>' : '') + swappedFlag + '</div>' +
-        '<div class="player-meta">' + escapeHtml(r.team) + (r.opponent ? " vs " + escapeHtml(r.opponent) : "") + '</div></div>' +
+        (isZero ? '<span class="zero-flag">0 PTS</span>' : '') + swappedFlag + rConfPill + rBadgeHtml + '</div>' +
+        '<div class="player-meta">' + escapeHtml(r.team) + (r.opponent ? " vs " + escapeHtml(r.opponent) : "") +
+        (rCs && rCs.role_tier ? (' \u00b7 ' + escapeHtml(rCs.role_tier)) : "") + '</div></div>' +
         '<div class="pos-cell">' + escapeHtml(r.position) + '</div>' +
         '<div class="salary-cell mono">' + fmtMoney(salaryNum) + '</div>' +
         '<div class="proj-cell mono ' + (isZero ? "zero" : "") + '">' + fmtPts(projNum) + '</div>' +
@@ -3472,6 +3736,8 @@ in this browser's localStorage.</p>
     var nextBtn = document.getElementById("nextBtn");
     if (prevBtn) prevBtn.onclick = function () { d.currentIndex--; state.expandedPivotRow[site] = null; render(); };
     if (nextBtn) nextBtn.onclick = function () { d.currentIndex++; state.expandedPivotRow[site] = null; render(); };
+    var jumpBtn = document.getElementById("btnJumpNearMax");
+    if (jumpBtn) jumpBtn.onclick = function () { d.currentIndex = nearMaxIdx; state.expandedPivotRow[site] = null; render(); };
     document.getElementById("btnDownloadLineups").onclick = downloadLineupsForImport;
 
     // Pivot panel wiring (Session 4.3 -- Finding 2). Event delegation on
@@ -3516,14 +3782,18 @@ in this browser's localStorage.</p>
           var projCls = projPct > 0 ? "proj-better" : (projPct < 0 ? "proj-worse" : "");
           var ownEdge = parseFloat(c.ownership_edge_pts) || 0;
           var salDiff = parseFloat(c.salary_diff) || 0;
+          var pCs = findCheatSheetByNameTeam(site, c.pivot_player_name, c.pivot_team);
+          var pConf = cheatConfPillHtml(pCs);
+          var pBadges = pCs ? cheatBadgesHtml(pCs) : "";
+          var pRisk = pCs && pCs.risk_tier ? (' &middot; ' + escapeHtml(pCs.risk_tier)) : "";
           return '<div class="pivot-candidate">' +
             '<div class="pc-info">' +
-            '<div class="pc-name">' + escapeHtml(c.pivot_player_name.trim()) + ' <span style="color:var(--dimmer);">(' + escapeHtml(c.pivot_team) + ')</span></div>' +
+            '<div class="pc-name">' + escapeHtml(c.pivot_player_name.trim()) + ' <span style="color:var(--dimmer);">(' + escapeHtml(c.pivot_team) + ')</span>' + pConf + pBadges + '</div>' +
             '<div class="pc-meta">' +
             'SAL ' + fmtMoney(parseFloat(c.pivot_salary) || 0) + ' (' + (salDiff >= 0 ? "+" : "") + fmtMoney(salDiff) + ') &middot; ' +
             'PROJ ' + fmtPts(parseFloat(c.pivot_final_projection) || 0) + ' <span class="' + projCls + '">(' + (projPct >= 0 ? "+" : "") + projPct.toFixed(1) + '%)</span> &middot; ' +
             'OWN ' + (parseFloat(c.pivot_estimated_ownership_pct) || 0).toFixed(1) + '% <span class="own-better">(&minus;' + ownEdge.toFixed(1) + ' pts)</span> &middot; ' +
-            'LEV ' + (parseFloat(c.leverage_score) || 0).toFixed(1) +
+            'LEV ' + (parseFloat(c.leverage_score) || 0).toFixed(1) + pRisk +
             '</div></div>' +
             '<button class="pivot-swap-btn" data-row-index="' + rowIndex + '" data-pivot-name="' + escapeHtml(c.pivot_player_name.trim()) +
             '" data-pivot-team="' + escapeHtml(c.pivot_team) + '" data-pivot-position="' + escapeHtml(r.position) +
@@ -3717,6 +3987,21 @@ in this browser's localStorage.</p>
   // sync both ways, bounded to whichever site is currently active (DK
   // $50,000 / FD $60,000) so the slider's range always matches a real
   // achievable target.
+  // Showdown pools have no near-full-cap floor (see BUILTIN_PRESETS' Showdown notes); classic floors at
+  // $49,700 DK / $59,500 FD. Only an auto-set value is switched, so a manual edit is never overwritten.
+  var lastAutoMinSalary = "49700";
+
+  function syncMinSalaryForFormat(isShowdown) {
+    var numEl = document.getElementById("ctrlMinSalary");
+    var sliderEl = document.getElementById("ctrlMinSalarySlider");
+    var target = isShowdown ? "0" : (state.activeSite === "fd" ? "59500" : "49700");
+    if (numEl.value === lastAutoMinSalary || (isShowdown && (numEl.value === "49700" || numEl.value === "59500"))) {
+      numEl.value = target;
+      sliderEl.value = target;
+      lastAutoMinSalary = target;
+    }
+  }
+
   function updateMinSalaryBounds() {
     var cap = SITE_CONFIG[state.activeSite].cap;
     var numEl = document.getElementById("ctrlMinSalary");
@@ -4036,9 +4321,14 @@ in this browser's localStorage.</p>
     // see scripts/classic_field.py's own MIN_SALARY, raised the same way same
     // day). No equivalent FD real-field study exists yet, so the FD value is
     // left unchanged -- don't read the DK evidence into it.
-    var floorVal = state.activeSite === "fd" ? "59500" : "49700";
+    // Showdown (pool or preset): use the preset's own stored floor (built-ins store 0), never the classic floor.
+    var isSdPreset = poolIsShowdown(state.activeSite) || /showdown/i.test(name);
+    var floorVal = isSdPreset
+      ? (cachedPresets[name].ctrlMinSalary != null ? String(cachedPresets[name].ctrlMinSalary) : "0")
+      : (state.activeSite === "fd" ? "59500" : "49700");
     document.getElementById("ctrlMinSalary").value = floorVal;
     document.getElementById("ctrlMinSalarySlider").value = floorVal;
+    lastAutoMinSalary = floorVal;
     updateMinSalaryBounds();
     setPresetStatus("Loaded \"" + name + "\".", "ok");
   });
@@ -4259,7 +4549,8 @@ in this browser's localStorage.</p>
     { key: "salary", label: "Price" },
     { key: "final_projection", label: "Proj" },
     { key: "value", label: "Value" },
-    { key: "ownership", label: "Own%" }
+    { key: "ownership", label: "Own%" },
+    { key: "confidence", label: "Conf" }
   ];
 
   function isDefensePosition(pos) {
@@ -4423,6 +4714,8 @@ in this browser's localStorage.</p>
       tableEl.innerHTML = '<div class="cheat-empty">No rows for this position filter.</div>';
       return;
     }
+    var isShowdown = poolIsShowdown(site);
+    var cptLabel = isShowdown ? effectiveCfg(site, true).captainLabel : "";
     var expPool = state.pool[site];
     var injuryByPid = {};
     if (expPool) {
@@ -4445,15 +4738,38 @@ in this browser's localStorage.</p>
             return '<span class="cheat-tag' + cls + '">' + (isBonus && i === 0 ? "Bonus — " : "") + escapeHtml(b) + '</span>';
           }).join("");
         }
-        chipsHtml = '<div class="cheat-chips">' + String(r.tag_bar).split(";").map(function (it) {
-          var k = it.indexOf(":");
-          var tone = k > 0 ? it.slice(0, k) : "neu";
-          var text = k > 0 ? it.slice(k + 1) : it;
-          return '<span class="cheat-chip ' + (/^(prem|mid|val|pos|neg|warn|neu)$/.test(tone) ? tone : "neu") + '">' + escapeHtml(text) + '</span>';
-        }).join("") + '</div>';
+        chipsHtml = cheatTagBarHtml(r);
       }
+      // Lock / exclude / thumbs straight from the sheet; same state (and keys) the player pool's buttons use.
+      var pidAttr = ' data-pid="' + escapeHtml(r.player_id) + '"';
+      var lkV = state.locked[site][r.player_id];
+      var csBtn = function (action, cls, active, title, label) {
+        return '<button type="button" class="icon-btn ' + cls + (active ? ' active' : '') + '" data-cs-action="' + action + '"' + pidAttr + ' title="' + title + '">' + label + '</button>';
+      };
+      var csActionsHtml;
+      if (isShowdown) {
+        var kC = r.player_id + ":" + cptLabel, kF = r.player_id + ":FLEX";
+        csActionsHtml = '<div class="cheat-actions">' +
+          csBtn("lock-cpt", "lock-btn role-lock-btn", lkV === cptLabel, lkV === cptLabel ? "Unlock" : "Lock as " + cptLabel, escapeHtml(cptLabel) + " &#128274;") +
+          csBtn("lock-flex", "lock-btn role-lock-btn", lkV === "FLEX", lkV === "FLEX" ? "Unlock" : "Lock as FLEX", "FLX &#128274;") +
+          csBtn("exclude", "exclude-btn", !!(state.excluded[site][kC] && state.excluded[site][kF]), "Exclude at " + escapeHtml(cptLabel) + " and FLEX", "&#x2715;") +
+          csBtn("thumb-up", "thumb-btn thumb-up-btn", state.thumbs[site][kC] === "up" && state.thumbs[site][kF] === "up", "Thumbs up (both rows)", "&#128077;") +
+          csBtn("thumb-down", "thumb-btn thumb-down-btn", state.thumbs[site][kC] === "down" && state.thumbs[site][kF] === "down", "Thumbs down (both rows)", "&#128078;") +
+          '</div>';
+      } else {
+        csActionsHtml = '<div class="cheat-actions">' +
+          csBtn("lock", "lock-btn", !!lkV, lkV ? "Unlock" : "Lock", lkV ? "&#128274;" : "&#128275;") +
+          csBtn("exclude", "exclude-btn", !!state.excluded[site][r.player_id], "Exclude", "&#x2715;") +
+          csBtn("thumb-up", "thumb-btn thumb-up-btn", state.thumbs[site][r.player_id] === "up", "Thumbs up", "&#128077;") +
+          csBtn("thumb-down", "thumb-btn thumb-down-btn", state.thumbs[site][r.player_id] === "down", "Thumbs down", "&#128078;") +
+          '</div>';
+      }
+      var sdExtra = (r.cpt_ownership_pct !== undefined && r.cpt_ownership_pct !== "")
+        ? ('<div class="cheat-stat" title="' + escapeHtml(cptLabel || "Captain") + ' projected ownership">' + escapeHtml(cptLabel || "CPT") + ' ' + (parseFloat(r.cpt_ownership_pct) || 0).toFixed(1) + '%</div>') : "";
+      var vgExtra = (r.value_grade !== undefined && r.value_grade !== "")
+        ? ('<div class="cheat-stat" title="Value grade 1-10">Val ' + escapeHtml(r.value_grade) + '/10</div>') : "";
       return '<div class="cheat-row' + (isBonus ? " bonus" : "") + '">' +
-        '<div class="cheat-row-stats">' +
+        '<div class="cheat-row-stats">' + csActionsHtml +
         '<div class="cheat-rank">' + (isBonus ? "+" : escapeHtml(hasOverall ? r.overall_rank : r.rank)) + '</div>' +
         '<div class="slot-badge" style="width:40px;">' + escapeHtml(r.position) + '</div>' +
         '<div class="player-cell"><div class="player-name">' + escapeHtml(String(r.player_name).trim()) + (injuryByPid[r.player_id] || "") + tagHtml + '</div>' +
@@ -4461,6 +4777,7 @@ in this browser's localStorage.</p>
         '<div class="cheat-stat">' + fmtMoney(parseFloat(r.salary) || 0) + '</div>' +
         '<div class="cheat-stat" style="color:var(--amber);">' + fmtPts(parseFloat(r.final_projection) || 0) + ' pts</div>' +
         '<div class="cheat-stat">' + (parseFloat(r.estimated_ownership_pct) || 0).toFixed(1) + '% own</div>' +
+        sdExtra + vgExtra +
         '<div class="cheat-conf-badge ' + confidenceBadgeClass(conf) + '" title="Confidence out of 10">' + conf + '/10</div>' +
         '</div>' +
         chipsHtml +
@@ -4500,10 +4817,65 @@ in this browser's localStorage.</p>
     renderCheatSheet();
   });
 
+  document.getElementById("cheatSheetTable").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-cs-action]");
+    if (!btn) return;
+    var pid = btn.getAttribute("data-pid");
+    var action = btn.getAttribute("data-cs-action");
+    var site = state.activeSite;
+    var isSd = poolIsShowdown(site);
+    var cptLabel = isSd ? effectiveCfg(site, true).captainLabel : "";
+
+    if (action === "lock") {
+      if (state.locked[site][pid]) delete state.locked[site][pid];
+      else {
+        state.locked[site][pid] = true;
+        delete state.excluded[site][pid];
+        delete state.playerExposure[site][pid];
+      }
+    } else if (action === "lock-cpt" || action === "lock-flex") {
+      var role = (action === "lock-cpt") ? cptLabel : "FLEX";
+      if (state.locked[site][pid] === role) delete state.locked[site][pid];
+      else {
+        state.locked[site][pid] = role;
+        delete state.excluded[site][pid + ":" + role];
+        delete state.playerExposure[site][pid];
+      }
+    } else if (action === "exclude") {
+      if (isSd) {
+        var kC = pid + ":" + cptLabel, kF = pid + ":FLEX";
+        var bothEx = !!(state.excluded[site][kC] && state.excluded[site][kF]);
+        if (bothEx) { delete state.excluded[site][kC]; delete state.excluded[site][kF]; }
+        else {
+          state.excluded[site][kC] = true;
+          state.excluded[site][kF] = true;
+          delete state.locked[site][pid];
+        }
+      } else {
+        if (state.excluded[site][pid]) delete state.excluded[site][pid];
+        else { state.excluded[site][pid] = true; delete state.locked[site][pid]; }
+      }
+    } else if (action === "thumb-up" || action === "thumb-down") {
+      var dir = (action === "thumb-up") ? "up" : "down";
+      if (isSd) {
+        var tC = pid + ":" + cptLabel, tF = pid + ":FLEX";
+        var already = (state.thumbs[site][tC] === dir && state.thumbs[site][tF] === dir);
+        if (already) { delete state.thumbs[site][tC]; delete state.thumbs[site][tF]; }
+        else { state.thumbs[site][tC] = dir; state.thumbs[site][tF] = dir; }
+      } else {
+        if (state.thumbs[site][pid] === dir) delete state.thumbs[site][pid];
+        else state.thumbs[site][pid] = dir;
+      }
+    }
+    renderPlayerList();
+    renderCheatSheet();
+  });
+
   function hasActiveFilters() {
     var f = state.poolFilters;
     return f.salMin !== "" || f.salMax !== "" || f.projMin !== "" || f.projMax !== "" ||
-           f.valMin !== "" || f.valMax !== "" || f.ownMin !== "" || f.ownMax !== "";
+           f.valMin !== "" || f.valMax !== "" || f.ownMin !== "" || f.ownMax !== "" ||
+           f.confMin !== "" || f.csOnly || f.hideFragile || f.onlySolidVal || f.onlyLeverage;
   }
 
   function updateFilterToggleBtn() {
@@ -4555,7 +4927,7 @@ in this browser's localStorage.</p>
   }
   function isCaptainRole(r) { return r === "CPT" || r === "MVP"; }
 
-  function passesFilters(p) {
+  function passesFilters(p, cheatByPid) {
     var f = state.poolFilters;
     if (p.roster_role && state.poolRole !== "ALL") {
       if (state.poolRole === "CPT" ? !isCaptainRole(p.roster_role) : p.roster_role !== "FLEX") return false;
@@ -4569,6 +4941,14 @@ in this browser's localStorage.</p>
     var own = ownModelVal(p);
     if (f.ownMin !== "" && own < parseFloat(f.ownMin)) return false;
     if (f.ownMax !== "" && own > parseFloat(f.ownMax)) return false;
+
+    var cs = cheatByPid ? cheatByPid[p.player_id] : null;
+    var conf = cs ? (parseInt(cs.confidence, 10) || 0) : 0;
+    if (f.confMin !== "" && conf < parseInt(f.confMin, 10)) return false;
+    if (f.csOnly && !cs) return false;
+    if (f.hideFragile && cs && /Fragile Chalk/i.test(cs.badge || "")) return false;
+    if (f.onlySolidVal && (!cs || !/Solid Value/i.test(cs.badge || ""))) return false;
+    if (f.onlyLeverage && (!cs || (!/Leverage/i.test(cs.badge || "") && !(cs.tag_bar && /GPP leverage/i.test(cs.tag_bar))))) return false;
     return true;
   }
 
@@ -4614,12 +4994,15 @@ in this browser's localStorage.</p>
       return p;
     });
 
-    rows = rows.filter(passesFilters);
+    var cheatByPid = buildCheatSheetMap(site);
+    rows = rows.filter(function (p) { return passesFilters(p, cheatByPid); });
 
+    // Conf sort: players not on the cheat sheet sort as -1 (below any real 0-10 score).
+    var confOf = function (p) { return cheatByPid[p.player_id] ? (parseInt(cheatByPid[p.player_id].confidence, 10) || 0) : -1; };
     var sortKey = state.poolSort.key, sortDir = state.poolSort.dir;
     rows.sort(function (a, b) {
-      var av = sortKey === "ownership" ? ownModelVal(a) : a[sortKey];
-      var bv = sortKey === "ownership" ? ownModelVal(b) : b[sortKey];
+      var av = sortKey === "ownership" ? ownModelVal(a) : sortKey === "confidence" ? confOf(a) : a[sortKey];
+      var bv = sortKey === "ownership" ? ownModelVal(b) : sortKey === "confidence" ? confOf(b) : b[sortKey];
       return sortDir === "asc" ? av - bv : bv - av;
     });
 
@@ -4697,6 +5080,24 @@ in this browser's localStorage.</p>
       var lockTitle = isLocked
         ? "Unlock"
         : (p.roster_role ? "Lock as " + p.roster_role : "Lock");
+      var cs = cheatByPid[p.player_id];
+      var confNum = cs ? (parseInt(cs.confidence, 10) || 0) : 0;
+      var confBadge = cs
+        ? '<span class="cheat-conf-badge ' + confidenceBadgeClass(confNum) + '" style="font-size:10px;padding:1px 5px;" title="Cheat sheet confidence">' + confNum + '/10</span>'
+        : '<span style="color:var(--dimmer);font-size:10px;">\u2014</span>';
+      var rangeTxt = (p.statline_p10 != null && p.statline_p90 != null && p.statline_p90 > 0)
+        ? (' \u00b7 p10\u201390 ' + p.statline_p10.toFixed(1) + '\u2013' + p.statline_p90.toFixed(1)) : "";
+      var isCsExpanded = !!state.expandedPoolCheat[site][exKey(p)];
+      var cheatLine = cs
+        ? '<div class="pcheat-line">' + confBadge + cheatBadgesHtml(cs) +
+          (cs.role_tier ? '<span style="font-size:10px;color:var(--dim);">' + escapeHtml(cs.role_tier) + '</span>' : '') +
+          '<button type="button" class="cheat-detail-btn" data-action="toggle-cheat-detail" title="Show/hide Cheat Sheet notes">' + (isCsExpanded ? 'Hide notes' : 'Notes \u25be') + '</button>' +
+          '</div>'
+        : "";
+      var cheatDetailHtml = (cs && isCsExpanded)
+        ? '<div class="pool-cheat-detail">' + cheatTagBarHtml(cs) +
+          '<div class="cheat-rationale" style="margin-top:4px;">' + escapeHtml(cs.rationale || "") + '</div></div>'
+        : "";
       return '<div class="' + rowCls + '" data-pid="' + escapeHtml(p.player_id) + '"' + roleAttr + '>' +
         '<div class="pactions">' +
         '<button class="icon-btn lock-btn' + (isLocked ? ' active' : '') + '" data-action="lock" title="' + lockTitle + '">' + lockIcon + '</button>' +
@@ -4706,7 +5107,7 @@ in this browser's localStorage.</p>
         '</div>' +
         '<div><div class="pname">' + escapeHtml(p.player_name) + injuryFlagHtml(p.injury_status, p.injury_raw_status) +
         (p.roster_role ? ' <span style="color:var(--amber);font-size:11px;">(' + escapeHtml(p.roster_role) + ')</span>' : '') + '</div>' +
-        '<div class="pmeta">' + escapeHtml(p.position) + ' · ' + escapeHtml(p.team) +
+        '<div class="pmeta">' + escapeHtml(p.position) + ' · ' + escapeHtml(p.team) + rangeTxt +
         '<span class="exp-override">' +
         '<input type="number" class="exp-input' + (expOverride != null ? ' has-override' : '') + '"' +
         ' data-pid="' + escapeHtml(p.player_id) + '" min="1" max="100" step="1"' +
@@ -4716,11 +5117,13 @@ in this browser's localStorage.</p>
         (expOverride != null ? (' value="' + expOverride + '"') : (' placeholder="' + escapeHtml(globalExpPlaceholder) + '"')) +
         '><span class="exp-pct-label">%</span>' +
         '</span>' +
-        '</div></div>' +
+        '</div>' + cheatLine + '</div>' +
         '<div class="psal">' + fmtMoney(p.salary) + '</div>' +
         '<div class="pproj">' + fmtPts(p.final_projection) + '</div>' +
         '<div class="pval">' + p.value.toFixed(1) + '</div>' +
         '<div class="pown">' + ownRangeHtml(p.ownership, p.ffc, isNearOwnFloor(p)) + '</div>' +
+        '<div class="pconf">' + confBadge + '</div>' +
+        cheatDetailHtml +
         '</div>';
     }).join("");
     renderPlayerListHead();
@@ -4761,7 +5164,8 @@ in this browser's localStorage.</p>
     { id: "fSalMin",  key: "salMin"  }, { id: "fSalMax",  key: "salMax"  },
     { id: "fProjMin", key: "projMin" }, { id: "fProjMax", key: "projMax" },
     { id: "fValMin",  key: "valMin"  }, { id: "fValMax",  key: "valMax"  },
-    { id: "fOwnMin",  key: "ownMin"  }, { id: "fOwnMax",  key: "ownMax"  }
+    { id: "fOwnMin",  key: "ownMin"  }, { id: "fOwnMax",  key: "ownMax"  },
+    { id: "fConfMin", key: "confMin" }
   ];
   FILTER_FIELD_MAP.forEach(function(m) {
     document.getElementById(m.id).addEventListener("input", function(e) {
@@ -4771,8 +5175,19 @@ in this browser's localStorage.</p>
   });
 
   document.getElementById("btnFilterClear").addEventListener("click", function () {
-    state.poolFilters = { salMin:"", salMax:"", projMin:"", projMax:"", valMin:"", valMax:"", ownMin:"", ownMax:"" };
+    state.poolFilters = { salMin:"", salMax:"", projMin:"", projMax:"", valMin:"", valMax:"", ownMin:"", ownMax:"",
+                          confMin:"", csOnly:false, hideFragile:false, onlySolidVal:false, onlyLeverage:false };
     FILTER_FIELD_MAP.forEach(function(m) { document.getElementById(m.id).value = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#quickFilterPills button[data-qf]"), function (b) { b.classList.remove("active"); });
+    renderPlayerList();
+  });
+
+  document.getElementById("quickFilterPills").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-qf]");
+    if (!btn) return;
+    var k = btn.getAttribute("data-qf");
+    state.poolFilters[k] = !state.poolFilters[k];
+    btn.classList.toggle("active", state.poolFilters[k]);
     renderPlayerList();
   });
 
@@ -4803,7 +5218,8 @@ in this browser's localStorage.</p>
       p.value = p.salary > 0 ? p.final_projection / (p.salary / 1000) : 0;
       return p;
     });
-    return rows.filter(passesFilters);
+    var cheatByPid = buildCheatSheetMap(site);
+    return rows.filter(function (p) { return passesFilters(p, cheatByPid); });
   }
 
   // ── Exclude All Shown ──
@@ -4818,6 +5234,7 @@ in this browser's localStorage.</p>
       if (lk === true || (p.roster_role && lk === p.roster_role)) delete state.locked[site][p.player_id];
     });
     renderPlayerList();
+    renderCheatSheet();
   });
 
   // ── Un-exclude All Shown ──
@@ -4829,6 +5246,7 @@ in this browser's localStorage.</p>
       delete state.excluded[site][exKey(p)];
     });
     renderPlayerList();
+    renderCheatSheet();
   });
 
   // Sort column clicks delegated to playerList (playerListHead is injected
@@ -4910,8 +5328,13 @@ in this browser's localStorage.</p>
       var tk2 = rowRole ? (pid + ":" + rowRole) : pid;
       state.thumbs[site][tk2] = (state.thumbs[site][tk2] === "down") ? undefined : "down";
       if (!state.thumbs[site][tk2]) delete state.thumbs[site][tk2];
+    } else if (action === "toggle-cheat-detail") {
+      var dk = exKey({ player_id: pid, roster_role: rowRole || "" });
+      if (state.expandedPoolCheat[site][dk]) delete state.expandedPoolCheat[site][dk];
+      else state.expandedPoolCheat[site][dk] = true;
     }
     renderPlayerList();
+    renderCheatSheet(); // keep the cheat sheet panel's lock/exclude/thumb buttons in step
   });
 
   // Session 16 (decisions #52-55) -- per-player exposure override. Uses
@@ -4996,6 +5419,7 @@ in this browser's localStorage.</p>
     // site. --min-projection was wired through for Showdown too (WK8
     // postmortem Item B, 2026-11-02) so it's no longer in this hide list.
     var isShowdown = poolIsShowdown(state.activeSite);
+    syncMinSalaryForFormat(isShowdown);
     ["wrapStackModeField", "wrapMinTotalOwnershipField",
      "wrapGameCapsField", "wrapFlexPositionsField",
      // Session 15 -- optimizer.py scopes --participation-floors to classic
