@@ -6726,3 +6726,8 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-12T22:01:56.682512+00:00,injury_refresh_scheduled,fd,fd_classic_wk14_main_13Dec2026,status_apply,success
 2026-12-12T22:01:56.682512+00:00,injury_refresh_scheduled,fd,fd_classic_wk14_main_13Dec2026,pivot_finder,skipped
 2026-12-12T22:01:56.682512+00:00,injury_refresh_scheduled,fd,fd_classic_wk14_main_13Dec2026,cheat_sheet,success
+2026-12-12T22:12:49.335245+00:00,light_vegas_refresh,dk,dk_classic_wk14_early_13Dec2026,cheat_sheet,skipped
+2026-12-12T22:13:17.691919+00:00,light_vegas_refresh,dk,dk_classic_wk14_main_13Dec2026,cheat_sheet,success
+2026-12-12T22:11:35.961921+00:00,light_vegas_refresh,dk,dk_showdown_wk14_BUF_GB_13Dec2026,cheat_sheet,skipped
+2026-12-12T22:11:50.751757+00:00,light_vegas_refresh,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,cheat_sheet,skipped
+2026-12-12T22:11:30.712172+00:00,light_vegas_refresh,fd,fd_classic_wk14_main_13Dec2026,cheat_sheet,success
