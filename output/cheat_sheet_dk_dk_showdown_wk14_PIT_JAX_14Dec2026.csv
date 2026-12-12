@@ -1,160 +1,160 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
-QB,1,1,00-0036971,Trevor Lawrence,JAX,PIT,10400,19.594272470060115,45.56621127308147,10,1.674,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.82x league-avg to QBs (tough)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
-• History: 19.7 pts/game season avg, 12 games (in line with average)
-• Usage: 33.6 pass att + 2.7 rush att projected; 38.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
-• Value: 1.88 pts/$1K (cheap for this slate)
-• Range: 7.8–34.4 pts (3.3x ceiling; low bust risk; under half his average in 1 of 12 games)
-• Captain: $15,600, 29.4 pts, 35.5% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,91.1,locked-in role,low bust risk,,0.965,15600,29.39140870509017,35.50395891011038,1.88,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);pos:Locked-in role (91);pos:Low bust risk;pos:1.9 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
-WR,1,2,00-0034960,Jakobi Meyers,JAX,PIT,8800,15.197922160750451,66.70948275970497,10,1.608,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): PIT allows 0.87x league-avg (below average); teammates at WR2/3: 1.08x (favorable)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+WR,1,1,00-0034960,Jakobi Meyers,JAX,PIT,8800,15.094971758668205,65.8598450317291,10,1.628,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): PIT allows 0.87x league-avg (below average); teammates at WR2/3: 1.08x (favorable)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 10.3 pts/game season avg, 12 games (projection running above average)
-• Usage: 8.6 targets projected (27% of team targets); 11.0 targets/game last 3 (actual), 88% of snaps last 3 games (locked-in role; usage trending up; questionable)
-• Value: 1.73 pts/$1K (cheap for this slate)
-• Range: 4.0–32.3 pts (3.7x ceiling; low bust risk; under half his average in 2 of 12 games)
-• Captain: $13,200, 22.8 pts, 12.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,91.0,locked-in role,low bust risk,,0.93,13200,22.79688324112568,12.68337740807434,1.73,below average,middling,Proj above avg (+4.9),,neg:Below average matchup;neu:Middling env (22.5);pos:Locked-in role (91);pos:Low bust risk;pos:1.7 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+4.9),10.0
-K,1,3,00-0031136,Chris Boswell,PIT,JAX,5000,7.875338399999999,20.84389754957463,9,0.746,"game environment, history, kicker usage, value, range, captain","• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Usage: 8.5 targets projected (27% of team targets); 11.0 targets/game last 3 (actual), 88% of snaps last 3 games (locked-in role; usage trending up; questionable)
+• Value: 1.72 pts/$1K (cheap for this slate)
+• Range: 3.9–32.1 pts (3.6x ceiling; low bust risk; under half his average in 2 of 12 games)
+• Captain: $13,200, 22.6 pts, 13.5% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,91.0,locked-in role,low bust risk,,0.965,13200,22.642457638002305,13.46072498915934,1.72,below average,middling,Proj above avg (+4.8),,neg:Below average matchup;neu:Middling env (22.5);pos:Locked-in role (91);pos:Low bust risk;pos:1.7 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+4.8),10.0
+QB,1,2,00-0036971,Trevor Lawrence,JAX,PIT,10400,19.29627509059128,44.11038698044391,10,1.609,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.82x league-avg to QBs (tough)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
+• History: 19.7 pts/game season avg, 12 games (in line with average)
+• Usage: 33.5 pass att + 2.8 rush att projected; 38.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
+• Value: 1.86 pts/$1K (cheap for this slate)
+• Range: 7.6–33.3 pts (3.2x ceiling; low bust risk; under half his average in 1 of 12 games)
+• Captain: $15,600, 28.9 pts, 36.6% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,90.6,locked-in role,low bust risk,,0.929,15600,28.94441263588691,36.61758668058034,1.86,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);pos:Locked-in role (91);pos:Low bust risk;pos:1.9 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
+K,1,3,00-0031136,Chris Boswell,PIT,JAX,5000,7.875338399999999,20.57842162286156,9,0.776,"game environment, history, kicker usage, value, range, captain","• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 9.8 pts/game season avg (in line with average)
 • Kicker usage: 2.3 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 5 mph, weather could cut into kicks
 • Value: 1.58 pts/$1K (cheap for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 11.8 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.823,7500,11.8130076,0.2364383823976463,1.58,,bottom-tier,,,neg:Bottom-tier env (16.1);pos:1.6 pts/$1K (cheap for this slate),
-TE,1,4,00-0036894,Pat Freiermuth,PIT,JAX,4400,6.3780339469715965,32.972327246571254,8,0.639,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): JAX allows 0.77x league-avg (tough); teammates at TE2/3: 0.84x (tough; small numbers, swings a lot)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Captain: $7,500, 11.8 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.823,7500,11.8130076,0.2391727331068619,1.58,,bottom-tier,,,neg:Bottom-tier env (15.8);pos:1.6 pts/$1K (cheap for this slate),
+TE,1,4,00-0036894,Pat Freiermuth,PIT,JAX,4400,6.415818470398801,33.363916527691735,8,0.637,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): JAX allows 0.77x league-avg (tough); teammates at TE2/3: 0.84x (tough; small numbers, swings a lot)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 9.5 pts/game season avg, 12 games (projection running below average)
 • Usage: 4.2 targets projected (14% of team targets); 4.0 targets/game last 3 (actual), 69% of snaps last 3 games (partial role)
-• Value: 1.45 pts/$1K (cheap for this slate)
-• Range: 1.3–13.7 pts (3.1x ceiling; elevated bust risk; under half his average in 3 of 12 games)
-• Captain: $6,600, 9.6 pts, 2.8% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",Solid Value,False,46.4,partial role,elevated bust risk,,0.771,6600,9.567050920457394,2.773314741074691,1.45,tough,bottom-tier,Proj below avg (-3.1),,neg:Tough matchup;neg:Bottom-tier env (16.1);warn:Partial role (46);warn:Elevated bust risk;pos:1.4 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj below avg (-3.1),9.0
-K,2,5,00-0039409,Cam Little,JAX,PIT,5400,7.842824999999999,29.5288548618974,8,0.525,"game environment, history, kicker usage, value, range, captain","• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Value: 1.46 pts/$1K (cheap for this slate)
+• Range: 1.3–13.5 pts (3.1x ceiling; elevated bust risk; under half his average in 3 of 12 games)
+• Captain: $6,600, 9.6 pts, 2.8% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",Solid Value,False,46.6,partial role,elevated bust risk,,0.772,6600,9.6237277055982,2.805387431863034,1.46,tough,bottom-tier,Proj below avg (-3.1),,neg:Tough matchup;neg:Bottom-tier env (15.8);warn:Partial role (47);warn:Elevated bust risk;pos:1.5 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj below avg (-3.1),9.0
+K,2,5,00-0039409,Cam Little,JAX,PIT,5400,7.842824999999999,29.152763965720546,8,0.556,"game environment, history, kicker usage, value, range, captain","• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 10.8 pts/game season avg (in line with average)
 • Kicker usage: 2.7 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 5 mph, weather could cut into kicks
 • Value: 1.45 pts/$1K (cheap for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $8,100, 11.8 pts, 2.5% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.753,8100,11.7642375,2.5058938873521406,1.45,,middling,,,neu:Middling env (22.5);pos:1.5 pts/$1K (cheap for this slate),
-RB,1,6,00-0040719,Bhayshul Tuten,JAX,PIT,10000,11.39140986888069,35.43460488450675,8,0.512,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.77x league-avg rushing pts (tough), 1.29x receiving pts (smash spot) to RBs
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
-• History: 15.9 pts/game season avg, 10 games (projection running below average)
-• Usage: 14.2 touches projected (12.3 carries + 1.9 targets, 51% of RB carries); 18.3 touches/game last 3 (actual), 50% of snaps last 3 games (partial role; questionable)
-• Value: 1.14 pts/$1K (fair for this slate)
-• Range: 1.9–25.6 pts (2.6x ceiling; moderate bust risk; under half his average in 0 of 10 games)
-• Captain: $15,000, 17.1 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,56.1,partial role,moderate bust risk,,0.721,15000,17.087114803321036,0.6732374700851901,1.14,tough,middling,Proj below avg (-4.5),,neg:Tough matchup;neu:Middling env (22.5);warn:Partial role (56);neu:Moderate bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 7/10;neu:Proj below avg (-4.5),7.0
-RB,2,7,00-0037228,Jaylen Warren,PIT,JAX,9600,10.70574294323946,34.614774151083296,7,0.316,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.72x league-avg rushing pts (tough), 1.00x receiving pts (neutral) to RBs
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Captain: $8,100, 11.8 pts, 2.7% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.753,8100,11.7642375,2.6811032665030448,1.45,,middling,,,neu:Middling env (22.5);pos:1.5 pts/$1K (cheap for this slate),
+RB,1,6,00-0037228,Jaylen Warren,PIT,JAX,9600,10.489043209445176,32.55237895662925,7,0.302,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.72x league-avg rushing pts (tough), 1.00x receiving pts (neutral) to RBs
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 15.4 pts/game season avg, 12 games (projection running below average)
-• Usage: 17.0 touches projected (13.8 carries + 3.3 targets, 65% of RB carries); 18.3 touches/game last 3 (actual), 71% of snaps last 3 games (locked-in role; usage trending up)
-• Value: 1.12 pts/$1K (fair for this slate)
-• Range: 2.5–22.8 pts (2.4x ceiling; low bust risk; under half his average in 2 of 12 games)
-• Captain: $14,400, 16.1 pts, 7.1% owned as CPT; RB captain is fine; the builds don't require a partner",,False,90.8,locked-in role,low bust risk,,0.686,14400,16.05861441485919,7.120502004638064,1.12,tough,bottom-tier,Proj below avg (-4.7),,neg:Tough matchup;neg:Bottom-tier env (16.1);pos:Locked-in role (91);pos:Low bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 7/10;neu:Proj below avg (-4.7),7.0
-WR,2,8,00-0041100,Josh Cameron,JAX,PIT,6800,8.246309139050245,35.024706782613094,7,0.408,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PIT allows 1.08x league-avg (favorable); teammates at WR1: 0.87x (below average)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
-• History: 5.9 pts/game season avg, 12 games (in line with average)
-• Usage: 4.5 targets projected (14% of team targets); 6.3 targets/game last 3 (actual), 67% of snaps last 3 games (part-time role)
-• Value: 1.21 pts/$1K (fair for this slate)
-• Range: 1.3–18.4 pts (2.7x ceiling; high bust risk; under half his average in 4 of 12 games)
-• Captain: $10,200, 12.4 pts, 2.8% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",Fragile Chalk,False,44.9,part-time role,high bust risk,,0.629,10200,12.369463708575369,2.773314741074691,1.21,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.5);warn:Part-time role (45);neg:High bust risk;neu:1.2 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
-QB,2,9,00-0034771,Mason Rudolph,PIT,JAX,9000,11.098694340543156,36.2547617101263,6,0.266,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.96x league-avg to QBs (neutral)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
-• History: 4.2 pts/game season avg, 5 games (projection running above average)
-• Usage: 31.3 pass att + 1.9 rush att projected; 15.7 pass att/game last 3 (actual), 73% of snaps last 3 games (solid role; usage trending up)
-• Value: 1.23 pts/$1K (fair for this slate)
-• Range: 3.8–20.4 pts (2.3x ceiling; elevated bust risk; under half his average in 4 of 6 games)
-• Captain: $13,500, 16.6 pts, 7.5% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,72.3,solid role,elevated bust risk,,0.614,13500,16.648041510814732,7.478405472203511,1.23,neutral,bottom-tier,Proj above avg (+6.9),,neu:Neutral matchup;neg:Bottom-tier env (16.1);neu:Solid role (72);warn:Elevated bust risk;neu:1.2 pts/$1K (fair for this slate);pos:Value grade 8/10;neu:Proj above avg (+6.9),8.0
-WR,3,10,00-0040618,Max Hurleman,PIT,JAX,2000,2.7588681532449035,14.435747749164811,6,0.511,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.12x league-avg (favorable); teammates at WR1: 1.04x (neutral)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Usage: 16.9 touches projected (13.7 carries + 3.2 targets, 65% of RB carries); 18.3 touches/game last 3 (actual), 71% of snaps last 3 games (locked-in role; usage trending up)
+• Value: 1.09 pts/$1K (fair for this slate)
+• Range: 2.4–22.4 pts (2.3x ceiling; low bust risk; under half his average in 2 of 12 games)
+• Captain: $14,400, 15.7 pts, 6.1% owned as CPT; RB captain is fine; the builds don't require a partner",,False,90.3,locked-in role,low bust risk,,0.685,14400,15.733564814167762,6.065667503102326,1.09,tough,bottom-tier,Proj below avg (-4.9),,neg:Tough matchup;neg:Bottom-tier env (15.8);pos:Locked-in role (90);pos:Low bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 7/10;neu:Proj below avg (-4.9),7.0
+RB,2,7,00-0040719,Bhayshul Tuten,JAX,PIT,10000,11.097477723643358,34.17390702324088,7,0.475,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.77x league-avg rushing pts (tough), 1.29x receiving pts (smash spot) to RBs
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
+• History: 15.9 pts/game season avg, 10 games (projection running below average)
+• Usage: 13.9 touches projected (12.0 carries + 1.9 targets, 50% of RB carries); 18.3 touches/game last 3 (actual), 50% of snaps last 3 games (partial role; questionable)
+• Value: 1.11 pts/$1K (fair for this slate)
+• Range: 1.9–25.0 pts (2.5x ceiling; moderate bust risk; under half his average in 0 of 10 games)
+• Captain: $15,000, 16.6 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,55.1,partial role,moderate bust risk,,0.684,15000,16.646216585465037,0.6810232929077382,1.11,tough,middling,Proj below avg (-4.8),,neg:Tough matchup;neu:Middling env (22.5);warn:Partial role (55);neu:Moderate bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 7/10;neu:Proj below avg (-4.8),7.0
+WR,2,8,00-0040618,Max Hurleman,PIT,JAX,2000,2.6850320044259908,1.8235499841401848,7,0.485,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.12x league-avg (favorable); teammates at WR1: 1.04x (neutral)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 8.6 pts/game season avg, 3 games (projection running below average)
 • Usage: 1.9 targets projected (6% of team targets); 3.3 targets/game last 3 (actual), 24% of snaps last 2 games (punt-level role; only 3 games this season; missed recent time; usage trending down)
-• Value: 1.38 pts/$1K (fair for this slate)
-• Range: 0.0–6.7 pts (3.3x ceiling; very high bust risk; under half his average in 0 of 2 games)
-• Captain: $3,000, 4.1 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",Boom/Bust Dart,False,10.5,punt-level role,very high bust risk,,0.595,3000,4.138302229867355,0.6732374700851901,1.38,favorable,bottom-tier,Proj below avg (-5.8),,pos:Favorable matchup;neg:Bottom-tier env (16.1);neg:Punt-level role (11);neg:Very high bust risk;neu:1.4 pts/$1K (fair for this slate);pos:Value grade 9/10;pos:GPP leverage (14% own);neu:Proj below avg (-5.8),9.0
-WR,4,11,00-0038606,Parker Washington,JAX,PIT,10200,9.806160527828844,25.766857438860896,5,0.092,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PIT allows 1.08x league-avg (favorable); teammates at WR1: 0.87x (below average)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Value: 1.34 pts/$1K (fair for this slate)
+• Range: 0.0–6.5 pts (3.2x ceiling; very high bust risk; under half his average in 0 of 2 games)
+• Captain: $3,000, 4.0 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",Boom/Bust Dart,False,10.5,punt-level role,very high bust risk,,0.63,3000,4.027548006638986,0.6810232929077382,1.34,favorable,bottom-tier,Proj below avg (-5.9),,pos:Favorable matchup;neg:Bottom-tier env (15.8);neg:Punt-level role (11);neg:Very high bust risk;neu:1.3 pts/$1K (fair for this slate);pos:Value grade 9/10;pos:GPP leverage (2% own);neu:Proj below avg (-5.9),9.0
+WR,3,9,00-0041100,Josh Cameron,JAX,PIT,6800,8.175971562250114,34.17390702324088,7,0.453,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PIT allows 1.08x league-avg (favorable); teammates at WR1: 0.87x (below average)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
+• History: 5.9 pts/game season avg, 12 games (in line with average)
+• Usage: 4.5 targets projected (14% of team targets); 6.3 targets/game last 3 (actual), 67% of snaps last 3 games (part-time role)
+• Value: 1.20 pts/$1K (fair for this slate)
+• Range: 1.3–18.6 pts (2.7x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $10,200, 12.3 pts, 2.8% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",Fragile Chalk,False,44.8,part-time role,high bust risk,,0.629,10200,12.263957343375171,2.805387431863034,1.2,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.5);warn:Part-time role (45);neg:High bust risk;neu:1.2 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+QB,2,10,00-0034771,Mason Rudolph,PIT,JAX,9000,10.788251409192029,34.98329607591889,6,0.192,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.96x league-avg to QBs (neutral)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
+• History: 4.2 pts/game season avg, 5 games (projection running above average)
+• Usage: 31.1 pass att + 1.9 rush att projected; 15.7 pass att/game last 3 (actual), 73% of snaps last 3 games (solid role; usage trending up)
+• Value: 1.20 pts/$1K (fair for this slate)
+• Range: 3.7–19.4 pts (2.2x ceiling; elevated bust risk; under half his average in 4 of 6 games)
+• Captain: $13,500, 16.2 pts, 6.1% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,71.7,solid role,elevated bust risk,,0.613,13500,16.182377113788043,6.065667503102326,1.2,neutral,bottom-tier,Proj above avg (+6.6),,neu:Neutral matchup;neg:Bottom-tier env (15.8);neu:Solid role (72);warn:Elevated bust risk;neu:1.2 pts/$1K (fair for this slate);pos:Value grade 8/10;neu:Proj above avg (+6.6),8.0
+WR,4,11,00-0038606,Parker Washington,JAX,PIT,10200,9.880795609043387,28.435637129702148,5,0.144,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PIT allows 1.08x league-avg (favorable); teammates at WR1: 0.87x (below average)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 16.5 pts/game season avg, 10 games (projection running below average)
 • Usage: 5.3 targets projected (17% of team targets); 11.0 targets/game last 3 (actual), 76% of snaps last 3 games (part-time role; missed recent time; usage trending up; questionable)
-• Value: 0.96 pts/$1K (fair for this slate)
-• Range: 1.7–22.0 pts (2.2x ceiling; elevated bust risk; under half his average in 2 of 10 games)
-• Captain: $15,300, 14.7 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",Fragile Chalk,False,44.2,part-time role,elevated bust risk,,0.523,15300,14.709240791743266,0.6732374700851901,0.96,favorable,middling,Proj below avg (-6.7),,pos:Favorable matchup;neu:Middling env (22.5);warn:Part-time role (44);warn:Elevated bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 5/10;neu:Proj below avg (-6.7),5.0
-TE,2,12,00-0041503,Nate Boerkircher,JAX,PIT,2600,2.664804691418745,1.8470750450423008,5,0.049,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): PIT allows 0.94x league-avg (below average; small numbers, swings a lot); teammates at TE1: 0.86x (below average)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Value: 0.97 pts/$1K (fair for this slate)
+• Range: 1.9–22.2 pts (2.2x ceiling; elevated bust risk; under half his average in 2 of 10 games)
+• Captain: $15,300, 14.8 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",Fragile Chalk,False,44.3,part-time role,elevated bust risk,,0.523,15300,14.82119341356508,0.6810232929077382,0.97,favorable,middling,Proj below avg (-6.6),,pos:Favorable matchup;neu:Middling env (22.5);warn:Part-time role (44);warn:Elevated bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 5/10;neu:Proj below avg (-6.6),5.0
+TE,2,12,00-0041503,Nate Boerkircher,JAX,PIT,2600,2.625534213066949,1.8235499841401848,5,0.045,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): PIT allows 0.94x league-avg (below average; small numbers, swings a lot); teammates at TE1: 0.86x (below average)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 3.5 pts/game season avg, 10 games (in line with average)
 • Usage: 1.4 targets projected (5% of team targets); 2.0 targets/game last 3 (actual), 56% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 1.02 pts/$1K (fair for this slate)
-• Range: 0.0–7.3 pts (2.8x ceiling; high bust risk; under half his average in 4 of 12 games)
-• Captain: $3,900, 4.0 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,27.4,punt-level role,high bust risk,,0.455,3900,3.9972070371281183,0.6732374700851901,1.02,below average,middling,,,neg:Below average matchup;neu:Middling env (22.5);neg:Punt-level role (27);neg:High bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 6/10;pos:GPP leverage (2% own),6.0
-WR,5,13,00-0035640,DK Metcalf,PIT,JAX,8400,7.26350044604288,10.900415478175638,4,-0.324,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): JAX allows 1.04x league-avg (neutral); teammates at WR2/3: 1.12x (favorable)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
-• History: 10.0 pts/game season avg, 12 games (in line with average)
-• Usage: 5.9 targets projected (20% of team targets); 5.0 targets/game last 3 (actual), 78% of snaps last 3 games (solid role)
-• Value: 0.86 pts/$1K (fair for this slate)
-• Range: 1.5–15.2 pts (1.8x ceiling; moderate bust risk; under half his average in 2 of 12 games)
-• Captain: $12,600, 10.9 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,69.1,solid role,moderate bust risk,,0.434,12600,10.89525066906432,0.6732374700851901,0.86,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (16.1);neu:Solid role (69);neu:Moderate bust risk;neu:0.9 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-TE,3,14,00-0038558,Darnell Washington,PIT,JAX,3600,3.5725583149975386,7.274827992690553,4,-0.172,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): JAX allows 0.84x league-avg (tough; small numbers, swings a lot); teammates at TE1: 0.77x (tough)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Value: 1.01 pts/$1K (fair for this slate)
+• Range: 0.0–7.2 pts (2.8x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $3,900, 3.9 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,27.4,punt-level role,high bust risk,,0.455,3900,3.938301319600424,0.6810232929077382,1.01,below average,middling,,,neg:Below average matchup;neu:Middling env (22.5);neg:Punt-level role (27);neg:High bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 6/10;pos:GPP leverage (2% own),6.0
+TE,3,13,00-0038558,Darnell Washington,PIT,JAX,3600,3.585006310540172,1.8235499841401848,4,-0.124,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): JAX allows 0.84x league-avg (tough; small numbers, swings a lot); teammates at TE1: 0.77x (tough)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 6.3 pts/game season avg, 11 games (in line with average)
 • Usage: 2.4 targets projected (8% of team targets); 2.7 targets/game last 3 (actual), 67% of snaps last 3 games (punt-level role; missed recent time; usage dipping)
-• Value: 0.99 pts/$1K (fair for this slate)
-• Range: 0.0–8.4 pts (2.3x ceiling; high bust risk; under half his average in 3 of 12 games)
-• Captain: $5,400, 5.4 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,32.0,punt-level role,high bust risk,,0.429,5400,5.358837472496308,0.6732374700851901,0.99,tough,bottom-tier,,,neg:Tough matchup;neg:Bottom-tier env (16.1);neg:Punt-level role (32);neg:High bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-TE,4,15,00-0038935,Brenton Strange,JAX,PIT,5200,4.961018652284163,8.290869565436154,4,-0.22,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): PIT allows 0.86x league-avg (below average); teammates at TE2/3: 0.94x (below average; small numbers, swings a lot)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Value: 1.00 pts/$1K (fair for this slate)
+• Range: 0.0–8.5 pts (2.4x ceiling; high bust risk; under half his average in 3 of 12 games)
+• Captain: $5,400, 5.4 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,32.0,punt-level role,high bust risk,,0.429,5400,5.377509465810258,0.6810232929077382,1.0,tough,bottom-tier,,,neg:Tough matchup;neg:Bottom-tier env (15.8);neg:Punt-level role (32);neg:High bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 6/10;pos:GPP leverage (2% own),6.0
+TE,4,14,00-0038935,Brenton Strange,JAX,PIT,5200,4.940217908027521,9.1043298790316,4,-0.199,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): PIT allows 0.86x league-avg (below average); teammates at TE2/3: 0.94x (below average; small numbers, swings a lot)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 8.7 pts/game season avg, 11 games (projection running below average)
 • Usage: 2.6 targets projected (8% of team targets); 3.7 targets/game last 3 (actual), 73% of snaps last 3 games (part-time role; usage trending up)
 • Value: 0.95 pts/$1K (fair for this slate)
-• Range: 0.1–11.1 pts (2.1x ceiling; elevated bust risk; under half his average in 2 of 11 games)
-• Captain: $7,800, 7.4 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,41.8,part-time role,elevated bust risk,,0.414,7800,7.441527978426244,0.6732374700851901,0.95,below average,middling,Proj below avg (-3.7),,neg:Below average matchup;neu:Middling env (22.5);warn:Part-time role (42);warn:Elevated bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 5/10;neu:Proj below avg (-3.7),5.0
-WR,6,16,00-0041489,Germie Bernard,PIT,JAX,6400,5.818205704539297,1.8470750450423008,3,-0.345,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.12x league-avg (favorable); teammates at WR1: 1.04x (neutral)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Range: 0.2–11.1 pts (2.1x ceiling; elevated bust risk; under half his average in 2 of 11 games)
+• Captain: $7,800, 7.4 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,41.8,part-time role,elevated bust risk,,0.414,7800,7.410326862041282,0.6810232929077382,0.95,below average,middling,Proj below avg (-3.8),,neg:Below average matchup;neu:Middling env (22.5);warn:Part-time role (42);warn:Elevated bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 5/10;neu:Proj below avg (-3.8),5.0
+WR,5,15,00-0035640,DK Metcalf,PIT,JAX,8400,7.122692586308935,13.607736346088736,4,-0.343,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): JAX allows 1.04x league-avg (neutral); teammates at WR2/3: 1.12x (favorable)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
+• History: 10.0 pts/game season avg, 12 games (in line with average)
+• Usage: 5.8 targets projected (20% of team targets); 5.0 targets/game last 3 (actual), 78% of snaps last 3 games (solid role)
+• Value: 0.85 pts/$1K (fair for this slate)
+• Range: 1.5–14.9 pts (1.8x ceiling; moderate bust risk; under half his average in 2 of 12 games)
+• Captain: $12,600, 10.7 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,68.9,solid role,moderate bust risk,,0.399,12600,10.6840388794634,0.6810232929077382,0.85,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (15.8);neu:Solid role (69);neu:Moderate bust risk;neu:0.8 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+WR,6,16,00-0041489,Germie Bernard,PIT,JAX,6400,5.75479744226038,12.940324651490371,4,-0.339,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.12x league-avg (favorable); teammates at WR1: 1.04x (neutral)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 7.2 pts/game season avg, 11 games (in line with average)
-• Usage: 4.2 targets projected (15% of team targets); 4.7 targets/game last 3 (actual), 81% of snaps last 3 games (part-time role; usage trending down)
-• Value: 0.91 pts/$1K (fair for this slate)
-• Range: 1.2–11.9 pts (1.9x ceiling; high bust risk; under half his average in 5 of 12 games)
-• Captain: $9,600, 8.7 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,45.0,part-time role,high bust risk,,0.351,9600,8.727308556808946,0.6732374700851901,0.91,favorable,bottom-tier,,,pos:Favorable matchup;neg:Bottom-tier env (16.1);warn:Part-time role (45);neg:High bust risk;neu:0.9 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-RB,3,17,00-0038611,Chris Rodriguez Jr.,JAX,PIT,7600,5.769914747494246,1.8470750450423008,3,-0.387,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.77x league-avg rushing pts (tough), 1.29x receiving pts (smash spot) to RBs
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Usage: 4.3 targets projected (15% of team targets); 4.7 targets/game last 3 (actual), 81% of snaps last 3 games (partial role; usage trending down)
+• Value: 0.90 pts/$1K (fair for this slate)
+• Range: 1.2–12.1 pts (1.9x ceiling; high bust risk; under half his average in 5 of 12 games)
+• Captain: $9,600, 8.6 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,45.3,partial role,high bust risk,,0.386,9600,8.63219616339057,0.6810232929077382,0.9,favorable,bottom-tier,,,pos:Favorable matchup;neg:Bottom-tier env (15.8);warn:Partial role (45);neg:High bust risk;neu:0.9 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+RB,3,17,00-0038611,Chris Rodriguez Jr.,JAX,PIT,7600,5.756200734699498,1.8235499841401848,3,-0.351,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.77x league-avg rushing pts (tough), 1.29x receiving pts (smash spot) to RBs
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 7.1 pts/game season avg, 12 games (in line with average)
 • Usage: 6.9 touches projected (6.1 carries + 0.8 targets, 25% of RB carries); 8.7 touches/game last 3 (actual), 36% of snaps last 3 games (part-time role; usage trending up)
 • Value: 0.76 pts/$1K (pricey for this slate)
-• Range: 0.4–14.1 pts (1.9x ceiling; very high bust risk; under half his average in 5 of 12 games)
-• Captain: $11,400, 8.7 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,30.7,part-time role,very high bust risk,,0.287,11400,8.654872121241368,0.6732374700851901,0.76,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);warn:Part-time role (31);neg:Very high bust risk;neg:0.8 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-RB,4,18,00-0036139,Rico Dowdle,PIT,JAX,6600,4.8596140463065405,1.8470750450423008,2,-0.65,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.72x league-avg rushing pts (tough), 1.00x receiving pts (neutral) to RBs
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Range: 0.4–14.2 pts (1.9x ceiling; very high bust risk; under half his average in 5 of 12 games)
+• Captain: $11,400, 8.6 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,30.7,part-time role,very high bust risk,,0.287,11400,8.634301102049248,0.6810232929077382,0.76,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);warn:Part-time role (31);neg:Very high bust risk;neg:0.8 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
+RB,4,18,00-0036139,Rico Dowdle,PIT,JAX,6600,4.737700350101266,1.8235499841401848,2,-0.671,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.72x league-avg rushing pts (tough), 1.00x receiving pts (neutral) to RBs
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 7.2 pts/game season avg, 9 games (in line with average)
 • Usage: 7.6 touches projected (5.6 carries + 2.0 targets, 27% of RB carries); 8.3 touches/game last 3 (actual), 27% of snaps last 3 games (part-time role; questionable)
-• Value: 0.74 pts/$1K (pricey for this slate)
-• Range: 0.8–10.5 pts (1.6x ceiling; high bust risk; under half his average in 1 of 9 games)
-• Captain: $9,900, 7.3 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,21.0,part-time role,high bust risk,,0.233,9900,7.289421069459811,0.6732374700851901,0.74,tough,bottom-tier,,,neg:Tough matchup;neg:Bottom-tier env (16.1);warn:Part-time role (21);neg:High bust risk;neg:0.7 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-DST,1,19,DST_PIT,Steelers,PIT,JAX,3400,5.538447943,21.64318249711354,1,-1.137,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.77x vs 1.23x; relative to tonight's other defense only)
-• Game environment: opponent JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low)
+• Value: 0.72 pts/$1K (pricey for this slate)
+• Range: 0.8–10.2 pts (1.5x ceiling; high bust risk; under half his average in 1 of 9 games)
+• Captain: $9,900, 7.1 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,21.0,part-time role,high bust risk,,0.233,9900,7.106550525151898,0.6810232929077382,0.72,tough,bottom-tier,,,neg:Tough matchup;neg:Bottom-tier env (15.8);warn:Part-time role (21);neg:High bust risk;neg:0.7 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
+DST,1,19,DST_PIT,Steelers,PIT,JAX,3400,5.5485144475,23.34501565461778,1,-1.123,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.77x vs 1.23x; relative to tonight's other defense only)
+• Game environment: opponent JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low)
 • History: 9.4 pts/game season avg (projection running below average)
-• Upside setup: good — low game total 38.6; JAX QB throws interceptions on 2.4% of attempts; weather: rain 2.7 mm/hr; underdog by 6.4, works against
+• Upside setup: good — low game total 38.3; JAX QB throws interceptions on 2.4% of attempts; weather: rain 2.7 mm/hr; underdog by 6.7, works against
 • Value: 1.63 pts/$1K (cheap for this slate)
 • Range: about 1–10 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $5,100, 8.3 pts, 1.0% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no JAX skill players, so it rarely makes a build",,False,,,,2.0,0.19,5100,8.3076719145,1.0447963915902432,1.63,,middling,Proj below avg (-3.9),good,neu:Middling env (opp 22.5);pos:Setup good;pos:1.6 pts/$1K (cheap for this slate);neu:Proj below avg (-3.9),
-WR,7,20,00-0039739,Roman Wilson,PIT,JAX,3000,2.1822220913456327,1.8470750450423008,1,-0.741,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.12x league-avg (favorable); teammates at WR1: 1.04x (neutral)
-• Game environment: PIT implied 16.1 (bottom-tier; league average is 22.3), game total 38.6 (very low), underdog by 6.4
+• Captain: $5,100, 8.3 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no JAX skill players, so it rarely makes a build",,False,,,,2.0,0.19,5100,8.322771671249999,1.0568792003345782,1.63,,middling,Proj below avg (-3.9),good,neu:Middling env (opp 22.5);pos:Setup good;pos:1.6 pts/$1K (cheap for this slate);neu:Proj below avg (-3.9),
+WR,7,20,00-0039739,Roman Wilson,PIT,JAX,3000,2.069071325784684,1.8235499841401848,1,-0.809,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.12x league-avg (favorable); teammates at WR1: 1.04x (neutral)
+• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 7.6 pts/game season avg, 8 games (projection running below average)
 • Usage: 1.6 targets projected (5% of team targets); 2.7 targets/game last 3 (actual), 29% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 0.73 pts/$1K (pricey for this slate)
-• Range: 0.0–5.3 pts (1.8x ceiling; high bust risk; under half his average in 1 of 8 games)
-• Captain: $4,500, 3.3 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,16.5,punt-level role,high bust risk,,0.19,4500,3.273333137018449,0.6732374700851901,0.73,favorable,bottom-tier,Proj below avg (-5.4),,pos:Favorable matchup;neg:Bottom-tier env (16.1);neg:Punt-level role (16);neg:High bust risk;neg:0.7 pts/$1K (pricey for this slate);neg:Value grade 2/10;neu:Proj below avg (-5.4),2.0
-WR,8,21,00-0039893,Brian Thomas Jr.,JAX,PIT,4800,2.807040252049651,1.8470750450423008,1,-0.843,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PIT allows 1.08x league-avg (favorable); teammates at WR1: 0.87x (below average)
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Value: 0.69 pts/$1K (pricey for this slate)
+• Range: 0.0–4.9 pts (1.6x ceiling; high bust risk; under half his average in 1 of 8 games)
+• Captain: $4,500, 3.1 pts, 0.7% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",,False,16.5,punt-level role,high bust risk,,0.19,4500,3.1036069886770257,0.6810232929077382,0.69,favorable,bottom-tier,Proj below avg (-5.5),,pos:Favorable matchup;neg:Bottom-tier env (15.8);neg:Punt-level role (16);neg:High bust risk;neg:0.7 pts/$1K (pricey for this slate);neg:Value grade 2/10;neu:Proj below avg (-5.5),2.0
+DST,2,21,DST_JAX,Jaguars,JAX,PIT,5800,8.875453264,37.84070145154579,1,-1.235,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.23x vs 0.77x; relative to tonight's other defense only)
+• Game environment: opponent PIT implied 15.8 (elite; league average is 22.3), game total 38.3 (very low)
+• History: 7.0 pts/game season avg (in line with average)
+• Upside setup: strong — PIT implied only 15.8, 6.5 below the league average; favored by 6.7; low game total 38.3; PIT QB throws interceptions on 2.6% of attempts; weather: rain 2.7 mm/hr
+• Value: 1.53 pts/$1K (cheap for this slate)
+• Range: about 5–13 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
+• Captain: $8,700, 13.3 pts, 9.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no PIT skill players, so it rarely makes a build",,False,,,,4.0,0.182,8700,13.313179896,9.05400999010591,1.53,,elite,,strong,pos:Elite env (opp 15.8);pos:Setup strong;pos:1.5 pts/$1K (cheap for this slate),
+WR,8,22,00-0039893,Brian Thomas Jr.,JAX,PIT,4800,2.751679125470595,1.8235499841401848,1,-0.851,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PIT allows 1.08x league-avg (favorable); teammates at WR1: 0.87x (below average)
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 4.2 pts/game season avg, 11 games (in line with average)
 • Usage: 1.8 targets projected (6% of team targets); 2.7 targets/game last 3 (actual), 59% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 0.58 pts/$1K (pricey for this slate)
-• Range: 0.0–7.7 pts (1.6x ceiling; very high bust risk; under half his average in 6 of 12 games)
-• Captain: $7,200, 4.2 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,29.4,punt-level role,very high bust risk,,0.181,7200,4.210560378074477,0.6732374700851901,0.58,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.5);neg:Punt-level role (29);neg:Very high bust risk;neg:0.6 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-DST,2,22,DST_JAX,Jaguars,JAX,PIT,5800,8.756128357000001,36.48485077628556,1,-1.265,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.23x vs 0.77x; relative to tonight's other defense only)
-• Game environment: opponent PIT implied 16.1 (elite; league average is 22.3), game total 38.6 (very low)
-• History: 7.0 pts/game season avg (in line with average)
-• Upside setup: strong — PIT implied only 16.1, 6.2 below the league average; favored by 6.4; low game total 38.6; PIT QB throws interceptions on 2.6% of attempts; weather: rain 2.7 mm/hr
-• Value: 1.51 pts/$1K (cheap for this slate)
-• Range: about 4–13 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $8,700, 13.1 pts, 9.0% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no PIT skill players, so it rarely makes a build",,False,,,,4.0,0.147,8700,13.134192535500002,8.950499701470166,1.51,,elite,,strong,pos:Elite env (opp 16.1);pos:Setup strong;pos:1.5 pts/$1K (cheap for this slate),
-RB,5,23,00-0032104,Ameer Abdullah,JAX,PIT,7000,2.762361242612843,1.8470750450423008,1,-1.261,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.77x league-avg rushing pts (tough), 1.29x receiving pts (smash spot) to RBs
-• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.6 (very low), favored by 6.4
+• Value: 0.57 pts/$1K (pricey for this slate)
+• Range: 0.0–7.5 pts (1.6x ceiling; very high bust risk; under half his average in 6 of 12 games)
+• Captain: $7,200, 4.1 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,29.4,punt-level role,very high bust risk,,0.181,7200,4.1275186882058925,0.6810232929077382,0.57,favorable,middling,,,pos:Favorable matchup;neu:Middling env (22.5);neg:Punt-level role (29);neg:Very high bust risk;neg:0.6 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+RB,5,23,00-0032104,Ameer Abdullah,JAX,PIT,7000,2.7922770023653065,1.8235499841401848,1,-1.258,"matchup, game environment, history, usage, value, range, captain","• Matchup: PIT allows 0.77x league-avg rushing pts (tough), 1.29x receiving pts (smash spot) to RBs
+• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 2.4 pts/game season avg, 11 games (in line with average)
-• Usage: 4.0 touches projected (3.4 carries + 0.5 targets, 14% of RB carries); 8.0 touches/game last 3 (actual), 31% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
-• Value: 0.39 pts/$1K (pricey for this slate)
-• Range: 0.1–7.3 pts (1.0x ceiling; very high bust risk; under half his average in 4 of 9 games)
-• Captain: $10,500, 4.1 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,very high bust risk,,0.106,10500,4.143541863919264,0.6732374700851901,0.39,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);neg:Punt-level role (27);neg:Very high bust risk;neg:0.4 pts/$1K (pricey for this slate);neg:Value grade 1/10,1.0
+• Usage: 4.0 touches projected (3.4 carries + 0.6 targets, 14% of RB carries); 8.0 touches/game last 3 (actual), 31% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
+• Value: 0.40 pts/$1K (pricey for this slate)
+• Range: 0.1–7.1 pts (1.0x ceiling; very high bust risk; under half his average in 4 of 9 games)
+• Captain: $10,500, 4.2 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,very high bust risk,,0.071,10500,4.18841550354796,0.6810232929077382,0.4,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);neg:Punt-level role (27);neg:Very high bust risk;neg:0.4 pts/$1K (pricey for this slate);neg:Value grade 1/10,1.0
