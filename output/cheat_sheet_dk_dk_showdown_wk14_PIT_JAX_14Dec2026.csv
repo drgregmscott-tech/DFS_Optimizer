@@ -15,7 +15,7 @@ QB,1,2,00-0036971,Trevor Lawrence,JAX,PIT,10400,19.29627509059128,44.11038698044
 • Captain: $15,600, 28.9 pts, 36.6% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,90.6,locked-in role,low bust risk,,0.929,15600,28.94441263588691,36.61758668058034,1.86,tough,middling,,,neg:Tough matchup;neu:Middling env (22.5);pos:Locked-in role (91);pos:Low bust risk;pos:1.9 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
 K,1,3,00-0031136,Chris Boswell,PIT,JAX,5000,7.875338399999999,20.57842162286156,9,0.776,"game environment, history, kicker usage, value, range, captain","• Game environment: PIT implied 15.8 (bottom-tier; league average is 22.3), game total 38.3 (very low), underdog by 6.7
 • History: 9.8 pts/game season avg (in line with average)
-• Kicker usage: 2.3 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 5 mph, weather could cut into kicks
+• Kicker usage: 2.3 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 4 mph, weather could cut into kicks
 • Value: 1.58 pts/$1K (cheap for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
 • Captain: $7,500, 11.8 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.823,7500,11.8130076,0.2391727331068619,1.58,,bottom-tier,,,neg:Bottom-tier env (15.8);pos:1.6 pts/$1K (cheap for this slate),
@@ -28,7 +28,7 @@ TE,1,4,00-0036894,Pat Freiermuth,PIT,JAX,4400,6.415818470398801,33.3639165276917
 • Captain: $6,600, 9.6 pts, 2.8% owned as CPT; fine as captain, but needs Mason Rudolph in the FLEX (the builds enforce it)",Solid Value,False,46.6,partial role,elevated bust risk,,0.772,6600,9.6237277055982,2.805387431863034,1.46,tough,bottom-tier,Proj below avg (-3.1),,neg:Tough matchup;neg:Bottom-tier env (15.8);warn:Partial role (47);warn:Elevated bust risk;pos:1.5 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj below avg (-3.1),9.0
 K,2,5,00-0039409,Cam Little,JAX,PIT,5400,7.842824999999999,29.152763965720546,8,0.556,"game environment, history, kicker usage, value, range, captain","• Game environment: JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low), favored by 6.7
 • History: 10.8 pts/game season avg (in line with average)
-• Kicker usage: 2.7 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 5 mph, weather could cut into kicks
+• Kicker usage: 2.7 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 4 mph, weather could cut into kicks
 • Value: 1.45 pts/$1K (cheap for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
 • Captain: $8,100, 11.8 pts, 2.7% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.753,8100,11.7642375,2.6811032665030448,1.45,,middling,,,neu:Middling env (22.5);pos:1.5 pts/$1K (cheap for this slate),
@@ -126,7 +126,7 @@ RB,4,18,00-0036139,Rico Dowdle,PIT,JAX,6600,4.737700350101266,1.8235499841401848
 DST,1,19,DST_PIT,Steelers,PIT,JAX,3400,5.5485144475,23.34501565461778,1,-1.123,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.77x vs 1.23x; relative to tonight's other defense only)
 • Game environment: opponent JAX implied 22.5 (middling; league average is 22.3), game total 38.3 (very low)
 • History: 9.4 pts/game season avg (projection running below average)
-• Upside setup: good — low game total 38.3; JAX QB throws interceptions on 2.4% of attempts; weather: rain 2.7 mm/hr; underdog by 6.7, works against
+• Upside setup: good — low game total 38.3; JAX QB throws interceptions on 2.4% of attempts; weather: rain 7.8 mm/hr; underdog by 6.7, works against
 • Value: 1.63 pts/$1K (cheap for this slate)
 • Range: about 1–10 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
 • Captain: $5,100, 8.3 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no JAX skill players, so it rarely makes a build",,False,,,,2.0,0.19,5100,8.322771671249999,1.0568792003345782,1.63,,middling,Proj below avg (-3.9),good,neu:Middling env (opp 22.5);pos:Setup good;pos:1.6 pts/$1K (cheap for this slate);neu:Proj below avg (-3.9),
@@ -140,7 +140,7 @@ WR,7,20,00-0039739,Roman Wilson,PIT,JAX,3000,2.069071325784684,1.823549984140184
 DST,2,21,DST_JAX,Jaguars,JAX,PIT,5800,8.875453264,37.84070145154579,1,-1.235,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.23x vs 0.77x; relative to tonight's other defense only)
 • Game environment: opponent PIT implied 15.8 (elite; league average is 22.3), game total 38.3 (very low)
 • History: 7.0 pts/game season avg (in line with average)
-• Upside setup: strong — PIT implied only 15.8, 6.5 below the league average; favored by 6.7; low game total 38.3; PIT QB throws interceptions on 2.6% of attempts; weather: rain 2.7 mm/hr
+• Upside setup: strong — PIT implied only 15.8, 6.5 below the league average; favored by 6.7; low game total 38.3; PIT QB throws interceptions on 2.6% of attempts; weather: rain 7.8 mm/hr
 • Value: 1.53 pts/$1K (cheap for this slate)
 • Range: about 5–13 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
 • Captain: $8,700, 13.3 pts, 9.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no PIT skill players, so it rarely makes a build",,False,,,,4.0,0.182,8700,13.313179896,9.05400999010591,1.53,,elite,,strong,pos:Elite env (opp 15.8);pos:Setup strong;pos:1.5 pts/$1K (cheap for this slate),
