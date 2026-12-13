@@ -29,12 +29,12 @@ CLE,rush,0.9919,recent,34.48,28.35,0.8223,6.13
 CLE,recv,1.0,recent,37.24,30.86,0.8285,6.39
 CIN,recv,1.0,recent,42.56,35.41,0.832,7.15
 ATL,recv,1.0,recent,37.75,31.43,0.8324,6.33
+CHI,recv,1.0,recent,38.33,31.91,0.8325,6.42
 DET,pass,1.0,exclusive,30.45,35.55,1.1673,5.1
 WAS,rush,1.0,recent,31.28,26.06,0.8331,5.22
 SEA,pass,1.0,exclusive,25.18,29.37,1.1662,4.19
 ATL,rush,0.9846,recent,31.64,26.41,0.8349,5.22
 SF,recv,1.0,recent,39.37,33.04,0.8392,6.33
-CHI,recv,1.0,recent,37.91,31.91,0.8417,6.0
 CAR,recv,1.0,recent,39.25,33.14,0.8442,6.11
 TEN,recv,1.0,recent,40.95,34.69,0.8471,6.26
 NYG,recv,1.0,recent,37.32,31.62,0.8473,5.7
@@ -45,6 +45,7 @@ PHI,rush,0.9918,recent,23.9,27.1,1.1339,3.2
 PHI,pass,1.0,exclusive,28.19,31.92,1.1324,3.73
 HOU,recv,1.0,recent,39.02,34.2,0.8764,4.82
 SF,pass,1.0,exclusive,30.33,33.97,1.12,3.64
+CHI,rush,1.0,recent,34.89,30.95,0.887,3.94
 TB,recv,1.0,recent,35.93,32.11,0.8936,3.82
 BAL,recv,1.0,recent,35.73,32.02,0.8963,3.7
 WAS,recv,1.0,recent,36.14,32.49,0.8988,3.66
@@ -69,5 +70,4 @@ MIA,pass,1.0,exclusive,31.63,32.28,1.0206,0.65
 NYJ,recv,1.0,recent,30.3,30.73,1.0142,0.43
 DEN,pass,1.0,exclusive,33.5,33.93,1.0126,0.42
 KC,pass,1.0,exclusive,36.75,36.37,0.9895,0.39
-CHI,rush,1.0,recent,30.83,30.95,1.0037,0.11
 CIN,pass,1.0,exclusive,36.45,36.33,0.9969,0.11
