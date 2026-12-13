@@ -1,0 +1,961 @@
+
+
+######## 1a. Comparison table CSS (index.html lines 1981-2049) ########
+1981:   /* Top-Candidates Comparison Table */
+1982:   .compare-card {
+1983:     background: var(--panel);
+1984:     border: 1px solid var(--line);
+1985:     border-radius: var(--radius);
+1986:     padding: 12px 14px;
+1987:     margin-bottom: 14px;
+1988:   }
+1989:   .compare-head-row {
+1990:     display: flex;
+1991:     align-items: center;
+1992:     justify-content: space-between;
+1993:     gap: 10px;
+1994:     margin-bottom: 8px;
+1995:     flex-wrap: wrap;
+1996:   }
+1997:   .compare-head-row .title {
+1998:     font-family: 'Barlow Condensed', sans-serif;
+1999:     font-size: 14px;
+2000:     font-weight: 600;
+2001:     letter-spacing: 0.05em;
+2002:     text-transform: uppercase;
+2003:     color: var(--amber);
+2004:   }
+2005:   .compare-scroll {
+2006:     max-height: 290px;
+2007:     overflow: auto;
+2008:     border: 1px solid var(--line-soft);
+2009:     border-radius: 7px;
+2010:   }
+2011:   .compare-table {
+2012:     width: 100%;
+2013:     border-collapse: collapse;
+2014:     font-size: 12px;
+2015:   }
+2016:   .compare-table th, .compare-table td {
+2017:     padding: 6px 8px;
+2018:     border-bottom: 1px solid var(--line-soft);
+2019:     text-align: right;
+2020:     white-space: nowrap;
+2021:   }
+2022:   .compare-table th.l, .compare-table td.l { text-align: left; }
+2023:   .compare-table th {
+2024:     position: sticky;
+2025:     top: 0;
+2026:     background: var(--panel-2);
+2027:     color: var(--dimmer);
+2028:     font-family: 'Barlow Condensed', sans-serif;
+2029:     font-size: 11px;
+2030:     letter-spacing: 0.07em;
+2031:     text-transform: uppercase;
+2032:     cursor: pointer;
+2033:     user-select: none;
+2034:     z-index: 1;
+2035:   }
+2036:   .compare-table th:hover { color: var(--bone); }
+2037:   .compare-table th.active { color: var(--amber); }
+2038:   .compare-table tbody tr { cursor: pointer; }
+2039:   .compare-table tbody tr:hover { background: rgba(255,255,255,0.035); }
+2040:   .compare-table tbody tr.is-current {
+2041:     background: rgba(245,166,35,0.12);
+2042:     outline: 1px solid rgba(245,166,35,0.35);
+2043:   }
+2044:   .compare-table .cmp-build {
+2045:     max-width: 190px;
+2046:     overflow: hidden;
+2047:     text-overflow: ellipsis;
+2048:   }
+2049:   .compare-table .lh-bad { color: var(--bad); font-weight: 600; }
+
+
+######## 1b. renderComparisonTable (HTML+JS, incl. sort header + row build) (index.html lines 3680-3829) ########
+3680:   // nearMaxIdx (optional): the viewer's own ★ near-max pivot index, so the Pivot tag here matches the scoreboard badge.
+3681:   function renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx) {
+3682:     if (!d || !d.ids || d.ids.length <= 1) return "";
+3683:     var ownKey = function (o) { return o.roster_role ? (o.player_id + ":" + o.roster_role) : o.player_id; };
+3684:     var poolByKey = {};
+3685:     if (pool) pool.players.forEach(function (p) { poolByKey[ownKey(p)] = p; });
+3686: 
+3687:     var summaries = d.ids.map(function (lid, idx) {
+3688:       var rows = d.lineups[lid] || [];
+3689:       var sal = 0, proj = 0, own = 0, ffcOwn = 0, ownMissing = false, hasAnyFfc = false;
+3690:       var p10 = 0, p90 = 0, pCnt = 0;
+3691:       var confSum = 0, confCnt = 0, minRS = null, cntFragile = 0;
+3692:       rows.forEach(function (r) {
+3693:         sal += parseFloat(r.salary) || 0;
+3694:         proj += parseFloat(r.projection) || 0;
+3695:         var pp = poolByKey[ownKey(r)];
+3696:         if (pp && pp.ownership != null) {
+3697:           own += pp.ownership;
+3698:           if (pp.ffc != null) { ffcOwn += pp.ffc; hasAnyFfc = true; } else { ffcOwn += pp.ownership; }
+3699:         } else { ownMissing = true; }
+3700:         if (pp && !isDefensePosition(r.position) && pp.statline_p90 != null && pp.statline_p90 > 0) {
+3701:           p10 += (pp.statline_p10 || 0);
+3702:           p90 += pp.statline_p90;
+3703:           pCnt++;
+3704:         }
+3705:         var cs = cheatByPid[r.player_id];
+3706:         if (cs) {
+3707:           var c = parseInt(cs.confidence, 10);
+3708:           if (!isNaN(c) && c > 0) { confSum += c; confCnt++; }
+3709:           var rs = parseFloat(cs.role_security);
+3710:           if (!isNaN(rs)) minRS = (minRS === null) ? rs : Math.min(minRS, rs);
+3711:           if (/Fragile Chalk/i.test(cs.badge || "")) cntFragile++;
+3712:         }
+3713:       });
+3714: 
+3715:       var buildLabel = "";
+3716:       if (isShowdown && rows.length) {
+3717:         var cpt = rows[0];
+3718:         var tc = {};
+3719:         rows.forEach(function (r) { tc[r.team] = (tc[r.team] || 0) + 1; });
+3720:         var split = Object.keys(tc).sort().map(function (t) { return tc[t]; }).join("-");
+3721:         buildLabel = "CPT " + shortLastName(cpt.player_name) + " (" + split + ")";
+3722:       } else {
+3723:         var qb = rows.find(function (r) { return r.position === "QB"; });
+3724:         if (qb) {
+3725:           var samePc = rows.filter(function (r) { return r.team === qb.team && (r.position === "WR" || r.position === "TE"); }).length;
+3726:           var oppSk = rows.filter(function (r) { return r.team === qb.opponent && !isDefensePosition(r.position); }).length;
+3727:           buildLabel = qb.team + " (" + shortLastName(qb.player_name) + (samePc ? "+" + samePc : "") + (oppSk ? " · " + oppSk + " opp" : "") + ")";
+3728:         } else {
+3729:           buildLabel = "Unstacked";
+3730:         }
+3731:       }
+3732: 
+3733:       var r0 = rows[0] || {};
+3734:       var hit = parseFloat(r0.target_hit_pct);
+3735:       var pev = parseFloat(r0.proxy_ev);
+3736:       var top1 = parseFloat(r0.top1_pct);
+3737:       var dup = parseFloat(r0.dup_exp);
+3738: 
+3739:       return {
+3740:         idx: idx, num: idx + 1, lid: lid,
+3741:         candId: r0.cand_id || "",
+3742:         isNearMax: (nearMaxIdx !== undefined) ? idx === nearMaxIdx : rows.some(function (r) { return String(r.near_max_pivot).toLowerCase() === "true"; }),
+3743:         buildLabel: buildLabel,
+3744:         sal: sal, salLeft: cfg.cap - sal, proj: proj,
+3745:         own: ownMissing ? null : own,
+3746:         ffcOwn: (!ownMissing && hasAnyFfc) ? ffcOwn : null,
+3747:         p10: pCnt > 0 ? p10 : null, p90: pCnt > 0 ? p90 : null,
+3748:         avgConf: confCnt > 0 ? (confSum / confCnt) : null,
+3749:         minRS: minRS, cntFragile: cntFragile,
+3750:         hitPct: isNaN(hit) ? null : hit,
+3751:         proxyEv: isNaN(pev) ? null : pev,
+3752:         top1Pct: isNaN(top1) ? null : top1,
+3753:         dupExp: isNaN(dup) ? null : dup
+3754:       };
+3755:     });
+3756: 
+3757:     var hasHit = summaries.some(function (s) { return s.hitPct !== null; });
+3758:     var hasProxy = summaries.some(function (s) { return s.proxyEv !== null; });
+3759:     var hasTop1 = summaries.some(function (s) { return s.top1Pct !== null; });
+3760:     var hasRange = summaries.some(function (s) { return s.p90 !== null; });
+3761:     var hasOwn = summaries.some(function (s) { return s.own !== null; });
+3762:     var hasConf = summaries.some(function (s) { return s.avgConf !== null; });
+3763: 
+3764:     var sk = state.compareSort.key, sd = state.compareSort.dir === "asc" ? 1 : -1;
+3765:     var sorted = summaries.slice().sort(function (a, b) {
+3766:       if (sk === "order") return sd * (a.idx - b.idx);
+3767:       var av = a[sk] == null ? -1e9 : a[sk];
+3768:       var bv = b[sk] == null ? -1e9 : b[sk];
+3769:       return sd * (av - bv) || (a.idx - b.idx);
+3770:     });
+3771: 
+3772:     var limit = state.compareShowAll ? sorted.length : Math.min(15, sorted.length);
+3773:     var shown = sorted.slice(0, limit);
+3774: 
+3775:     var th = function (key, label, left) {
+3776:       var act = sk === key;
+3777:       var arrow = act ? (state.compareSort.dir === "asc" ? " ↑" : " ↓") : "";
+3778:       return '<th class="' + (left ? "l " : "") + (act ? "active" : "") + '" data-cmp-sort="' + key + '">' + label + arrow + '</th>';
+3779:     };
+3780: 
+3781:     var rowsHtml = shown.map(function (s) {
+3782:       var cur = s.idx === d.currentIndex;
+3783:       var srcTag = s.candId
+3784:         ? (s.candId.indexOf("X_") === 0
+3785:             ? ' <span class="cheat-tag t-val" style="margin-left:4px;">Opt</span>'
+3786:             : ' <span class="cheat-tag t-lev" style="margin-left:4px;">Sim</span>')
+3787:         : "";
+3788:       var ownTxt = s.own === null ? "—" : (s.own.toFixed(1) + "%" + (s.ffcOwn !== null ? " / " + s.ffcOwn.toFixed(0) + "%" : ""));
+3789:       var confTxt = s.avgConf === null ? "—" : (s.avgConf.toFixed(1) + (s.cntFragile > 0 ? ' <span class="lh-bad">⚠' + s.cntFragile + '</span>' : ""));
+3790:       return '<tr class="' + (cur ? "is-current" : "") + '" data-cmp-idx="' + s.idx + '">' +
+3791:         '<td class="l mono">' + s.num + srcTag + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
+3792:         '<td class="l cmp-build" title="' + escapeHtml(s.buildLabel) + '">' + escapeHtml(s.buildLabel) + '</td>' +
+3793:         '<td class="mono">' + (isShowdown ? (fmtMoney(s.salLeft) + ' left') : fmtMoney(s.sal)) + '</td>' +
+3794:         '<td class="mono" style="color:var(--amber);font-weight:600;">' + s.proj.toFixed(2) + '</td>' +
+3795:         (hasRange ? '<td class="mono">' + (s.p90 !== null ? (s.p10.toFixed(0) + '–' + s.p90.toFixed(0)) : '—') + '</td>' : '') +
+3796:         (hasOwn ? '<td class="mono">' + ownTxt + '</td>' : '') +
+3797:         (hasHit ? '<td class="mono" style="color:var(--good);">' + (s.hitPct !== null ? s.hitPct.toFixed(1) + '%' : '—') + '</td>' : '') +
+3798:         (hasProxy ? '<td class="mono">' + (s.proxyEv !== null ? s.proxyEv.toFixed(2) + 'x' : '—') + '</td>' : '') +
+3799:         (hasTop1 ? '<td class="mono">' + (s.top1Pct !== null ? s.top1Pct.toFixed(2) + '%' : '—') + '</td>' : '') +
+3800:         (hasTop1 ? '<td class="mono">' + (s.dupExp !== null ? s.dupExp.toFixed(2) : '—') + '</td>' : '') +
+3801:         (hasConf ? '<td class="mono">' + confTxt + '</td>' : '') +
+3802:         (hasConf ? '<td class="mono">' + (s.minRS !== null ? s.minRS.toFixed(0) : '—') + '</td>' : '') +
+3803:         '</tr>';
+3804:     }).join("");
+3805: 
+3806:     var toggleBtn = sorted.length > 15
+3807:       ? '<button type="button" class="upload-btn" id="btnCompareToggleAll" style="font-size:11px;padding:4px 10px;">' + (state.compareShowAll ? "Top 15" : "Show all " + sorted.length) + '</button>'
+3808:       : "";
+3809: 
+3810:     return '<div class="compare-card">' +
+3811:       '<div class="compare-head-row">' +
+3812:       '<div class="title">Candidate Comparison (' + sorted.length + ' lineups — click row to inspect)</div>' +
+3813:       toggleBtn +
+3814:       '</div>' +
+3815:       '<div class="compare-scroll"><table class="compare-table" id="compareTable"><thead><tr>' +
+3816:       th("order", "#", true) +
+3817:       '<th class="l">' + (isShowdown ? "CPT / Split" : "Stack / QB") + '</th>' +
+3818:       th(isShowdown ? "salLeft" : "sal", isShowdown ? "$ Left" : "Sal", false) +
+3819:       th("proj", "Proj", false) +
+3820:       (hasRange ? th("p90", "p10–p90", false) : "") +
+3821:       (hasOwn ? th("own", "Own%", false) : "") +
+3822:       (hasHit ? th("hitPct", "Hit%", false) : "") +
+3823:       (hasProxy ? th("proxyEv", "Proxy EV", false) : "") +
+3824:       (hasTop1 ? th("top1Pct", "Top-1%", false) : "") +
+3825:       (hasTop1 ? th("dupExp", "Dups", false) : "") +
+3826:       (hasConf ? th("avgConf", "Conf", false) : "") +
+3827:       (hasConf ? th("minRS", "Min RS", false) : "") +
+3828:       '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div>';
+3829:   }
+
+
+######## 1c. Sort/row-click/Show-all handlers (inside render()) (index.html lines 4038-4069) ########
+4038:     var compareHtml = renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx);
+4039:     viewer.innerHTML = compareHtml + head + rosterHtml + integrityHtml + lintHtml + downloadHtml;
+4040: 
+4041:     var cmpTable = document.getElementById("compareTable");
+4042:     if (cmpTable) {
+4043:       cmpTable.onclick = function (e) {
+4044:         var th = e.target.closest("th[data-cmp-sort]");
+4045:         if (th) {
+4046:           var key = th.getAttribute("data-cmp-sort");
+4047:           if (state.compareSort.key === key) {
+4048:             state.compareSort.dir = (state.compareSort.dir === "asc") ? "desc" : "asc";
+4049:           } else {
+4050:             state.compareSort = { key: key, dir: (key === "order" || key === "own" || key === "dupExp") ? "asc" : "desc" };
+4051:           }
+4052:           render();
+4053:           return;
+4054:         }
+4055:         var tr = e.target.closest("tr[data-cmp-idx]");
+4056:         if (tr) {
+4057:           d.currentIndex = parseInt(tr.getAttribute("data-cmp-idx"), 10) || 0;
+4058:           state.expandedPivotRow[site] = null;
+4059:           render();
+4060:         }
+4061:       };
+4062:     }
+4063:     var cmpToggle = document.getElementById("btnCompareToggleAll");
+4064:     if (cmpToggle) {
+4065:       cmpToggle.onclick = function () {
+4066:         state.compareShowAll = !state.compareShowAll;
+4067:         render();
+4068:       };
+4069:     }
+
+
+######## 1d. compareSort/compareShowAll state (index.html lines 2679-2679) ########
+2679:     compareSort: { key: "order", dir: "asc" },
+
+
+######## 2a. Scoreboard + roster CSS (index.html lines 277-377) ########
+277:   /* ---------------- Scoreboard strip ---------------- */
+278: 
+279:   .scoreboard {
+280:     background: var(--panel);
+281:     border: 1px solid var(--line);
+282:     border-radius: var(--radius);
+283:     padding: 18px 20px;
+284:     margin-bottom: 16px;
+285:   }
+286: 
+287:   .scoreboard-top {
+288:     display: flex;
+289:     align-items: center;
+290:     justify-content: space-between;
+291:     gap: 16px;
+292:     flex-wrap: wrap;
+293:   }
+294: 
+295:   .lineup-nav {
+296:     display: flex;
+297:     align-items: center;
+298:     gap: 12px;
+299:   }
+300: 
+301:   .nav-btn {
+302:     appearance: none;
+303:     border: 1px solid var(--line);
+304:     background: var(--panel-2);
+305:     color: var(--bone);
+306:     width: 30px;
+307:     height: 30px;
+308:     border-radius: 7px;
+309:     cursor: pointer;
+310:     font-size: 15px;
+311:     line-height: 1;
+312:     display: flex;
+313:     align-items: center;
+314:     justify-content: center;
+315:   }
+316:   .nav-btn:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
+317:   .nav-btn:disabled { opacity: 0.3; cursor: default; }
+318: 
+319:   .lineup-title {
+320:     font-family: 'Barlow Condensed', sans-serif;
+321:     font-weight: 600;
+322:     font-size: 20px;
+323:     letter-spacing: 0.03em;
+324:     text-transform: uppercase;
+325:     min-width: 150px;
+326:     text-align: center;
+327:   }
+328: 
+329:   .lineup-title .count { color: var(--dimmer); font-size: 15px; }
+330: 
+331:   .pts-block { text-align: right; }
+332:   .pts-block .pts-label {
+333:     font-family: 'Barlow Condensed', sans-serif;
+334:     font-size: 11px;
+335:     letter-spacing: 0.12em;
+336:     color: var(--dimmer);
+337:     text-transform: uppercase;
+338:   }
+339:   .pts-block .pts-value {
+340:     font-size: 26px;
+341:     font-weight: 700;
+342:     color: var(--amber);
+343:     line-height: 1.1;
+344:   }
+345: 
+346:   .cap-row {
+347:     margin-top: 16px;
+348:   }
+349: 
+350:   .cap-labels {
+351:     display: flex;
+352:     justify-content: space-between;
+353:     font-size: 12px;
+354:     color: var(--dim);
+355:     margin-bottom: 6px;
+356:   }
+357: 
+358:   .cap-labels .cap-amount { color: var(--bone); }
+359:   .cap-labels .cap-amount.over { color: var(--bad); }
+360: 
+361:   .cap-meter {
+362:     display: flex;
+363:     gap: 3px;
+364:     height: 10px;
+365:   }
+366: 
+367:   .cap-seg {
+368:     flex: 1;
+369:     border-radius: 2px;
+370:     background: var(--line-soft);
+371:   }
+372: 
+373:   .cap-seg.filled { background: var(--good); }
+374:   .cap-seg.filled.hot { background: var(--amber); }
+375:   .cap-seg.filled.over { background: var(--bad); }
+376: 
+377:   /* ---------------- Roster table ---------------- */
+
+
+######## 2b. Lineup health strip + near-max badge CSS (index.html lines 1820-1864) ########
+1820:   /* Lineup health strip & near-max pivot badge in #viewer */
+1821:   .lineup-health {
+1822:     display: flex;
+1823:     flex-wrap: wrap;
+1824:     gap: 8px 14px;
+1825:     margin-top: 12px;
+1826:     padding-top: 10px;
+1827:     border-top: 1px solid var(--line-soft);
+1828:     font-size: 12px;
+1829:     color: var(--dim);
+1830:     align-items: center;
+1831:   }
+1832:   .lineup-health .lh-item strong { color: var(--bone); font-weight: 600; }
+1833:   .lineup-health .lh-good { color: var(--good); font-weight: 600; }
+1834:   .lineup-health .lh-warn { color: var(--amber); font-weight: 600; }
+1835:   .lineup-health .lh-bad  { color: var(--bad); font-weight: 600; }
+1836:   .near-max-badge {
+1837:     display: inline-block;
+1838:     font-family: 'Barlow Condensed', sans-serif;
+1839:     font-size: 11px;
+1840:     font-weight: 700;
+1841:     letter-spacing: 0.05em;
+1842:     text-transform: uppercase;
+1843:     color: var(--ink);
+1844:     background: var(--amber);
+1845:     border-radius: 5px;
+1846:     padding: 2px 7px;
+1847:     margin-left: 8px;
+1848:     vertical-align: middle;
+1849:   }
+1850:   .jump-pivot-btn {
+1851:     appearance: none;
+1852:     border: 1px solid var(--amber);
+1853:     background: var(--amber-dim);
+1854:     color: var(--amber);
+1855:     font-family: 'Barlow Condensed', sans-serif;
+1856:     font-size: 11px;
+1857:     font-weight: 600;
+1858:     letter-spacing: 0.04em;
+1859:     text-transform: uppercase;
+1860:     padding: 4px 10px;
+1861:     border-radius: 6px;
+1862:     cursor: pointer;
+1863:   }
+1864:   .jump-pivot-btn:hover { background: var(--amber); color: var(--ink); }
+
+
+######## 2c. render() -> #viewer (OWN-MODEL/OWN-FFC/VALUE/PROJECTED, health strip, roster) (index.html lines 3831-3964) ########
+3831:   function render() {
+3832:     var viewer = document.getElementById("viewer");
+3833:     var site = state.activeSite;
+3834:     var d = state.data[site];
+3835:     var cfg = SITE_CONFIG[site];
+3836: 
+3837:     renderExposureSummary();
+3838:     renderCheatSheet();
+3839: 
+3840:     if (!d) { viewer.innerHTML = ""; return; }
+3841: 
+3842:     if (d.currentIndex >= d.ids.length) d.currentIndex = d.ids.length - 1;
+3843:     if (d.currentIndex < 0) d.currentIndex = 0;
+3844: 
+3845:     var id = d.ids[d.currentIndex];
+3846:     var rows = d.lineups[id];
+3847:     var isShowdown = isShowdownRows(rows);
+3848:     cfg = effectiveCfg(site, isShowdown);
+3849: 
+3850:     var totalSalary = rows.reduce(function (s, r) { return s + (parseFloat(r.salary) || 0); }, 0);
+3851:     var totalPts = rows.reduce(function (s, r) { return s + (parseFloat(r.projection) || 0); }, 0);
+3852:     var overCap = totalSalary > cfg.cap;
+3853:     var pctFilled = Math.min(1, totalSalary / cfg.cap);
+3854:     var segCount = 20;
+3855:     var filledSegs = Math.round(pctFilled * segCount);
+3856: 
+3857:     // Ownership per player isn't in the lineup CSV itself (optimizer.py
+3858:     // has no concept of it) -- joined here, at display time, against
+3859:     // whichever player pool is currently loaded for this site (which
+3860:     // carries build_projections.py's baked-in estimated_ownership_pct,
+3861:     // per item #5). Falls back to "--" per player, and skips the total
+3862:     // stat entirely, if no pool is loaded or a given player isn't in it
+3863:     // (e.g. viewing a lineup from a different pool upload).
+3864:     var pool = state.pool[site];
+3865:     // Showdown: a player has SEPARATE Captain and FLEX ownership, so the
+3866:     // join key includes roster_role (same player_id on both rows). Joining on
+3867:     // player_id alone made the Captain slot show the FLEX row's number.
+3868:     // Classic rows carry no roster_role, key stays the bare player_id.
+3869:     var ownKey = function (o) { return o.roster_role ? (o.player_id + ":" + o.roster_role) : o.player_id; };
+3870:     var ownershipById = {};
+3871:     if (pool) {
+3872:       pool.players.forEach(function (p) { if (p.ownership != null) ownershipById[ownKey(p)] = p.ownership; });
+3873:     }
+3874:     var injuryById = {};
+3875:     if (pool) {
+3876:       pool.players.forEach(function (p) { injuryById[p.player_id] = injuryFlagHtml(p.injury_status, p.injury_raw_status); });
+3877:     }
+3878:     var ffcById = {};
+3879:     if (pool) {
+3880:       pool.players.forEach(function (p) { if (p.ffc != null) ffcById[ownKey(p)] = p.ffc; });
+3881:     }
+3882:     var rowFfc = rows.map(function (r) { return ffcById[ownKey(r)]; });
+3883:     var rowOwnerships = rows.map(function (r) { return ownershipById[ownKey(r)]; });
+3884:     var allHaveOwnership = rowOwnerships.every(function (o) { return o != null; });
+3885:     var totalOwnership = allHaveOwnership ? rowOwnerships.reduce(function (s, o) { return s + o; }, 0) : null;
+3886:     // FFC total: FFC's number where it lists the player, the model's otherwise
+3887:     // (FFC only lists ~50 players per slate). Shown next to the model total so
+3888:     // lineups can be compared for uniqueness under either view.
+3889:     var totalFfcOwn = (totalOwnership != null && rowFfc.some(function (f) { return f != null; }))
+3890:       ? rows.reduce(function (sum, r, ri) { return sum + (rowFfc[ri] != null ? rowFfc[ri] : rowOwnerships[ri]); }, 0)
+3891:       : null;
+3892: 
+3893:     var segsHtml = "";
+3894:     for (var s2 = 0; s2 < segCount; s2++) {
+3895:       var cls = "cap-seg";
+3896:       if (s2 < filledSegs) {
+3897:         cls += overCap ? " filled over" : (s2 >= segCount - 3 ? " filled hot" : " filled");
+3898:       }
+3899:       segsHtml += '<div class="' + cls + '"></div>';
+3900:     }
+3901: 
+3902:     var cheatByPid = buildCheatSheetMap(site);
+3903:     var nearMaxIdx = findNearMaxPivotIndex(d, ownershipById, ownKey);
+3904:     var isNearMax = nearMaxIdx === d.currentIndex;
+3905: 
+3906:     var navHtml =
+3907:       '<div class="lineup-nav">' +
+3908:       '<button class="nav-btn" id="prevBtn" ' + (d.currentIndex === 0 ? "disabled" : "") + '>&#8249;</button>' +
+3909:       '<div class="lineup-title">LINEUP ' + (d.currentIndex + 1) +
+3910:       (d.ids.length > 1 ? ' <span class="count">/ ' + d.ids.length + '</span>' : '') +
+3911:       (isNearMax ? '<span class="near-max-badge" title="Projects within ' + (NEAR_MAX_PROJ_PCT * 100) + '% of the best loaded lineup with the lowest total ownership">\u2605 Near-max pivot</span>' : '') +
+3912:       '</div>' +
+3913:       '<button class="nav-btn" id="nextBtn" ' + (d.currentIndex === d.ids.length - 1 ? "disabled" : "") + '>&#8250;</button>' +
+3914:       '</div>';
+3915: 
+3916:     var lineupValue = totalSalary > 0 ? totalPts / (totalSalary / 1000) : 0;
+3917: 
+3918:     // Lineup health strip: cheat-sheet coverage/confidence/badges for this lineup, its p10-p90 range from the
+3919:     // pool's statline columns, and the near-max pivot jump. Items whose data isn't loaded are simply left out.
+3920:     var poolRowByKey = {};
+3921:     if (pool) pool.players.forEach(function (p) { poolRowByKey[ownKey(p)] = p; });
+3922:     var onSheet = rows.map(function (r) { return cheatByPid[r.player_id]; }).filter(function (c) { return !!c; });
+3923:     var healthItems = [];
+3924:     if (state.cheatSheet[site] && state.cheatSheet[site].rows && state.cheatSheet[site].rows.length) {
+3925:       healthItems.push('<span class="lh-item">On sheet <strong>' + onSheet.length + '/' + rows.length + '</strong></span>');
+3926:       if (onSheet.length) {
+3927:         var avgConf = onSheet.reduce(function (s2, c) { return s2 + (parseInt(c.confidence, 10) || 0); }, 0) / onSheet.length;
+3928:         healthItems.push('<span class="lh-item">Avg conf <span class="' + (avgConf >= 7 ? "lh-good" : avgConf >= 5 ? "lh-warn" : "lh-bad") + '">' + avgConf.toFixed(1) + '/10</span></span>');
+3929:       }
+3930:       var fragile = onSheet.filter(function (c) { return /Fragile Chalk/i.test(c.badge || ""); }).length;
+3931:       healthItems.push('<span class="lh-item">Fragile chalk <span class="' + (fragile === 0 ? "lh-good" : fragile === 1 ? "lh-warn" : "lh-bad") + '">' + fragile + '</span></span>');
+3932:       var lev = onSheet.filter(function (c) { return /Leverage/i.test(c.badge || "") || /GPP leverage/i.test(c.tag_bar || ""); }).length;
+3933:       healthItems.push('<span class="lh-item">Leverage <strong>' + lev + '</strong></span>');
+3934:     }
+3935:     var rangeRows = rows.map(function (r) { return poolRowByKey[ownKey(r)]; });
+3936:     if (rangeRows.length && rangeRows.every(function (p) { return p && p.statline_p10 != null && p.statline_p90 != null; })) {
+3937:       var p10 = rangeRows.reduce(function (s2, p) { return s2 + p.statline_p10; }, 0);
+3938:       var p90 = rangeRows.reduce(function (s2, p) { return s2 + p.statline_p90; }, 0);
+3939:       healthItems.push('<span class="lh-item" title="Sum of each player\u2019s statline p10 / p90 (not a joint lineup distribution)">p10\u2013p90 <strong>' + p10.toFixed(1) + '\u2013' + p90.toFixed(1) + '</strong></span>');
+3940:     }
+3941:     if (nearMaxIdx >= 0 && !isNearMax) {
+3942:       healthItems.push('<button type="button" class="jump-pivot-btn" id="btnJumpNearMax" title="Lineup ' + (nearMaxIdx + 1) + ' projects within ' + (NEAR_MAX_PROJ_PCT * 100) + '% of the best loaded lineup with the lowest total ownership">\u2605 Jump to near-max pivot (#' + (nearMaxIdx + 1) + ')</button>');
+3943:     }
+3944:     var healthHtml = healthItems.length ? '<div class="lineup-health">' + healthItems.join("") + '</div>' : "";
+3945: 
+3946:     var head =
+3947:       '<div class="scoreboard">' +
+3948:       '<div class="scoreboard-top">' + navHtml +
+3949:       (totalOwnership != null ?
+3950:         '<div class="pts-block"><div class="pts-label">' + (totalFfcOwn != null ? 'Own \u00b7 Model' : 'Total Own') + '</div>' +
+3951:         '<div class="pts-value mono">' + totalOwnership.toFixed(1) + '%</div></div>' : '') +
+3952:       (totalFfcOwn != null ?
+3953:         '<div class="pts-block" title="FFC\u2019s projected ownership where it lists the player; the model\u2019s number otherwise"><div class="pts-label">Own \u00b7 FFC</div>' +
+3954:         '<div class="pts-value mono">' + totalFfcOwn.toFixed(1) + '%</div></div>' : '') +
+3955:       '<div class="pts-block"><div class="pts-label">Value</div>' +
+3956:       '<div class="pts-value mono">' + lineupValue.toFixed(2) + '</div></div>' +
+3957:       '<div class="pts-block"><div class="pts-label">Projected</div>' +
+3958:       '<div class="pts-value mono">' + fmtPts(totalPts) + '</div></div>' +
+3959:       '</div>' +
+3960:       '<div class="cap-row">' +
+3961:       '<div class="cap-labels"><span>SALARY USED</span>' +
+3962:       '<span class="cap-amount mono ' + (overCap ? "over" : "") + '">' + fmtMoney(totalSalary) + ' / ' + fmtMoney(cfg.cap) + '</span></div>' +
+3963:       '<div class="cap-meter">' + segsHtml + '</div>' +
+3964:       '</div>' + healthHtml + '</div>';
+
+
+######## 2d. render() tail: roster rows, viewer.innerHTML, nav wiring (index.html lines 3966-4099) ########
+3966:     var expandedIdx = state.expandedPivotRow[site];
+3967:     var pivotStore = state.pivots[site];
+3968: 
+3969:     var rowsHtml = rows.map(function (r, i) {
+3970:       var isZero = parseFloat(r.projection) === 0;
+3971:       var own = rowOwnerships[i];
+3972:       var salaryNum = parseFloat(r.salary) || 0;
+3973:       var projNum = parseFloat(r.projection) || 0;
+3974:       // Same formula already used for the player-pool browser's VAL column
+3975:       // (renderPlayerList()) -- points per $1,000 salary, the standard DFS
+3976:       // "value" metric. Kept consistent across both views rather than
+3977:       // introducing a second definition.
+3978:       var value = salaryNum > 0 ? projNum / (salaryNum / 1000) : 0;
+3979:       var isExpanded = expandedIdx === i;
+3980:       var swappedFlag = state.swappedSlots[site][id + "|" + r.roster_slot] ? '<span class="pivot-swapped-flag">SWAPPED</span>' : "";
+3981:       var rCs = cheatByPid[r.player_id];
+3982:       var rConfPill = cheatConfPillHtml(rCs);
+3983:       var rBadgeHtml = rCs ? cheatBadgesHtml(rCs) : "";
+3984:       var rowHtml = '<div class="roster-row pivot-clickable' + (isExpanded ? " pivot-expanded" : "") + '" data-row-index="' + i + '">' +
+3985:         '<div class="slot-badge">' + r.roster_slot + '</div>' +
+3986:         '<div class="player-cell"><div class="player-name">' + escapeHtml(r.player_name.trim()) + (injuryById[r.player_id] || "") +
+3987:         (isZero ? '<span class="zero-flag">0 PTS</span>' : '') + swappedFlag + rConfPill + rBadgeHtml + '</div>' +
+3988:         '<div class="player-meta">' + escapeHtml(r.team) + (r.opponent ? " vs " + escapeHtml(r.opponent) : "") +
+3989:         (rCs && rCs.role_tier ? (' \u00b7 ' + escapeHtml(rCs.role_tier)) : "") + '</div></div>' +
+3990:         '<div class="pos-cell">' + escapeHtml(r.position) + '</div>' +
+3991:         '<div class="salary-cell mono">' + fmtMoney(salaryNum) + '</div>' +
+3992:         '<div class="proj-cell mono ' + (isZero ? "zero" : "") + '">' + fmtPts(projNum) + '</div>' +
+3993:         '<div class="value-cell mono">' + value.toFixed(2) + '</div>' +
+3994:         '<div class="own-cell">' + ownRangeHtml(own, rowFfc[i]) + '</div>' +
+3995:         '</div>';
+3996:       if (isExpanded) {
+3997:         rowHtml += renderPivotPanel(site, r, i, pivotStore);
+3998:       }
+3999:       return rowHtml;
+4000:     }).join("");
+4001: 
+4002:     var rosterHtml =
+4003:       '<div class="roster">' +
+4004:       '<div class="roster-row head"><div>SLOT</div><div>PLAYER</div><div class="pos-cell">POS</div>' +
+4005:       '<div class="salary-cell">SALARY</div><div class="proj-cell">PROJ</div><div class="value-cell">VALUE</div><div class="own-cell">OWN</div></div>' +
+4006:       rowsHtml + '</div>';
+4007: 
+4008:     var expectedSlots = cfg.slotOrder.length;
+4009:     var slotCountOk = rows.length === expectedSlots;
+4010:     var zeroCount = rows.filter(function (r) { return parseFloat(r.projection) === 0; }).length;
+4011: 
+4012:     var integrityHtml =
+4013:       '<div class="integrity">' +
+4014:       '<div class="item ' + (slotCountOk ? "ok" : "warn") + '">' + rows.length + ' of ' + expectedSlots + ' roster slots</div>' +
+4015:       '<div class="item ' + (overCap ? "warn" : "ok") + '">' + (overCap ? "over salary cap" : "within salary cap") + '</div>' +
+4016:       '<div class="item ' + (zeroCount ? "warn" : "ok") + '">' + zeroCount + ' zero-projection player(s)</div>' +
+4017:       '</div>';
+4018: 
+4019:     // Session 7.3 -- "Download Lineups" (item: DK/FD bulk-entry import).
+4020:     // Exports EVERY lineup currently loaded for this site (not just the
+4021:     // one on screen), DK as "Name (ID)" and FD as ID-only -- see
+4022:     // downloadLineupsForImport() for why the two sites need different cell
+4023:     // formats, confirmed against a real FD bulk-upload rejection.
+4024:     var downloadHtml =
+4025:       '<div class="download-row">' +
+4026:       '<button class="action-btn" id="btnDownloadLineups">Download ' + d.ids.length + ' Lineup' + (d.ids.length === 1 ? "" : "s") + ' for ' + cfg.label + ' Import</button>' +
+4027:       '<div class="hint" id="downloadHint">Paste the downloaded rows into the ' +
+4028:       (isShowdown ? cfg.captainLabel + '/' + cfg.flexLabel + ' x' + (cfg.slotOrder.length - 1) : "QB/RB/RB/WR/WR/WR/TE/FLEX/" + cfg.defSlot) +
+4029:       ' columns of your ' + cfg.label + (isShowdown ? ' Showdown/Single-Game' : '') + ' entries file, in order, one row per entry.' + '</div>' +
+4030:       '</div>';
+4031: 
+4032:     var lintText = state.lastLint[site] || "";
+4033:     var lintHtml = lintText
+4034:       ? '<details style="margin-top:10px;padding:8px 12px;border:1px solid var(--line-soft);border-radius:8px;font-size:11px;color:var(--dim);">' +
+4035:         '<summary style="cursor:pointer;">Construction Lint (last build)</summary>' +
+4036:         '<pre style="margin:8px 0 0;white-space:pre-wrap;font-family:\'Roboto Mono\',monospace;">' + escapeHtml(lintText.trim()) + '</pre></details>'
+4037:       : "";
+4038:     var compareHtml = renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx);
+4039:     viewer.innerHTML = compareHtml + head + rosterHtml + integrityHtml + lintHtml + downloadHtml;
+4040: 
+4041:     var cmpTable = document.getElementById("compareTable");
+4042:     if (cmpTable) {
+4043:       cmpTable.onclick = function (e) {
+4044:         var th = e.target.closest("th[data-cmp-sort]");
+4045:         if (th) {
+4046:           var key = th.getAttribute("data-cmp-sort");
+4047:           if (state.compareSort.key === key) {
+4048:             state.compareSort.dir = (state.compareSort.dir === "asc") ? "desc" : "asc";
+4049:           } else {
+4050:             state.compareSort = { key: key, dir: (key === "order" || key === "own" || key === "dupExp") ? "asc" : "desc" };
+4051:           }
+4052:           render();
+4053:           return;
+4054:         }
+4055:         var tr = e.target.closest("tr[data-cmp-idx]");
+4056:         if (tr) {
+4057:           d.currentIndex = parseInt(tr.getAttribute("data-cmp-idx"), 10) || 0;
+4058:           state.expandedPivotRow[site] = null;
+4059:           render();
+4060:         }
+4061:       };
+4062:     }
+4063:     var cmpToggle = document.getElementById("btnCompareToggleAll");
+4064:     if (cmpToggle) {
+4065:       cmpToggle.onclick = function () {
+4066:         state.compareShowAll = !state.compareShowAll;
+4067:         render();
+4068:       };
+4069:     }
+4070: 
+4071:     var prevBtn = document.getElementById("prevBtn");
+4072:     var nextBtn = document.getElementById("nextBtn");
+4073:     if (prevBtn) prevBtn.onclick = function () { d.currentIndex--; state.expandedPivotRow[site] = null; render(); };
+4074:     if (nextBtn) nextBtn.onclick = function () { d.currentIndex++; state.expandedPivotRow[site] = null; render(); };
+4075:     var jumpBtn = document.getElementById("btnJumpNearMax");
+4076:     if (jumpBtn) jumpBtn.onclick = function () { d.currentIndex = nearMaxIdx; state.expandedPivotRow[site] = null; render(); };
+4077:     document.getElementById("btnDownloadLineups").onclick = downloadLineupsForImport;
+4078: 
+4079:     // Pivot panel wiring (Session 4.3 -- Finding 2). Event delegation on
+4080:     // the roster container rather than per-row listeners, since the whole
+4081:     // container is rebuilt on every render() call anyway.
+4082:     var rosterEl = viewer.querySelector(".roster");
+4083:     if (rosterEl) {
+4084:       rosterEl.onclick = function (e) {
+4085:         var swapBtn = e.target.closest(".pivot-swap-btn");
+4086:         if (swapBtn) {
+4087:           applyPivotSwap(site, id, parseInt(swapBtn.getAttribute("data-row-index"), 10),
+4088:             swapBtn.getAttribute("data-pivot-name"), swapBtn.getAttribute("data-pivot-team"),
+4089:             swapBtn.getAttribute("data-pivot-position"), swapBtn.getAttribute("data-pivot-role"));
+4090:           return;
+4091:         }
+4092:         var rowEl = e.target.closest(".roster-row.pivot-clickable");
+4093:         if (!rowEl) return;
+4094:         var idx = parseInt(rowEl.getAttribute("data-row-index"), 10);
+4095:         state.expandedPivotRow[site] = (state.expandedPivotRow[site] === idx) ? null : idx;
+4096:         render();
+4097:       };
+4098:     }
+4099:   }
+
+
+######## 2e. CSV parser + groupBySite (index.html lines 2718-2777) ########
+2718:   function parseCSV(text) {
+2719:     var rows = [];
+2720:     var i = 0, field = "", row = [], inQuotes = false;
+2721:     var len = text.length;
+2722:     while (i < len) {
+2723:       var c = text[i];
+2724:       if (inQuotes) {
+2725:         if (c === '"') {
+2726:           if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+2727:           inQuotes = false; i++; continue;
+2728:         }
+2729:         field += c; i++; continue;
+2730:       } else {
+2731:         if (c === '"') { inQuotes = true; i++; continue; }
+2732:         if (c === ',') { row.push(field); field = ""; i++; continue; }
+2733:         if (c === '\r') { i++; continue; }
+2734:         if (c === '\n') { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+2735:         field += c; i++; continue;
+2736:       }
+2737:     }
+2738:     if (field.length || row.length) { row.push(field); rows.push(row); }
+2739:     if (!rows.length) return [];
+2740:     var headers = rows[0].map(function (h) { return h.trim(); });
+2741:     var out = [];
+2742:     for (var r = 1; r < rows.length; r++) {
+2743:       if (rows[r].length === 1 && rows[r][0] === "") continue;
+2744:       var obj = {};
+2745:       for (var c2 = 0; c2 < headers.length; c2++) {
+2746:         obj[headers[c2]] = rows[r][c2] !== undefined ? rows[r][c2].trim() : "";
+2747:       }
+2748:       out.push(obj);
+2749:     }
+2750:     return out;
+2751:   }
+2752: 
+2753:   function groupBySite(rows, site) {
+2754:     var hasLineupId = rows.length > 0 && Object.prototype.hasOwnProperty.call(rows[0], "lineup_id");
+2755:     var lineups = {};
+2756:     var ids = [];
+2757:     rows.forEach(function (row) {
+2758:       var id = hasLineupId ? row.lineup_id : "1";
+2759:       if (!lineups[id]) { lineups[id] = []; ids.push(id); }
+2760:       lineups[id].push(row);
+2761:     });
+2762:     // Session 13.5 -- a Showdown lineup's roster_slot values (CPT/MVP,
+2763:     // FLEX1..FLEXN) don't appear in the classic slotOrder at all, so they
+2764:     // used to all fall back to the same "unknown" bucket and sort by
+2765:     // upload/CSV order alone (usually fine since optimizer.py already
+2766:     // writes CPT/MVP first, but not guaranteed for a hand-edited or
+2767:     // re-ordered file) -- pick the matching slotOrder explicitly instead.
+2768:     var order = isShowdownRows(rows) ? SITE_CONFIG[site].showdown.slotOrder : SITE_CONFIG[site].slotOrder;
+2769:     ids.forEach(function (id) {
+2770:       lineups[id].sort(function (a, b) {
+2771:         var ai = order.indexOf(a.roster_slot), bi = order.indexOf(b.roster_slot);
+2772:         if (ai === -1) ai = 99; if (bi === -1) bi = 99;
+2773:         return ai - bi;
+2774:       });
+2775:     });
+2776:     return { lineups: lineups, ids: ids };
+2777:   }
+
+
+######## 2f. Sim-results panel table (reads target_hit_pct/proxy_ev/top1/dup_exp) (index.html lines 7125-7145) ########
+7125: 
+7126:     // per-lineup table
+7127:     var seen = {}, lineRows = [];
+7128:     rows.forEach(function (r) {
+7129:       var lid = String(parseInt(r.lineup_id, 10));
+7130:       if (lid === "NaN" || seen[lid]) return;
+7131:       seen[lid] = true; r.__lid = lid; lineRows.push(r);
+7132:     });
+7133:     var hasHit = lineRows.some(function (r) { return r.target_hit_pct !== undefined && r.target_hit_pct !== ""; });
+7134:     var hasProxy = lineRows.some(function (r) { return r.proxy_ev !== undefined && r.proxy_ev !== ""; });
+7135:     h.push("<h4>Lineups (click a row to view it)</h4><div class='sim-scroll'><table><thead><tr><th>#</th><th class='l'>Source</th>" +
+7136:       (hasHit ? "<th>Hit %</th>" : "") + (hasProxy ? "<th>Proxy EV</th>" : "") + "<th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
+7137:     lineRows.forEach(function (r) {
+7138:       var src = (r.cand_id || "").indexOf("X_") === 0 ? "optimizer lineup" : "sim candidate";
+7139:       h.push('<tr class="sim-row" data-lid="' + r.__lid + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td>" +
+7140:         (hasHit ? ("<td>" + simFmt(r.target_hit_pct, 1) + "</td>") : "") +
+7141:         (hasProxy ? ("<td>" + simFmt(r.proxy_ev, 2) + "x</td>") : "") +
+7142:         "<td>" + simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
+7143:     });
+7144:     h.push("</tbody></table></div>");
+7145: 
+
+
+######## 3a. Contest Target + Engine + Sim Controls MARKUP (index.html lines 2127-2179) ########
+2127:       <!-- Contest Target + Engine Bar (Step 3) -->
+2128:       <div class="contest-bar">
+2129:         <span class="field-label">Contest Target</span>
+2130:         <div class="contest-pills" id="contestPills">
+2131:           <button type="button" class="contest-pill" data-contest-target="se_gpp">SE GPP</button>
+2132:           <button type="button" class="contest-pill" data-contest-target="mult_3x">3x Mult</button>
+2133:           <button type="button" class="contest-pill" data-contest-target="mult_5x">5x Mult</button>
+2134:           <button type="button" class="contest-pill" data-contest-target="mult_10x">10x Mult</button>
+2135:           <button type="button" class="contest-pill" data-contest-target="cash">Cash / Floor</button>
+2136:           <button type="button" class="contest-pill" data-contest-target="mme">MME (20–150)</button>
+2137:         </div>
+2138:         <div class="sim-mode-row" id="simModeRow">
+2139:           <span class="field-label" style="margin:0">Engine</span>
+2140:           <label><input type="radio" name="buildMode" id="buildModeStd" value="std" checked> <span>Optimizer ILP (Fast)</span></label>
+2141:           <label><input type="radio" name="buildMode" id="buildModeSim" value="sim"> <span>Sim Engine (Contest EV)</span></label>
+2142:           <span class="hint" id="simModeReason" style="margin:0"></span>
+2143:         </div>
+2144:         <div class="sim-controls" id="simControls">
+2145:           <div>
+2146:             <span class="field-label">Sim Contest</span>
+2147:             <select id="simContest">
+2148:               <option value="se" selected>Single entry (GPP)</option>
+2149:               <option value="3x">3x Multiplier (~top 29.5%)</option>
+2150:               <option value="5x">5x Multiplier (~top 17.5%)</option>
+2151:               <option value="10x">10x Multiplier (~top 8.8%)</option>
+2152:               <option value="3max">3-max (GPP)</option>
+2153:               <option value="20max">20-max (GPP)</option>
+2154:             </select>
+2155:           </div>
+2156:           <div id="wrapSimScoreMode">
+2157:             <span class="field-label">GPP Scoring</span>
+2158:             <select id="simScoreMode">
+2159:               <option value="payout" selected>Tiered Payout EV (recommended)</option>
+2160:               <option value="top1">Top-1% Equity only</option>
+2161:             </select>
+2162:           </div>
+2163:           <div id="wrapSimContestSize">
+2164:             <span class="field-label">Contest size (optional)</span>
+2165:             <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
+2166:           </div>
+2167:           <div id="wrapSimTargetPct" style="display:none">
+2168:             <span class="field-label">Paid % (optional)</span>
+2169:             <input type="number" id="simTargetPct" min="1" max="50" step="0.5" placeholder="default" style="width:95px">
+2170:           </div>
+2171:           <div>
+2172:             <label class="checkbox-row" style="margin-top:0; cursor:pointer;" title="Also test your latest Standard Optimizer pool (thumbs, TE caps, cheap-filler rules) inside the sims alongside sim candidates">
+2173:               <input type="checkbox" id="simIncludeExtra" checked>
+2174:               Include Standard lineups
+2175:             </label>
+2176:           </div>
+2177:           <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). First sim build for a slate takes ~5 min; later builds on unchanged projections ~1 min. DraftKings classic only. Results are unproven against real contests.</div>
+2178:         </div>
+2179:       </div>
+
+
+######## 3b. Contest bar / pills / sim-mode / sim-controls CSS (index.html lines 930-944) ########
+930:   /* Sim (GPP) build mode -- additive */
+931:   .sim-mode-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+932:   .sim-mode-row label { font-size: 13px; color: var(--bone); cursor: pointer; }
+933:   .sim-mode-row input:disabled + span { color: var(--dimmer); }
+934:   .sim-controls { display: none; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
+935:   .sim-controls select, .sim-controls input { background: var(--panel-2); color: var(--bone); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+936:   .sim-panel { margin: 18px 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-size: 12px; color: var(--bone); }
+937:   .sim-panel h4 { margin: 14px 0 6px; font-size: 13px; color: var(--amber); }
+938:   .sim-banner { border: 1px solid var(--amber); background: var(--amber-dim); border-radius: 8px; padding: 10px 12px; }
+939:   .sim-banner strong { color: var(--amber); }
+940:   .sim-panel ul { margin: 6px 0 0 18px; padding: 0; }
+941:   .sim-panel table { border-collapse: collapse; width: 100%; font-size: 12px; }
+942:   .sim-panel th, .sim-panel td { padding: 4px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
+943:   .sim-panel th:first-child, .sim-panel td:first-child, .sim-panel th.l, .sim-panel td.l { text-align: left; }
+944:   .sim-panel th { color: var(--dim); cursor: pointer; position: sticky; top: 0; background: var(--panel); }
+
+
+######## 3c. Contest bar / pills CSS (step 3) (index.html lines 1886-1932) ########
+1886:   /* ---------------- Step 3: Contest Bar, Advanced Drawer & Comparison Desk ---------------- */
+1887:   .contest-bar {
+1888:     margin-top: 14px;
+1889:     padding: 12px 14px;
+1890:     background: var(--ink-raised);
+1891:     border: 1px solid var(--line);
+1892:     border-radius: 8px;
+1893:   }
+1894:   .contest-pills {
+1895:     display: flex;
+1896:     gap: 6px;
+1897:     flex-wrap: wrap;
+1898:     margin-top: 6px;
+1899:   }
+1900:   .contest-pill {
+1901:     appearance: none;
+1902:     border: 1px solid var(--line);
+1903:     background: var(--panel-2);
+1904:     color: var(--dim);
+1905:     font-family: 'Barlow Condensed', sans-serif;
+1906:     font-weight: 600;
+1907:     font-size: 13px;
+1908:     letter-spacing: 0.04em;
+1909:     text-transform: uppercase;
+1910:     padding: 6px 13px;
+1911:     border-radius: 7px;
+1912:     cursor: pointer;
+1913:     transition: border-color 0.15s, color 0.15s, background 0.15s;
+1914:   }
+1915:   .contest-pill:hover { border-color: var(--amber); color: var(--bone); }
+1916:   .contest-pill.active {
+1917:     background: var(--amber);
+1918:     border-color: var(--amber);
+1919:     color: var(--ink);
+1920:   }
+1921:   .contest-bar .sim-mode-row {
+1922:     margin-top: 10px;
+1923:     margin-bottom: 0;
+1924:     padding-top: 10px;
+1925:     border-top: 1px solid var(--line-soft);
+1926:   }
+1927:   .contest-bar .sim-controls {
+1928:     margin-top: 10px;
+1929:     margin-bottom: 0;
+1930:     padding-top: 10px;
+1931:     border-top: 1px dashed var(--line-soft);
+1932:   }
+
+
+######## 3d. field-label CSS (index.html lines 718-725) ########
+718:   .field-label {
+719:     font-size: 10px;
+720:     text-transform: uppercase;
+721:     letter-spacing: 0.06em;
+722:     color: var(--dim);
+723:     margin-bottom: 4px;
+724:     display: block;
+725:   }
+
+
+######## 2g. ownRangeHtml (index.html lines 4755-4800) ########
+4755:   function ownRangeHtml(model, ffc, nearFloor) {
+4756:     if (model == null) return "\u2014";
+4757:     // Tooltip wording differs by direction -- the two have different measured precision
+4758:     // (analysis/own_floor_calibration/band_width.py): ~28% of Min-flagged players are real
+4759:     // misses (vs a 12.6% base rate); Max-flagged precision runs 30-48% depending on cutoff.
+4760:     var floorTip = nearFloor === "min"
+4761:       ? "within " + OWN_FLOOR_NEAR_PTS.toFixed(1) + " pt of your Own % min filter \u2014 the model is noisy right at this line (historically ~1 in 14 true sub-1.5%-owned players get modeled high enough to slip past a filter like this), worth a manual look"
+4762:       : nearFloor === "max"
+4763:       ? "near your Own % max filter \u2014 the model is noisy right at this line, worth a manual look"
+4764:       : "";
+4765:     var floorFlag = nearFloor ? '<span class="near-floor-flag" title="' + floorTip + '">\u25c6</span>' : "";
+4766:     if (ffc == null) {
+4767:       return '<span class="own-range' + (nearFloor ? " near-floor" : "") + '"' + (nearFloor ? ' title="' + floorTip + '"' : "") + '>' +
+4768:         '<span class="own-model">' + model.toFixed(1) + '%' + floorFlag + '</span>' +
+4769:         "</span>";
+4770:     }
+4771:     var gap = Math.abs(model - ffc);
+4772:     var dis = gap >= OWN_DISAGREE_PTS;
+4773:     var tip = "Model " + model.toFixed(1) + "% \u00b7 FFC " + ffc.toFixed(1) + "% \u00b7 gap " + gap.toFixed(1) + " pts" +
+4774:       (dis ? " \u2014 sources disagree; the model is right more often on disagreement, but worth a manual look" : "") +
+4775:       (nearFloor ? " \u00b7 " + floorTip : "");
+4776:     return '<span class="own-range' + (dis ? " disagree" : "") + '" title="' + tip + '">' +
+4777:       '<span class="own-model">' + fmtOwnPct(model) + '%' + floorFlag + '</span>' +
+4778:       '<span class="own-ffc-sub">FFC ' + fmtOwnPct(ffc) + (dis ? '<span class="own-flag">\u26A0</span>' : "") + '</span>' +
+4779:       "</span>";
+4780:   }
+4781:   function ownModelVal(p) {
+4782:     return p.ownership != null ? p.ownership : (p.ffc != null ? p.ffc : 0);
+4783:   }
+4784:   // True when a min- or max-ownership filter is set and this player's model number only
+4785:   // cleared it by less than the band width below -- i.e. it passed passesFilters() by a hair,
+4786:   // right where the model is least trustworthy (analysis/own_floor_calibration). Checks BOTH
+4787:   // bounds: a Min filter (the "exclude low-ownership players" exclude-floor use case this item
+4788:   // was built from) and a Max filter (real use found 2026-10-20: filtering players DOWN to a
+4789:   // ceiling, e.g. hunting cheap darts under 2%, is just as common and was silently never
+4790:   // flagged before that day's fix -- min-only missed every player who only cleared a Max cutoff).
+4791:   //
+4792:   // Band width, data-backed (analysis/own_floor_calibration/band_width.py, 2021-25 history,
+4793:   // n=15,028, same frame as the main calibration analysis): on the Min side, OWN_FLOOR_NEAR_PTS
+4794:   // (1.0pt) holds up at every cutoff tested (1.5/2/3%) -- recall/precision trade off smoothly
+4795:   // with no sharp knee, so 1.0pt is a defensible, not uniquely-optimal, pick. On the Max side a
+4796:   // flat 1.0pt band BREAKS at low cutoffs: real deep-punt players pile up at ~0.3-0.8% modeled,
+4797:   // so at a 1.5% Max cutoff a flat 1.0pt band flags 62% of the shown pool -- useless as a
+4798:   // signal, not a short list. Capping the Max band so it never reaches below 1% modeled
+4799:   // ownership (width = min(OWN_FLOOR_NEAR_PTS, maxCutoff - 1.0)) fixes that: a no-op at the
+4800:   // owner's usual 2% cutoff, narrows automatically at tighter cutoffs. No width catches more
