@@ -193,7 +193,8 @@ def validate_picks_sd(picks_rowkeys: list, fp: pd.DataFrame, rules: dict, max_sh
     return fails
 
 
-def _lineups_long_sd(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFrame, fp: pd.DataFrame) -> pd.DataFrame:
+def _lineups_long_sd(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFrame, fp: pd.DataFrame,
+                     *, contest: str = None) -> pd.DataFrame:
     """One row per lineup slot (6 per pick), CPT first. Rows are looked up by _row_key, never by player_id."""
     pdx = fp.set_index(opt.ROW_KEY_COL, drop=False)
     own_of = {(p, r): o for p, r, o in zip(fp["player_id"], fp["roster_role"],
@@ -212,6 +213,14 @@ def _lineups_long_sd(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataF
         lu["top1_pct"] = float(m["top1_pct"])
         lu["eq1_pct"] = float(m["eq1_pct"])
         lu["dup_exp"] = float(m["dup_exp"])
+        lu["contest_type"] = contest or ""
+        lu["source"] = "opt" if str(c["source"]) == "baseline" else "sim"
+        lu["proxy_ev"] = round(float(m["proxy_ev"]), 4)
+        lu["sim_ev"] = round(float(m["sim_ev"]), 4)
+        lu["sim_roi"] = round(float(m["sim_roi"]), 2)
+        lu["cash_pct"] = round(float(m["cash_pct"]), 2)
+        lu["dup_factor"] = round(float(m["dup_factor"]), 4)
+        lu["sim_mean"] = round(float(m["mean_pts"]), 2)
         out.append(lu)
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
@@ -335,7 +344,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None,
     timings["confirm"] = time.time() - t0
 
     readout = player_readout_sd(fp, inc, top1_ind, pick_rows, F, field_n)
-    lineups = _lineups_long_sd(picks, scores, metrics, fp) if len(picks) else pd.DataFrame()
+    lineups = _lineups_long_sd(picks, scores, metrics, fp, contest=contest) if len(picks) else pd.DataFrame()
     timings["total"] = time.time() - t_all
 
     pick_cpt = [next(k.split("::")[0] for k in ks if k.endswith("::CPT")) for ks in pick_keys]

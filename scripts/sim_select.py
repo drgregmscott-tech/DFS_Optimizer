@@ -51,9 +51,9 @@ CONTESTS = {
     "se": dict(n_pick=1, size=10000, mode="gpp"),
     # Flat-payout multipliers (exact step-function EV, no dup-chop penalty).
     # Cutoffs reflect ~10% DK rake; override for any specific contest via --target-pct.
-    "3x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.295),
-    "5x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.175),
-    "10x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.088),
+    "3x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.295, payout_mult=3.0),
+    "5x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.175, payout_mult=5.0),
+    "10x": dict(n_pick=1, size=1000, mode="multiplier", target_pct=0.088, payout_mult=10.0),
 }
 
 # Tiered proxy payout curve for --score-mode payout: (upper_pct_exclusive, payout_multiple, dup_sensitive).
@@ -188,7 +188,7 @@ def _proxy_payout_matrix(cg_all: np.ndarray, eq_weight: np.ndarray,
 
 
 def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk=250, workers=1, w=None,
-                     roster_size=ROSTER_SIZE, field_mat=None, target_pct=None):
+                     roster_size=ROSTER_SIZE, field_mat=None, target_pct=None, payout_mult=None):
     """Score every candidate against the field on every sim. inc: [n_cand, m]; pts: [m, S]; field: index dict.
     `w` = optional per-lineup field weights (default all 1): finish percentile = weight of field lineups scoring MORE
     than the candidate / total weight; dup = weight of identical field lineups.
@@ -240,7 +240,7 @@ def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk
     eq_weight = 1.0 / (1.0 + dup_exp)
     proxy_pay = _proxy_payout_matrix(cg_all, eq_weight)
     out = pd.DataFrame({
-        "dup": dup, "dup_exp": dup_exp,
+        "dup": dup, "dup_exp": dup_exp, "dup_factor": eq_weight,
         "top1_pct": top1.mean(axis=1) * 100, "top10_pct": top10.mean(axis=1) * 100,
         "cash_pct": cash.mean(axis=1) * 100,
         "eq1_pct": top1.mean(axis=1) * eq_weight * 100,
@@ -259,6 +259,11 @@ def score_candidates(inc, field, pts, *, contest_size, field_n, paid_frac, chunk
         out["target_hit_pct"] = p_t * 100.0
         out["se_target_hit"] = np.sqrt(p_t * (1.0 - p_t) / S) * 100.0
         ind["target_hit"] = thit
+    if target_pct is not None and payout_mult is not None:
+        out["sim_ev"] = float(payout_mult) * p_t - 1.0
+    else:
+        out["sim_ev"] = out["proxy_ev"] - 1.0
+    out["sim_roi"] = out["sim_ev"] * 100.0
     out.attrs["ind"] = ind
     return out, top1, eq_weight
 
@@ -408,7 +413,8 @@ def player_readout(fp, inc, top1_ind, pick_rows, field, field_n, w=None, field_m
     })
 
 
-def _lineups_long(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFrame, fp: pd.DataFrame, cfg: dict):
+def _lineups_long(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFrame, fp: pd.DataFrame, cfg: dict,
+                  *, contest: str = None, contest_mode: str = "gpp"):
     pdx = fp.set_index("player_id", drop=False)
     out = []
     for _, r in picks.iterrows():
@@ -426,6 +432,16 @@ def _lineups_long(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFram
         if "target_hit_pct" in metrics.columns:
             lu["target_hit_pct"] = float(m["target_hit_pct"])
         lu["dup_exp"] = float(m["dup_exp"])
+        lu["contest_type"] = contest or ""
+        lu["source"] = "opt" if str(c["source"]) == "baseline" else "sim"
+        lu["sim_ev"] = round(float(m["sim_ev"]), 4)
+        lu["sim_roi"] = round(float(m["sim_roi"]), 2)
+        if contest_mode == "multiplier" and "target_hit_pct" in metrics.columns:
+            lu["cash_pct"] = round(float(m["target_hit_pct"]), 2)
+        else:
+            lu["cash_pct"] = round(float(m["cash_pct"]), 2)
+        lu["dup_factor"] = round(float(m["dup_factor"]), 4)
+        lu["sim_mean"] = round(float(m["mean_pts"]), 2)
         out.append(lu)
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
@@ -525,6 +541,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     size_src = "cli" if contest_size else "default"
     contest_size = int(contest_size or contest_cfg["size"])
     eff_target_pct = float(target_pct) if target_pct is not None else contest_cfg.get("target_pct")
+    payout_mult = contest_cfg.get("payout_mult")
     if eff_target_pct is not None and not (0.0 < eff_target_pct < 1.0):
         raise SystemExit(f"target_pct must be strictly between 0 and 1 (got {eff_target_pct!r})")
     if contest_mode == "multiplier":
@@ -602,7 +619,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     t0 = time.time()
     metrics, top1_ind, eq_w = score_candidates(inc, field, pts, contest_size=contest_size, field_n=field_n,
                                                paid_frac=PAID_FRAC, workers=workers, w=fw,
-                                               target_pct=eff_target_pct)
+                                               target_pct=eff_target_pct, payout_mult=payout_mult)
     scores = pd.concat([cands.reset_index(drop=True), metrics], axis=1)
     timings["scoring"] = time.time() - t0
 
@@ -639,7 +656,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     if conf_rows:
         mc, t1c, _ = score_candidates(inc[conf_rows], field, pts_c, contest_size=contest_size, field_n=field_n,
                                       paid_frac=PAID_FRAC, workers=workers, w=fw,
-                                      target_pct=eff_target_pct)
+                                      target_pct=eff_target_pct, payout_mult=payout_mult)
         ind = mc.attrs["ind"]
         k = len(pick_rows)
         cov = lambda a: float(a.any(axis=0).mean() * 100) if len(a) else None  # noqa: E731
@@ -657,7 +674,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     timings["confirm"] = time.time() - t0
 
     readout = player_readout(fp, inc, top1_ind, pick_rows, field, field_n, w=fw)
-    lineups = _lineups_long(picks, cands, metrics, fp, cfg) if len(picks) else pd.DataFrame()
+    lineups = _lineups_long(picks, cands, metrics, fp, cfg, contest=contest, contest_mode=contest_mode) if len(picks) else pd.DataFrame()
     timings["total"] = time.time() - t_all
 
     meta = {
