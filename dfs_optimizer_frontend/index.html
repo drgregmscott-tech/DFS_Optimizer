@@ -2047,6 +2047,25 @@
     text-overflow: ellipsis;
   }
   .compare-table .lh-bad { color: var(--bad); font-weight: 600; }
+  .compare-table .lh-good { color: var(--good); font-weight: 600; }
+  .compare-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #compareProfileSelect {
+    background: var(--panel-2); color: var(--bone); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 8px; font-size: 11px;
+  }
+  .compare-rec-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 10px; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid rgba(52,211,153,0.45); background: rgba(52,211,153,0.08);
+  }
+  .compare-rec-banner .rec-title { font-size: 13px; font-weight: 700; color: var(--good); }
+  .compare-rec-banner .rec-reasons { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .rec-badge {
+    display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); background: var(--good);
+    border-radius: 4px; padding: 1px 5px; margin-left: 4px; vertical-align: middle;
+  }
+  .compare-table tbody tr.is-recommended { box-shadow: inset 3px 0 0 var(--good); }
 </style>
 </head>
 <body>
@@ -2677,6 +2696,7 @@ in this browser's localStorage.</p>
     expandedPoolCheat: { dk: {}, fd: {} },
     contestTarget: null,
     compareSort: { key: "order", dir: "asc" },
+    compareProfile: "auto",   // "auto" | "se_gpp" | "mult_3x" | "mult_5x" | "mult_10x" | "cash" | "none"
     compareShowAll: false,
     lastStdRequestId: { dk: null, fd: null },
     // Slate each lastStdRequestId was built for: a sim build only reuses it on that same slate.
@@ -3677,21 +3697,141 @@ in this browser's localStorage.</p>
     return last;
   }
 
-  // nearMaxIdx (optional): the viewer's own ★ near-max pivot index, so the Pivot tag here matches the scoreboard badge.
+  // ---------------- Contest-aware scoring (Comparison Table + scoreboard) ----------------
+  function normalizeNflContestKey(raw) {
+    var k = String(raw == null ? "" : raw).trim().toLowerCase();
+    if (k === "se" || k === "se_gpp" || k === "3max" || k === "20max" || k === "mme") return "se_gpp";
+    if (k === "3x" || k === "mult_3x") return "mult_3x";
+    if (k === "5x" || k === "mult_5x") return "mult_5x";
+    if (k === "10x" || k === "mult_10x") return "mult_10x";
+    if (k === "cash") return "cash";
+    return "none";
+  }
+  var CONTEST_LABELS = { se_gpp: "SE GPP", mult_3x: "3x Mult", mult_5x: "5x Mult", mult_10x: "10x Mult", cash: "Cash / Floor", none: "Balanced" };
+  var COMPARE_WEIGHTS = {
+    se_gpp:   { simRoi: 35, top1Pct: 22, cashPct: 8, proj: 10, p90: 8, lowOwn: 8, avgConf: 5, noFragile: 4 },
+    mult_3x:  { simRoi: 35, cashPct: 30, proj: 12, p10: 10, avgConf: 8, noFragile: 5 },
+    mult_5x:  { simRoi: 35, cashPct: 25, top1Pct: 10, proj: 10, p90: 8, avgConf: 7, noFragile: 5 },
+    mult_10x: { simRoi: 35, cashPct: 18, top1Pct: 20, proj: 8, p90: 10, lowOwn: 4, avgConf: 5 },
+    cash:     { proj: 35, p10: 25, avgConf: 18, minRS: 12, noFragile: 10 },
+    none:     { proj: 30, p90: 20, avgConf: 18, lowOwn: 15, minRS: 9, noFragile: 8 }
+  };
+  function isMultContestKey(k) { return k === "mult_3x" || k === "mult_5x" || k === "mult_10x"; }
+  function numOrNull(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
+
+  // Contest of the loaded lineups: the CSV's contest_type, else the Sim contest picker (Sim engine on), else the active pill.
+  function detectNflContest(rows) {
+    var ct = rows && rows[0] ? normalizeNflContestKey(rows[0].contest_type) : "none";
+    if (ct !== "none") return ct;
+    var simOn = document.getElementById("buildModeSim");
+    var simSel = document.getElementById("simContest");
+    if (simOn && simOn.checked && simSel) {
+      var k = normalizeNflContestKey(simSel.value);
+      if (k !== "none") return k;
+    }
+    var pill = document.querySelector(".contest-pill.active[data-contest-target]");
+    return pill ? normalizeNflContestKey(pill.getAttribute("data-contest-target")) : "none";
+  }
+
+  // One place that reads a lineup's sim columns; falls back for older CSVs that only carry proxy_ev / target_hit_pct.
+  function extractLineupSimMetrics(r0, fallbackContestKey) {
+    r0 = r0 || {};
+    var contestKey = normalizeNflContestKey(r0.contest_type || fallbackContestKey);
+    var isMult = isMultContestKey(contestKey);
+    var proxyEv = numOrNull(r0.proxy_ev);
+    var simEv = numOrNull(r0.sim_ev);
+    if (simEv === null && proxyEv !== null && !isMult) simEv = proxyEv - 1.0;
+    var cashPct = numOrNull(r0.cash_pct);
+    if (cashPct === null) cashPct = numOrNull(r0.target_hit_pct);
+    var simRoi = numOrNull(r0.sim_roi);
+    if (simRoi === null) {
+      if (isMult && cashPct !== null) {
+        var mult = contestKey === "mult_3x" ? 3 : contestKey === "mult_5x" ? 5 : 10;
+        simRoi = (mult * (cashPct / 100) - 1) * 100;
+      } else if (proxyEv !== null) {
+        simRoi = (proxyEv - 1) * 100;
+      }
+    }
+    var cid = r0.cand_id || "";
+    return {
+      contestKey: contestKey, isMult: isMult,
+      proxyEv: proxyEv, simEv: simEv, cashPct: cashPct, simRoi: simRoi,
+      top1Pct: numOrNull(r0.top1_pct), dupExp: numOrNull(r0.dup_exp), dupFactor: numOrNull(r0.dup_factor),
+      source: (r0.source === "opt" || cid.indexOf("X_") === 0) ? "opt" : ((r0.source === "sim" || cid) ? "sim" : "")
+    };
+  }
+  function fmtSimRoi(v) { return (v >= 0 ? "+" : "") + v.toFixed(1) + "%"; }
+
+  // Min-max normalizes each active (present, non-constant) metric across the loaded lineups, weights by the contest
+  // profile, rescales to 0-100, then applies overCap / zero-projection penalties. Sets s.recScore on every summary.
+  function scoreAndRecommendLineups(summaries, contestKey) {
+    if (!summaries.length) return { recIdx: -1, reasons: [] };
+    var W = COMPARE_WEIGHTS[contestKey] || COMPARE_WEIGHTS.none;
+    var getters = {
+      simRoi: function (s) { return s.simRoi; }, top1Pct: function (s) { return s.top1Pct; },
+      cashPct: function (s) { return s.cashPct; }, proj: function (s) { return s.proj; },
+      p90: function (s) { return s.p90; }, p10: function (s) { return s.p10; },
+      lowOwn: function (s) { return s.own == null ? null : -s.own; },
+      avgConf: function (s) { return s.avgConf; }, minRS: function (s) { return s.minRS; },
+      noFragile: function (s) { return s.avgConf == null ? null : -s.cntFragile; }
+    };
+    var active = [];
+    Object.keys(W).forEach(function (m) {
+      var vals = summaries.map(getters[m]).filter(function (v) { return v != null; });
+      if (vals.length < 2) return;
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      if (mx - mn < 1e-9) return;
+      active.push({ m: m, w: W[m], mn: mn, rng: mx - mn });
+    });
+    var totalW = active.reduce(function (t, a) { return t + a.w; }, 0);
+    summaries.forEach(function (s) {
+      var sc = 0;
+      if (totalW > 0) {
+        active.forEach(function (a) {
+          var v = getters[a.m](s);
+          sc += a.w * (v == null ? 0 : (v - a.mn) / a.rng);
+        });
+        sc = sc / totalW * 100;
+      }
+      if (s.overCap) sc -= 50;
+      sc -= 25 * (s.zeroCount || 0);
+      s.recScore = Math.max(0, Math.min(100, sc));
+    });
+    var best = summaries.slice().sort(function (a, b) { return (b.recScore - a.recScore) || (b.proj - a.proj) || (a.idx - b.idx); })[0];
+    var reasons = [];
+    if (best.simRoi != null) reasons.push("Sim ROI " + fmtSimRoi(best.simRoi));
+    if (isMultContestKey(contestKey)) { if (best.cashPct != null) reasons.push("Hit " + best.cashPct.toFixed(1) + "%"); }
+    else if (best.top1Pct != null) reasons.push("Top-1% " + best.top1Pct.toFixed(2) + "%");
+    reasons.push("Proj " + best.proj.toFixed(1));
+    if (best.p90 != null) reasons.push("p90 " + best.p90.toFixed(0));
+    if (best.own != null) reasons.push("Own " + best.own.toFixed(0) + "%");
+    if (best.avgConf != null) reasons.push("Conf " + best.avgConf.toFixed(1) + "/10");
+    if (best.avgConf != null) reasons.push(best.cntFragile > 0 ? best.cntFragile + " fragile chalk" : "no fragile chalk");
+    return { recIdx: best.idx, reasons: reasons };
+  }
+
+  // nearMaxIdx (optional): the viewer's own \u2605 near-max pivot index, so the Pivot tag here matches the scoreboard badge.
+  // Returns { html, recIndex } (recIndex = index into d.ids of the recommended lineup, -1 if none).
   function renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx) {
-    if (!d || !d.ids || d.ids.length <= 1) return "";
+    if (!d || !d.ids || d.ids.length <= 1) return { html: "", recIndex: -1 };
     var ownKey = function (o) { return o.roster_role ? (o.player_id + ":" + o.roster_role) : o.player_id; };
     var poolByKey = {};
     if (pool) pool.players.forEach(function (p) { poolByKey[ownKey(p)] = p; });
 
+    var firstRows = d.lineups[d.ids[0]] || [];
+    var detectedContest = detectNflContest(firstRows);
+    var activeContest = (state.compareProfile && state.compareProfile !== "auto") ? state.compareProfile : detectedContest;
+    var activeIsMult = isMultContestKey(activeContest);
+
     var summaries = d.ids.map(function (lid, idx) {
       var rows = d.lineups[lid] || [];
-      var sal = 0, proj = 0, own = 0, ffcOwn = 0, ownMissing = false, hasAnyFfc = false;
+      var sal = 0, proj = 0, own = 0, ffcOwn = 0, ownMissing = false, hasAnyFfc = false, zeroCount = 0;
       var p10 = 0, p90 = 0, pCnt = 0;
       var confSum = 0, confCnt = 0, minRS = null, cntFragile = 0;
       rows.forEach(function (r) {
         sal += parseFloat(r.salary) || 0;
         proj += parseFloat(r.projection) || 0;
+        if (parseFloat(r.projection) === 0) zeroCount++;
         var pp = poolByKey[ownKey(r)];
         if (pp && pp.ownership != null) {
           own += pp.ownership;
@@ -3724,39 +3864,40 @@ in this browser's localStorage.</p>
         if (qb) {
           var samePc = rows.filter(function (r) { return r.team === qb.team && (r.position === "WR" || r.position === "TE"); }).length;
           var oppSk = rows.filter(function (r) { return r.team === qb.opponent && !isDefensePosition(r.position); }).length;
-          buildLabel = qb.team + " (" + shortLastName(qb.player_name) + (samePc ? "+" + samePc : "") + (oppSk ? " · " + oppSk + " opp" : "") + ")";
+          buildLabel = qb.team + " (" + shortLastName(qb.player_name) + (samePc ? "+" + samePc : "") + (oppSk ? " \u00b7 " + oppSk + " opp" : "") + ")";
         } else {
           buildLabel = "Unstacked";
         }
       }
 
-      var r0 = rows[0] || {};
-      var hit = parseFloat(r0.target_hit_pct);
-      var pev = parseFloat(r0.proxy_ev);
-      var top1 = parseFloat(r0.top1_pct);
-      var dup = parseFloat(r0.dup_exp);
+      var sm = extractLineupSimMetrics(rows[0] || {}, activeContest);
 
       return {
         idx: idx, num: idx + 1, lid: lid,
-        candId: r0.cand_id || "",
+        source: sm.source,
         isNearMax: (nearMaxIdx !== undefined) ? idx === nearMaxIdx : rows.some(function (r) { return String(r.near_max_pivot).toLowerCase() === "true"; }),
         buildLabel: buildLabel,
         sal: sal, salLeft: cfg.cap - sal, proj: proj,
+        overCap: sal > cfg.cap, zeroCount: zeroCount,
         own: ownMissing ? null : own,
         ffcOwn: (!ownMissing && hasAnyFfc) ? ffcOwn : null,
         p10: pCnt > 0 ? p10 : null, p90: pCnt > 0 ? p90 : null,
         avgConf: confCnt > 0 ? (confSum / confCnt) : null,
         minRS: minRS, cntFragile: cntFragile,
-        hitPct: isNaN(hit) ? null : hit,
-        proxyEv: isNaN(pev) ? null : pev,
-        top1Pct: isNaN(top1) ? null : top1,
-        dupExp: isNaN(dup) ? null : dup
+        simRoi: sm.simRoi, cashPct: sm.cashPct, top1Pct: sm.top1Pct, dupExp: sm.dupExp,
+        proxyEv: sm.proxyEv, simEv: sm.simEv, dupFactor: sm.dupFactor,
+        recScore: 0
       };
     });
 
-    var hasHit = summaries.some(function (s) { return s.hitPct !== null; });
-    var hasProxy = summaries.some(function (s) { return s.proxyEv !== null; });
+    var recInfo = scoreAndRecommendLineups(summaries, activeContest);
+    var recIdx = recInfo.recIdx;
+    var recS = recIdx >= 0 ? summaries[recIdx] : null;
+
+    var hasRoi = summaries.some(function (s) { return s.simRoi !== null; });
+    var hasCash = summaries.some(function (s) { return s.cashPct !== null; });
     var hasTop1 = summaries.some(function (s) { return s.top1Pct !== null; });
+    var hasDup = summaries.some(function (s) { return s.dupExp !== null; });
     var hasRange = summaries.some(function (s) { return s.p90 !== null; });
     var hasOwn = summaries.some(function (s) { return s.own !== null; });
     var hasConf = summaries.some(function (s) { return s.avgConf !== null; });
@@ -3774,32 +3915,39 @@ in this browser's localStorage.</p>
 
     var th = function (key, label, left) {
       var act = sk === key;
-      var arrow = act ? (state.compareSort.dir === "asc" ? " ↑" : " ↓") : "";
+      var arrow = act ? (state.compareSort.dir === "asc" ? " \u2191" : " \u2193") : "";
       return '<th class="' + (left ? "l " : "") + (act ? "active" : "") + '" data-cmp-sort="' + key + '">' + label + arrow + '</th>';
     };
 
     var rowsHtml = shown.map(function (s) {
       var cur = s.idx === d.currentIndex;
-      var srcTag = s.candId
-        ? (s.candId.indexOf("X_") === 0
-            ? ' <span class="cheat-tag t-val" style="margin-left:4px;">Opt</span>'
-            : ' <span class="cheat-tag t-lev" style="margin-left:4px;">Sim</span>')
-        : "";
-      var ownTxt = s.own === null ? "—" : (s.own.toFixed(1) + "%" + (s.ffcOwn !== null ? " / " + s.ffcOwn.toFixed(0) + "%" : ""));
-      var confTxt = s.avgConf === null ? "—" : (s.avgConf.toFixed(1) + (s.cntFragile > 0 ? ' <span class="lh-bad">⚠' + s.cntFragile + '</span>' : ""));
-      return '<tr class="' + (cur ? "is-current" : "") + '" data-cmp-idx="' + s.idx + '">' +
-        '<td class="l mono">' + s.num + srcTag + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
+      var isRec = s.idx === recIdx;
+      var srcTag = s.source === "opt"
+        ? ' <span class="cheat-tag t-val" style="margin-left:4px;">Opt</span>'
+        : (s.source === "sim" ? ' <span class="cheat-tag t-lev" style="margin-left:4px;">Sim</span>' : "");
+      var ownTxt = s.own === null ? "\u2014" : (s.own.toFixed(1) + "%" + (s.ffcOwn !== null ? " / " + s.ffcOwn.toFixed(0) + "%" : ""));
+      var confTxt = s.avgConf === null ? "\u2014" : (s.avgConf.toFixed(1) + (s.cntFragile > 0 ? ' <span class="lh-bad">\u26a0' + s.cntFragile + '</span>' : ""));
+      var roiTip = [
+        s.proxyEv !== null ? "Proxy EV: " + s.proxyEv.toFixed(2) + "x" : "",
+        s.simEv !== null ? "Sim EV: " + s.simEv.toFixed(3) : "",
+        s.dupFactor !== null ? "Dup factor: " + s.dupFactor.toFixed(3) : ""
+      ].filter(Boolean).join(" | ");
+      var roiCell = s.simRoi === null ? "\u2014"
+        : '<span class="' + (s.simRoi >= 0 ? "lh-good" : "lh-bad") + '">' + fmtSimRoi(s.simRoi) + '</span>';
+      return '<tr class="' + (cur ? "is-current " : "") + (isRec ? "is-recommended" : "") + '" data-cmp-idx="' + s.idx + '">' +
+        '<td class="l mono">' + s.num + srcTag + (isRec ? '<span class="rec-badge">\u2605 Rec</span>' : '') + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
         '<td class="l cmp-build" title="' + escapeHtml(s.buildLabel) + '">' + escapeHtml(s.buildLabel) + '</td>' +
         '<td class="mono">' + (isShowdown ? (fmtMoney(s.salLeft) + ' left') : fmtMoney(s.sal)) + '</td>' +
         '<td class="mono" style="color:var(--amber);font-weight:600;">' + s.proj.toFixed(2) + '</td>' +
-        (hasRange ? '<td class="mono">' + (s.p90 !== null ? (s.p10.toFixed(0) + '–' + s.p90.toFixed(0)) : '—') + '</td>' : '') +
+        (hasRange ? '<td class="mono">' + (s.p90 !== null ? (s.p10.toFixed(0) + '\u2013' + s.p90.toFixed(0)) : '\u2014') + '</td>' : '') +
         (hasOwn ? '<td class="mono">' + ownTxt + '</td>' : '') +
-        (hasHit ? '<td class="mono" style="color:var(--good);">' + (s.hitPct !== null ? s.hitPct.toFixed(1) + '%' : '—') + '</td>' : '') +
-        (hasProxy ? '<td class="mono">' + (s.proxyEv !== null ? s.proxyEv.toFixed(2) + 'x' : '—') + '</td>' : '') +
-        (hasTop1 ? '<td class="mono">' + (s.top1Pct !== null ? s.top1Pct.toFixed(2) + '%' : '—') + '</td>' : '') +
-        (hasTop1 ? '<td class="mono">' + (s.dupExp !== null ? s.dupExp.toFixed(2) : '—') + '</td>' : '') +
+        (hasRoi ? '<td class="mono" title="' + escapeHtml(roiTip) + '">' + roiCell + '</td>' : '') +
+        (hasCash ? '<td class="mono">' + (s.cashPct !== null ? s.cashPct.toFixed(1) + '%' : '\u2014') + '</td>' : '') +
+        (hasTop1 ? '<td class="mono">' + (s.top1Pct !== null ? s.top1Pct.toFixed(2) + '%' : '\u2014') + '</td>' : '') +
+        (hasDup ? '<td class="mono">' + (s.dupExp !== null ? s.dupExp.toFixed(2) : '\u2014') + '</td>' : '') +
         (hasConf ? '<td class="mono">' + confTxt + '</td>' : '') +
-        (hasConf ? '<td class="mono">' + (s.minRS !== null ? s.minRS.toFixed(0) : '—') + '</td>' : '') +
+        (hasConf ? '<td class="mono">' + (s.minRS !== null ? s.minRS.toFixed(0) : '\u2014') + '</td>' : '') +
+        '<td class="mono" style="font-weight:600;">' + Math.round(s.recScore) + '</td>' +
         '</tr>';
     }).join("");
 
@@ -3807,25 +3955,46 @@ in this browser's localStorage.</p>
       ? '<button type="button" class="upload-btn" id="btnCompareToggleAll" style="font-size:11px;padding:4px 10px;">' + (state.compareShowAll ? "Top 15" : "Show all " + sorted.length) + '</button>'
       : "";
 
-    return '<div class="compare-card">' +
+    var profOpts = [["auto", "Auto (" + CONTEST_LABELS[detectedContest] + ")"], ["se_gpp", "SE GPP"], ["mult_3x", "3x Mult"],
+      ["mult_5x", "5x Mult"], ["mult_10x", "10x Mult"], ["cash", "Cash / Floor"], ["none", "Balanced (No Sim)"]];
+    var profileSelect = '<select id="compareProfileSelect" title="Scoring profile for the Score column and the recommendation">' +
+      profOpts.map(function (o) {
+        return '<option value="' + o[0] + '"' + ((state.compareProfile || "auto") === o[0] ? " selected" : "") + '>' + o[1] + '</option>';
+      }).join("") + '</select>';
+
+    var recBanner = "";
+    if (recS) {
+      recBanner = '<div class="compare-rec-banner"><div>' +
+        '<div class="rec-title">\u2605 Recommended for ' + escapeHtml(CONTEST_LABELS[activeContest]) + ': Lineup #' + recS.num +
+        ' (' + escapeHtml(recS.buildLabel) + ', Score ' + Math.round(recS.recScore) + '/100)</div>' +
+        '<div class="rec-reasons">' + escapeHtml(recInfo.reasons.join(" \u00b7 ")) + '</div></div>' +
+        (recIdx === d.currentIndex
+          ? '<span class="rec-badge">Viewing Now</span>'
+          : '<button type="button" class="jump-pivot-btn" id="btnViewRec">View #' + recS.num + '</button>') +
+        '</div>';
+    }
+
+    var html = '<div class="compare-card">' +
       '<div class="compare-head-row">' +
-      '<div class="title">Candidate Comparison (' + sorted.length + ' lineups — click row to inspect)</div>' +
-      toggleBtn +
-      '</div>' +
+      '<div class="title">Candidate Comparison (' + sorted.length + ' lineups \u2014 click row to inspect)</div>' +
+      '<div class="compare-controls">' + profileSelect + toggleBtn + '</div>' +
+      '</div>' + recBanner +
       '<div class="compare-scroll"><table class="compare-table" id="compareTable"><thead><tr>' +
       th("order", "#", true) +
       '<th class="l">' + (isShowdown ? "CPT / Split" : "Stack / QB") + '</th>' +
       th(isShowdown ? "salLeft" : "sal", isShowdown ? "$ Left" : "Sal", false) +
       th("proj", "Proj", false) +
-      (hasRange ? th("p90", "p10–p90", false) : "") +
+      (hasRange ? th("p90", "p10\u2013p90", false) : "") +
       (hasOwn ? th("own", "Own%", false) : "") +
-      (hasHit ? th("hitPct", "Hit%", false) : "") +
-      (hasProxy ? th("proxyEv", "Proxy EV", false) : "") +
+      (hasRoi ? th("simRoi", "Sim ROI", false) : "") +
+      (hasCash ? th("cashPct", activeIsMult ? "Hit %" : "Cash %", false) : "") +
       (hasTop1 ? th("top1Pct", "Top-1%", false) : "") +
-      (hasTop1 ? th("dupExp", "Dups", false) : "") +
+      (hasDup ? th("dupExp", "Dups", false) : "") +
       (hasConf ? th("avgConf", "Conf", false) : "") +
       (hasConf ? th("minRS", "Min RS", false) : "") +
+      th("recScore", "Score", false) +
       '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div>';
+    return { html: html, recIndex: recIdx };
   }
 
   function render() {
@@ -3943,9 +4112,33 @@ in this browser's localStorage.</p>
     }
     var healthHtml = healthItems.length ? '<div class="lineup-health">' + healthItems.join("") + '</div>' : "";
 
+    // Sim blocks: unified Sim ROI / Cash % (Hit % for multipliers) / Top-1% for this lineup, when the CSV carries sim columns.
+    var detectedContest = detectNflContest(rows);
+    var sm0 = extractLineupSimMetrics(rows[0] || {}, detectedContest);
+    var simBlocksHtml = "";
+    if (sm0.simRoi != null || sm0.cashPct != null || sm0.top1Pct != null) {
+      var simTip = ["Contest: " + CONTEST_LABELS[sm0.contestKey],
+        sm0.proxyEv != null ? "Proxy EV: " + sm0.proxyEv.toFixed(2) + "x" : "",
+        sm0.simEv != null ? "Sim EV: " + sm0.simEv.toFixed(3) : "",
+        sm0.dupExp != null ? "Exp. dups: " + sm0.dupExp.toFixed(2) : "",
+        sm0.dupFactor != null ? "Dup factor: " + sm0.dupFactor.toFixed(3) : ""].filter(Boolean).join(" | ");
+      if (sm0.simRoi != null) {
+        simBlocksHtml += '<div class="pts-block" title="' + escapeHtml(simTip) + '"><div class="pts-label">Sim ROI</div>' +
+          '<div class="pts-value mono" style="color:' + (sm0.simRoi >= 0 ? "var(--good)" : "var(--bad)") + ';">' + fmtSimRoi(sm0.simRoi) + '</div></div>';
+      }
+      if (sm0.cashPct != null) {
+        simBlocksHtml += '<div class="pts-block"><div class="pts-label">' + (sm0.isMult ? "Hit %" : "Cash %") + '</div>' +
+          '<div class="pts-value mono">' + sm0.cashPct.toFixed(1) + '%</div></div>';
+      }
+      if (sm0.top1Pct != null) {
+        simBlocksHtml += '<div class="pts-block"><div class="pts-label">Top-1%</div>' +
+          '<div class="pts-value mono">' + sm0.top1Pct.toFixed(2) + '%</div></div>';
+      }
+    }
+
     var head =
       '<div class="scoreboard">' +
-      '<div class="scoreboard-top">' + navHtml +
+      '<div class="scoreboard-top">' + navHtml + simBlocksHtml +
       (totalOwnership != null ?
         '<div class="pts-block"><div class="pts-label">' + (totalFfcOwn != null ? 'Own \u00b7 Model' : 'Total Own') + '</div>' +
         '<div class="pts-value mono">' + totalOwnership.toFixed(1) + '%</div></div>' : '') +
@@ -4035,8 +4228,8 @@ in this browser's localStorage.</p>
         '<summary style="cursor:pointer;">Construction Lint (last build)</summary>' +
         '<pre style="margin:8px 0 0;white-space:pre-wrap;font-family:\'Roboto Mono\',monospace;">' + escapeHtml(lintText.trim()) + '</pre></details>'
       : "";
-    var compareHtml = renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx);
-    viewer.innerHTML = compareHtml + head + rosterHtml + integrityHtml + lintHtml + downloadHtml;
+    var cmp = renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx);
+    viewer.innerHTML = cmp.html + head + rosterHtml + integrityHtml + lintHtml + downloadHtml;
 
     var cmpTable = document.getElementById("compareTable");
     if (cmpTable) {
@@ -4064,6 +4257,22 @@ in this browser's localStorage.</p>
     if (cmpToggle) {
       cmpToggle.onclick = function () {
         state.compareShowAll = !state.compareShowAll;
+        render();
+      };
+    }
+
+    var viewRecBtn = document.getElementById("btnViewRec");
+    if (viewRecBtn) {
+      viewRecBtn.onclick = function () {
+        d.currentIndex = cmp.recIndex;
+        state.expandedPivotRow[site] = null;
+        render();
+      };
+    }
+    var profSel = document.getElementById("compareProfileSelect");
+    if (profSel) {
+      profSel.onchange = function () {
+        state.compareProfile = profSel.value || "auto";
         render();
       };
     }
@@ -7130,15 +7339,24 @@ in this browser's localStorage.</p>
       if (lid === "NaN" || seen[lid]) return;
       seen[lid] = true; r.__lid = lid; lineRows.push(r);
     });
-    var hasHit = lineRows.some(function (r) { return r.target_hit_pct !== undefined && r.target_hit_pct !== ""; });
-    var hasProxy = lineRows.some(function (r) { return r.proxy_ev !== undefined && r.proxy_ev !== ""; });
+    var simSelEl = document.getElementById("simContest");
+    var simFallback = simSelEl ? simSelEl.value : "";
+    var simMs = lineRows.map(function (r) { return extractLineupSimMetrics(r, simFallback); });
+    var hasRoi = simMs.some(function (m) { return m.simRoi !== null; });
+    var hasCash = simMs.some(function (m) { return m.cashPct !== null; });
+    var allMult = simMs.length > 0 && simMs.every(function (m) { return m.isMult; });
     h.push("<h4>Lineups (click a row to view it)</h4><div class='sim-scroll'><table><thead><tr><th>#</th><th class='l'>Source</th>" +
-      (hasHit ? "<th>Hit %</th>" : "") + (hasProxy ? "<th>Proxy EV</th>" : "") + "<th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
-    lineRows.forEach(function (r) {
-      var src = (r.cand_id || "").indexOf("X_") === 0 ? "optimizer lineup" : "sim candidate";
+      (hasRoi ? "<th>Sim ROI</th>" : "") + (hasCash ? "<th>" + (allMult ? "Hit %" : "Cash %") + "</th>" : "") +
+      "<th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
+    lineRows.forEach(function (r, ri) {
+      var m = simMs[ri];
+      var src = m.source === "opt" ? "optimizer lineup" : "sim candidate";
+      var tip = [m.proxyEv !== null ? "Proxy EV: " + m.proxyEv.toFixed(2) + "x" : "",
+        m.simEv !== null ? "Sim EV: " + m.simEv.toFixed(3) : "",
+        m.dupFactor !== null ? "Dup factor: " + m.dupFactor.toFixed(3) : ""].filter(Boolean).join(" | ");
       h.push('<tr class="sim-row" data-lid="' + r.__lid + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td>" +
-        (hasHit ? ("<td>" + simFmt(r.target_hit_pct, 1) + "</td>") : "") +
-        (hasProxy ? ("<td>" + simFmt(r.proxy_ev, 2) + "x</td>") : "") +
+        (hasRoi ? ('<td title="' + esc(tip) + '">' + (m.simRoi !== null ? fmtSimRoi(m.simRoi) : "") + "</td>") : "") +
+        (hasCash ? ("<td>" + (m.cashPct !== null ? m.cashPct.toFixed(1) : "") + "</td>") : "") +
         "<td>" + simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
     });
     h.push("</tbody></table></div>");
