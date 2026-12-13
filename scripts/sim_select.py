@@ -76,8 +76,8 @@ WAIVED_CHECKS = [
 ]
 
 ASSUMPTIONS = [
-    "field ownership = estimated_ownership_pct from final_projections (v2 model), DK only",
-    "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no "
+    "field ownership = estimated_ownership_pct from final_projections (v2 model)",
+    "field = 20k-lineup sample with the site's salary floor and the real stack-k mix, ownership/stack calibrated, no "
     "resampling with replacement",
     "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = "
     "1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
@@ -98,7 +98,15 @@ def _meta_path_for(path: Path) -> Path:
     return path.with_name(name.rsplit(".", 1)[0] + ".json")
 
 
-def load_candidates(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None):
+def _assumptions(site: str, field_min_salary: int) -> list:
+    """ASSUMPTIONS with the site and the real field salary floor spelled out."""
+    out = [f"site = {str(site).upper()} classic (cap ${int(sim_field.SITE_CAP_SALARY.get(site, sim_field.CAP_SALARY)):,})"]
+    for a in ASSUMPTIONS:
+        out.append(a.replace("the site's salary floor", f"salary floor ${int(field_min_salary):,}"))
+    return out
+
+
+def load_candidates(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None, site=None):
     """Read the step-1 candidate CSV (+ optional optimizer lineups_multi CSV, ids prefixed X_).
     Refuses if the step-1 meta is missing, status != "ok", or its slate id differs from `slate_id`.
     Returns (cands_df, incidence[n_cand, m]) with incidence over `fp` row order."""
@@ -111,6 +119,8 @@ def load_candidates(path, fp: pd.DataFrame, extra_path=None, *, slate_id=None):
         raise SystemExit(f"step-1 candidate pool status is {meta.get('status')!r} ({meta.get('fail_reasons')}); refusing.")
     if slate_id is not None and meta.get("slate_id") != slate_id:
         raise SystemExit(f"candidate pool is for slate {meta.get('slate_id')!r}, not {slate_id!r}; refusing.")
+    if site is not None and meta.get("site") not in (None, site):
+        raise SystemExit(f"candidate pool is for site {meta.get('site')!r}, not {site!r}; refusing.")
     id_row = {str(p): i for i, p in enumerate(fp["player_id"])}
     sets, rows = [], []
     cand = pd.read_csv(path, dtype=str)
@@ -446,7 +456,7 @@ def _lineups_long(picks: pd.DataFrame, cands: pd.DataFrame, metrics: pd.DataFram
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
-def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: int, rules=None) -> list:
+def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: int, rules=None, site="dk") -> list:
     """S4 legality: validate_lineup, validate_stack per step-1 rules (default QB+1 WR/TE, no bring-back; skipped when
     stack_mode is none), no skill vs opposing DST, unique, overlap cap. `rules` = the step-1 meta rules: min_salary,
     min_projection (locked ids exempt) and exclude_skill_vs_opp_dst are re-checked per pick."""
@@ -471,8 +481,11 @@ def validate_picks(picks_sets: list, fp: pd.DataFrame, cfg: dict, max_shared: in
                 opt.validate_stack(lineup, "qb", stack_size=stack_size, stack_positions=stack_pos,
                                    bring_back=bring_back, target_team=qbt)
             if excl_dst:
-                dst = sel[sel["position"] == "DST"].iloc[0]
-                assert not ((sel["team"] == dst["opponent"]) & (sel["position"] != "DST")).any(), "skill vs opposing DST"
+                is_def = sel["position"].isin(opt.DEFENSE_POSITION_LABELS)
+                dst = sel[is_def].iloc[0]
+                assert not ((sel["team"] == dst["opponent"]) & ~is_def).any(), "skill vs opposing DST"
+            if site == "fd":
+                assert int(sel["team"].value_counts().max()) <= 4, "more than 4 players from one team (FanDuel rule)"
             if min_sal:
                 assert int(sel["salary"].sum()) >= min_sal, f"salary {int(sel['salary'].sum())} below min salary {min_sal}"
             if min_proj > 0:
@@ -501,8 +514,8 @@ def _git_head() -> str:
         return "unknown"
 
 
-def _sim_points(P, variance, params, n, seed):
-    _, pts, _ = sim_joint.simulate_joint(P, "dk", variance, params, n_sims=n, seed=seed)
+def _sim_points(P, site, variance, params, n, seed):
+    _, pts, _ = sim_joint.simulate_joint(P, site, variance, params, n_sims=n, seed=seed)
     return pts
 
 
@@ -513,7 +526,7 @@ def cf_min_salary() -> int:
 def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000, field_n=20000,
         seed=sm.DEFAULT_SEED, max_shared=6, extra_lineups=None, workers=4, field_cache_dir=None,
         field_batch=100000, params=sim_joint.JointParams(), use_dud=True,
-        field_min_salary=cf_min_salary(), weighted_field=False, n_pick=None, max_exposure=None,
+        field_min_salary=None, weighted_field=False, n_pick=None, max_exposure=None,
         confirm_sims=None, score_mode="top1", target_pct=None) -> dict:
     """Pure apart from the optional field cache. Returns dict with picks, scores, readout, lineups, meta, confirm."""
     t_all = time.time()
@@ -521,15 +534,16 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         raise SystemExit("cash contests are refused: cash keeps the projection optimizer (sims showed no edge there).")
     if contest not in CONTESTS:
         raise SystemExit(f"contest must be one of {sorted(CONTESTS)} (got {contest!r})")
-    if site != "dk":
-        raise SystemExit("sim_select step 2 is DK classic only (--site dk).")
+    if site not in ("dk", "fd"):
+        raise SystemExit("sim_select step 2 supports DK and FD classic only (--site dk|fd).")
+    field_min_salary = int(sim_field.SITE_MIN_SALARY[site]) if field_min_salary is None else int(field_min_salary)
     config = opt.SITE_CONFIGS[site]
     fixed_counts, flex_count = opt.parse_roster_requirements(config["roster_slots"])
     cfg = dict(cap=config["salary_cap"], fixed_counts=fixed_counts, flex_count=flex_count,
                roster_slots=config["roster_slots"])
     fp = opt.load_final_projections(site, slate_id).reset_index(drop=True)
     if opt.is_showdown_pool(fp):
-        raise SystemExit("Showdown slates are not supported in step 2 (DK classic only).")
+        raise SystemExit("Showdown slates are not supported in step 2 (classic only).")
     fp["player_id"] = fp["player_id"].astype(str)
 
     contest_cfg = CONTESTS[contest]
@@ -551,18 +565,19 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
             raise SystemExit(f"score_mode must be 'top1' or 'payout' (got {score_mode!r})")
         eff_score_mode = score_mode
 
-    cands, inc = load_candidates(candidates, fp, extra_lineups, slate_id=slate_id)
+    cands, inc = load_candidates(candidates, fp, extra_lineups, slate_id=slate_id, site=site)
     cand_sets = {cid: set(s.split("|")) for cid, s in zip(cands["cand_id"], cands["player_ids"])}
     timings = {}
 
     t0 = time.time()
     try:
         field, finfo = sim_field.build_field(fp, field_n, seed + 2, field_batch, cache_dir=field_cache_dir,
-                                             min_salary=field_min_salary, weighted=weighted_field)
+                                             min_salary=field_min_salary, weighted=weighted_field,
+                                             cap_salary=cfg["cap"], max_per_team=(4 if site == "fd" else None))
     except RuntimeError as exc:
         meta = {"status": "fail", "fail_reasons": [f"field calibration fallback at iteration 0: {exc}"],
                 "git_head": _git_head(), "site": site, "slate_id": slate_id, "contest": contest,
-                "field_min_salary": int(field_min_salary), "assumptions": ASSUMPTIONS}
+                "field_min_salary": int(field_min_salary), "assumptions": _assumptions(site, field_min_salary)}
         return {"picks": pd.DataFrame(), "scores": pd.DataFrame(), "readout": pd.DataFrame(),
                 "lineups": pd.DataFrame(), "meta": meta, "confirm": {}, "validation_failures": []}
     fw = finfo.get("w")
@@ -586,7 +601,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         meta = {"status": "fail", "fail_reasons": wfail, "git_head": _git_head(), "site": site, "slate_id": slate_id,
                 "contest": contest, "field_summary": fsum, "field_calibration": field_cal, "field_weights": winfo,
                 "field_min_salary": int(field_min_salary), "timings_s": {k_: round(v, 2) for k_, v in timings.items()},
-                "assumptions": ASSUMPTIONS}
+                "assumptions": _assumptions(site, field_min_salary)}
         return {"picks": pd.DataFrame(), "scores": pd.DataFrame(), "readout": pd.DataFrame(),
                 "lineups": pd.DataFrame(), "meta": meta, "confirm": {}, "field_summary_df": fsum_df,
                 "validation_failures": []}
@@ -613,7 +628,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
     dud = sc.load_dud_features(site, slate_id, season, week) if use_dud else \
         pd.DataFrame(columns=["player_id", "dud_rate", "role_security"])
     P = sc.build_sim_pool(fp, variance, dud)
-    pts = _sim_points(P, variance, params, n_sims, seed + 1)
+    pts = _sim_points(P, site, variance, params, n_sims, seed + 1)
     timings["sims"] = time.time() - t0
 
     t0 = time.time()
@@ -642,14 +657,14 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         fail_reasons.append(picks.attrs["fail_reason"])
     pick_rows = picks["row"].astype(int).tolist() if len(picks) else []
     pick_sets = [sorted(cand_sets[scores["cand_id"].iat[r]]) for r in pick_rows]
-    legal_fails = validate_picks(pick_sets, fp, cfg, max_shared, rules=cands.attrs.get("step1_rules"))
+    legal_fails = validate_picks(pick_sets, fp, cfg, max_shared, rules=cands.attrs.get("step1_rules"), site=site)
     if legal_fails:
         fail_reasons.append(f"legality failures: {legal_fails[:5]}")
 
     # ---- confirm on an independent sim set (information only) ----
     t0 = time.time()
     n_conf = int(confirm_sims) if confirm_sims else n_sims  # information-only pass; runs after the picks are fixed
-    pts_c = _sim_points(P, variance, params, n_conf, seed + 3)
+    pts_c = _sim_points(P, site, variance, params, n_conf, seed + 3)
     base_rows = [i for i, s in enumerate(scores["source"]) if s == "baseline"][:n_pick]
     conf_rows = pick_rows + base_rows
     confirm = {}
@@ -682,6 +697,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         "site": site, "slate_id": slate_id, "contest": contest, "score_mode": eff_score_mode,
         "target_pct": eff_target_pct, "n_pick": n_pick, "max_shared": max_shared,
         "n_pick_source": n_pick_source, **({"confirm_sims": n_conf} if confirm_sims else {}), **({"max_exposure": max_exposure} if max_exposure is not None else {}),
+        "salary_cap": int(cfg["cap"]),
         "contest_size": contest_size, "contest_size_source": size_src, "field_n": field_n, "paid_frac": PAID_FRAC,
         "n_sims": n_sims, "seeds": dict(candidate=seed, scoring=seed + 1, field=seed + 2, confirm=seed + 3),
         "n_candidates": {k_: int(v) for k_, v in cands["source"].value_counts().items()},
@@ -691,7 +707,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, n_sims=10000,
         "field_fallback": field_fallback, "warnings": run_warnings,
         "timings_s": {k_: round(v, 2) for k_, v in timings.items()},
         "waived_checks": WAIVED_CHECKS, "weighted_field": bool(weighted_field),
-        "assumptions": ASSUMPTIONS + (["field reweighted to match ownership (generalized iterative scaling); cap 5x; "
+        "assumptions": _assumptions(site, field_min_salary) + (["field reweighted to match ownership (generalized iterative scaling); cap 5x; "
                                        "effective field size reported"] if weighted_field else []) + [f"field salary floor = ${int(field_min_salary):,} (default is the real-contest fit)"],
         "confirm_summary": ({
             "coverage_top1_picks_pct": confirm.get("coverage_top1_picks_pct"),

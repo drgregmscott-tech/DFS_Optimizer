@@ -71,8 +71,9 @@ def export(out_dir, tag, request_id, dest_dir, s1_dir=None):
     if len(lin) != n_pick * roster_size:
         bad.append(f"expected {n_pick * roster_size} rows, found {len(lin)}")
     sal = lin.groupby("lineup_id")["salary"].sum()
-    if (sal > SALARY_CAP).any():
-        bad.append(f"{int((sal > SALARY_CAP).sum())} lineups over the ${SALARY_CAP:,} cap")
+    salary_cap = int(meta.get("salary_cap") or (60000 if str(meta.get("site", "")).lower() == "fd" else SALARY_CAP))
+    if (sal > salary_cap).any():
+        bad.append(f"{int((sal > salary_cap).sum())} lineups over the ${salary_cap:,} cap")
     if bad:
         return _error(dest, request_id, bad)
     if is_sd:

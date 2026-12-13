@@ -1,4 +1,4 @@
-# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DraftKings; Classic and Showdown).
+# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DraftKings Classic + Showdown; FanDuel Classic only).
 #
 # Classic: runs scripts/sim_candidates.py (step 1: sim-draw candidate lineups) then scripts/sim_select.py (step 2: score
 # against a simulated ownership field, greedy pick) then scripts/sim_ui_export.py (front-end adapter), and commits ONLY
@@ -8,7 +8,8 @@
 # values and the Build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection,
 # allow_skill_vs_opp_dst, include_extra_lineups, extra_request_id) and the classic score_mode / target_pct / stack_mode
 # keys arrive as keys in the repository_dispatch params, or as one `opts` string ("k=v;k=v") on workflow_dispatch.
-# workflow_dispatch is kept at 10 inputs.
+# workflow_dispatch is kept at 10 inputs. FanDuel Classic: site=fd (an `opts` key on workflow_dispatch, or the
+# dispatch payload's site); defaults to fd when the slate_id starts with fd_. FD supports se / 3max / 20max only.
 #
 # Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
 # workflow_dispatch (same inputs) so it can be tested from a branch before merge:
@@ -25,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       slate_id:
-        description: "DK slate id (classic, or dk_showdown_...)"
+        description: "slate id (DK classic, dk_showdown_..., or fd_classic_...)"
         required: true
       contest:
         description: "se | 3max | 20max | 3x | 5x | 10x (Showdown: 3max | se)"
@@ -108,17 +109,18 @@ jobs:
                                             "heavy_side_cpt_penalty", "stack_cap", "cheap_tier_range", "exclude_cpt_positions", "allow_skill_vs_opp_dst"):
                               bad(f"unknown sd rule {k_[3:][:40]!r}")
                       elif k_ not in ("n_lineups", "max_exposure", "uniqueness", "min_salary", "min_projection", "allow_skill_vs_opp_dst",
-                                      "score_mode", "target_pct", "stack_mode", "include_extra_lineups", "extra_request_id"):
+                                      "score_mode", "target_pct", "stack_mode", "include_extra_lineups", "extra_request_id", "site"):
                           bad(f"unknown opts key {k_[:40]!r}")
                       optd[k_] = v_
               get = lambda k: (i.get(k) if i.get(k) not in (None, "") else optd.get(k))
-              site = "dk"
+              site = optd.get("site") or ("fd" if str(i.get("slate_id") or "").startswith("fd_") else "dk")
           rid = get("request_id") or f"manual-{os.environ['RUN_ID']}"
           if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(rid)): bad("invalid request_id")
           print(f"request_id={rid}", flush=True)  # first, so the error marker can be written for any later failure
+          if site not in ("dk", "fd"): bad("site must be dk or fd")
           if site != "dk" and "showdown" in (get("slate_id") or "").lower():
-              bad("Sim builds are DraftKings only; FanDuel has no ownership data.")
-          if site != "dk": bad("Sim builds are DraftKings classic only (site must be dk).")
+              bad("Showdown sims are DraftKings only; FanDuel sims support Classic slates only.")
+          print(f"site={site}", flush=True)
           slate = get("slate_id") or ""
           if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", slate): bad("invalid slate_id")
           fmt = "classic"
@@ -128,6 +130,8 @@ jobs:
           contest = get("contest") or ""
           if contest not in ("3max", "20max", "se", "3x", "5x", "10x"):
               bad("contest must be 3max, 20max, se, 3x, 5x, or 10x.")
+          if site == "fd" and contest not in ("se", "3max", "20max"):
+              bad("FanDuel sims support se, 3max and 20max only (no multiplier contests).")
           if fmt == "showdown" and contest not in ("3max", "se"):
               bad("Showdown sims support se and 3max only.")
           cid = get("client_id") or "shared"
@@ -182,7 +186,8 @@ jobs:
               v_ = str(v_).lower() if k_ == "allow_skill_vs_opp_dst" else str(v_)
               if not re.fullmatch(rx_, v_): bad(f"invalid {k_}: {v_[:40]!r}")
               bv[k_] = v_
-          if "min_salary" in bv and int(bv["min_salary"]) > 50000: bad("min_salary cannot exceed 50000")
+          site_cap = 60000 if site == "fd" else 50000
+          if "min_salary" in bv and int(bv["min_salary"]) > site_cap: bad(f"min_salary cannot exceed {site_cap}")
           max_shared = str((6 if fmt == "showdown" else 9) - int(bv["uniqueness"])) if "uniqueness" in bv else ""
           # only the keys that change the candidate solves go into pkey, so # Lineups / exposure / uniqueness reuse the cache
           px = [f"{k_}={bv[k_]}" for k_ in ("min_salary", "min_projection") if k_ in bv]
@@ -217,6 +222,7 @@ jobs:
               print("pkey=" + hashlib.sha256(json.dumps(["showdown", sd, out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           else:
               if out["stack_mode"] == "none": px.append("stack_mode=none")  # unstacked candidates; qb/default keeps the old key
+              if site != "dk": px.append("site=" + site)  # DK keys stay backward-compatible; FD gets isolated keys
               print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           print(f"format={fmt}")
           print(f"sd={sd}")
@@ -243,7 +249,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/fieldcache
-          key: simfield-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ hashFiles('scripts/sim_field.py', 'scripts/sim_select.py', 'scripts/classic_field.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py') }}
+          key: simfield-${{ steps.in.outputs.site }}-${{ hashFiles(format('output/final_projections_{0}_{1}.csv', steps.in.outputs.site, steps.in.outputs.slate_id)) }}-${{ hashFiles('scripts/sim_field.py', 'scripts/sim_select.py', 'scripts/classic_field.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py') }}
 
       - name: Restore step-1 candidates cache
         if: steps.in.outcome == 'success' && steps.in.outputs.format == 'classic'
@@ -251,7 +257,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/s1
-          key: simcand-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py', 'scripts/statline_model.py', 'scripts/scoring_rules.py', 'scripts/cheat_sheet.py', 'data/statline_variance.json', 'data/games.parquet', 'data/dst_recal_v2.json', 'data/snap_counts_*.parquet', 'data/weekly_stats_*.parquet', 'data/weekly_rosters_*.parquet') }}
+          key: simcand-${{ steps.in.outputs.site }}-${{ hashFiles(format('output/final_projections_{0}_{1}.csv', steps.in.outputs.site, steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py', 'scripts/statline_model.py', 'scripts/scoring_rules.py', 'scripts/cheat_sheet.py', 'data/statline_variance.json', 'data/games.parquet', 'data/dst_recal_v2.json', 'data/snap_counts_*.parquet', 'data/weekly_stats_*.parquet', 'data/weekly_rosters_*.parquet') }}
 
       # Showdown caches: the field depends on the contest size and seed too, so both are in the key.
       - name: Restore Showdown step-2 field cache
@@ -283,8 +289,8 @@ jobs:
           if [ "${INC_EXTRA:-true}" != "false" ]; then
             if [ -n "${EXTRA_RID:-}" ] && [ -f "output/ui_requests/${EXTRA_RID}.csv" ]; then
               EXTRA="output/ui_requests/${EXTRA_RID}.csv"
-            elif [ -f "output/lineups_multi_dk_${SLATE}_${CLIENT}.csv" ]; then
-              EXTRA="output/lineups_multi_dk_${SLATE}_${CLIENT}.csv"
+            elif [ -f "output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv" ]; then
+              EXTRA="output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv"
             fi
           fi
 
@@ -325,7 +331,7 @@ jobs:
             exit 0
           fi
           if [ "$C1_HIT" != "true" ]; then
-            a1=(--site dk --slate-id "$SLATE" --workers 4 --out-dir "$S1")
+            a1=(--site "$SITE" --slate-id "$SLATE" --workers 4 --out-dir "$S1")
             [ -n "$SMODE" ] && a1+=(--stack-mode "$SMODE")
             [ -n "$STACK" ] && a1+=(--stack-size "$STACK")
             [ -n "$LOCK" ] && a1+=(--lock-ids "$LOCK")
@@ -336,8 +342,8 @@ jobs:
             [ "$ALLOWDST" = "true" ] && a1+=(--allow-skill-vs-opp-dst)
             python3 scripts/sim_candidates.py "${a1[@]}" || exit 1
           fi
-          CAND="$S1/sim_candidates_dk_${SLATE}.csv"
-          a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
+          CAND="$S1/sim_candidates_${SITE}_${SLATE}.csv"
+          a2=(--site "$SITE" --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
           [ -n "$SCOREMODE" ] && a2+=(--score-mode "$SCOREMODE")
           [ -n "$TPCT" ] && a2+=(--target-pct "$TPCT")
           [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
@@ -352,10 +358,11 @@ jobs:
             a2+=(--extra-lineups "$EXTRA")
           fi
           python3 scripts/sim_select.py "${a2[@]}" || true
-          python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
+          python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "${SITE}_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
         env:
           C1_HIT: ${{ steps.c1.outputs.cache-hit || steps.c1sd.outputs.cache-hit }}
           FORMAT: ${{ steps.in.outputs.format }}
+          SITE: ${{ steps.in.outputs.site }}
           SD: ${{ steps.in.outputs.sd }}
           SLATE: ${{ steps.in.outputs.slate_id }}
           CONTEST: ${{ steps.in.outputs.contest }}

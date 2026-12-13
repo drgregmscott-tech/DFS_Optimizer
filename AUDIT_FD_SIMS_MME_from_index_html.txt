@@ -1,0 +1,2689 @@
+######## 1. Every site-specific check: lines matching 'dk'/'fd'/UTIL/FanDuel/DraftKings/state.activeSite/isFd/SITE_CONFIG[ (3 lines of context) ########
+2618-  "use strict";
+2619-
+2620-  var SITE_CONFIG = {
+2621:    dk: { label: "DraftKings", cap: 50000, defSlot: "DST", slotOrder: ["QB","RB1","RB2","WR1","WR2","WR3","TE","FLEX","DST"],
+2622-          fixedCounts: { QB: 1, DST: 1 }, flexFixed: { RB: 2, WR: 3, TE: 1 }, flexCount: 1, defensePositions: ["DST"],
+2623-          // Session 13.5 -- Showdown/Single-Game shape, mirrors optimizer.py's
+2624-          // SITE_CONFIGS[site]["showdown"] (ingest_salaries.py): 1 CPT slot
+2625-          // (1.5x salary/points) + 5 FLEX slots, same $50,000 cap as classic.
+2626-          showdown: { cap: 50000, captainLabel: "CPT", flexLabel: "FLEX", slotOrder: ["CPT","FLEX1","FLEX2","FLEX3","FLEX4","FLEX5"] } },
+2627:    fd: { label: "FanDuel",    cap: 60000, defSlot: "DEF", slotOrder: ["QB","RB1","RB2","WR1","WR2","WR3","TE","FLEX","DEF"],
+2628-          fixedCounts: { QB: 1, DEF: 1 }, flexFixed: { RB: 2, WR: 3, TE: 1 }, flexCount: 1, defensePositions: ["D","DEF"],
+2629-          // Session 13.5 -- FD's Showdown: 1 MVP slot (1.5x salary/points) +
+2630-          // 5 FLEX slots, same $60,000 cap as classic.
+2631-          // Bug fix (found live, Sep 2026): this listed only 4 FLEX slots
+2632-          // (5 total). A real FD Single Game contest is 1 MVP + 5 FLEX = 6
+2633-          // total, confirmed against a live FD Showdown contest. Mirrors
+2634:          // the same fix in ingest_salaries.py's SITE_CONFIGS["fd"]
+2635-          // ["showdown"]["roster_slots"] -- this file keeps its own copy
+2636-          // of the shape since JS can't import the Python one directly.
+2637-          showdown: { cap: 60000, captainLabel: "MVP", flexLabel: "FLEX", slotOrder: ["MVP","FLEX1","FLEX2","FLEX3","FLEX4","FLEX5"] } }
+2659-    return !!(pool && pool.players && pool.players.length && isShowdownRows(pool.players));
+2660-  }
+2661-
+2662:  // Returns a classic-shaped or Showdown-shaped view of SITE_CONFIG[site]
+2663-  // (same cap/slotOrder/defSlot/label keys either way) so render(),
+2664-  // downloadLineupsForImport(), etc. don't need their own Showdown
+2665-  // branching -- they just ask for "today's" config.
+2666-  function effectiveCfg(site, isShowdown) {
+2667:    var base = SITE_CONFIG[site];
+2668-    if (!isShowdown) return { cap: base.cap, slotOrder: base.slotOrder, defSlot: base.defSlot, label: base.label };
+2669-    var sd = base.showdown;
+2670-    return { cap: sd.cap, slotOrder: sd.slotOrder, defSlot: sd.captainLabel, label: base.label,
+2672-  }
+2673-
+2674-  var state = {
+2675:    activeSite: "dk",
+2676-    data: { dk: null, fd: null }, // each: { filename, lineups: { [lineup_id]: [row,...] }, ids: [...] }
+2677-    // ---- Session 7.2c additions ----
+2678-    pool: { dk: null, fd: null },              // each: { filename, players: [...] }
+2785-    // upload/CSV order alone (usually fine since optimizer.py already
+2786-    // writes CPT/MVP first, but not guaranteed for a hand-edited or
+2787-    // re-ordered file) -- pick the matching slotOrder explicitly instead.
+2788:    var order = isShowdownRows(rows) ? SITE_CONFIG[site].showdown.slotOrder : SITE_CONFIG[site].slotOrder;
+2789-    ids.forEach(function (id) {
+2790-      lineups[id].sort(function (a, b) {
+2791-        var ai = order.indexOf(a.roster_slot), bi = order.indexOf(b.roster_slot);
+2981-      payload.forEach(function (p) { p.ownership = p.estimated_ownership_pct; p.ffc = p.ffc_own_pct != null ? p.ffc_own_pct : null; });
+2982-      state.pool[site] = { filename: filename, players: payload };
+2983-      applyOwnershipToPool(site);
+2984:      if (site === state.activeSite && !state.ownership[site]) {
+2985-        var hasBaked = payload.some(function (p) { return p.estimated_ownership_pct != null; });
+2986-        setOwnershipStatus(hasBaked ? "Loaded from this slate's estimated_ownership_pct column" + (payload.some(function (p) { return p.ffc != null; }) ? " \u2014 model is primary, FFC shown as a reference where it lists the player (⚠ = 10+ pt gap, worth a manual look); Own% sort/filter use the model" : "") : "This slate has no estimated_ownership_pct column — rebuild it with the updated build_projections.py, or upload an override CSV", hasBaked);
+2987-      }
+3251-      pendingSlate = { file: file, rows: rows, kind: kind };
+3252-
+3253-      // FIX (found live -- an FD upload silently saved as a DK slate):
+3254:      // this used to trust whatever state.activeSite/the site toggle
+3255-      // happened to be set to at upload time, with no check against the
+3256-      // file itself. Every real output filename this app already parses
+3257-      // for the slate_id (final_projections_{site}_..., lineup_single_
+3265-      var siteMatch = file.name.match(/^(?:final_projections|lineup_single|lineups_multi|pivot_suggestions)_(dk|fd)_/i);
+3266-      var detectedSite = siteMatch ? siteMatch[1].toLowerCase() : null;
+3267-      var siteSwitchNote = "";
+3268:      if (detectedSite && detectedSite !== state.activeSite) {
+3269:        state.activeSite = detectedSite;
+3270-        document.querySelectorAll("#siteToggle button").forEach(function (b) {
+3271-          b.classList.toggle("active", b.getAttribute("data-site") === detectedSite);
+3272-        });
+3273:        siteSwitchNote = " — switched to " + SITE_CONFIG[detectedSite].label + " (detected from filename)";
+3274-      }
+3275:      pendingSlate.site = detectedSite || state.activeSite;
+3276-
+3277-      // Pre-fill label from filename. FIX (four-layer architecture gap,
+3278-      // found live 2026-07-31): this used to just strip the .csv extension,
+3305-    if (!slateId) { setSlateStatus("Name must contain at least one letter or number."); return; }
+3306-
+3307-    // Uses the site detected from the filename at read time (handleSlateFile),
+3308:    // not a fresh read of state.activeSite -- state.activeSite WAS already
+3309-    // switched to match at that point (see the fix there), but reading
+3310-    // pendingSlate.site directly is more robust against the toggle being
+3311-    // clicked again in between selecting the file and clicking Save.
+3467-    row.style.display = "flex";
+3468-    // Sort: active site first, then alphabetically by label.
+3469-    idx.sort(function (a, b) {
+3470:      if (a.site !== b.site) return a.site === state.activeSite ? -1 : 1;
+3471-      return (a.label || a.slateId).localeCompare(b.label || b.slateId);
+3472-    });
+3473-    var prev = sel.value; // preserve selection across re-renders
+3504-    document.querySelectorAll("#siteToggle button").forEach(function (b) {
+3505-      b.classList.toggle("active", b.getAttribute("data-site") === site);
+3506-    });
+3507:    state.activeSite = site;
+3508-    setSlateStatus("Loading…");
+3509-    loadSlateForActive(site, slateId, function (source, filename, savedAt) {
+3510-      if (source === "cloud") setSlateStatus((filename || slateId) + " — loaded from cloud", true);
+3999-
+4000-  function render() {
+4001-    var viewer = document.getElementById("viewer");
+4002:    var site = state.activeSite;
+4003-    var d = state.data[site];
+4004:    var cfg = SITE_CONFIG[site];
+4005-
+4006-    renderExposureSummary();
+4007-    renderCheatSheet();
+4420-  }
+4421-
+4422-  function downloadLineupsForImport() {
+4423:    var site = state.activeSite;
+4424-    var d = state.data[site];
+4425-    if (!d) return;
+4426-    // Session 13.5 -- detect from whichever lineup is actually loaded
+4459-        // tolerates "Name (ID)" and stays on that format; FD switches to
+4460-        // ID-only, which the same real attempt's error implies is what its
+4461-        // parser actually wants.
+4462:        if (site === "fd") return csvField(pid);
+4463-        return csvField(r.player_name.trim() + " (" + pid + ")");
+4464-      });
+4465-      lines.push(cells.join(","));
+4495-  // refreshForActiveSlate: re-checks the currently-selected dropdown value
+4496-  // for the active site. Called when the site toggle changes.
+4497-  function refreshForActiveSlate() {
+4498:    var site = state.activeSite;
+4499-    var sel = document.getElementById("slateSelect");
+4500-    // Re-sort the dropdown so the new active site floats to top.
+4501-    buildDropdown(readSlateIndex());
+4539-  function syncMinSalaryForFormat(isShowdown) {
+4540-    var numEl = document.getElementById("ctrlMinSalary");
+4541-    var sliderEl = document.getElementById("ctrlMinSalarySlider");
+4542:    var target = isShowdown ? "0" : (state.activeSite === "fd" ? "59500" : "49700");
+4543-    if (numEl.value === lastAutoMinSalary || (isShowdown && (numEl.value === "49700" || numEl.value === "59500"))) {
+4544-      numEl.value = target;
+4545-      sliderEl.value = target;
+4548-  }
+4549-
+4550-  function updateMinSalaryBounds() {
+4551:    var cap = SITE_CONFIG[state.activeSite].cap;
+4552-    var numEl = document.getElementById("ctrlMinSalary");
+4553-    var sliderEl = document.getElementById("ctrlMinSalarySlider");
+4554-    [numEl, sliderEl].forEach(function (el) { el.max = cap; });
+4564-  document.getElementById("siteToggle").addEventListener("click", function (e) {
+4565-    var btn = e.target.closest("button[data-site]");
+4566-    if (!btn) return;
+4567:    state.activeSite = btn.getAttribute("data-site");
+4568-    document.querySelectorAll("#siteToggle button").forEach(function (b) {
+4569-      b.classList.toggle("active", b === btn);
+4570-    });
+4868-    // day). No equivalent FD real-field study exists yet, so the FD value is
+4869-    // left unchanged -- don't read the DK evidence into it.
+4870-    // Showdown (pool or preset): use the preset's own stored floor (built-ins store 0), never the classic floor.
+4871:    var isSdPreset = poolIsShowdown(state.activeSite) || /showdown/i.test(name);
+4872-    var floorVal = isSdPreset
+4873-      ? (cachedPresets[name].ctrlMinSalary != null ? String(cachedPresets[name].ctrlMinSalary) : "0")
+4874:      : (state.activeSite === "fd" ? "59500" : "49700");
+4875-    document.getElementById("ctrlMinSalary").value = floorVal;
+4876-    document.getElementById("ctrlMinSalarySlider").value = floorVal;
+4877-    lastAutoMinSalary = floorVal;
+5046-
+5047-  function handleOwnershipFile(file) {
+5048-    if (!file) return;
+5049:    var site = state.activeSite;
+5050-    var reader = new FileReader();
+5051-    reader.onload = function (e) {
+5052-      var rows;
+5157-  }
+5158-
+5159-  function renderExposureSummary() {
+5160:    var site = state.activeSite;
+5161-    renderExposureTabs();
+5162-    var tableEl = document.getElementById("exposureTable");
+5163-    var data = computeExposureRows(site);
+5235-  }
+5236-
+5237-  function renderCheatSheet() {
+5238:    var site = state.activeSite;
+5239-    renderCheatSheetTabs();
+5240-    var tableEl = document.getElementById("cheatSheetTable");
+5241-    var sheet = state.cheatSheet[site];
+5368-    if (!btn) return;
+5369-    var pid = btn.getAttribute("data-pid");
+5370-    var action = btn.getAttribute("data-cs-action");
+5371:    var site = state.activeSite;
+5372-    var isSd = poolIsShowdown(site);
+5373-    var cptLabel = isSd ? effectiveCfg(site, true).captainLabel : "";
+5374-
+5443-  function renderRoleTabs() {
+5444-    var el = document.getElementById("roleTabs");
+5445-    if (!el) return;
+5446:    var pool = state.pool[state.activeSite];
+5447-    var isShowdown = !!(pool && pool.players.some(function (p) { return p.roster_role; }));
+5448-    el.style.display = isShowdown ? "flex" : "none";
+5449-    if (!isShowdown) { state.poolRole = "ALL"; return; }
+5499-  }
+5500-
+5501-  function renderPlayerList() {
+5502:    var site = state.activeSite;
+5503-    var pool = state.pool[site];
+5504-    var listEl = document.getElementById("playerList");
+5505-    renderPoolTabs();
+5770-
+5771-  // ── Exclude All Shown ──
+5772-  document.getElementById("btnExcludeAll").addEventListener("click", function () {
+5773:    var site = state.activeSite;
+5774-    var pool = state.pool[site];
+5775-    if (!pool) return;
+5776-    getVisibleRows(site, pool).forEach(function (p) {
+5785-
+5786-  // ── Un-exclude All Shown ──
+5787-  document.getElementById("btnIncludeAll").addEventListener("click", function () {
+5788:    var site = state.activeSite;
+5789-    var pool = state.pool[site];
+5790-    if (!pool) return;
+5791-    getVisibleRows(site, pool).forEach(function (p) {
+5816-    if (!row) return;
+5817-    var pid = row.getAttribute("data-pid");
+5818-    var rowRole = row.getAttribute("data-role"); // null on a classic pool
+5819:    var site = state.activeSite;
+5820-    var action = btn.getAttribute("data-action");
+5821-    if (action === "lock") {
+5822-      if (rowRole) {
+5891-  document.getElementById("playerList").addEventListener("change", function (e) {
+5892-    if (!e.target.classList.contains("exp-input")) return;
+5893-    var pid = e.target.getAttribute("data-pid");
+5894:    var site = state.activeSite;
+5895-    var raw = e.target.value.trim();
+5896-    if (raw === "") {
+5897-      delete state.playerExposure[site][pid];
+5964-    // latter, based on whichever pool is currently loaded for the active
+5965-    // site. --min-projection was wired through for Showdown too (WK8
+5966-    // postmortem Item B, 2026-11-02) so it's no longer in this hide list.
+5967:    var isShowdown = poolIsShowdown(state.activeSite);
+5968-    syncMinSalaryForFormat(isShowdown);
+5969-    ["wrapStackModeField", "wrapMinTotalOwnershipField",
+5970-     "wrapGameCapsField", "wrapFlexPositionsField",
+6133-
+6134-  function renderSlateOverview() {
+6135-    var el = document.getElementById("slateOverview");
+6136:    var site = state.activeSite;
+6137-    var pool = state.pool[site];
+6138-    if (!pool) {
+6139-      el.innerHTML = "";
+6199-  // pinning to a single one.
+6200-
+6201-  function renderStackTeamOptions() {
+6202:    var site = state.activeSite;
+6203-    var pool = state.pool[site];
+6204-    var container = document.getElementById("stackTeamOptions");
+6205-    if (!pool) { container.innerHTML = '<div class="hint">Upload your slate above to pick teams.</div>'; return; }
+6212-  }
+6213-
+6214-  function renderStackGameOptions() {
+6215:    var site = state.activeSite;
+6216-    var pool = state.pool[site];
+6217-    var container = document.getElementById("stackGameOptions");
+6218-    if (!pool) { container.innerHTML = '<div class="hint">Upload your slate above to pick games.</div>'; return; }
+6236-  document.getElementById("stackTeamOptions").addEventListener("click", function (e) {
+6237-    var btn = e.target.closest("button[data-team]");
+6238-    if (!btn) return;
+6239:    var site = state.activeSite;
+6240-    var team = btn.getAttribute("data-team");
+6241-    var sel = state.stackTeamSelection[site];
+6242-    if (sel[team]) delete sel[team]; else sel[team] = true;
+6247-  document.getElementById("stackGameOptions").addEventListener("click", function (e) {
+6248-    var btn = e.target.closest("button[data-game]");
+6249-    if (!btn) return;
+6250:    var site = state.activeSite;
+6251-    var key = btn.getAttribute("data-game");
+6252-    var sel = state.stackGameSelection[site];
+6253-    if (sel[key]) delete sel[key]; else sel[key] = true;
+6280-  }
+6281-
+6282-  function renderTeamCapSelect() {
+6283:    var site = state.activeSite;
+6284-    var pool = state.pool[site];
+6285-    var select = document.getElementById("teamCapTeamSelect");
+6286-    if (!pool) { select.innerHTML = '<option value="">Upload a slate first</option>'; return; }
+6291-  }
+6292-
+6293-  function renderGameCapSelect() {
+6294:    var site = state.activeSite;
+6295-    var pool = state.pool[site];
+6296-    var select = document.getElementById("gameCapGameSelect");
+6297-    if (!pool) { select.innerHTML = '<option value="">Upload a slate first</option>'; return; }
+6304-  }
+6305-
+6306-  function renderTeamCapList() {
+6307:    var site = state.activeSite;
+6308-    var caps = state.maxTeamCaps[site];
+6309-    var container = document.getElementById("teamCapList");
+6310-    var teams = Object.keys(caps).sort();
+6316-  }
+6317-
+6318-  function renderGameCapList() {
+6319:    var site = state.activeSite;
+6320-    var pool = state.pool[site];
+6321-    var caps = state.maxGameCaps[site];
+6322-    var container = document.getElementById("gameCapList");
+6335-  // as renderTeamCapSelect/List above, just against state.minTeamFloors
+6336-  // instead of state.maxTeamCaps.
+6337-  function renderMinTeamSelect() {
+6338:    var site = state.activeSite;
+6339-    var pool = state.pool[site];
+6340-    var select = document.getElementById("minTeamTeamSelect");
+6341-    if (!pool) { select.innerHTML = '<option value="">Upload a slate first</option>'; return; }
+6346-  }
+6347-
+6348-  function renderMinTeamList() {
+6349:    var site = state.activeSite;
+6350-    var floors = state.minTeamFloors[site];
+6351-    var container = document.getElementById("minTeamList");
+6352-    var teams = Object.keys(floors).sort();
+6364-  // keyboard-searchable by typing a player's first letters, which covers
+6365-  // "quick basic search to find a name" without a bespoke search widget.
+6366-  function renderGroupPlayerSelect() {
+6367:    var site = state.activeSite;
+6368-    var pool = state.pool[site];
+6369-    var select = document.getElementById("groupPlayerSelect");
+6370-    if (!pool) { select.innerHTML = '<option value="">Upload a slate first</option>'; return; }
+6381-  }
+6382-
+6383-  function renderGroupPlayerList() {
+6384:    var site = state.activeSite;
+6385-    var pool = state.pool[site];
+6386-    var group = state.groupPlayers[site];
+6387-    var container = document.getElementById("groupPlayerList");
+6396-  }
+6397-
+6398-  document.getElementById("btnAddGroupPlayer").addEventListener("click", function () {
+6399:    var site = state.activeSite;
+6400-    var pid = document.getElementById("groupPlayerSelect").value;
+6401-    if (!pid) return;
+6402-    state.groupPlayers[site][pid] = true;
+6407-  document.getElementById("groupPlayerList").addEventListener("click", function (e) {
+6408-    var btn = e.target.closest("button[data-group-pid]");
+6409-    if (!btn) return;
+6410:    var site = state.activeSite;
+6411-    delete state.groupPlayers[site][btn.getAttribute("data-group-pid")];
+6412-    renderGroupPlayerSelect();
+6413-    renderGroupPlayerList();
+6414-  });
+6415-
+6416-  document.getElementById("btnAddMinTeamFloor").addEventListener("click", function () {
+6417:    var site = state.activeSite;
+6418-    var team = document.getElementById("minTeamTeamSelect").value;
+6419-    var n = parseInt(document.getElementById("minTeamValueInput").value, 10);
+6420-    if (!team || isNaN(n) || n < 0) return;
+6425-  document.getElementById("minTeamList").addEventListener("click", function (e) {
+6426-    var btn = e.target.closest("button[data-floor-team]");
+6427-    if (!btn) return;
+6428:    var site = state.activeSite;
+6429-    delete state.minTeamFloors[site][btn.getAttribute("data-floor-team")];
+6430-    renderMinTeamList();
+6431-  });
+6432-
+6433-  document.getElementById("btnAddTeamCap").addEventListener("click", function () {
+6434:    var site = state.activeSite;
+6435-    var team = document.getElementById("teamCapTeamSelect").value;
+6436-    var n = parseInt(document.getElementById("teamCapValueInput").value, 10);
+6437-    if (!team || isNaN(n) || n < 0) return;
+6440-  });
+6441-
+6442-  document.getElementById("btnAddGameCap").addEventListener("click", function () {
+6443:    var site = state.activeSite;
+6444-    var key = document.getElementById("gameCapGameSelect").value;
+6445-    var n = parseInt(document.getElementById("gameCapValueInput").value, 10);
+6446-    if (!key || isNaN(n) || n < 0) return;
+6451-  document.getElementById("teamCapList").addEventListener("click", function (e) {
+6452-    var btn = e.target.closest("button[data-cap-team]");
+6453-    if (!btn) return;
+6454:    var site = state.activeSite;
+6455-    delete state.maxTeamCaps[site][btn.getAttribute("data-cap-team")];
+6456-    renderTeamCapList();
+6457-  });
+6459-  document.getElementById("gameCapList").addEventListener("click", function (e) {
+6460-    var btn = e.target.closest("button[data-cap-game]");
+6461-    if (!btn) return;
+6462:    var site = state.activeSite;
+6463-    delete state.maxGameCaps[site][btn.getAttribute("data-cap-game")];
+6464-    renderGameCapList();
+6465-  });
+6473-  function showSolvedLineup(site, rows, hasLineupId) {
+6474-    var grouped = groupBySite(rows, site);
+6475-    state.data[site] = { filename: "generated", lineups: grouped.lineups, ids: grouped.ids, currentIndex: 0 };
+6476:    if (state.activeSite === site) render();
+6477-  }
+6478-
+6479-  function setSolveStatus(text, kind) {
+6489-  // Actions. ----------------
+6490-
+6491-  function buildDispatchParams() {
+6492:    var site = state.activeSite;
+6493-    // FIX (four-layer architecture gap, found live 2026-07-31): dispatch
+6494-    // used to send `week` (auto-detected from the projections filename,
+6495-    // defaulting to "1" for Madden Sim/preseason since those files no
+6629-    // converted to the % optimizer.py actually takes, computed at full
+6630-    // precision so exact dollar amounts (e.g. 49700/50000 on DK) land
+6631-    // exactly, not just close.
+6632:    var cap = SITE_CONFIG[site].cap;
+6633-    var minSalary = parseFloat(document.getElementById("ctrlMinSalary").value);
+6634-    if (!isNaN(minSalary) && minSalary > 0 && minSalary <= cap) {
+6635-      var minSalaryPct = (minSalary / cap) * 100;
+6808-  }
+6809-
+6810-  function confirmWithRealSolver() {
+6811:    var site = state.activeSite;
+6812-    var base = document.getElementById("settingsWorkerUrl").value.trim();
+6813-    var token = document.getElementById("settingsWorkerToken").value.trim();
+6814-
+6907-  var SIM_SD_COLD_MIN = 2, SIM_SD_WARM_MIN = 1;
+6908-  var SIM_NOT_USED = "Not used in Sim mode: Randomization %, Lambda, Position Exposure, FLEX Position Cap, Team Exposure Caps, Min Team Players.";
+6909-  var SIM_BUILD_USED = "Sim builds use # Lineups, Max Exposure %, Uniqueness, Minimum Salary, Minimum Projection and the Skill vs. Opposing DST checkbox from the Build panel (a blank # Lineups uses the contest's default count).";
+6910:  var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). " + SIM_BUILD_USED + " First sim build for a slate takes about 5 min; later builds about 1 min. " + SIM_NOT_USED + " DraftKings classic only. Results are unproven against real contests.";
+6911-
+6912:  function simIsShowdown() { return poolIsShowdown("dk"); }
+6913-
+6914-  function simBlockedReason() {
+6915:    if (state.activeSite !== "dk") return "Sim builds are DraftKings only.";
+6916-    return "";
+6917-  }
+6918-
+6943-    }
+6944-    sel.setAttribute("data-sd-forced", sd ? "1" : "0");
+6945-    document.getElementById("simHintText").textContent = sd
+6946:      ? "Sim builds use your lock / exclude picks (CPT and FLEX locks keep their role) and the Showdown Construction Rules above; there is no stack size. " + SIM_BUILD_USED + " " + simWaitHint() + " " + SIM_NOT_USED + " DraftKings only. Results are unproven against real contests."
+6947-      : SIM_CLASSIC_HINT;
+6948-  }
+6949-
+6975-    var el = document.getElementById("advDrawerSummary");
+6976-    if (!el) return;
+6977-    var tags = [];
+6978:    var isSd = poolIsShowdown(state.activeSite);
+6979-    var minProj = parseFloat(document.getElementById("ctrlMinProjection").value);
+6980-    if (!isNaN(minProj) && minProj > 0) tags.push("MinProj " + minProj);
+6981-    if (!isSd) {
+7002-    document.querySelectorAll("#contestPills .contest-pill").forEach(function (b) {
+7003-      b.classList.toggle("active", b.getAttribute("data-contest-target") === target);
+7004-    });
+7005:    var site = state.activeSite;
+7006-    var isSd = poolIsShowdown(site);
+7007-    var canSim = !simBlockedReason();
+7008-    var simRadio = document.getElementById("buildModeSim");
+7009-    var stdRadio = document.getElementById("buildModeStd");
+7010-    var simContestEl = document.getElementById("simContest");
+7011:    var floorVal = isSd ? "0" : (site === "fd" ? "59500" : "49700");
+7012-
+7013-    if (target === "cash") {
+7014-      stdRadio.checked = true;
+7093-      document.getElementById("ctrlNLineups").value = "5";
+7094-      document.getElementById("ctrlUniqueness").value = "1";
+7095-    } else if (state.contestTarget === "mme") {
+7096:      document.getElementById("simContest").value = poolIsShowdown(state.activeSite) ? "3max" : "20max";
+7097-      document.getElementById("ctrlNLineups").value = "20";
+7098-    }
+7099-    updateBuildModeUi();
+7113-    var contest = document.getElementById("simContest").value;
+7114-    var mult = isSimMultiplier(contest);
+7115-    var params = {
+7116:      site: "dk",
+7117-      slate_id: selVal.split("|").slice(1).join("|") || "",
+7118-      client_id: getClientId(),
+7119-      contest: contest
+7133-    }
+7134-    // Send only ids present in the loaded DK pool, so stale ids from earlier slates do not pad the list.
+7135-    var poolIds = null;
+7136:    if (state.pool.dk && state.pool.dk.players) {
+7137-      poolIds = {};
+7138:      state.pool.dk.players.forEach(function (p) { poolIds[String(p.player_id)] = true; });
+7139-    }
+7140-    var inPool = function (pid) { return !poolIds || poolIds[pid.split(":")[0]] === true; };
+7141-    var lockedIds;
+7142-    if (isSd) {
+7143-      // Showdown locks hold "CPT"/"FLEX" (not true): send pid:ROLE like the standard path, or the role is lost.
+7144:      lockedIds = Object.keys(state.locked.dk).filter(inPool).map(function (pid) {
+7145:        var v = state.locked.dk[pid];
+7146-        return (v === true) ? pid : (pid + ":" + v);
+7147-      });
+7148-    } else {
+7149:      lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true && inPool(pid); });
+7150-    }
+7151:    var excludedIds = Object.keys(state.excluded.dk).filter(inPool);
+7152-    if (lockedIds.length) params.lock = lockedIds.join(",");
+7153-    if (excludedIds.length) params.exclude = excludedIds.join(",");
+7154-    if (isSd) {
+7163-    var incExtra = incExtraEl ? incExtraEl.checked : true;
+7164-    params.include_extra_lineups = incExtra ? "true" : "false";
+7165-    // Only reuse the last Standard build when it was for this same slate (the workflow does not check).
+7166:    if (incExtra && state.lastStdRequestId && state.lastStdRequestId.dk && state.lastStdSlate.dk === params.slate_id) {
+7167:      params.extra_request_id = state.lastStdRequestId.dk;
+7168-    }
+7169-    return params;
+7170-  }
+7286-        if (data.error) { throw new Error(data.error); }
+7287-        if (data.status === "complete") {
+7288-          var rows = parseCSV(data.csv);
+7289:          state.lastLint.dk = "";
+7290:          showSolvedLineup("dk", rows, true);
+7291-          renderSimPanel(rows, data.meta || {}, data.readout || "");
+7292:          var got = state.data.dk ? state.data.dk.ids.length : 0;
+7293-          setSolveStatus("Sim build complete — " + got + " lineup(s) in " + mm + ":" + ss + ". Unproven against real contests.", "ok");
+7294-          document.getElementById("btnConfirm").disabled = false;
+7295-        } else if (data.status === "error") {
+7430-    });
+7431-    el.querySelectorAll("tr.sim-row").forEach(function (tr) {
+7432-      tr.addEventListener("click", function () {
+7433:        var d = state.data.dk;
+7434-        if (!d) return;
+7435-        var lid = tr.getAttribute("data-lid");
+7436-        var i = -1;
+
+
+######## 2a. SITE_CONFIG, showdown helpers, state init (lastStdRequestId, lastStdSlate, compareProfile...) (index.html lines 2620-2736) ########
+2620:   var SITE_CONFIG = {
+2621:     dk: { label: "DraftKings", cap: 50000, defSlot: "DST", slotOrder: ["QB","RB1","RB2","WR1","WR2","WR3","TE","FLEX","DST"],
+2622:           fixedCounts: { QB: 1, DST: 1 }, flexFixed: { RB: 2, WR: 3, TE: 1 }, flexCount: 1, defensePositions: ["DST"],
+2623:           // Session 13.5 -- Showdown/Single-Game shape, mirrors optimizer.py's
+2624:           // SITE_CONFIGS[site]["showdown"] (ingest_salaries.py): 1 CPT slot
+2625:           // (1.5x salary/points) + 5 FLEX slots, same $50,000 cap as classic.
+2626:           showdown: { cap: 50000, captainLabel: "CPT", flexLabel: "FLEX", slotOrder: ["CPT","FLEX1","FLEX2","FLEX3","FLEX4","FLEX5"] } },
+2627:     fd: { label: "FanDuel",    cap: 60000, defSlot: "DEF", slotOrder: ["QB","RB1","RB2","WR1","WR2","WR3","TE","FLEX","DEF"],
+2628:           fixedCounts: { QB: 1, DEF: 1 }, flexFixed: { RB: 2, WR: 3, TE: 1 }, flexCount: 1, defensePositions: ["D","DEF"],
+2629:           // Session 13.5 -- FD's Showdown: 1 MVP slot (1.5x salary/points) +
+2630:           // 5 FLEX slots, same $60,000 cap as classic.
+2631:           // Bug fix (found live, Sep 2026): this listed only 4 FLEX slots
+2632:           // (5 total). A real FD Single Game contest is 1 MVP + 5 FLEX = 6
+2633:           // total, confirmed against a live FD Showdown contest. Mirrors
+2634:           // the same fix in ingest_salaries.py's SITE_CONFIGS["fd"]
+2635:           // ["showdown"]["roster_slots"] -- this file keeps its own copy
+2636:           // of the shape since JS can't import the Python one directly.
+2637:           showdown: { cap: 60000, captainLabel: "MVP", flexLabel: "FLEX", slotOrder: ["MVP","FLEX1","FLEX2","FLEX3","FLEX4","FLEX5"] } }
+2638:   };
+2639: 
+2640:   // Session 13.5 -- Showdown detection. A LINEUP row set is Showdown iff it
+2641:   // carries a roster_role column at all (optimizer.py's assign_showdown_
+2642:   // roster_slots() adds it only for Showdown output -- classic lineup CSVs
+2643:   // never have this column). A POOL row set (final_projections) is Showdown
+2644:   // iff its slate_format column reads "showdown" (build_projections.py
+2645:   // stamps this on every row, Session 13.2/13.3). Checking both here means
+2646:   // one helper works for both file kinds without the caller needing to know
+2647:   // which one it has.
+2648:   function isShowdownRows(rows) {
+2649:     if (!rows || !rows.length) return false;
+2650:     var r0 = rows[0];
+2651:     if (Object.prototype.hasOwnProperty.call(r0, "slate_format")) {
+2652:       return String(r0.slate_format).toLowerCase() === "showdown";
+2653:     }
+2654:     return Object.prototype.hasOwnProperty.call(r0, "roster_role");
+2655:   }
+2656: 
+2657:   function poolIsShowdown(site) {
+2658:     var pool = state.pool[site];
+2659:     return !!(pool && pool.players && pool.players.length && isShowdownRows(pool.players));
+2660:   }
+2661: 
+2662:   // Returns a classic-shaped or Showdown-shaped view of SITE_CONFIG[site]
+2663:   // (same cap/slotOrder/defSlot/label keys either way) so render(),
+2664:   // downloadLineupsForImport(), etc. don't need their own Showdown
+2665:   // branching -- they just ask for "today's" config.
+2666:   function effectiveCfg(site, isShowdown) {
+2667:     var base = SITE_CONFIG[site];
+2668:     if (!isShowdown) return { cap: base.cap, slotOrder: base.slotOrder, defSlot: base.defSlot, label: base.label };
+2669:     var sd = base.showdown;
+2670:     return { cap: sd.cap, slotOrder: sd.slotOrder, defSlot: sd.captainLabel, label: base.label,
+2671:              captainLabel: sd.captainLabel, flexLabel: sd.flexLabel };
+2672:   }
+2673: 
+2674:   var state = {
+2675:     activeSite: "dk",
+2676:     data: { dk: null, fd: null }, // each: { filename, lineups: { [lineup_id]: [row,...] }, ids: [...] }
+2677:     // ---- Session 7.2c additions ----
+2678:     pool: { dk: null, fd: null },              // each: { filename, players: [...] }
+2679:     locked: { dk: {}, fd: {} },                // player_id -> true
+2680:     excluded: { dk: {}, fd: {} },               // player_id -> true
+2681:     // ---- Session 16 additions ----
+2682:     playerExposure: { dk: {}, fd: {} },        // player_id -> 1-100 integer (own exposure cap override)
+2683:     thumbs: { dk: {}, fd: {} },                // exKey(p) ("player_id" or Showdown's "player_id:ROLE") -> "up" | "down"
+2684:     playerSearch: "",
+2685:     activeRequestId: null,
+2686:     pollTimer: null,
+2687:     // ---- Session 7.3 additions ----
+2688:     ownership: { dk: null, fd: null },         // each: { filename, byId: { player_id: pct } }
+2689:     poolRole: "ALL",                           // Showdown only: "ALL" | "CPT" | "FLEX" row filter
+2690:     poolTabs: { ALL: true },                   // multi-select: tab -> true (ALL means no position filter)
+2691:     poolSort: { key: "final_projection", dir: "desc" },
+2692:     // ---- Ad Hoc Session A7 addition -- Exposure Summary table ----
+2693:     exposureTabs: { ALL: true },               // same multi-select shape as poolTabs above
+2694:     poolFilters: { salMin:"", salMax:"", projMin:"", projMax:"", valMin:"", valMax:"", ownMin:"", ownMax:"",
+2695:                    confMin:"", csOnly:false, hideFragile:false, onlySolidVal:false, onlyLeverage:false },
+2696:     expandedPoolCheat: { dk: {}, fd: {} },
+2697:     contestTarget: null,
+2698:     compareSort: { key: "order", dir: "asc" },
+2699:     compareProfile: "auto",   // "auto" | "se_gpp" | "mult_3x" | "mult_5x" | "mult_10x" | "cash" | "none"
+2700:     compareShowAll: false,
+2701:     lastStdRequestId: { dk: null, fd: null },
+2702:     // Slate each lastStdRequestId was built for: a sim build only reuses it on that same slate.
+2703:     lastStdSlate: { dk: null, fd: null },
+2704:     lastLint: { dk: "", fd: "" },
+2705:     stackTeamSelection: { dk: {}, fd: {} },     // team -> true (chip picker, decision #32)
+2706:     stackGameSelection: { dk: {}, fd: {} },     // "TEAM-TEAM" -> true
+2707:     // ---- Session 12 additions (decisions #36-38) ----
+2708:     maxTeamCaps: { dk: {}, fd: {} },            // team -> cap int
+2709:     maxGameCaps: { dk: {}, fd: {} },            // "TEAM-TEAM" (sorted) -> cap int
+2710:     // ---- Session 13.5 addition -- Showdown-only --min-team-players floor
+2711:     // (decision #47's UI lever, the mirror of maxTeamCaps above) ----
+2712:     minTeamFloors: { dk: {}, fd: {} },          // team -> floor int
+2713:     // ---- Require-N-From-Group addition -- classic-only hard "at least N
+2714:     // of this explicit player pool" floor (optimizer.py --require-n-from-
+2715:     // group). groupPlayers is a manually-picked player_id set, never
+2716:     // auto-populated from the ownership model (see HANDOFF discussion).
+2717:     groupPlayers: { dk: {}, fd: {} },           // player_id -> true
+2718:     // ---- Session 4.3 additions (Finding 2 -- pivot panel) ----
+2719:     pivots: { dk: null, fd: null },             // each: { filename, byKey: { "name|team": [candidate rows, sorted by pivot_rank] } }
+2720:     // index into the CURRENTLY DISPLAYED lineup's rows array of the
+2721:     // expanded roster row, or null if none expanded. Reset on lineup nav
+2722:     // or site switch so a stale expansion doesn't point at the wrong row.
+2723:     expandedPivotRow: { dk: null, fd: null },
+2724:     swappedSlots: { dk: {}, fd: {} },           // "lineupId|roster_slot" -> true, for the "SWAPPED" flag
+2725:     // ---- Cheat Sheet panel addition ----
+2726:     cheatSheet: { dk: null, fd: null },         // each: { filename, rows: [...] } -- output/cheat_sheet_{site}_{slate_id}.csv, read live, same pattern as pivots
+2727:     cheatSheetTabs: { ALL: true }               // same multi-select shape as exposureTabs/poolTabs
+2728:   };
+2729: 
+2730:   // Slate management (slate-mgmt session): index entries are now
+2731:   // {site, slateId, label} -- slateId is a user-defined string (e.g.
+2732:   // "classic_wk3", "preseason_wk1") rather than a week number.
+2733:   var SLATE_INDEX_KEY = "dfs_slate_index_v2"; // v2 = slateId-keyed (v1 was site+week)
+2734:   var pendingSlate = null; // {file, rows, kind} -- set while user is typing the label
+2735: 
+2736:   // ---------------- CSV parsing ----------------
+
+
+######## 2b. COMPARE_WEIGHTS + contest helpers (index.html lines 3701-3765) ########
+3701:   function normalizeNflContestKey(raw) {
+3702:     var k = String(raw == null ? "" : raw).trim().toLowerCase();
+3703:     if (k === "se" || k === "se_gpp" || k === "3max" || k === "20max" || k === "mme") return "se_gpp";
+3704:     if (k === "3x" || k === "mult_3x") return "mult_3x";
+3705:     if (k === "5x" || k === "mult_5x") return "mult_5x";
+3706:     if (k === "10x" || k === "mult_10x") return "mult_10x";
+3707:     if (k === "cash") return "cash";
+3708:     return "none";
+3709:   }
+3710:   var CONTEST_LABELS = { se_gpp: "SE GPP", mult_3x: "3x Mult", mult_5x: "5x Mult", mult_10x: "10x Mult", cash: "Cash / Floor", none: "Balanced" };
+3711:   var COMPARE_WEIGHTS = {
+3712:     se_gpp:   { simRoi: 35, top1Pct: 22, cashPct: 8, proj: 10, p90: 8, lowOwn: 8, avgConf: 5, noFragile: 4 },
+3713:     mult_3x:  { simRoi: 35, cashPct: 30, proj: 12, p10: 10, avgConf: 8, noFragile: 5 },
+3714:     mult_5x:  { simRoi: 35, cashPct: 25, top1Pct: 10, proj: 10, p90: 8, avgConf: 7, noFragile: 5 },
+3715:     mult_10x: { simRoi: 35, cashPct: 18, top1Pct: 20, proj: 8, p90: 10, lowOwn: 4, avgConf: 5 },
+3716:     cash:     { proj: 35, p10: 25, avgConf: 18, minRS: 12, noFragile: 10 },
+3717:     none:     { proj: 30, p90: 20, avgConf: 18, lowOwn: 15, minRS: 9, noFragile: 8 }
+3718:   };
+3719:   function isMultContestKey(k) { return k === "mult_3x" || k === "mult_5x" || k === "mult_10x"; }
+3720:   function numOrNull(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
+3721: 
+3722:   // Contest of the loaded lineups: the CSV's contest_type, else the Sim contest picker (Sim engine on), else the active pill.
+3723:   function detectNflContest(rows) {
+3724:     var ct = rows && rows[0] ? normalizeNflContestKey(rows[0].contest_type) : "none";
+3725:     if (ct !== "none") return ct;
+3726:     var simOn = document.getElementById("buildModeSim");
+3727:     var simSel = document.getElementById("simContest");
+3728:     if (simOn && simOn.checked && simSel) {
+3729:       var k = normalizeNflContestKey(simSel.value);
+3730:       if (k !== "none") return k;
+3731:     }
+3732:     var pill = document.querySelector(".contest-pill.active[data-contest-target]");
+3733:     return pill ? normalizeNflContestKey(pill.getAttribute("data-contest-target")) : "none";
+3734:   }
+3735: 
+3736:   // One place that reads a lineup's sim columns; falls back for older CSVs that only carry proxy_ev / target_hit_pct.
+3737:   function extractLineupSimMetrics(r0, fallbackContestKey) {
+3738:     r0 = r0 || {};
+3739:     var contestKey = normalizeNflContestKey(r0.contest_type || fallbackContestKey);
+3740:     var isMult = isMultContestKey(contestKey);
+3741:     var proxyEv = numOrNull(r0.proxy_ev);
+3742:     var simEv = numOrNull(r0.sim_ev);
+3743:     if (simEv === null && proxyEv !== null && !isMult) simEv = proxyEv - 1.0;
+3744:     var cashPct = numOrNull(r0.cash_pct);
+3745:     if (cashPct === null) cashPct = numOrNull(r0.target_hit_pct);
+3746:     var simRoi = numOrNull(r0.sim_roi);
+3747:     if (simRoi === null) {
+3748:       if (isMult && cashPct !== null) {
+3749:         var mult = contestKey === "mult_3x" ? 3 : contestKey === "mult_5x" ? 5 : 10;
+3750:         simRoi = (mult * (cashPct / 100) - 1) * 100;
+3751:       } else if (proxyEv !== null) {
+3752:         simRoi = (proxyEv - 1) * 100;
+3753:       }
+3754:     }
+3755:     var cid = r0.cand_id || "";
+3756:     return {
+3757:       contestKey: contestKey, isMult: isMult,
+3758:       proxyEv: proxyEv, simEv: simEv, cashPct: cashPct, simRoi: simRoi,
+3759:       top1Pct: numOrNull(r0.top1_pct), dupExp: numOrNull(r0.dup_exp), dupFactor: numOrNull(r0.dup_factor),
+3760:       source: (r0.source === "opt" || cid.indexOf("X_") === 0) ? "opt" : ((r0.source === "sim" || cid) ? "sim" : "")
+3761:     };
+3762:   }
+3763:   function fmtSimRoi(v) { return (v >= 0 ? "+" : "") + v.toFixed(1) + "%"; }
+3764: 
+3765:   // Min-max normalizes each active (present, non-constant) metric across the loaded lineups, weights by the contest
+
+
+######## 2c. PRESET_FIELDS + read/apply preset (index.html lines 4602-4685) ########
+4602:   var PRESET_FIELDS = [
+4603:     "ctrlNLineups", "ctrlMaxExposure", "ctrlUniqueness", "ctrlRandomization",
+4604:     "ctrlMinSalary", "ctrlMinProjection", "ctrlMinTotalOwnership",
+4605:     "ctrlStackMode", "ctrlStackSize", "ctrlStackPositions",
+4606:     "ctrlMiniType", "ctrlBringBack", "ctrlGameStackMin",
+4607:     "ctrlFlexRb", "ctrlFlexWr", "ctrlFlexTe",
+4608:     // Session 15, decision #A2.
+4609:     "ctrlParticipationFloors",
+4610:     // Session 17, decision #56.
+4611:     "ctrlAllowSkillVsOppDst",
+4612:     // Ad Hoc Session A3 -- mean-variance objective coefficient (--lambda).
+4613:     "ctrlLambda",
+4614:     // Wk8 postmortem (2026-10-28) -- Position Exposure.
+4615:     "ctrlPositionExposure",
+4616:     // Wk8 postmortem (2026-10-28), same-day follow-up -- FLEX Position Cap.
+4617:     "ctrlFlexPositionCap",
+4618:     // Ad Hoc Session A6 -- Dart Exposure Cap.
+4619:     "ctrlDartExposureEnabled", "ctrlDartExposureCap", "ctrlDartFloorThreshold",
+4620:     // Cheap-filler-pattern item (2026-10-30) -- Cheap Filler Exposure Cap.
+4621:     "ctrlCheapFillerExposureEnabled", "ctrlCheapFillerExposureCap", "ctrlCheapFillerSalaryMax",
+4622:     // WK3 postmortem §2 parking-lot #2 (2026-09-29) -- Showdown construction rules.
+4623:     "ctrlSdRequireCptQb", "ctrlSdCheapTierPenalty", "ctrlSdCheapTierRange",
+4624:     "ctrlSdStackCap", "ctrlSdStackCapPenalty", "ctrlSdQbPartnerBonus",
+4625:     "ctrlSdExcludeCptPositions", "ctrlSdKCptPenalty", "ctrlSdHeavySideCptPenalty",
+4626:     // 2026-09-29 -- classic construction soft terms (--cl-*).
+4627:     "ctrlClDstBandBonus", "ctrlClDstExpensivePenalty", "ctrlClZeroPuntPenalty",
+4628:     "ctrlClThreePlusPuntPenalty", "ctrlClFlexRbBonus", "ctrlClFlexWrPenalty",
+4629:     // 2026-10-02 -- FLEX WR price-tier re-fit, replaces the flat RB/WR terms above.
+4630:     "ctrlClFlexWrHighpriceBonus", "ctrlClFlexWrMidpricePenalty",
+4631:     // 2026-10-06 -- lineup-level replacement for the FLEX-WR pair (rule 3).
+4632:     "ctrlClFourWrNoStudPenalty",
+4633:     // 2026-10-23 -- Wk6 postmortem A7 follow-up: same-position 2+ punt penalty.
+4634:     "ctrlClSamePosPuntPenalty",
+4635:     // 2026-12 DFS Army review (C1/C2/C4/C7/C8/C12).
+4636:     "ctrlClQbDoubleStackBonus", "ctrlClQbDoubleStackBringbackBonus",
+4637:     "ctrlClQbMidFavPenalty", "ctrlClLowOwnCountPenalty", "ctrlClVeryLowOwnPenalty",
+4638:     "ctrlClHomeQbBonus", "ctrlClHomeTeBonus",
+4639:     "ctrlStackDogCandidates", "ctrlDogStackSize"
+4640:   ];
+4641: 
+4642:   function readPresetValues() {
+4643:     var vals = {};
+4644:     PRESET_FIELDS.forEach(function(id) {
+4645:       var el = document.getElementById(id);
+4646:       vals[id] = el.type === "checkbox" ? el.checked : el.value;
+4647:     });
+4648:     return vals;
+4649:   }
+4650: 
+4651:   function applyPresetValues(vals) {
+4652:     PRESET_FIELDS.forEach(function(id) {
+4653:       if (!Object.prototype.hasOwnProperty.call(vals, id)) return;
+4654:       var el = document.getElementById(id);
+4655:       if (el.type === "checkbox") el.checked = !!vals[id]; else el.value = vals[id];
+4656:     });
+4657:     updateControlsVisibility();
+4658:     updateMinSalaryBounds();
+4659:     updateAdvDrawerSummary();
+4660:   }
+4661: 
+4662:   function setPresetStatus(text, kind) {
+4663:     var el = document.getElementById("presetStatus");
+4664:     el.textContent = text;
+4665:     el.className = "solve-status" + (kind ? " " + kind : "");
+4666:   }
+4667: 
+4668:   // Ad Hoc Session A3 -- three built-in starter bundles (Cash / SE-3Max GPP /
+4669:   // MME GPP) so a lineup type doesn't require reconfiguring every control by
+4670:   // hand. These always appear in the dropdown, even with no Worker configured
+4671:   // (unlike user-saved cloud presets below), and can't be deleted. Lambda
+4672:   // values here match data/optimizer_presets.json's cash/se_gpp/mme_gpp
+4673:   // bundles (kept in sync by hand -- there are only three) and are the
+4674:   // validated defaults from Session 10.5b's backtest sweep -- see this
+4675:   // control's own hint text and ROADMAP.md Ad Hoc Session A5.
+4676:   // 2026-09-26: Cash and SE/3-Max lambda changed 0.063 -> 0 (pure mean). A 88-slate 2021-25 replay found 0.063
+4677:   // loses ~5 lineup pts vs 0 in all 6 seasons (sigma is ~97% collinear with the mean, so it mostly penalises
+4678:   // studs); the original 2018-21 sweep was 'suggestive, not conclusive'. See HANDOFF_fc_history_ownership_findings_2026-09-26.md.
+4679:   // MME stays at -0.005. Saved cloud presets are separate and must be edited by hand.
+4680:   var BUILTIN_PRESET_NAMES = ["Cash", "SE / 3-Max GPP", "SE3Max Pool (100)", "MME GPP (20-150)",
+4681:     "Showdown SE", "Showdown GPP"];
+4682:   // 2026-12-10: all classic --cl-* soft terms and dog-stack overrides zeroed to match the cleaned
+4683:   // data/optimizer_presets.json (avoid double-counting Vegas/props, amplifying noisy <5% ownership).
+4684:   // Validated diversity caps (TE exposure / FLEX cap, cheap-filler, dart) and Showdown presets kept.
+4685:   // Earlier per-preset evidence comments live in git history.
+
+
+######## 2d. BUILTIN_PRESETS (index.html lines 4686-4782) ########
+4686:   var BUILTIN_PRESETS = {
+4687:     "Cash": {
+4688:       ctrlMinSalary: "0",
+4689:       ctrlNLineups: "3", ctrlMaxExposure: "100", ctrlUniqueness: "0",
+4690:       ctrlRandomization: "0", ctrlStackMode: "none",
+4691:       ctrlAllowSkillVsOppDst: false, ctrlLambda: "0",
+4692:       ctrlPositionExposure: "", ctrlFlexPositionCap: "",
+4693:       ctrlCheapFillerExposureEnabled: false, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
+4694:       ctrlClDstBandBonus: "0", ctrlClDstExpensivePenalty: "0",
+4695:       ctrlClZeroPuntPenalty: "0", ctrlClThreePlusPuntPenalty: "0",
+4696:       ctrlClSamePosPuntPenalty: "0",
+4697:       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
+4698:       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
+4699:       ctrlClFourWrNoStudPenalty: "0",
+4700:       ctrlClQbDoubleStackBonus: "0", ctrlClQbDoubleStackBringbackBonus: "0",
+4701:       ctrlClQbMidFavPenalty: "0", ctrlClLowOwnCountPenalty: "0",
+4702:       ctrlClVeryLowOwnPenalty: "0", ctrlClHomeQbBonus: "0", ctrlClHomeTeBonus: "0",
+4703:       ctrlStackDogCandidates: "0", ctrlDogStackSize: "0"
+4704:     },
+4705:     "SE / 3-Max GPP": {
+4706:       ctrlMinSalary: "0",
+4707:       ctrlNLineups: "3", ctrlMaxExposure: "50", ctrlUniqueness: "1",
+4708:       ctrlRandomization: "5", ctrlStackMode: "qb", ctrlStackSize: "1",
+4709:       ctrlBringBack: false, ctrlAllowSkillVsOppDst: false, ctrlLambda: "0",
+4710:       ctrlPositionExposure: "", ctrlFlexPositionCap: "",
+4711:       ctrlCheapFillerExposureEnabled: false, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
+4712:       ctrlClDstBandBonus: "0", ctrlClDstExpensivePenalty: "0",
+4713:       ctrlClZeroPuntPenalty: "0", ctrlClThreePlusPuntPenalty: "0",
+4714:       ctrlClSamePosPuntPenalty: "0",
+4715:       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
+4716:       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
+4717:       ctrlClFourWrNoStudPenalty: "0",
+4718:       ctrlClQbDoubleStackBonus: "0", ctrlClQbDoubleStackBringbackBonus: "0",
+4719:       ctrlClQbMidFavPenalty: "0", ctrlClLowOwnCountPenalty: "0",
+4720:       ctrlClVeryLowOwnPenalty: "0", ctrlClHomeQbBonus: "0", ctrlClHomeTeBonus: "0",
+4721:       ctrlStackDogCandidates: "0", ctrlDogStackSize: "0"
+4722:     },
+4723:     "SE3Max Pool (100)": {
+4724:       ctrlMinSalary: "0",
+4725:       ctrlNLineups: "100", ctrlMaxExposure: "100", ctrlUniqueness: "3",
+4726:       ctrlRandomization: "5", ctrlStackMode: "qb", ctrlStackSize: "1",
+4727:       ctrlBringBack: false, ctrlAllowSkillVsOppDst: false, ctrlLambda: "0",
+4728:       ctrlPositionExposure: "TE:0.4", ctrlFlexPositionCap: "TE:0.35",
+4729:       ctrlCheapFillerExposureEnabled: true, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
+4730:       ctrlClDstBandBonus: "0", ctrlClDstExpensivePenalty: "0",
+4731:       ctrlClZeroPuntPenalty: "0", ctrlClThreePlusPuntPenalty: "0",
+4732:       ctrlClSamePosPuntPenalty: "0",
+4733:       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
+4734:       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
+4735:       ctrlClFourWrNoStudPenalty: "0",
+4736:       ctrlClQbDoubleStackBonus: "0", ctrlClQbDoubleStackBringbackBonus: "0",
+4737:       ctrlClQbMidFavPenalty: "0", ctrlClLowOwnCountPenalty: "0",
+4738:       ctrlClVeryLowOwnPenalty: "0", ctrlClHomeQbBonus: "0", ctrlClHomeTeBonus: "0",
+4739:       ctrlStackDogCandidates: "0", ctrlDogStackSize: "0"
+4740:     },
+4741:     "MME GPP (20-150)": {
+4742:       ctrlMinSalary: "0",
+4743:       ctrlNLineups: "100", ctrlMaxExposure: "35", ctrlUniqueness: "1",
+4744:       ctrlRandomization: "10", ctrlStackMode: "qb", ctrlStackSize: "1",
+4745:       ctrlBringBack: true, ctrlAllowSkillVsOppDst: false, ctrlLambda: "-0.005",
+4746:       ctrlPositionExposure: "", ctrlFlexPositionCap: "",
+4747:       ctrlDartExposureEnabled: true, ctrlDartExposureCap: "10", ctrlDartFloorThreshold: "1.0",
+4748:       ctrlCheapFillerExposureEnabled: false, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
+4749:       ctrlClDstBandBonus: "0", ctrlClDstExpensivePenalty: "0",
+4750:       ctrlClZeroPuntPenalty: "0", ctrlClThreePlusPuntPenalty: "0",
+4751:       ctrlClSamePosPuntPenalty: "0",
+4752:       ctrlClFlexRbBonus: "0", ctrlClFlexWrPenalty: "0",
+4753:       ctrlClFlexWrHighpriceBonus: "0", ctrlClFlexWrMidpricePenalty: "0",
+4754:       ctrlClFourWrNoStudPenalty: "0",
+4755:       ctrlClQbDoubleStackBonus: "0", ctrlClQbDoubleStackBringbackBonus: "0",
+4756:       ctrlClQbMidFavPenalty: "0", ctrlClLowOwnCountPenalty: "0",
+4757:       ctrlClVeryLowOwnPenalty: "0", ctrlClHomeQbBonus: "0", ctrlClHomeTeBonus: "0",
+4758:       ctrlStackDogCandidates: "0", ctrlDogStackSize: "0"
+4759:     },
+4760:     "Showdown SE": {
+4761:       ctrlMinSalary: "0",
+4762:       ctrlNLineups: "3", ctrlMaxExposure: "100", ctrlUniqueness: "3",
+4763:       ctrlRandomization: "3", ctrlLambda: "0",
+4764:       ctrlPositionExposure: "", ctrlFlexPositionCap: "",
+4765:       ctrlCheapFillerExposureEnabled: false, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
+4766:       ctrlSdRequireCptQb: true, ctrlSdCheapTierPenalty: "1.0", ctrlSdCheapTierRange: "600:1000",
+4767:       ctrlSdStackCap: "2", ctrlSdStackCapPenalty: "0", ctrlSdQbPartnerBonus: "0.75",
+4768:       ctrlSdExcludeCptPositions: "DST", ctrlSdKCptPenalty: "1.0", ctrlSdHeavySideCptPenalty: "1.25"
+4769:     },
+4770:     "Showdown GPP": {
+4771:       ctrlMinSalary: "0",
+4772:       ctrlNLineups: "100", ctrlMaxExposure: "35", ctrlUniqueness: "1",
+4773:       ctrlRandomization: "18", ctrlLambda: "0",
+4774:       ctrlPositionExposure: "", ctrlFlexPositionCap: "",
+4775:       ctrlCheapFillerExposureEnabled: false, ctrlCheapFillerExposureCap: "25", ctrlCheapFillerSalaryMax: "3600",
+4776:       ctrlSdRequireCptQb: true, ctrlSdCheapTierPenalty: "2.0", ctrlSdCheapTierRange: "600:1000",
+4777:       ctrlSdStackCap: "2", ctrlSdStackCapPenalty: "0", ctrlSdQbPartnerBonus: "1.5",
+4778:       ctrlSdExcludeCptPositions: "DST", ctrlSdKCptPenalty: "1.5", ctrlSdHeavySideCptPenalty: "0.5"
+4779:     }
+4780:   };
+4781: 
+4782:   // Presets stored in the Worker under key "presets" (shared across all devices with the token)
+
+
+######## 3a. Build panel: Contest Target + Engine + sim controls (index.html lines 2145-2200) ########
+2145: 
+2146:       <!-- Contest Target + Engine Bar (Step 3) -->
+2147:       <div class="contest-bar">
+2148:         <span class="field-label">Contest Target</span>
+2149:         <div class="contest-pills" id="contestPills">
+2150:           <button type="button" class="contest-pill" data-contest-target="se_gpp">SE GPP</button>
+2151:           <button type="button" class="contest-pill" data-contest-target="mult_3x">3x Mult</button>
+2152:           <button type="button" class="contest-pill" data-contest-target="mult_5x">5x Mult</button>
+2153:           <button type="button" class="contest-pill" data-contest-target="mult_10x">10x Mult</button>
+2154:           <button type="button" class="contest-pill" data-contest-target="cash">Cash / Floor</button>
+2155:           <button type="button" class="contest-pill" data-contest-target="mme">MME (20–150)</button>
+2156:         </div>
+2157:         <div class="sim-mode-row" id="simModeRow">
+2158:           <span class="field-label" style="margin:0">Engine</span>
+2159:           <label><input type="radio" name="buildMode" id="buildModeStd" value="std" checked> <span>Optimizer ILP (Fast)</span></label>
+2160:           <label><input type="radio" name="buildMode" id="buildModeSim" value="sim"> <span>Sim Engine (Contest EV)</span></label>
+2161:           <span class="hint" id="simModeReason" style="margin:0"></span>
+2162:         </div>
+2163:         <div class="sim-controls" id="simControls">
+2164:           <div>
+2165:             <span class="field-label">Sim Contest</span>
+2166:             <select id="simContest">
+2167:               <option value="se" selected>Single entry (GPP)</option>
+2168:               <option value="3x">3x Multiplier (~top 29.5%)</option>
+2169:               <option value="5x">5x Multiplier (~top 17.5%)</option>
+2170:               <option value="10x">10x Multiplier (~top 8.8%)</option>
+2171:               <option value="3max">3-max (GPP)</option>
+2172:               <option value="20max">20-max (GPP)</option>
+2173:             </select>
+2174:           </div>
+2175:           <div id="wrapSimScoreMode">
+2176:             <span class="field-label">GPP Scoring</span>
+2177:             <select id="simScoreMode">
+2178:               <option value="payout" selected>Tiered Payout EV (recommended)</option>
+2179:               <option value="top1">Top-1% Equity only</option>
+2180:             </select>
+2181:           </div>
+2182:           <div id="wrapSimContestSize">
+2183:             <span class="field-label">Contest size (optional)</span>
+2184:             <input type="number" id="simContestSize" min="100" step="1" placeholder="entries" style="width:110px">
+2185:           </div>
+2186:           <div id="wrapSimTargetPct" style="display:none">
+2187:             <span class="field-label">Paid % (optional)</span>
+2188:             <input type="number" id="simTargetPct" min="1" max="50" step="0.5" placeholder="default" style="width:95px">
+2189:           </div>
+2190:           <div>
+2191:             <label class="checkbox-row" style="margin-top:0; cursor:pointer;" title="Also test your latest Standard Optimizer pool (thumbs, TE caps, cheap-filler rules) inside the sims alongside sim candidates">
+2192:               <input type="checkbox" id="simIncludeExtra" checked>
+2193:               Include Standard lineups
+2194:             </label>
+2195:           </div>
+2196:           <div class="hint" id="simHintText" style="flex-basis:100%; margin:0">Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). First sim build for a slate takes ~5 min; later builds on unchanged projections ~1 min. DraftKings classic only. Results are unproven against real contests.</div>
+2197:         </div>
+2198:       </div>
+2199: 
+2200:       <!-- Core Controls (always visible) -->
+
+
+######## 3b. Advanced drawer (index.html lines 2282-2482) ########
+2282:       <details class="adv-drawer" id="advancedBuildDrawer">
+2283:         <summary>
+2284:           <span>Advanced Rules, Caps &amp; Presets &#9662;</span>
+2285:           <span class="adv-drawer-summary-tags" id="advDrawerSummary"></span>
+2286:         </summary>
+2287:         <div class="controls-grid" style="margin-top:14px;">
+2288:           <div id="wrapMinProjectionField">
+2289:             <span class="field-label">Minimum Projection<span class="field-label-hint" title="Excludes any player projected below this many points from the pool entirely, before the solver runs (0 = no floor). Locked players are always exempt.">?</span></span>
+2290:             <input type="number" id="ctrlMinProjection" min="0" step="0.5" value="0" placeholder="0 = no floor">
+2291:           </div>
+2292:           <div id="wrapMinTotalOwnershipField" class="sim-ignored">
+2293:             <span class="field-label">Minimum Total Ownership<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Requires the lineup's summed ownership to be at least this much (0 = no floor).">?</span></span>
+2294:             <input type="number" id="ctrlMinTotalOwnership" min="0" step="1" value="0" placeholder="0 = no floor">
+2295:           </div>
+2296:           <div id="wrapParticipationFloorsField" class="sim-ignored">
+2297:             <span class="field-label">Participation Floors<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Excludes a player from the pool if his participation falls below his position's floor here. Locked players exempt. Clear to disable.">?</span></span>
+2298:             <input type="text" id="ctrlParticipationFloors" value="QB:0.6,RB:0.4,TE:0.4" placeholder="e.g. QB:0.6,RB:0.4,TE:0.4 -- blank disables">
+2299:           </div>
+2300:           <div class="sim-ignored">
+2301:             <span class="field-label">Lambda (variance penalty)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2302:             <input type="number" id="ctrlLambda" step="0.001" value="0" placeholder="0 = pure point-maximization">
+2303:           </div>
+2304:           <div id="wrapPositionExposureField" class="sim-ignored">
+2305:             <span class="field-label">Position Exposure<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Caps every player at a named position across this batch (e.g. TE:0.4). Classic only.">?</span></span>
+2306:             <input type="text" id="ctrlPositionExposure" value="" placeholder="e.g. TE:0.4 -- blank disables">
+2307:           </div>
+2308:           <div id="wrapFlexPositionCapField" class="sim-ignored">
+2309:             <span class="field-label">FLEX Position Cap<span class="sim-ignored-note">(ignored in Sim)</span><span class="field-label-hint" title="Caps the aggregate share of lineups with that position in FLEX (e.g. TE:0.35). Classic only.">?</span></span>
+2310:             <input type="text" id="ctrlFlexPositionCap" value="" placeholder="e.g. TE:0.35 -- blank disables">
+2311:           </div>
+2312:           <div id="wrapDartExposureField" class="sim-ignored" style="grid-column:1/-1;">
+2313:             <span class="field-label">Dart Exposure Cap<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2314:             <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+2315:               <input type="checkbox" id="ctrlDartExposureEnabled">
+2316:               Cap dead-money "dart" plays across this batch
+2317:             </label>
+2318:             <div id="dartExposureFields" style="display:none; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+2319:               <div>
+2320:                 <span class="field-label">Cap %</span>
+2321:                 <input type="number" id="ctrlDartExposureCap" min="1" max="100" step="1" value="10">
+2322:               </div>
+2323:               <div>
+2324:                 <span class="field-label">Floor Threshold</span>
+2325:                 <input type="number" id="ctrlDartFloorThreshold" min="0" step="0.1" value="1.0">
+2326:               </div>
+2327:             </div>
+2328:           </div>
+2329:           <div id="wrapCheapFillerExposureField" class="sim-ignored" style="grid-column:1/-1;">
+2330:             <span class="field-label">Cheap Filler Exposure Cap<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2331:             <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+2332:               <input type="checkbox" id="ctrlCheapFillerExposureEnabled">
+2333:               Cap cheap salary-filler plays across this batch
+2334:             </label>
+2335:             <div id="cheapFillerExposureFields" style="display:none; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+2336:               <div>
+2337:                 <span class="field-label">Cap %</span>
+2338:                 <input type="number" id="ctrlCheapFillerExposureCap" min="1" max="100" step="1" value="25">
+2339:               </div>
+2340:               <div>
+2341:                 <span class="field-label">Salary Max</span>
+2342:                 <input type="number" id="ctrlCheapFillerSalaryMax" min="0" step="100" value="3600">
+2343:               </div>
+2344:             </div>
+2345:           </div>
+2346:           <div id="wrapSdRulesField" style="grid-column:1/-1; display:none;">
+2347:             <details>
+2348:               <summary class="field-label" style="cursor:pointer;">Showdown Construction Rules</summary>
+2349:               <div style="margin-top:8px;">
+2350:                 <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+2351:                   <input type="checkbox" id="ctrlSdRequireCptQb" checked>
+2352:                   Require CPT QB (a WR/TE captain must have his own QB in FLEX)
+2353:                 </label>
+2354:                 <div style="display:grid; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+2355:                   <div>
+2356:                     <span class="field-label">Cheap-tier penalty</span>
+2357:                     <input type="number" id="ctrlSdCheapTierPenalty" min="0" step="0.25" value="1.0">
+2358:                   </div>
+2359:                   <div>
+2360:                     <span class="field-label">Cheap-tier range</span>
+2361:                     <input type="text" id="ctrlSdCheapTierRange" value="600:1000" placeholder="LOW:HIGH">
+2362:                   </div>
+2363:                   <div>
+2364:                     <span class="field-label">Stack cap</span>
+2365:                     <input type="number" id="ctrlSdStackCap" min="0" max="5" step="1" value="2" placeholder="blank = no cap">
+2366:                   </div>
+2367:                   <div>
+2368:                     <span class="field-label">Stack cap penalty</span>
+2369:                     <input type="number" id="ctrlSdStackCapPenalty" min="0" step="0.25" value="0">
+2370:                   </div>
+2371:                   <div>
+2372:                     <span class="field-label">QB-partner bonus</span>
+2373:                     <input type="number" id="ctrlSdQbPartnerBonus" min="0" step="0.25" value="0.75">
+2374:                   </div>
+2375:                   <div>
+2376:                     <span class="field-label">Exclude CPT positions</span>
+2377:                     <input type="text" id="ctrlSdExcludeCptPositions" value="DST" placeholder="e.g. DST">
+2378:                   </div>
+2379:                   <div>
+2380:                     <span class="field-label">K-CPT penalty</span>
+2381:                     <input type="number" id="ctrlSdKCptPenalty" min="0" step="0.25" value="1.0">
+2382:                   </div>
+2383:                   <div>
+2384:                     <span class="field-label">Heavy-side-CPT penalty</span>
+2385:                     <input type="number" id="ctrlSdHeavySideCptPenalty" min="0" step="0.25" value="1.25">
+2386:                   </div>
+2387:                 </div>
+2388:               </div>
+2389:             </details>
+2390:           </div>
+2391:           <div id="wrapClRulesField" class="sim-ignored" style="grid-column:1/-1;">
+2392:             <details>
+2393:               <summary class="field-label" style="cursor:pointer;">Classic Construction Rules (soft)<span class="sim-ignored-note">(ignored in Sim)</span></summary>
+2394:               <div style="display:grid; margin-top:8px; grid-template-columns:1fr 1fr; gap:12px;">
+2395:                 <div><span class="field-label">DST $2.8-3.1k bonus</span><input type="number" id="ctrlClDstBandBonus" min="0" step="0.25" value="0"></div>
+2396:                 <div><span class="field-label">DST $3.5k+ penalty</span><input type="number" id="ctrlClDstExpensivePenalty" min="0" step="0.25" value="0"></div>
+2397:                 <div><span class="field-label">Zero-punt penalty</span><input type="number" id="ctrlClZeroPuntPenalty" min="0" step="0.25" value="0"></div>
+2398:                 <div><span class="field-label">3+ punt penalty</span><input type="number" id="ctrlClThreePlusPuntPenalty" min="0" step="0.25" value="0"></div>
+2399:                 <div><span class="field-label">Same-position 2+ punt penalty</span><input type="number" id="ctrlClSamePosPuntPenalty" min="0" step="0.25" value="0"></div>
+2400:                 <div><span class="field-label">FLEX=RB bonus (superseded)</span><input type="number" id="ctrlClFlexRbBonus" min="0" step="0.25" value="0"></div>
+2401:                 <div><span class="field-label">FLEX=WR flat penalty (superseded)</span><input type="number" id="ctrlClFlexWrPenalty" min="0" step="0.25" value="0"></div>
+2402:                 <div><span class="field-label">WR $6.3k+ FLEX bonus</span><input type="number" id="ctrlClFlexWrHighpriceBonus" min="0" step="0.25" value="0"></div>
+2403:                 <div><span class="field-label">WR $4.9-6.3k FLEX penalty</span><input type="number" id="ctrlClFlexWrMidpricePenalty" min="0" step="0.25" value="0"></div>
+2404:                 <div><span class="field-label">4 WR with no $6.3k+ WR penalty</span><input type="number" id="ctrlClFourWrNoStudPenalty" min="0" step="0.25" value="0"></div>
+2405:                 <div><span class="field-label">QB + 2 pass-catcher bonus</span><input type="number" id="ctrlClQbDoubleStackBonus" min="0" step="0.25" value="0"></div>
+2406:                 <div><span class="field-label">QB + 2 bring-back bonus</span><input type="number" id="ctrlClQbDoubleStackBringbackBonus" min="0" step="0.25" value="0"></div>
+2407:                 <div><span class="field-label">QB favored by 7-9.5 penalty</span><input type="number" id="ctrlClQbMidFavPenalty" min="0" step="0.25" value="0"></div>
+2408:                 <div><span class="field-label">4+ players under 5% owned penalty</span><input type="number" id="ctrlClLowOwnCountPenalty" min="0" step="0.25" value="0"></div>
+2409:                 <div><span class="field-label">RB/WR under 2% owned penalty (each)</span><input type="number" id="ctrlClVeryLowOwnPenalty" min="0" step="0.25" value="0"></div>
+2410:                 <div><span class="field-label">Home QB bonus</span><input type="number" id="ctrlClHomeQbBonus" min="0" step="0.25" value="0"></div>
+2411:                 <div><span class="field-label">Home TE bonus (each)</span><input type="number" id="ctrlClHomeTeBonus" min="0" step="0.25" value="0"></div>
+2412:               </div>
+2413:             </details>
+2414:           </div>
+2415:           <div id="wrapAllowSkillVsOppDst" style="grid-column:1/-1;">
+2416:             <span class="field-label">Skill Player vs. Opposing DST</span>
+2417:             <label class="checkbox-row" style="margin-top:0;cursor:pointer;">
+2418:               <input type="checkbox" id="ctrlAllowSkillVsOppDst">
+2419:               Allow skill players from the team your DST is playing against
+2420:             </label>
+2421:           </div>
+2422:           <div class="sim-ignored" style="grid-column:1/-1;">
+2423:             <span class="field-label">Team Exposure Caps (max players from a team)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2424:             <div class="preset-row">
+2425:               <select id="teamCapTeamSelect"></select>
+2426:               <input type="number" id="teamCapValueInput" min="0" max="9" value="2" style="width:70px">
+2427:               <button class="upload-btn" id="btnAddTeamCap" type="button">Add Cap</button>
+2428:             </div>
+2429:             <div class="chip-select" id="teamCapList"></div>
+2430:           </div>
+2431:           <div id="wrapGameCapsField" class="sim-ignored" style="grid-column:1/-1;">
+2432:             <span class="field-label">Game Exposure Caps (max combined players in a game)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2433:             <div class="preset-row">
+2434:               <select id="gameCapGameSelect"></select>
+2435:               <input type="number" id="gameCapValueInput" min="0" max="9" value="4" style="width:70px">
+2436:               <button class="upload-btn" id="btnAddGameCap" type="button">Add Cap</button>
+2437:             </div>
+2438:             <div class="chip-select" id="gameCapList"></div>
+2439:           </div>
+2440:           <div id="wrapMinTeamPlayersField" class="sim-ignored" style="grid-column:1/-1; display:none;">
+2441:             <span class="field-label">Min Team Players (Showdown only -- force a one-sided lineup)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2442:             <div class="preset-row">
+2443:               <select id="minTeamTeamSelect"></select>
+2444:               <input type="number" id="minTeamValueInput" min="0" max="9" value="4" style="width:70px">
+2445:               <button class="upload-btn" id="btnAddMinTeamFloor" type="button">Add Floor</button>
+2446:             </div>
+2447:             <div class="chip-select" id="minTeamList"></div>
+2448:           </div>
+2449:           <div id="wrapGroupMinField" class="sim-ignored" style="grid-column:1/-1;">
+2450:             <span class="field-label">Require N From Group (classic only)<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2451:             <div class="preset-row">
+2452:               <select id="groupPlayerSelect"></select>
+2453:               <button class="upload-btn" id="btnAddGroupPlayer" type="button">Add to Group</button>
+2454:             </div>
+2455:             <div class="chip-select" id="groupPlayerList"></div>
+2456:             <div class="preset-row" style="margin-top:6px;">
+2457:               <span class="field-label" style="margin:0;">Minimum required in every lineup</span>
+2458:               <input type="number" id="groupMinCountInput" min="1" max="20" value="1" style="width:70px">
+2459:             </div>
+2460:           </div>
+2461:           <div id="wrapFlexPositionsField" class="sim-ignored">
+2462:             <span class="field-label">FLEX Eligible Positions<span class="sim-ignored-note">(ignored in Sim)</span></span>
+2463:             <div class="controls-grid" style="grid-template-columns:repeat(3,auto); gap:16px; margin-top:6px;">
+2464:               <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexRb" checked> RB</label>
+2465:               <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexWr" checked> WR</label>
+2466:               <label class="checkbox-row" style="margin-top:0;"><input type="checkbox" id="ctrlFlexTe" checked> TE</label>
+2467:             </div>
+2468:           </div>
+2469:           <div style="grid-column:1/-1;">
+2470:             <span class="field-label">Settings Presets</span>
+2471:             <div class="preset-row">
+2472:               <select id="presetSelect">
+2473:                 <option value="">— Load a preset —</option>
+2474:               </select>
+2475:               <button class="upload-btn" id="btnLoadPreset" type="button">Load</button>
+2476:               <button class="upload-btn" id="btnSavePreset" type="button">Save as Preset…</button>
+2477:               <button class="upload-btn" id="btnDeletePreset" type="button" style="color:var(--bad); border-color:var(--bad);">Delete</button>
+2478:             </div>
+2479:             <div class="solve-status" id="presetStatus" style="margin-top:6px;"></div>
+2480:           </div>
+2481:         </div>
+2482:       </details>
+
+
+######## 4a. Site switching (site toggle handler) + refreshForActiveSlate (index.html lines 4497-4600) ########
+4497:   function refreshForActiveSlate() {
+4498:     var site = state.activeSite;
+4499:     var sel = document.getElementById("slateSelect");
+4500:     // Re-sort the dropdown so the new active site floats to top.
+4501:     buildDropdown(readSlateIndex());
+4502:     var selVal = sel ? sel.value : "";
+4503:     if (selVal && selVal.startsWith(site + "|")) {
+4504:       var slateId = selVal.split("|").slice(1).join("|");
+4505:       setSlateStatus("Loading…");
+4506:       loadSlateForActive(site, slateId, function (source, filename, savedAt) {
+4507:         if (source === "cloud") setSlateStatus((filename || slateId) + " — loaded from cloud", true);
+4508:         else if (source === "local") setSlateStatus((filename || slateId) + " — from local storage", true);
+4509:         else if (state.pool[site] || state.data[site]) {
+4510:           setSlateStatus(state.pool[site] ? state.pool[site].filename + " — " + state.pool[site].players.length + " players" : "No slate loaded", !!state.pool[site]);
+4511:         } else {
+4512:           setSlateStatus(noSlateMessage());
+4513:         }
+4514:         updateFreshnessBadge(savedAt);
+4515:         checkDefinitiveFreshness(site, slateId, savedAt);
+4516:         render();
+4517:         renderPlayerList();
+4518:         renderSlateOverview();
+4519:         loadPivotsForActive(site, slateId);
+4520:         loadCheatSheetForActive(site, slateId);
+4521:       });
+4522:     } else {
+4523:       // Dropdown has no entry for this site yet.
+4524:       if (!state.pool[site] && !state.data[site]) setSlateStatus(noSlateMessage());
+4525:       render();
+4526:       renderPlayerList();
+4527:       renderSlateOverview();
+4528:     }
+4529:   }
+4530: 
+4531:   // Session 7.3, item #1: minimum-salary number field + slider, kept in
+4532:   // sync both ways, bounded to whichever site is currently active (DK
+4533:   // $50,000 / FD $60,000) so the slider's range always matches a real
+4534:   // achievable target.
+4535:   // Showdown pools have no near-full-cap floor (see BUILTIN_PRESETS' Showdown notes); classic floors at
+4536:   // $49,700 DK / $59,500 FD. Only an auto-set value is switched, so a manual edit is never overwritten.
+4537:   var lastAutoMinSalary = "49700";
+4538: 
+4539:   function syncMinSalaryForFormat(isShowdown) {
+4540:     var numEl = document.getElementById("ctrlMinSalary");
+4541:     var sliderEl = document.getElementById("ctrlMinSalarySlider");
+4542:     var target = isShowdown ? "0" : (state.activeSite === "fd" ? "59500" : "49700");
+4543:     if (numEl.value === lastAutoMinSalary || (isShowdown && (numEl.value === "49700" || numEl.value === "59500"))) {
+4544:       numEl.value = target;
+4545:       sliderEl.value = target;
+4546:       lastAutoMinSalary = target;
+4547:     }
+4548:   }
+4549: 
+4550:   function updateMinSalaryBounds() {
+4551:     var cap = SITE_CONFIG[state.activeSite].cap;
+4552:     var numEl = document.getElementById("ctrlMinSalary");
+4553:     var sliderEl = document.getElementById("ctrlMinSalarySlider");
+4554:     [numEl, sliderEl].forEach(function (el) { el.max = cap; });
+4555:     if (parseFloat(numEl.value) > cap) { numEl.value = cap; sliderEl.value = cap; }
+4556:   }
+4557:   document.getElementById("ctrlMinSalary").addEventListener("input", function () {
+4558:     document.getElementById("ctrlMinSalarySlider").value = this.value;
+4559:   });
+4560:   document.getElementById("ctrlMinSalarySlider").addEventListener("input", function () {
+4561:     document.getElementById("ctrlMinSalary").value = this.value;
+4562:   });
+4563: 
+4564:   document.getElementById("siteToggle").addEventListener("click", function (e) {
+4565:     var btn = e.target.closest("button[data-site]");
+4566:     if (!btn) return;
+4567:     state.activeSite = btn.getAttribute("data-site");
+4568:     document.querySelectorAll("#siteToggle button").forEach(function (b) {
+4569:       b.classList.toggle("active", b === btn);
+4570:     });
+4571:     updateMinSalaryBounds();
+4572:     refreshForActiveSlate();
+4573:   });
+4574: 
+4575:   document.getElementById("btnSlate").addEventListener("click", function () {
+4576:     document.getElementById("fileSlate").click();
+4577:   });
+4578:   document.getElementById("fileSlate").addEventListener("change", function (e) {
+4579:     handleSlateFile(e.target.files[0]);
+4580:     this.value = ""; // reset so the same file can be re-chosen if needed
+4581:   });
+4582:   document.getElementById("btnSlateConfirm").addEventListener("click", confirmSlateUpload);
+4583:   document.getElementById("slateLabel").addEventListener("keydown", function (e) {
+4584:     if (e.key === "Enter") confirmSlateUpload();
+4585:   });
+4586:   ["dragover", "dragenter"].forEach(function (evt) {
+4587:     document.getElementById("slatesPanel").addEventListener(evt, function (e) { e.preventDefault(); });
+4588:   });
+4589:   document.getElementById("slatesPanel").addEventListener("drop", function (e) {
+4590:     e.preventDefault();
+4591:     var file = e.dataTransfer.files && e.dataTransfer.files[0];
+4592:     if (file) handleSlateFile(file);
+4593:   });
+4594: 
+4595:   // =========================================================================
+4596:   // Session 7.2c -- Build a Lineup (player pool, controls, lock/exclude,
+4597:   // instant preview, confirm-with-real-solver)
+4598:   // =========================================================================
+4599: 
+4600:   // ---------------- Settings (localStorage for Worker URL/Token/Week; cloud for named presets) ----------------
+
+
+######## 4b. buildDispatchParams + standard run flow (confirmWithRealSolver, pollForResult) (index.html lines 6491-6911) ########
+6491:   function buildDispatchParams() {
+6492:     var site = state.activeSite;
+6493:     // FIX (four-layer architecture gap, found live 2026-07-31): dispatch
+6494:     // used to send `week` (auto-detected from the projections filename,
+6495:     // defaulting to "1" for Madden Sim/preseason since those files no
+6496:     // longer carry a numeric week in the name once build_projections.py
+6497:     // switched its output to final_projections_{site}_{slate_id}.csv).
+6498:     // That silently sent every non-week-numbered slate's build request to
+6499:     // optimizer.py as week=1, which reads final_projections_{site}_1.csv --
+6500:     // a completely different, often-stale file from the one actually
+6501:     // loaded and shown in the UI. slate_id is the correct, unambiguous key
+6502:     // for every downstream layer (optimizer.py --slate-id, the dispatch
+6503:     // workflow's arg builder, and this Worker's client_payload.slate_id)
+6504:     // and is already available here from the active dropdown selection --
+6505:     // no lookup or fallback needed.
+6506:     var selVal = document.getElementById("slateSelect").value || "";
+6507:     var slateId = selVal.split("|").slice(1).join("|") || "";
+6508:     var params = { site: site, slate_id: slateId, mode: "multi", client_id: getClientId() };
+6509: 
+6510:     // Session 13.5 -- explicit rather than left to optimizer.py's own
+6511:     // "auto" default: this UI already knows (from the loaded pool's
+6512:     // slate_format) whether this is a Showdown build, so sending it
+6513:     // catches an accidental wrong-file mismatch as a clear dispatch error
+6514:     // instead of a confusing downstream one. Classic is left unsent
+6515:     // (auto already resolves to classic correctly) so classic dispatch
+6516:     // behavior stays byte-identical to every prior session's.
+6517:     var isShowdown = poolIsShowdown(site);
+6518:     if (isShowdown) params.format = "showdown";
+6519: 
+6520:     params.n_lineups = document.getElementById("ctrlNLineups").value;
+6521:     params.max_exposure = String(parseFloat(document.getElementById("ctrlMaxExposure").value) / 100);
+6522:     params.uniqueness = document.getElementById("ctrlUniqueness").value;
+6523: 
+6524:     // Session 13.5 -- Stacking has no Showdown support yet (decision #45)
+6525:     // -- the control is hidden in the UI (updateControlsVisibility()) but
+6526:     // guard here too, in case ctrlStackMode's value is stale from a
+6527:     // classic slate viewed earlier in the same session.
+6528:     var stackMode = isShowdown ? "none" : document.getElementById("ctrlStackMode").value;
+6529:     if (stackMode !== "none") {
+6530:       params.stack_mode = stackMode;
+6531:       if (stackMode === "qb") {
+6532:         params.stack_size = document.getElementById("ctrlStackSize").value;
+6533:         params.stack_positions = document.getElementById("ctrlStackPositions").value;
+6534:         if (document.getElementById("ctrlBringBack").checked) params.bring_back = "true";
+6535:         var dogC = parseInt(document.getElementById("ctrlStackDogCandidates").value, 10);
+6536:         if (!isNaN(dogC) && dogC > 0) params.stack_dog_candidates = String(dogC);
+6537:         var dogS = parseInt(document.getElementById("ctrlDogStackSize").value, 10);
+6538:         if (!isNaN(dogS) && dogS > 0) params.dog_stack_size = String(dogS);
+6539:       }
+6540:       if (stackMode === "mini") params.mini_stack_type = document.getElementById("ctrlMiniType").value;
+6541:       if (stackMode === "game") params.game_stack_min_players = document.getElementById("ctrlGameStackMin").value;
+6542:       var pickedTeams = Object.keys(state.stackTeamSelection[site]);
+6543:       if (pickedTeams.length) params.stack_team = pickedTeams.join(",");
+6544:       var pickedGames = Object.keys(state.stackGameSelection[site]);
+6545:       if (pickedGames.length) params.stack_game = pickedGames.join(",");
+6546:     }
+6547: 
+6548:     // Bug fix (found live, Sep 2026): state.locked[site][pid] now holds
+6549:     // either `true` (classic -- role-agnostic, unchanged) or a role
+6550:     // string like "CPT"/"MVP"/"FLEX" (Showdown -- see the click handler
+6551:     // above). optimizer.py's --lock accepts 'pid:ROLE' to pin that exact
+6552:     // role (parse_lock_spec()); a bare 'pid' keeps the old either-role
+6553:     // behavior, so this only changes the payload for Showdown locks.
+6554:     var lockedIds = Object.keys(state.locked[site]).map(function (pid) {
+6555:       var v = state.locked[site][pid];
+6556:       return (v === true) ? pid : (pid + ":" + v);
+6557:     });
+6558:     var excludedIds = Object.keys(state.excluded[site]);
+6559:     if (lockedIds.length) params.lock = lockedIds.join(",");
+6560:     if (excludedIds.length) params.exclude = excludedIds.join(",");
+6561: 
+6562:     // Session 16 (decisions #52-55) -- per-player exposure override. UI
+6563:     // stores a 1-100 integer (matching ctrlMaxExposure's own display
+6564:     // convention); optimizer.py's --player-exposure takes a 0.0-1.0
+6565:     // fraction (matching --max-exposure's own convention), same /100
+6566:     // conversion ctrlMaxExposure itself already goes through above.
+6567:     var expOverrides = state.playerExposure[site];
+6568:     var expOverrideKeys = Object.keys(expOverrides);
+6569:     if (expOverrideKeys.length) {
+6570:       params.player_exposure = expOverrideKeys
+6571:         .map(function (pid) { return pid + ":" + (expOverrides[pid] / 100); })
+6572:         .join(",");
+6573:     }
+6574: 
+6575:     // Session 16 (decisions #48-51) -- thumbs up/down. Keys are already
+6576:     // exKey(p)-shaped ("player_id" or Showdown's "player_id:ROLE", Nov
+6577:     // 2026 fix above) -- sent through unchanged, same "pid:ROLE" row-
+6578:     // specific token --exclude already uses, parsed server-side by
+6579:     // parse_thumbs_spec() in optimizer.py.
+6580:     var thumbsState = state.thumbs[site];
+6581:     var thumbsUpIds = Object.keys(thumbsState).filter(function (pid) { return thumbsState[pid] === "up"; });
+6582:     var thumbsDownIds = Object.keys(thumbsState).filter(function (pid) { return thumbsState[pid] === "down"; });
+6583:     if (thumbsUpIds.length) params.thumbs_up = thumbsUpIds.join(",");
+6584:     if (thumbsDownIds.length) params.thumbs_down = thumbsDownIds.join(",");
+6585: 
+6586:     // Session 12 -- decisions #36-38.
+6587:     var teamCaps = state.maxTeamCaps[site];
+6588:     var teamCapKeys = Object.keys(teamCaps);
+6589:     if (teamCapKeys.length) {
+6590:       params.max_team_players = teamCapKeys.map(function (t) { return t + ":" + teamCaps[t]; }).join(",");
+6591:     }
+6592:     if (!isShowdown) {
+6593:       var gameCaps = state.maxGameCaps[site];
+6594:       var gameCapKeys = Object.keys(gameCaps);
+6595:       if (gameCapKeys.length) {
+6596:         params.max_game_players = gameCapKeys.map(function (g) { return g + ":" + gameCaps[g]; }).join(",");
+6597:       }
+6598:     }
+6599: 
+6600:     // Session 13.5 -- decision #47's Showdown-only floor, the mirror of
+6601:     // max_team_players above (which DOES still apply to Showdown, unlike
+6602:     // max_game_players -- a Showdown pool is only ever 1 game, so a game
+6603:     // cap is meaningless there, but a team cap/floor still is).
+6604:     if (isShowdown) {
+6605:       var minFloors = state.minTeamFloors[site];
+6606:       var minFloorKeys = Object.keys(minFloors);
+6607:       if (minFloorKeys.length) {
+6608:         params.min_team_players = minFloorKeys.map(function (t) { return t + ":" + minFloors[t]; }).join(",");
+6609:       }
+6610:     }
+6611: 
+6612:     // Require-N-From-Group -- classic-only hard "at least N of this
+6613:     // explicit player_id pool" floor (optimizer.py --require-n-from-
+6614:     // group). Mirrors the max_team_players "ID:N" shape above, but the
+6615:     // pool is a user-picked list of players, not teams.
+6616:     if (!isShowdown) {
+6617:       var groupIds = Object.keys(state.groupPlayers[site]);
+6618:       var groupMin = parseInt(document.getElementById("groupMinCountInput").value, 10);
+6619:       if (groupIds.length && !isNaN(groupMin) && groupMin >= 1) {
+6620:         params.require_n_from_group = groupIds.join(",") + ":" + Math.min(groupMin, groupIds.length);
+6621:       }
+6622:     }
+6623: 
+6624:     var randomization = parseFloat(document.getElementById("ctrlRandomization").value);
+6625:     if (randomization > 0) params.randomization_pct = String(randomization);
+6626: 
+6627:     // Session 7.3, item #1 (refined again per feedback -- now a direct
+6628:     // dollar input, no derived "leftover" math for the user to do): still
+6629:     // converted to the % optimizer.py actually takes, computed at full
+6630:     // precision so exact dollar amounts (e.g. 49700/50000 on DK) land
+6631:     // exactly, not just close.
+6632:     var cap = SITE_CONFIG[site].cap;
+6633:     var minSalary = parseFloat(document.getElementById("ctrlMinSalary").value);
+6634:     if (!isNaN(minSalary) && minSalary > 0 && minSalary <= cap) {
+6635:       var minSalaryPct = (minSalary / cap) * 100;
+6636:       params.min_salary_pct = minSalaryPct.toFixed(4);
+6637:     }
+6638: 
+6639:     // Session 8 (this session) -- decisions #34/#35, same "0 = no floor,
+6640:     // omit the param entirely" convention as every other optional field
+6641:     // here rather than sending an explicit 0 (matches optimizer.py's own
+6642:     // argparse default either way, but keeps the sent request minimal and
+6643:     // consistent with the rest of this function).
+6644:     if (!isShowdown) {
+6645:       var minProjection = parseFloat(document.getElementById("ctrlMinProjection").value);
+6646:       if (!isNaN(minProjection) && minProjection > 0) {
+6647:         params.min_projection = String(minProjection);
+6648:       }
+6649:       var minTotalOwnership = parseFloat(document.getElementById("ctrlMinTotalOwnership").value);
+6650:       if (!isNaN(minTotalOwnership) && minTotalOwnership > 0) {
+6651:         params.min_total_ownership = String(minTotalOwnership);
+6652:       }
+6653:       // Session 15, decision #A2. Unlike min_projection/min_total_ownership
+6654:       // above, this field's UI default (QB:0.6,RB:0.4,TE:0.4) is NOT
+6655:       // empty -- it mirrors optimizer.py's own DEFAULT_PARTICIPATION_FLOORS
+6656:       // so the floor is genuinely on by default, not just documented as
+6657:       // such. Sent whenever the box is non-blank (including the untouched
+6658:       // default); clearing the box sends an explicit empty string, which
+6659:       // optimizer.py's own CLI treats as "disabled" -- not omitted, since
+6660:       // omitting this one field would fall back to ITS OWN CLI default
+6661:       // (ON), not to "off."
+6662:       var participationFloors = document.getElementById("ctrlParticipationFloors").value.trim();
+6663:       params.participation_floors = participationFloors;
+6664:     }
+6665: 
+6666:     // Session 7.3, item #8: FLEX-eligible positions. Only sent when a
+6667:     // strict subset is chosen -- all three checked (the default) omits the
+6668:     // param entirely, matching optimizer.py's own "unset = all three" default.
+6669:     // Session 13.5 -- skipped entirely for Showdown (decision #45: any
+6670:     // position is eligible in every slot, --flex-positions is rejected).
+6671:     if (!isShowdown) {
+6672:       var flexPositions = [];
+6673:       if (document.getElementById("ctrlFlexRb").checked) flexPositions.push("RB");
+6674:       if (document.getElementById("ctrlFlexWr").checked) flexPositions.push("WR");
+6675:       if (document.getElementById("ctrlFlexTe").checked) flexPositions.push("TE");
+6676:       if (flexPositions.length === 0) {
+6677:         setSolveStatus("At least one FLEX-eligible position (RB/WR/TE) must stay checked.", "error");
+6678:         return null;
+6679:       }
+6680:       if (flexPositions.length < 3) params.flex_positions = flexPositions.join(",");
+6681:     }
+6682: 
+6683:     // Session 17, decision #56 -- skill-vs-opposing-DST exclusion. ON by
+6684:     // default in optimizer.py; the checkbox here overrides it to OFF.
+6685:     // Sent for both classic and Showdown; optimizer.py's Showdown path
+6686:     // does not yet enforce this constraint but accepts the flag gracefully
+6687:     // (it becomes active the moment Showdown stacking-style constraints
+6688:     // are wired in).
+6689:     if (document.getElementById("ctrlAllowSkillVsOppDst").checked) {
+6690:       params.allow_skill_vs_opp_dst = "true";
+6691:     }
+6692: 
+6693:     // Ad Hoc Session A3 -- mean-variance objective coefficient (--lambda).
+6694:     // 0 (default) omits the param entirely, matching optimizer.py's own
+6695:     // pure-mean default; requires a --sigma-recalibration projection build,
+6696:     // same as running --lambda from the CLI directly (fails loud otherwise).
+6697:     var lam = parseFloat(document.getElementById("ctrlLambda").value);
+6698:     if (!isNaN(lam) && lam !== 0) {
+6699:       params.lambda = String(lam);
+6700:     }
+6701: 
+6702:     // Wk8 postmortem (2026-10-28) -- Position Exposure. Blank (default)
+6703:     // omits the param entirely, matching optimizer.py's own flag-off
+6704:     // default. Already a raw "POS:PCT,POS:PCT" string, same convention as
+6705:     // --max-exposure/--player-exposure -- no unit conversion needed here.
+6706:     // Classic only (optimizer.py rejects it for Showdown), same guard as
+6707:     // the other classic-only params above.
+6708:     if (!isShowdown) {
+6709:       var posExposure = document.getElementById("ctrlPositionExposure").value.trim();
+6710:       if (posExposure) {
+6711:         params.position_exposure = posExposure;
+6712:       }
+6713:     }
+6714: 
+6715:     // Wk8 postmortem (2026-10-28), same-day follow-up -- FLEX Position Cap.
+6716:     // Same "blank omits the param" convention as Position Exposure above.
+6717:     // Classic only (optimizer.py rejects it for Showdown).
+6718:     if (!isShowdown) {
+6719:       var flexPosCap = document.getElementById("ctrlFlexPositionCap").value.trim();
+6720:       if (flexPosCap) {
+6721:         params.flex_position_cap = flexPosCap;
+6722:       }
+6723:     }
+6724: 
+6725:     // Ad Hoc Session A6 -- Dart Exposure Cap. Unchecked (default) omits
+6726:     // both params entirely, matching optimizer.py's own flag-off default.
+6727:     // Requires the same --sigma-recalibration projection build as Lambda
+6728:     // above (fails loud otherwise) -- classic slates only, already hidden
+6729:     // on a Showdown-loaded pool by updateControlsVisibility().
+6730:     if (document.getElementById("ctrlDartExposureEnabled").checked) {
+6731:       var dartCapPct = parseFloat(document.getElementById("ctrlDartExposureCap").value);
+6732:       var dartFloor = parseFloat(document.getElementById("ctrlDartFloorThreshold").value);
+6733:       if (!isNaN(dartCapPct)) params.dart_exposure_cap = String(dartCapPct / 100);
+6734:       if (!isNaN(dartFloor)) params.dart_floor_threshold = String(dartFloor);
+6735:     }
+6736: 
+6737:     // Cheap-filler-pattern item (2026-10-30) -- Cheap Filler Exposure Cap.
+6738:     // Same unchecked-omits-both-params convention as Dart Exposure Cap above.
+6739:     // Classic slates only, already hidden on a Showdown-loaded pool.
+6740:     if (document.getElementById("ctrlCheapFillerExposureEnabled").checked) {
+6741:       var cheapFillerCapPct = parseFloat(document.getElementById("ctrlCheapFillerExposureCap").value);
+6742:       var cheapFillerSalaryMax = parseFloat(document.getElementById("ctrlCheapFillerSalaryMax").value);
+6743:       if (!isNaN(cheapFillerCapPct)) params.cheap_filler_exposure_cap = String(cheapFillerCapPct / 100);
+6744:       if (!isNaN(cheapFillerSalaryMax)) params.cheap_filler_salary_max = String(cheapFillerSalaryMax);
+6745:     }
+6746: 
+6747:     // WK3 postmortem §2 parking-lot #2 (2026-09-29) -- Showdown construction
+6748:     // rules. Before this, UI Showdown builds sent none of these, so every
+6749:     // one ran with zero rules (not even DST-can't-be-CPT). Now always sent
+6750:     // on a Showdown pool -- the controls default to the showdown_se bundle,
+6751:     // so nothing is silently dropped even if no preset is ever loaded. An
+6752:     // explicit 0 is sent (not omitted) so "off" is visible in the request.
+6753:     // 2026-09-29 -- classic construction soft terms (--cl-*). Classic pools
+6754:     // only; 0/blank omits the param, matching optimizer.py's 0.0 (off)
+6755:     // default, so a build that never touches these is unchanged.
+6756:     if (!isShowdown) {
+6757:       [["ctrlClDstBandBonus", "cl_dst_band_bonus"],
+6758:        ["ctrlClDstExpensivePenalty", "cl_dst_expensive_penalty"],
+6759:        ["ctrlClZeroPuntPenalty", "cl_zero_punt_penalty"],
+6760:        ["ctrlClThreePlusPuntPenalty", "cl_three_plus_punt_penalty"],
+6761:        ["ctrlClSamePosPuntPenalty", "cl_same_pos_punt_penalty"],
+6762:        ["ctrlClFlexRbBonus", "cl_flex_rb_bonus"],
+6763:        ["ctrlClFlexWrPenalty", "cl_flex_wr_penalty"],
+6764:        ["ctrlClFlexWrHighpriceBonus", "cl_flex_wr_highprice_bonus"],
+6765:        ["ctrlClFlexWrMidpricePenalty", "cl_flex_wr_midprice_penalty"],
+6766:        ["ctrlClFourWrNoStudPenalty", "cl_four_wr_no_stud_penalty"],
+6767:        ["ctrlClQbDoubleStackBonus", "cl_qb_double_stack_bonus"],
+6768:        ["ctrlClQbDoubleStackBringbackBonus", "cl_qb_double_stack_bringback_bonus"],
+6769:        ["ctrlClQbMidFavPenalty", "cl_qb_mid_fav_penalty"],
+6770:        ["ctrlClLowOwnCountPenalty", "cl_low_own_count_penalty"],
+6771:        ["ctrlClVeryLowOwnPenalty", "cl_very_low_own_penalty"],
+6772:        ["ctrlClHomeQbBonus", "cl_home_qb_bonus"],
+6773:        ["ctrlClHomeTeBonus", "cl_home_te_bonus"]].forEach(function (pair) {
+6774:         var v = parseFloat(document.getElementById(pair[0]).value);
+6775:         if (!isNaN(v) && v > 0) params[pair[1]] = String(v);
+6776:       });
+6777:     }
+6778: 
+6779:     if (isShowdown) {
+6780:       if (document.getElementById("ctrlSdRequireCptQb").checked) params.sd_require_cpt_qb = "true";
+6781:       [["ctrlSdCheapTierPenalty", "sd_cheap_tier_penalty"],
+6782:        ["ctrlSdStackCapPenalty", "sd_stack_cap_penalty"],
+6783:        ["ctrlSdQbPartnerBonus", "sd_qb_partner_bonus"],
+6784:        ["ctrlSdKCptPenalty", "sd_k_cpt_penalty"],
+6785:        ["ctrlSdHeavySideCptPenalty", "sd_heavy_side_cpt_penalty"]].forEach(function (pair) {
+6786:         var v = parseFloat(document.getElementById(pair[0]).value);
+6787:         if (!isNaN(v)) params[pair[1]] = String(v);
+6788:       });
+6789:       var sdStackCap = parseInt(document.getElementById("ctrlSdStackCap").value, 10);
+6790:       if (!isNaN(sdStackCap)) params.sd_stack_cap = String(sdStackCap);
+6791:       var sdCheapRange = document.getElementById("ctrlSdCheapTierRange").value.trim();
+6792:       if (sdCheapRange) params.sd_cheap_tier_range = sdCheapRange;
+6793:       var sdExcludeCpt = document.getElementById("ctrlSdExcludeCptPositions").value.trim().toUpperCase();
+6794:       if (sdExcludeCpt) params.sd_exclude_cpt_positions = sdExcludeCpt;
+6795:     }
+6796: 
+6797:     return params;
+6798:   }
+6799: 
+6800:   function workerUrl(action, params) {
+6801:     var base = document.getElementById("settingsWorkerUrl").value.trim().replace(/\/+$/, "");
+6802:     var token = document.getElementById("settingsWorkerToken").value.trim();
+6803:     var qs = new URLSearchParams(params || {});
+6804:     qs.set("action", action);
+6805:     qs.set("token", token);
+6806:     qs.set("cb", Date.now().toString()); // cache-bust -- browsers/edges have been seen caching identical GETs (Session 7.2b's own live debugging)
+6807:     return base + "/?" + qs.toString();
+6808:   }
+6809: 
+6810:   function confirmWithRealSolver() {
+6811:     var site = state.activeSite;
+6812:     var base = document.getElementById("settingsWorkerUrl").value.trim();
+6813:     var token = document.getElementById("settingsWorkerToken").value.trim();
+6814: 
+6815:     if (!base || !token) { setSolveStatus("Set the Worker URL and Auth Token above first.", "error"); return; }
+6816:     var selVal = document.getElementById("slateSelect").value || "";
+6817:     if (!selVal) { setSolveStatus("Upload and select a slate first.", "error"); return; }
+6818: 
+6819:     if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+6820:     setSolveStatus("Dispatching to the real solver (GitHub Actions)…", "");
+6821:     document.getElementById("btnConfirm").disabled = true;
+6822: 
+6823:     var params = buildDispatchParams();
+6824:     if (!params) { document.getElementById("btnConfirm").disabled = false; return; }
+6825:     state.activeRequestedLineups = parseInt(params.n_lineups, 10) || 1;
+6826:     fetch(workerUrl("dispatch", params), { cache: "no-store" })
+6827:       .then(function (r) { return r.json(); })
+6828:       .then(function (data) {
+6829:         if (data.error) { throw new Error(data.error); }
+6830:         state.activeRequestId = data.request_id;
+6831:         var nReq = parseInt(params.n_lineups, 10) || 1;
+6832:         var etaHint = nReq > 30 ? "large builds (50-100 lineups) can take several minutes" : "usually 20-90s";
+6833:         setSolveStatus("Dispatched (request " + data.request_id.slice(0, 8) + "…) — waiting for GitHub Actions (" + etaHint + ")…", "");
+6834:         pollForResult(site, data.request_id, 0);
+6835:       })
+6836:       .catch(function (err) {
+6837:         setSolveStatus("Dispatch failed: " + err.message, "error");
+6838:         document.getElementById("btnConfirm").disabled = false;
+6839:       });
+6840:   }
+6841: 
+6842:   // 2026-10-01: was 30 (~2 min at the 4s hint below), sized only against small test
+6843:   // builds (~20-90s). The real failure mode: the built-in "SE3Max Pool (100)" preset
+6844:   // (n_lineups=100) legitimately takes longer than that once you add GitHub Actions
+6845:   // runner cold-start + `pip install -r requirements.txt` + the actual 100-lineup
+6846:   // solve + the commit-retry backoff on concurrent requests (up to 5 attempts x
+6847:   // 2-7s each in run_optimizer_dispatch.yml) -- none of that is an error, it's just
+6848:   // real work that a 2-minute cap can't see past. Raised to 10 minutes; a build that
+6849:   // finishes early still returns on its first "complete" poll, so this costs nothing
+6850:   // for small/fast builds and only matters for the heavy ones that were timing out.
+6851:   var MAX_POLL_ATTEMPTS = 150; // ~10 minutes at the 4s hint below
+6852: 
+6853:   function pollForResult(site, requestId, attempt) {
+6854:     if (requestId !== state.activeRequestId) return; // a newer request superseded this one -- stop polling the stale one
+6855:     if (attempt >= MAX_POLL_ATTEMPTS) {
+6856:       setSolveStatus("Gave up waiting after " + MAX_POLL_ATTEMPTS + " polls -- check the repo's Actions tab directly.", "error");
+6857:       document.getElementById("btnConfirm").disabled = false;
+6858:       return;
+6859:     }
+6860:     fetch(workerUrl("poll", { request_id: requestId }), { cache: "no-store" })
+6861:       .then(function (r) { return r.json(); })
+6862:       .then(function (data) {
+6863:         if (requestId !== state.activeRequestId) return;
+6864:         if (data.error) { throw new Error(data.error); }
+6865:         if (data.status === "complete") {
+6866:           var rows = parseCSV(data.csv);
+6867:           state.lastStdRequestId[site] = requestId;
+6868:           state.lastStdSlate[site] = state.activeRequestSlate || null;
+6869:           state.lastLint[site] = data.lint || "";
+6870:           showSolvedLineup(site, rows, true);
+6871:           var got = state.data[site] ? state.data[site].ids.length : 1;
+6872:           var requested = state.activeRequestedLineups || got;
+6873:           if (got < requested) {
+6874:             setSolveStatus(
+6875:               "Requested " + requested + " lineups, got " + got + " -- your current settings " +
+6876:               "(exposure cap, uniqueness, or stacking) made the rest infeasible. The build isn't " +
+6877:               "broken, it just ran out of legal lineups under these constraints -- loosen Max " +
+6878:               "Exposure, Uniqueness, or the stack settings and try again, or check the GitHub " +
+6879:               "Actions run log for the exact reason.",
+6880:               "warn"
+6881:             );
+6882:           } else {
+6883:             setSolveStatus("Real solver confirmed — " + got + " lineup(s).", "ok");
+6884:           }
+6885:           document.getElementById("btnConfirm").disabled = false;
+6886:         } else if (data.status === "error") {
+6887:           setSolveStatus("Real solver failed: " + data.message, "error");
+6888:           document.getElementById("btnConfirm").disabled = false;
+6889:         } else {
+6890:           state.pollTimer = setTimeout(function () { pollForResult(site, requestId, attempt + 1); }, data.poll_retry_hint_ms || 4000);
+6891:         }
+6892:       })
+6893:       .catch(function (err) {
+6894:         setSolveStatus("Poll failed: " + err.message, "error");
+6895:         document.getElementById("btnConfirm").disabled = false;
+6896:       });
+6897:   }
+6898: 
+6899:   // ---------------- Sim (GPP) build mode (additive; Standard path above is untouched) ----------------
+6900: 
+6901:   var SIM_MAX_POLL_ATTEMPTS = 270; // ~45 minutes at the Worker's 10s hint
+6902: 
+6903:   // Showdown sims (DK only): SE and 3-max only, no stack size (stacking = the Showdown Construction Rules above).
+6904:   // N / M below are the PLANNING estimates for a cold / warm GitHub run; replace them with the measured numbers once
+6905:   // one cold and one warm Showdown run have been timed on GitHub (plan item P6).
+6906:   // Measured on GitHub at 20 lineups (2026-12-10, wk14 MIN_NE): cold 1:22, warm 0:51. Rounded up to whole minutes.
+6907:   var SIM_SD_COLD_MIN = 2, SIM_SD_WARM_MIN = 1;
+6908:   var SIM_NOT_USED = "Not used in Sim mode: Randomization %, Lambda, Position Exposure, FLEX Position Cap, Team Exposure Caps, Min Team Players.";
+6909:   var SIM_BUILD_USED = "Sim builds use # Lineups, Max Exposure %, Uniqueness, Minimum Salary, Minimum Projection and the Skill vs. Opposing DST checkbox from the Build panel (a blank # Lineups uses the contest's default count).";
+6910:   var SIM_CLASSIC_HINT = "Sim builds use your lock / exclude picks and stack settings (Stack Mode = None runs unstacked for multipliers). " + SIM_BUILD_USED + " First sim build for a slate takes about 5 min; later builds about 1 min. " + SIM_NOT_USED + " DraftKings classic only. Results are unproven against real contests.";
+6911: 
+
+
+######## 4c. Sim/engine/contest-target: simBlockedReason, updateSimContestOptions, updateBuildModeUi, applyContestTarget, engine radios, buildSim*Params, confirmWithSims, pollForSimResult, renderSimPanel, onBuildClick (index.html lines 6912-7480) ########
+6912:   function simIsShowdown() { return poolIsShowdown("dk"); }
+6913: 
+6914:   function simBlockedReason() {
+6915:     if (state.activeSite !== "dk") return "Sim builds are DraftKings only.";
+6916:     return "";
+6917:   }
+6918: 
+6919:   function simWaitHint() {
+6920:     return simIsShowdown()
+6921:       ? "First Showdown sim build for a slate takes about " + SIM_SD_COLD_MIN + " min; later builds about " + SIM_SD_WARM_MIN + " min."
+6922:       : "First sim build for a slate takes about 5 min; later builds about 1 min.";
+6923:   }
+6924: 
+6925:   function isSimMultiplier(contest) {
+6926:     return contest === "3x" || contest === "5x" || contest === "10x";
+6927:   }
+6928: 
+6929:   // Contest choices follow the pool: Showdown offers SE and 3-max only (20-max and the multipliers are hidden);
+6930:   // Classic keeps them all. A Classic choice that Showdown forced back to SE is restored when the pool is Classic again.
+6931:   var simLastClassicContest = null;
+6932:   function updateSimContestOptions() {
+6933:     var sel = document.getElementById("simContest");
+6934:     var sd = simIsShowdown();
+6935:     Array.prototype.forEach.call(sel.options, function (o) {
+6936:       if (o.value === "20max" || isSimMultiplier(o.value)) { o.disabled = sd; o.hidden = sd; }
+6937:     });
+6938:     if (sd) {
+6939:       if (sel.value === "20max" || isSimMultiplier(sel.value)) { simLastClassicContest = sel.value; sel.value = "se"; }
+6940:     } else if (simLastClassicContest && sel.getAttribute("data-sd-forced") === "1") {
+6941:       if (sel.value === "se") sel.value = simLastClassicContest;
+6942:       simLastClassicContest = null;
+6943:     }
+6944:     sel.setAttribute("data-sd-forced", sd ? "1" : "0");
+6945:     document.getElementById("simHintText").textContent = sd
+6946:       ? "Sim builds use your lock / exclude picks (CPT and FLEX locks keep their role) and the Showdown Construction Rules above; there is no stack size. " + SIM_BUILD_USED + " " + simWaitHint() + " " + SIM_NOT_USED + " DraftKings only. Results are unproven against real contests."
+6947:       : SIM_CLASSIC_HINT;
+6948:   }
+6949: 
+6950:   function updateBuildModeUi() {
+6951:     var reason = simBlockedReason();
+6952:     var simRadio = document.getElementById("buildModeSim");
+6953:     simRadio.disabled = !!reason;
+6954:     if (reason && simRadio.checked) document.getElementById("buildModeStd").checked = true;
+6955:     var isSim = simRadio.checked;
+6956:     document.getElementById("simModeReason").textContent = reason ? ("Sim (GPP) disabled: " + reason) : "";
+6957:     document.getElementById("simControls").style.display = isSim ? "flex" : "none";
+6958:     document.getElementById("btnConfirm").textContent = isSim ? "Build Sim Lineups" : "Build Lineups";
+6959:     updateSimContestOptions();
+6960:     // GPP scoring / contest size are GPP-only; Paid % is multiplier-only. Showdown sims score Top-1% only (no payout mode).
+6961:     var sdPool = simIsShowdown();
+6962:     var mult = !sdPool && isSimMultiplier(document.getElementById("simContest").value);
+6963:     var smEl = document.getElementById("wrapSimScoreMode");
+6964:     var csEl = document.getElementById("wrapSimContestSize");
+6965:     var tpEl = document.getElementById("wrapSimTargetPct");
+6966:     if (smEl) smEl.style.display = (mult || sdPool) ? "none" : "";
+6967:     if (csEl) csEl.style.display = mult ? "none" : "";
+6968:     if (tpEl) tpEl.style.display = mult ? "" : "none";
+6969:     var bpEl = document.getElementById("buildPanel");
+6970:     if (bpEl) bpEl.classList.toggle("sim-mode-active", isSim);
+6971:     updateAdvDrawerSummary();
+6972:   }
+6973: 
+6974:   function updateAdvDrawerSummary() {
+6975:     var el = document.getElementById("advDrawerSummary");
+6976:     if (!el) return;
+6977:     var tags = [];
+6978:     var isSd = poolIsShowdown(state.activeSite);
+6979:     var minProj = parseFloat(document.getElementById("ctrlMinProjection").value);
+6980:     if (!isNaN(minProj) && minProj > 0) tags.push("MinProj " + minProj);
+6981:     if (!isSd) {
+6982:       var pe = document.getElementById("ctrlPositionExposure").value.trim();
+6983:       if (pe) tags.push("PosCap " + pe);
+6984:       var fpc = document.getElementById("ctrlFlexPositionCap").value.trim();
+6985:       if (fpc) tags.push("FLEX " + fpc);
+6986:       if (document.getElementById("ctrlCheapFillerExposureEnabled").checked) {
+6987:         tags.push("Filler <=" + document.getElementById("ctrlCheapFillerSalaryMax").value + "@" + document.getElementById("ctrlCheapFillerExposureCap").value + "%");
+6988:       }
+6989:       if (document.getElementById("ctrlDartExposureEnabled").checked) {
+6990:         tags.push("Dart @" + document.getElementById("ctrlDartExposureCap").value + "%");
+6991:       }
+6992:       var lam = parseFloat(document.getElementById("ctrlLambda").value);
+6993:       if (!isNaN(lam) && lam !== 0) tags.push("λ=" + lam);
+6994:     } else {
+6995:       tags.push("SD rules active");
+6996:     }
+6997:     el.textContent = tags.join(" · ");
+6998:   }
+6999: 
+7000:   function applyContestTarget(target) {
+7001:     state.contestTarget = target;
+7002:     document.querySelectorAll("#contestPills .contest-pill").forEach(function (b) {
+7003:       b.classList.toggle("active", b.getAttribute("data-contest-target") === target);
+7004:     });
+7005:     var site = state.activeSite;
+7006:     var isSd = poolIsShowdown(site);
+7007:     var canSim = !simBlockedReason();
+7008:     var simRadio = document.getElementById("buildModeSim");
+7009:     var stdRadio = document.getElementById("buildModeStd");
+7010:     var simContestEl = document.getElementById("simContest");
+7011:     var floorVal = isSd ? "0" : (site === "fd" ? "59500" : "49700");
+7012: 
+7013:     if (target === "cash") {
+7014:       stdRadio.checked = true;
+7015:       applyPresetValues(BUILTIN_PRESETS[isSd ? "Showdown SE" : "Cash"]);
+7016:       if (isSd) {
+7017:         document.getElementById("ctrlRandomization").value = "0";
+7018:         document.getElementById("ctrlNLineups").value = "3";
+7019:       }
+7020:     } else if (target === "mme") {
+7021:       stdRadio.checked = true;
+7022:       applyPresetValues(BUILTIN_PRESETS[isSd ? "Showdown GPP" : "MME GPP (20-150)"]);
+7023:     } else if (target === "se_gpp") {
+7024:       if (isSd) {
+7025:         applyPresetValues(BUILTIN_PRESETS["Showdown SE"]);
+7026:         document.getElementById("ctrlNLineups").value = (canSim && simRadio.checked) ? "5" : "10";
+7027:         document.getElementById("ctrlUniqueness").value = (canSim && simRadio.checked) ? "1" : "3";
+7028:         simContestEl.value = "se";
+7029:       } else {
+7030:         applyPresetValues(BUILTIN_PRESETS["SE3Max Pool (100)"]);
+7031:         if (canSim && simRadio.checked) {
+7032:           simContestEl.value = "se";
+7033:           document.getElementById("simScoreMode").value = "payout";
+7034:           document.getElementById("ctrlNLineups").value = "5";
+7035:           document.getElementById("ctrlUniqueness").value = "1";
+7036:         }
+7037:       }
+7038:     } else if (target === "mult_3x" || target === "mult_5x" || target === "mult_10x") {
+7039:       var code = target.replace("mult_", "");
+7040:       if (isSd) {
+7041:         stdRadio.checked = true;
+7042:         applyPresetValues(BUILTIN_PRESETS["Showdown SE"]);
+7043:         document.getElementById("ctrlNLineups").value = "10";
+7044:         document.getElementById("ctrlUniqueness").value = "2";
+7045:         document.getElementById("ctrlRandomization").value = (code === "3x" ? "0" : "3");
+7046:       } else if (canSim) {
+7047:         simRadio.checked = true;
+7048:         simContestEl.value = code;
+7049:         applyPresetValues(BUILTIN_PRESETS["SE / 3-Max GPP"]);
+7050:         document.getElementById("ctrlNLineups").value = "5";
+7051:         document.getElementById("ctrlMaxExposure").value = "100";
+7052:         document.getElementById("ctrlUniqueness").value = "1";
+7053:         document.getElementById("ctrlStackMode").value = (code === "3x") ? "none" : "qb";
+7054:         document.getElementById("ctrlStackSize").value = "1";
+7055:         document.getElementById("ctrlBringBack").checked = false;
+7056:       } else {
+7057:         stdRadio.checked = true;
+7058:         applyPresetValues(BUILTIN_PRESETS["SE / 3-Max GPP"]);
+7059:         document.getElementById("ctrlNLineups").value = "10";
+7060:         document.getElementById("ctrlMaxExposure").value = "100";
+7061:         document.getElementById("ctrlStackMode").value = (code === "3x") ? "none" : "qb";
+7062:         document.getElementById("ctrlRandomization").value = (code === "3x" ? "0" : "3");
+7063:       }
+7064:     }
+7065: 
+7066:     document.getElementById("ctrlMinSalary").value = floorVal;
+7067:     document.getElementById("ctrlMinSalarySlider").value = floorVal;
+7068:     lastAutoMinSalary = floorVal;
+7069:     updateMinSalaryBounds();
+7070:     updateControlsVisibility();
+7071:     updateBuildModeUi();
+7072:     setPresetStatus("Configured for " + target.toUpperCase().replace("_", " ") + ".", "ok");
+7073:   }
+7074: 
+7075:   document.getElementById("contestPills").addEventListener("click", function (e) {
+7076:     var pill = e.target.closest("button[data-contest-target]");
+7077:     if (!pill) return;
+7078:     applyContestTarget(pill.getAttribute("data-contest-target"));
+7079:   });
+7080: 
+7081:   // Keep engine toggle sensible if user switches between Optimizer ILP and Sim Engine on SE GPP / MME
+7082:   document.getElementById("buildModeSim").addEventListener("change", function () {
+7083:     if (!this.checked) return;
+7084:     if (state.contestTarget === "cash") {
+7085:       state.contestTarget = "se_gpp";
+7086:       document.querySelectorAll("#contestPills .contest-pill").forEach(function (b) {
+7087:         b.classList.toggle("active", b.getAttribute("data-contest-target") === "se_gpp");
+7088:       });
+7089:     }
+7090:     if (state.contestTarget === "se_gpp") {
+7091:       document.getElementById("simContest").value = "se";
+7092:       document.getElementById("simScoreMode").value = "payout";
+7093:       document.getElementById("ctrlNLineups").value = "5";
+7094:       document.getElementById("ctrlUniqueness").value = "1";
+7095:     } else if (state.contestTarget === "mme") {
+7096:       document.getElementById("simContest").value = poolIsShowdown(state.activeSite) ? "3max" : "20max";
+7097:       document.getElementById("ctrlNLineups").value = "20";
+7098:     }
+7099:     updateBuildModeUi();
+7100:   });
+7101:   document.getElementById("buildModeStd").addEventListener("change", function () {
+7102:     if (!this.checked) return;
+7103:     if (state.contestTarget === "se_gpp") applyContestTarget("se_gpp");
+7104:     else if (state.contestTarget === "mme") applyContestTarget("mme");
+7105:     else updateBuildModeUi();
+7106:   });
+7107: 
+7108:   document.getElementById("advancedBuildDrawer").addEventListener("change", updateAdvDrawerSummary);
+7109:   document.getElementById("advancedBuildDrawer").addEventListener("input", updateAdvDrawerSummary);
+7110: 
+7111:   function buildSimParams() {
+7112:     var selVal = document.getElementById("slateSelect").value || "";
+7113:     var contest = document.getElementById("simContest").value;
+7114:     var mult = isSimMultiplier(contest);
+7115:     var params = {
+7116:       site: "dk",
+7117:       slate_id: selVal.split("|").slice(1).join("|") || "",
+7118:       client_id: getClientId(),
+7119:       contest: contest
+7120:     };
+7121:     var isSd = simIsShowdown();
+7122:     if (mult && !isSd) {
+7123:       var tp = parseFloat(document.getElementById("simTargetPct").value);
+7124:       if (!isNaN(tp) && tp > 0 && tp < 100) params.target_pct = (tp / 100).toFixed(4).replace(/0+$/, "");
+7125:       if (document.getElementById("ctrlStackMode").value === "none") params.stack_mode = "none";
+7126:     } else {
+7127:       if (!isSd) params.score_mode = document.getElementById("simScoreMode").value || "payout";
+7128:       var size = parseInt(document.getElementById("simContestSize").value, 10);
+7129:       if (!isNaN(size) && size > 0) params.contest_size = String(size);
+7130:     }
+7131:     if (!isSd && document.getElementById("ctrlStackMode").value === "qb") {
+7132:       params.stack_size = document.getElementById("ctrlStackSize").value;
+7133:     }
+7134:     // Send only ids present in the loaded DK pool, so stale ids from earlier slates do not pad the list.
+7135:     var poolIds = null;
+7136:     if (state.pool.dk && state.pool.dk.players) {
+7137:       poolIds = {};
+7138:       state.pool.dk.players.forEach(function (p) { poolIds[String(p.player_id)] = true; });
+7139:     }
+7140:     var inPool = function (pid) { return !poolIds || poolIds[pid.split(":")[0]] === true; };
+7141:     var lockedIds;
+7142:     if (isSd) {
+7143:       // Showdown locks hold "CPT"/"FLEX" (not true): send pid:ROLE like the standard path, or the role is lost.
+7144:       lockedIds = Object.keys(state.locked.dk).filter(inPool).map(function (pid) {
+7145:         var v = state.locked.dk[pid];
+7146:         return (v === true) ? pid : (pid + ":" + v);
+7147:       });
+7148:     } else {
+7149:       lockedIds = Object.keys(state.locked.dk).filter(function (pid) { return state.locked.dk[pid] === true && inPool(pid); });
+7150:     }
+7151:     var excludedIds = Object.keys(state.excluded.dk).filter(inPool);
+7152:     if (lockedIds.length) params.lock = lockedIds.join(",");
+7153:     if (excludedIds.length) params.exclude = excludedIds.join(",");
+7154:     if (isSd) {
+7155:       var sd = buildSimSdParams();
+7156:       if (sd.error) params.__sdError = sd.error;
+7157:       else Object.keys(sd.params).forEach(function (k) { params[k] = sd.params[k]; });
+7158:     }
+7159:     var bp = buildSimBuildParams(isSd);
+7160:     if (bp.error) params.__sdError = params.__sdError || bp.error;
+7161:     else Object.keys(bp.params).forEach(function (k) { params[k] = bp.params[k]; });
+7162:     var incExtraEl = document.getElementById("simIncludeExtra");
+7163:     var incExtra = incExtraEl ? incExtraEl.checked : true;
+7164:     params.include_extra_lineups = incExtra ? "true" : "false";
+7165:     // Only reuse the last Standard build when it was for this same slate (the workflow does not check).
+7166:     if (incExtra && state.lastStdRequestId && state.lastStdRequestId.dk && state.lastStdSlate.dk === params.slate_id) {
+7167:       params.extra_request_id = state.lastStdRequestId.dk;
+7168:     }
+7169:     return params;
+7170:   }
+7171: 
+7172:   // Build-panel values for a sim build, read from the SAME controls the standard path reads. Max Exposure is sent as a
+7173:   // whole percent (the standard path sends a fraction). A blank # Lineups is not sent (the contest default count).
+7174:   // Randomization %, Lambda, position caps and team caps are not read: they do not apply in Sim mode.
+7175:   function buildSimBuildParams(isSd) {
+7176:     var g = function (id) { return document.getElementById(id); };
+7177:     var p = {};
+7178:     var n = parseInt(g("ctrlNLineups").value, 10);
+7179:     if (g("ctrlNLineups").value.trim() !== "" ) {
+7180:       if (isNaN(n) || n < 1 || n > 150) return { error: "# Lineups must be a whole number from 1 to 150 for a sim build." };
+7181:       p.n_lineups = String(n);
+7182:     }
+7183:     var ex = parseFloat(g("ctrlMaxExposure").value);
+7184:     if (!isNaN(ex)) {
+7185:       ex = Math.round(ex);
+7186:       if (ex < 1 || ex > 100) return { error: "Max Exposure % must be from 1 to 100 for a sim build." };
+7187:       p.max_exposure = String(ex);
+7188:     }
+7189:     var uq = g("ctrlUniqueness").value.trim();
+7190:     if (uq !== "") {
+7191:       var u = parseInt(uq, 10), umax = isSd ? 5 : 8;
+7192:       if (isNaN(u) || u < 0 || u > umax) return { error: "Uniqueness must be 0 to " + umax + " for a " + (isSd ? "Showdown" : "Classic") + " sim build." };
+7193:       p.uniqueness = String(u);
+7194:     }
+7195:     var ms = parseFloat(g("ctrlMinSalary").value);
+7196:     if (!isNaN(ms) && ms > 0) {
+7197:       if (ms > 50000) return { error: "Minimum Salary cannot be above 50,000." };
+7198:       p.min_salary = String(Math.round(ms));
+7199:     }
+7200:     var mp = parseFloat(g("ctrlMinProjection").value);
+7201:     if (!isNaN(mp) && mp > 0) {
+7202:       if (mp >= 1000) return { error: "Minimum Projection is too large for a sim build." };
+7203:       p.min_projection = String(Math.round(mp * 100) / 100);
+7204:     }
+7205:     if (!isSd) p.allow_skill_vs_opp_dst = g("ctrlAllowSkillVsOppDst").checked ? "true" : "false";
+7206:     return { params: p };
+7207:   }
+7208: 
+7209:   // Showdown sd_* values for a sim build: read from the SAME controls the standard path reads (default = showdown_se
+7210:   // bundle), but every value is sent EXPLICITLY (an unchecked box is "false", never omitted), because the sim script
+7211:   // would otherwise fall back to its own defaults and silently differ from what the controls show.
+7212:   function buildSimSdParams() {
+7213:     var g = function (id) { return document.getElementById(id); };
+7214:     var p = { sd_require_cpt_qb: g("ctrlSdRequireCptQb").checked ? "true" : "false",
+7215:               sd_allow_skill_vs_opp_dst: g("ctrlAllowSkillVsOppDst").checked ? "true" : "false" };
+7216:     var nums = [["ctrlSdCheapTierPenalty", "sd_cheap_tier_penalty", "Cheap-tier penalty"],
+7217:                 ["ctrlSdStackCapPenalty", "sd_stack_cap_penalty", "Stack cap penalty"],
+7218:                 ["ctrlSdQbPartnerBonus", "sd_qb_partner_bonus", "QB partner bonus"],
+7219:                 ["ctrlSdKCptPenalty", "sd_k_cpt_penalty", "K captain penalty"],
+7220:                 ["ctrlSdHeavySideCptPenalty", "sd_heavy_side_cpt_penalty", "Heavy-side CPT penalty"]];
+7221:     for (var i = 0; i < nums.length; i++) {
+7222:       var v = parseFloat(g(nums[i][0]).value);
+7223:       if (isNaN(v) || v < 0 || v >= 100) return { error: "Showdown sim builds need a number from 0 to 99.999 in: " + nums[i][2] + "." };
+7224:       p[nums[i][1]] = String(v);
+7225:     }
+7226:     var cap = parseInt(g("ctrlSdStackCap").value, 10);
+7227:     if (isNaN(cap) || cap < 0 || cap > 5) return { error: "Showdown sim builds need a stack cap from 0 to 5 (blank is not supported for sims)." };
+7228:     p.sd_stack_cap = String(cap);
+7229:     var rng = g("ctrlSdCheapTierRange").value.trim();
+7230:     var m = /^([0-9]{1,5}):([0-9]{1,5})$/.exec(rng);
+7231:     if (!m || !(parseInt(m[1], 10) < parseInt(m[2], 10))) return { error: "Showdown sim builds need a cheap-tier range LOW:HIGH with LOW < HIGH." };
+7232:     p.sd_cheap_tier_range = rng;
+7233:     var ex = g("ctrlSdExcludeCptPositions").value.trim().toUpperCase().replace(/\s+/g, "");
+7234:     if (!/^(QB|RB|WR|TE|K|DST)(,(QB|RB|WR|TE|K|DST)){0,5}$/.test(ex)) return { error: "Showdown sim builds need CPT-excluded positions from QB,RB,WR,TE,K,DST (default DST; blank is not supported for sims)." };
+7235:     p.sd_exclude_cpt_positions = ex;
+7236:     return { params: p };
+7237:   }
+7238: 
+7239:   function confirmWithSims() {
+7240:     var base = document.getElementById("settingsWorkerUrl").value.trim();
+7241:     var token = document.getElementById("settingsWorkerToken").value.trim();
+7242:     if (!base || !token) { setSolveStatus("Set the Worker URL and Auth Token above first.", "error"); return; }
+7243:     var selVal = document.getElementById("slateSelect").value || "";
+7244:     if (!selVal) { setSolveStatus("Upload and select a slate first.", "error"); return; }
+7245:     var reason = simBlockedReason();
+7246:     if (reason) { setSolveStatus(reason, "error"); return; }
+7247:     var simCheck = buildSimParams();
+7248:     if (simCheck.__sdError) { setSolveStatus(simCheck.__sdError, "error"); return; }
+7249:     if ((simCheck.lock && simCheck.lock.length > 10000) || (simCheck.exclude && simCheck.exclude.length > 10000)) {
+7250:       setSolveStatus("The lock/exclusion list is too long for a sim build. Use fewer exclusions and try again.", "error");
+7251:       return;
+7252:     }
+7253:     if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; }
+7254:     document.getElementById("simPanel").style.display = "none";
+7255:     setSolveStatus("Dispatching sim build (GitHub Actions)…", "");
+7256:     document.getElementById("btnConfirm").disabled = true;
+7257:     var params = buildSimParams();
+7258:     state.simSent = params;
+7259:     fetch(workerUrl("dispatch_sims", params), { cache: "no-store" })
+7260:       .then(function (r) { return r.json(); })
+7261:       .then(function (data) {
+7262:         if (data.error) { throw new Error(data.error); }
+7263:         state.activeRequestId = data.request_id;
+7264:         pollForSimResult(data.request_id, 0, Date.now());
+7265:       })
+7266:       .catch(function (err) {
+7267:         setSolveStatus("Sim dispatch failed: " + err.message, "error");
+7268:         document.getElementById("btnConfirm").disabled = false;
+7269:       });
+7270:   }
+7271: 
+7272:   function pollForSimResult(requestId, attempt, startedAt) {
+7273:     if (requestId !== state.activeRequestId) return;
+7274:     var elapsed = Math.round((Date.now() - startedAt) / 1000);
+7275:     var mm = Math.floor(elapsed / 60), ss = ("0" + (elapsed % 60)).slice(-2);
+7276:     if (attempt >= SIM_MAX_POLL_ATTEMPTS) {
+7277:       setSolveStatus("Gave up waiting for the sim build after " + mm + ":" + ss + " -- check the repo's Actions tab directly.", "error");
+7278:       document.getElementById("btnConfirm").disabled = false;
+7279:       return;
+7280:     }
+7281:     setSolveStatus("Sim build running (request " + requestId.slice(0, 8) + "…) — " + mm + ":" + ss + " elapsed. " + simWaitHint(), "");
+7282:     fetch(workerUrl("poll_sims", { request_id: requestId }), { cache: "no-store" })
+7283:       .then(function (r) { return r.json(); })
+7284:       .then(function (data) {
+7285:         if (requestId !== state.activeRequestId) return;
+7286:         if (data.error) { throw new Error(data.error); }
+7287:         if (data.status === "complete") {
+7288:           var rows = parseCSV(data.csv);
+7289:           state.lastLint.dk = "";
+7290:           showSolvedLineup("dk", rows, true);
+7291:           renderSimPanel(rows, data.meta || {}, data.readout || "");
+7292:           var got = state.data.dk ? state.data.dk.ids.length : 0;
+7293:           setSolveStatus("Sim build complete — " + got + " lineup(s) in " + mm + ":" + ss + ". Unproven against real contests.", "ok");
+7294:           document.getElementById("btnConfirm").disabled = false;
+7295:         } else if (data.status === "error") {
+7296:           setSolveStatus("Sim build failed: " + data.message, "error");
+7297:           document.getElementById("btnConfirm").disabled = false;
+7298:         } else {
+7299:           state.pollTimer = setTimeout(function () { pollForSimResult(requestId, attempt + 1, startedAt); }, data.poll_retry_hint_ms || 10000);
+7300:         }
+7301:       })
+7302:       .catch(function (err) {
+7303:         setSolveStatus("Sim poll failed: " + err.message, "error");
+7304:         document.getElementById("btnConfirm").disabled = false;
+7305:       });
+7306:   }
+7307: 
+7308:   function simFmt(v, d) {
+7309:     var n = parseFloat(v);
+7310:     return isNaN(n) ? "" : n.toFixed(d);
+7311:   }
+7312: 
+7313:   function renderSimPanel(rows, meta, readoutCsv) {
+7314:     var el = document.getElementById("simPanel");
+7315:     var h = [];
+7316:     var esc = escapeHtml;
+7317:     h.push('<div class="sim-banner"><strong>Sim (GPP) build — ' + esc(meta.caveat || "Unproven against real contests") + '.</strong>' +
+7318:       '<div style="margin-top:6px">Selection from sim results; it does not validate the sims.</div><ul>');
+7319:     var isSdMeta = meta.format === "showdown";
+7320:     (meta.waived_checks || []).forEach(function (w) { h.push("<li>" + (isSdMeta ? "Known gap: " : "Waived check: ") + esc(w) + "</li>"); });
+7321:     h.push("</ul></div>");
+7322:     var ff = meta.field_fallback || {};
+7323:     if (ff.fired && isSdMeta) {
+7324:       h.push('<div class="sim-banner" style="margin-top:8px"><strong>' + esc(String(ff.message || "Field calibration stopped early; the field was built from the best earlier calibration.")) + '</strong></div>');
+7325:     } else if (ff.fired) {
+7326:       h.push('<div class="sim-banner" style="margin-top:8px"><strong>Field calibration stopped early (iteration ' + esc(String(ff.iteration)) +
+7327:         ', only ' + esc(String(ff.accepted_at_stop)) + ' lineups passed the salary window). The field was built from the best earlier calibration (iteration ' +
+7328:         esc(String(ff.best_iteration)) + '). Field-vs-ownership errors are listed below.</strong></div>');
+7329:     }
+7330:     (meta.warnings || []).forEach(function (w) {
+7331:       if (isSdMeta && ff.fired && ff.message && String(w) === String(ff.message)) return;
+7332:       h.push('<div class="sim-banner" style="margin-top:8px">' + esc(String(w)) + "</div>");
+7333:     });
+7334: 
+7335:     // per-lineup table
+7336:     var seen = {}, lineRows = [];
+7337:     rows.forEach(function (r) {
+7338:       var lid = String(parseInt(r.lineup_id, 10));
+7339:       if (lid === "NaN" || seen[lid]) return;
+7340:       seen[lid] = true; r.__lid = lid; lineRows.push(r);
+7341:     });
+7342:     var simSelEl = document.getElementById("simContest");
+7343:     var simFallback = simSelEl ? simSelEl.value : "";
+7344:     var simMs = lineRows.map(function (r) { return extractLineupSimMetrics(r, simFallback); });
+7345:     var hasRoi = simMs.some(function (m) { return m.simRoi !== null; });
+7346:     var hasCash = simMs.some(function (m) { return m.cashPct !== null; });
+7347:     var allMult = simMs.length > 0 && simMs.every(function (m) { return m.isMult; });
+7348:     h.push("<h4>Lineups (click a row to view it)</h4><div class='sim-scroll'><table><thead><tr><th>#</th><th class='l'>Source</th>" +
+7349:       (hasRoi ? "<th>Sim ROI</th>" : "") + (hasCash ? "<th>" + (allMult ? "Hit %" : "Cash %") + "</th>" : "") +
+7350:       "<th>Top-1% %</th><th>Equity %</th><th>Exp. dups</th></tr></thead><tbody>");
+7351:     lineRows.forEach(function (r, ri) {
+7352:       var m = simMs[ri];
+7353:       var src = m.source === "opt" ? "optimizer lineup" : "sim candidate";
+7354:       var tip = [m.proxyEv !== null ? "Proxy EV: " + m.proxyEv.toFixed(2) + "x" : "",
+7355:         m.simEv !== null ? "Sim EV: " + m.simEv.toFixed(3) : "",
+7356:         m.dupFactor !== null ? "Dup factor: " + m.dupFactor.toFixed(3) : ""].filter(Boolean).join(" | ");
+7357:       h.push('<tr class="sim-row" data-lid="' + r.__lid + '"><td>' + esc(r.lineup_id) + '</td><td class="l">' + esc(src) + "</td>" +
+7358:         (hasRoi ? ('<td title="' + esc(tip) + '">' + (m.simRoi !== null ? fmtSimRoi(m.simRoi) : "") + "</td>") : "") +
+7359:         (hasCash ? ("<td>" + (m.cashPct !== null ? m.cashPct.toFixed(1) : "") + "</td>") : "") +
+7360:         "<td>" + simFmt(r.top1_pct, 2) + "</td><td>" + simFmt(r.eq1_pct, 2) + "</td><td>" + simFmt(r.dup_exp, 2) + "</td></tr>");
+7361:     });
+7362:     h.push("</tbody></table></div>");
+7363: 
+7364:     // settings used (what was sent from the Build panel) and what Sim mode ignores
+7365:     var sent = state.simSent || {};
+7366:     var used = [];
+7367:     if (meta.n_pick) used.push("Lineups: " + meta.n_pick + (meta.n_pick_source === "cli" ? " (your # Lineups)" : " (contest default)"));
+7368:     if (sent.max_exposure) used.push("Max Exposure: " + sent.max_exposure + "%");
+7369:     if (meta.max_shared !== undefined && sent.uniqueness !== undefined) used.push("Uniqueness: " + sent.uniqueness + " (picks may share up to " + meta.max_shared + " players)");
+7370:     if (sent.min_salary) used.push("Minimum Salary: " + sent.min_salary);
+7371:     if (sent.min_projection) used.push("Minimum Projection: " + sent.min_projection);
+7372:     if (sent.allow_skill_vs_opp_dst === "true") used.push("Skill players vs. opposing DST allowed");
+7373:     h.push("<h4>Settings used</h4><ul>");
+7374:     used.forEach(function (u) { h.push("<li>" + esc(u) + "</li>"); });
+7375:     h.push("<li>" + esc(SIM_NOT_USED) + "</li></ul>");
+7376: 
+7377:     // assumptions
+7378:     var fs = meta.field_summary || {};
+7379:     h.push("<h4>Assumptions</h4><ul>");
+7380:     (meta.assumptions || []).forEach(function (a) { h.push("<li>" + esc(a) + "</li>"); });
+7381:     h.push("</ul>");
+7382:     var sizeNote = meta.contest_size_source === "default" ? " (placeholder, not your real contest size)" : "";
+7383:     h.push("<ul style='margin-top:8px'>" +
+7384:       "<li>Contest: " + esc(meta.contest) + ", size " + esc(meta.contest_size) + esc(sizeNote) + "</li>" +
+7385:       "<li>Field size: " + esc(meta.field_n) + ", sims: " + esc(meta.n_sims) + ", seeds: " + esc(JSON.stringify(meta.seeds || {})) + "</li>" +
+7386:       (isSdMeta
+7387:         ? "<li>Field vs ownership targets: CPT MAE " + simFmt(fs.cpt_own_mae, 2) + " pp (max " + simFmt(fs.cpt_own_max_err_pp, 2) +
+7388:           "), FLEX MAE " + simFmt(fs.flex_own_mae, 2) + " pp (max " + simFmt(fs.flex_own_max_err_pp, 2) + ")</li>" +
+7389:           "<li>Field shape: CPT-team split (1-5 players from the captain's team) " +
+7390:           esc(JSON.stringify(Object.keys(fs.cpt_team_split || {}).map(function (k) { return Math.round(100 * fs.cpt_team_split[k]) + "%"; }))) +
+7391:           ", unique lineups " + simFmt(100 * fs.unique_fraction, 1) + "%, most-played lineup " + simFmt(100 * fs.top_lineup_share, 2) + "%</li>" +
+7392:           "<li>Showdown rules used: " + esc(JSON.stringify(meta.sd_rules || {})) + "</li>"
+7393:         : "<li>Field vs ownership targets: MAE " + simFmt(fs.own_mae, 2) + " pp, max error " + simFmt(fs.own_max_err_pp, 2) +
+7394:           " pp, stack-k max error " + simFmt(fs.stack_k_max_err_pp, 2) + " pp" +
+7395:           (fs.bring_back_pct != null ? (", bring-backs " + simFmt(fs.bring_back_pct, 1) + "%") : "") +
+7396:           (fs.dst_vs_skill_pct != null ? (", DST-vs-skill " + simFmt(fs.dst_vs_skill_pct, 1) + "%") : "") + "</li>") +
+7397:       "<li>Timings (s): " + esc(JSON.stringify(meta.timings_s || {})) + "</li></ul>");
+7398: 
+7399:     // player readout
+7400:     var ro = readoutCsv ? parseCSV(readoutCsv) : [];
+7401:     h.push("<h4>Player readout (click a header to sort)</h4><div class='sim-scroll'><table id='simReadoutTable'><thead><tr>" +
+7402:       "<th class='l' data-k='player_name' data-s='1'>Player</th>" + (isSdMeta ? "<th class='l' data-k='roster_role' data-s='1'>Role</th>" : "") + "<th class='l' data-k='position' data-s='1'>Pos</th><th class='l' data-k='team' data-s='1'>Team</th>" +
+7403:       "<th data-k='salary'>Salary</th><th data-k='final_projection'>Proj</th><th data-k='field_own_sim_pct'>Field own %</th>" +
+7404:       "<th data-k='portfolio_exposure_pct'>Exposure %</th><th data-k='leverage_pp'>Leverage pp</th><th data-k='top1_rate_when_rostered_pct'>Top-1% when rostered</th>" +
+7405:       "</tr></thead><tbody></tbody></table></div>");
+7406:     el.innerHTML = h.join("");
+7407:     el.style.display = "block";
+7408: 
+7409:     function fillReadout(key, asString, dir) {
+7410:       var data = ro.slice().sort(function (a, b) {
+7411:         if (asString) return dir * String(a[key] || "").localeCompare(String(b[key] || ""));
+7412:         return dir * ((parseFloat(a[key]) || 0) - (parseFloat(b[key]) || 0));
+7413:       });
+7414:       var body = el.querySelector("#simReadoutTable tbody");
+7415:       body.innerHTML = data.map(function (r) {
+7416:         return "<tr><td class='l'>" + esc(r.player_name) + "</td>" + (isSdMeta ? "<td class='l'>" + esc(r.roster_role) + "</td>" : "") + "<td class='l'>" + esc(r.position) + "</td><td class='l'>" + esc(r.team) + "</td><td>" +
+7417:           esc(r.salary) + "</td><td>" + simFmt(r.final_projection, 1) + "</td><td>" + simFmt(r.field_own_sim_pct, 1) + "</td><td>" +
+7418:           simFmt(r.portfolio_exposure_pct, 1) + "</td><td>" + simFmt(r.leverage_pp, 1) + "</td><td>" + simFmt(r.top1_rate_when_rostered_pct, 2) + "</td></tr>";
+7419:       }).join("");
+7420:     }
+7421:     var sortState = { k: "portfolio_exposure_pct", dir: -1 };
+7422:     fillReadout(sortState.k, false, sortState.dir);
+7423:     el.querySelectorAll("#simReadoutTable th").forEach(function (th) {
+7424:       th.addEventListener("click", function () {
+7425:         var k = th.getAttribute("data-k");
+7426:         sortState.dir = sortState.k === k ? -sortState.dir : (th.getAttribute("data-s") ? 1 : -1);
+7427:         sortState.k = k;
+7428:         fillReadout(k, !!th.getAttribute("data-s"), sortState.dir);
+7429:       });
+7430:     });
+7431:     el.querySelectorAll("tr.sim-row").forEach(function (tr) {
+7432:       tr.addEventListener("click", function () {
+7433:         var d = state.data.dk;
+7434:         if (!d) return;
+7435:         var lid = tr.getAttribute("data-lid");
+7436:         var i = -1;
+7437:         d.ids.forEach(function (x, ix) { if (String(parseInt(x, 10)) === lid) i = ix; });
+7438:         if (i >= 0) { d.currentIndex = i; render(); }
+7439:       });
+7440:     });
+7441:   }
+7442: 
+7443:   // Mode switch: Sim only when chosen; Standard calls the untouched confirmWithRealSolver().
+7444:   function onBuildClick() {
+7445:     if (document.getElementById("buildModeSim").checked && !document.getElementById("buildModeSim").disabled) {
+7446:       confirmWithSims();
+7447:     } else {
+7448:       document.getElementById("simPanel").style.display = "none";
+7449:       // Slate this Standard build is for (read here so confirmWithRealSolver stays untouched); the user may switch slates while it polls.
+7450:       state.activeRequestSlate = (document.getElementById("slateSelect").value || "").split("|").slice(1).join("|");
+7451:       confirmWithRealSolver();
+7452:     }
+7453:   }
+7454:   document.getElementById("buildModeStd").addEventListener("change", updateBuildModeUi);
+7455:   document.getElementById("buildModeSim").addEventListener("change", updateBuildModeUi);
+7456:   document.getElementById("simContest").addEventListener("change", updateBuildModeUi);
+7457:   setInterval(updateBuildModeUi, 1000); // site / slate / pool changes happen in many places; cheap to just re-check
+7458:   updateBuildModeUi();
+7459: 
+7460:   document.getElementById("btnConfirm").addEventListener("click", onBuildClick);
+7461: 
+7462:   // ---------------- Init (7.3) ----------------
+7463: 
+7464:   loadSettings();
+7465:   updateControlsVisibility();
+7466:   updateMinSalaryBounds();
+7467: 
+7468:   // Load presets from cloud after settings (Worker URL/token) are in place
+7469:   refreshPresetDropdown();
+7470: 
+7471:   // Restore persisted slate on load.
+7472:   // Build from localStorage immediately (synchronous, instant). The local
+7473:   // render is what the user sees first; cloud merge adds cross-device
+7474:   // slates passively in the background without blocking.
+7475:   (function initSlates() {
+7476:     var local = readSlateIndex();
+7477:     buildDropdown(local); // synchronous, no cloud wait
+7478: 
+7479:     var sel = document.getElementById("slateSelect");
+7480:     if (sel.value) {
+
+
+######## 4d. scoreAndRecommendLineups + renderComparisonTable (index.html lines 3767-3999) ########
+3767:   function scoreAndRecommendLineups(summaries, contestKey) {
+3768:     if (!summaries.length) return { recIdx: -1, reasons: [] };
+3769:     var W = COMPARE_WEIGHTS[contestKey] || COMPARE_WEIGHTS.none;
+3770:     var getters = {
+3771:       simRoi: function (s) { return s.simRoi; }, top1Pct: function (s) { return s.top1Pct; },
+3772:       cashPct: function (s) { return s.cashPct; }, proj: function (s) { return s.proj; },
+3773:       p90: function (s) { return s.p90; }, p10: function (s) { return s.p10; },
+3774:       lowOwn: function (s) { return s.own == null ? null : -s.own; },
+3775:       avgConf: function (s) { return s.avgConf; }, minRS: function (s) { return s.minRS; },
+3776:       noFragile: function (s) { return s.avgConf == null ? null : -s.cntFragile; }
+3777:     };
+3778:     var active = [];
+3779:     Object.keys(W).forEach(function (m) {
+3780:       var vals = summaries.map(getters[m]).filter(function (v) { return v != null; });
+3781:       if (vals.length < 2) return;
+3782:       var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+3783:       if (mx - mn < 1e-9) return;
+3784:       active.push({ m: m, w: W[m], mn: mn, rng: mx - mn });
+3785:     });
+3786:     var totalW = active.reduce(function (t, a) { return t + a.w; }, 0);
+3787:     summaries.forEach(function (s) {
+3788:       var sc = 0;
+3789:       if (totalW > 0) {
+3790:         active.forEach(function (a) {
+3791:           var v = getters[a.m](s);
+3792:           sc += a.w * (v == null ? 0 : (v - a.mn) / a.rng);
+3793:         });
+3794:         sc = sc / totalW * 100;
+3795:       }
+3796:       if (s.overCap) sc -= 50;
+3797:       sc -= 25 * (s.zeroCount || 0);
+3798:       s.recScore = Math.max(0, Math.min(100, sc));
+3799:     });
+3800:     var best = summaries.slice().sort(function (a, b) { return (b.recScore - a.recScore) || (b.proj - a.proj) || (a.idx - b.idx); })[0];
+3801:     var reasons = [];
+3802:     if (best.simRoi != null) reasons.push("Sim ROI " + fmtSimRoi(best.simRoi));
+3803:     if (isMultContestKey(contestKey)) { if (best.cashPct != null) reasons.push("Hit " + best.cashPct.toFixed(1) + "%"); }
+3804:     else if (best.top1Pct != null) reasons.push("Top-1% " + best.top1Pct.toFixed(2) + "%");
+3805:     reasons.push("Proj " + best.proj.toFixed(1));
+3806:     if (best.p90 != null) reasons.push("p90 " + best.p90.toFixed(0));
+3807:     if (best.own != null) reasons.push("Own " + best.own.toFixed(0) + "%");
+3808:     if (best.avgConf != null) reasons.push("Conf " + best.avgConf.toFixed(1) + "/10");
+3809:     if (best.avgConf != null) reasons.push(best.cntFragile > 0 ? best.cntFragile + " fragile chalk" : "no fragile chalk");
+3810:     return { recIdx: best.idx, reasons: reasons };
+3811:   }
+3812: 
+3813:   // nearMaxIdx (optional): the viewer's own \u2605 near-max pivot index, so the Pivot tag here matches the scoreboard badge.
+3814:   // Returns { html, recIndex } (recIndex = index into d.ids of the recommended lineup, -1 if none).
+3815:   function renderComparisonTable(site, d, isShowdown, cfg, pool, cheatByPid, nearMaxIdx) {
+3816:     if (!d || !d.ids || d.ids.length <= 1) return { html: "", recIndex: -1 };
+3817:     var ownKey = function (o) { return o.roster_role ? (o.player_id + ":" + o.roster_role) : o.player_id; };
+3818:     var poolByKey = {};
+3819:     if (pool) pool.players.forEach(function (p) { poolByKey[ownKey(p)] = p; });
+3820: 
+3821:     var firstRows = d.lineups[d.ids[0]] || [];
+3822:     var detectedContest = detectNflContest(firstRows);
+3823:     var activeContest = (state.compareProfile && state.compareProfile !== "auto") ? state.compareProfile : detectedContest;
+3824:     var activeIsMult = isMultContestKey(activeContest);
+3825: 
+3826:     var summaries = d.ids.map(function (lid, idx) {
+3827:       var rows = d.lineups[lid] || [];
+3828:       var sal = 0, proj = 0, own = 0, ffcOwn = 0, ownMissing = false, hasAnyFfc = false, zeroCount = 0;
+3829:       var p10 = 0, p90 = 0, pCnt = 0;
+3830:       var confSum = 0, confCnt = 0, minRS = null, cntFragile = 0;
+3831:       rows.forEach(function (r) {
+3832:         sal += parseFloat(r.salary) || 0;
+3833:         proj += parseFloat(r.projection) || 0;
+3834:         if (parseFloat(r.projection) === 0) zeroCount++;
+3835:         var pp = poolByKey[ownKey(r)];
+3836:         if (pp && pp.ownership != null) {
+3837:           own += pp.ownership;
+3838:           if (pp.ffc != null) { ffcOwn += pp.ffc; hasAnyFfc = true; } else { ffcOwn += pp.ownership; }
+3839:         } else { ownMissing = true; }
+3840:         if (pp && !isDefensePosition(r.position) && pp.statline_p90 != null && pp.statline_p90 > 0) {
+3841:           p10 += (pp.statline_p10 || 0);
+3842:           p90 += pp.statline_p90;
+3843:           pCnt++;
+3844:         }
+3845:         var cs = cheatByPid[r.player_id];
+3846:         if (cs) {
+3847:           var c = parseInt(cs.confidence, 10);
+3848:           if (!isNaN(c) && c > 0) { confSum += c; confCnt++; }
+3849:           var rs = parseFloat(cs.role_security);
+3850:           if (!isNaN(rs)) minRS = (minRS === null) ? rs : Math.min(minRS, rs);
+3851:           if (/Fragile Chalk/i.test(cs.badge || "")) cntFragile++;
+3852:         }
+3853:       });
+3854: 
+3855:       var buildLabel = "";
+3856:       if (isShowdown && rows.length) {
+3857:         var cpt = rows[0];
+3858:         var tc = {};
+3859:         rows.forEach(function (r) { tc[r.team] = (tc[r.team] || 0) + 1; });
+3860:         var split = Object.keys(tc).sort().map(function (t) { return tc[t]; }).join("-");
+3861:         buildLabel = "CPT " + shortLastName(cpt.player_name) + " (" + split + ")";
+3862:       } else {
+3863:         var qb = rows.find(function (r) { return r.position === "QB"; });
+3864:         if (qb) {
+3865:           var samePc = rows.filter(function (r) { return r.team === qb.team && (r.position === "WR" || r.position === "TE"); }).length;
+3866:           var oppSk = rows.filter(function (r) { return r.team === qb.opponent && !isDefensePosition(r.position); }).length;
+3867:           buildLabel = qb.team + " (" + shortLastName(qb.player_name) + (samePc ? "+" + samePc : "") + (oppSk ? " \u00b7 " + oppSk + " opp" : "") + ")";
+3868:         } else {
+3869:           buildLabel = "Unstacked";
+3870:         }
+3871:       }
+3872: 
+3873:       var sm = extractLineupSimMetrics(rows[0] || {}, activeContest);
+3874: 
+3875:       return {
+3876:         idx: idx, num: idx + 1, lid: lid,
+3877:         source: sm.source,
+3878:         isNearMax: (nearMaxIdx !== undefined) ? idx === nearMaxIdx : rows.some(function (r) { return String(r.near_max_pivot).toLowerCase() === "true"; }),
+3879:         buildLabel: buildLabel,
+3880:         sal: sal, salLeft: cfg.cap - sal, proj: proj,
+3881:         overCap: sal > cfg.cap, zeroCount: zeroCount,
+3882:         own: ownMissing ? null : own,
+3883:         ffcOwn: (!ownMissing && hasAnyFfc) ? ffcOwn : null,
+3884:         p10: pCnt > 0 ? p10 : null, p90: pCnt > 0 ? p90 : null,
+3885:         avgConf: confCnt > 0 ? (confSum / confCnt) : null,
+3886:         minRS: minRS, cntFragile: cntFragile,
+3887:         simRoi: sm.simRoi, cashPct: sm.cashPct, top1Pct: sm.top1Pct, dupExp: sm.dupExp,
+3888:         proxyEv: sm.proxyEv, simEv: sm.simEv, dupFactor: sm.dupFactor,
+3889:         recScore: 0
+3890:       };
+3891:     });
+3892: 
+3893:     var recInfo = scoreAndRecommendLineups(summaries, activeContest);
+3894:     var recIdx = recInfo.recIdx;
+3895:     var recS = recIdx >= 0 ? summaries[recIdx] : null;
+3896: 
+3897:     var hasRoi = summaries.some(function (s) { return s.simRoi !== null; });
+3898:     var hasCash = summaries.some(function (s) { return s.cashPct !== null; });
+3899:     var hasTop1 = summaries.some(function (s) { return s.top1Pct !== null; });
+3900:     var hasDup = summaries.some(function (s) { return s.dupExp !== null; });
+3901:     var hasRange = summaries.some(function (s) { return s.p90 !== null; });
+3902:     var hasOwn = summaries.some(function (s) { return s.own !== null; });
+3903:     var hasConf = summaries.some(function (s) { return s.avgConf !== null; });
+3904: 
+3905:     var sk = state.compareSort.key, sd = state.compareSort.dir === "asc" ? 1 : -1;
+3906:     var sorted = summaries.slice().sort(function (a, b) {
+3907:       if (sk === "order") return sd * (a.idx - b.idx);
+3908:       var av = a[sk] == null ? -1e9 : a[sk];
+3909:       var bv = b[sk] == null ? -1e9 : b[sk];
+3910:       return sd * (av - bv) || (a.idx - b.idx);
+3911:     });
+3912: 
+3913:     var limit = state.compareShowAll ? sorted.length : Math.min(15, sorted.length);
+3914:     var shown = sorted.slice(0, limit);
+3915: 
+3916:     var th = function (key, label, left) {
+3917:       var act = sk === key;
+3918:       var arrow = act ? (state.compareSort.dir === "asc" ? " \u2191" : " \u2193") : "";
+3919:       return '<th class="' + (left ? "l " : "") + (act ? "active" : "") + '" data-cmp-sort="' + key + '">' + label + arrow + '</th>';
+3920:     };
+3921: 
+3922:     var rowsHtml = shown.map(function (s) {
+3923:       var cur = s.idx === d.currentIndex;
+3924:       var isRec = s.idx === recIdx;
+3925:       var srcTag = s.source === "opt"
+3926:         ? ' <span class="cheat-tag t-val" style="margin-left:4px;">Opt</span>'
+3927:         : (s.source === "sim" ? ' <span class="cheat-tag t-lev" style="margin-left:4px;">Sim</span>' : "");
+3928:       var ownTxt = s.own === null ? "\u2014" : (s.own.toFixed(1) + "%" + (s.ffcOwn !== null ? " / " + s.ffcOwn.toFixed(0) + "%" : ""));
+3929:       var confTxt = s.avgConf === null ? "\u2014" : (s.avgConf.toFixed(1) + (s.cntFragile > 0 ? ' <span class="lh-bad">\u26a0' + s.cntFragile + '</span>' : ""));
+3930:       var roiTip = [
+3931:         s.proxyEv !== null ? "Proxy EV: " + s.proxyEv.toFixed(2) + "x" : "",
+3932:         s.simEv !== null ? "Sim EV: " + s.simEv.toFixed(3) : "",
+3933:         s.dupFactor !== null ? "Dup factor: " + s.dupFactor.toFixed(3) : ""
+3934:       ].filter(Boolean).join(" | ");
+3935:       var roiCell = s.simRoi === null ? "\u2014"
+3936:         : '<span class="' + (s.simRoi >= 0 ? "lh-good" : "lh-bad") + '">' + fmtSimRoi(s.simRoi) + '</span>';
+3937:       return '<tr class="' + (cur ? "is-current " : "") + (isRec ? "is-recommended" : "") + '" data-cmp-idx="' + s.idx + '">' +
+3938:         '<td class="l mono">' + s.num + srcTag + (isRec ? '<span class="rec-badge">\u2605 Rec</span>' : '') + (s.isNearMax ? ' <span class="near-max-badge" style="margin-left:4px;font-size:9px;padding:1px 4px;">Pivot</span>' : '') + '</td>' +
+3939:         '<td class="l cmp-build" title="' + escapeHtml(s.buildLabel) + '">' + escapeHtml(s.buildLabel) + '</td>' +
+3940:         '<td class="mono">' + (isShowdown ? (fmtMoney(s.salLeft) + ' left') : fmtMoney(s.sal)) + '</td>' +
+3941:         '<td class="mono" style="color:var(--amber);font-weight:600;">' + s.proj.toFixed(2) + '</td>' +
+3942:         (hasRange ? '<td class="mono">' + (s.p90 !== null ? (s.p10.toFixed(0) + '\u2013' + s.p90.toFixed(0)) : '\u2014') + '</td>' : '') +
+3943:         (hasOwn ? '<td class="mono">' + ownTxt + '</td>' : '') +
+3944:         (hasRoi ? '<td class="mono" title="' + escapeHtml(roiTip) + '">' + roiCell + '</td>' : '') +
+3945:         (hasCash ? '<td class="mono">' + (s.cashPct !== null ? s.cashPct.toFixed(1) + '%' : '\u2014') + '</td>' : '') +
+3946:         (hasTop1 ? '<td class="mono">' + (s.top1Pct !== null ? s.top1Pct.toFixed(2) + '%' : '\u2014') + '</td>' : '') +
+3947:         (hasDup ? '<td class="mono">' + (s.dupExp !== null ? s.dupExp.toFixed(2) : '\u2014') + '</td>' : '') +
+3948:         (hasConf ? '<td class="mono">' + confTxt + '</td>' : '') +
+3949:         (hasConf ? '<td class="mono">' + (s.minRS !== null ? s.minRS.toFixed(0) : '\u2014') + '</td>' : '') +
+3950:         '<td class="mono" style="font-weight:600;">' + Math.round(s.recScore) + '</td>' +
+3951:         '</tr>';
+3952:     }).join("");
+3953: 
+3954:     var toggleBtn = sorted.length > 15
+3955:       ? '<button type="button" class="upload-btn" id="btnCompareToggleAll" style="font-size:11px;padding:4px 10px;">' + (state.compareShowAll ? "Top 15" : "Show all " + sorted.length) + '</button>'
+3956:       : "";
+3957: 
+3958:     var profOpts = [["auto", "Auto (" + CONTEST_LABELS[detectedContest] + ")"], ["se_gpp", "SE GPP"], ["mult_3x", "3x Mult"],
+3959:       ["mult_5x", "5x Mult"], ["mult_10x", "10x Mult"], ["cash", "Cash / Floor"], ["none", "Balanced (No Sim)"]];
+3960:     var profileSelect = '<select id="compareProfileSelect" title="Scoring profile for the Score column and the recommendation">' +
+3961:       profOpts.map(function (o) {
+3962:         return '<option value="' + o[0] + '"' + ((state.compareProfile || "auto") === o[0] ? " selected" : "") + '>' + o[1] + '</option>';
+3963:       }).join("") + '</select>';
+3964: 
+3965:     var recBanner = "";
+3966:     if (recS) {
+3967:       recBanner = '<div class="compare-rec-banner"><div>' +
+3968:         '<div class="rec-title">\u2605 Recommended for ' + escapeHtml(CONTEST_LABELS[activeContest]) + ': Lineup #' + recS.num +
+3969:         ' (' + escapeHtml(recS.buildLabel) + ', Score ' + Math.round(recS.recScore) + '/100)</div>' +
+3970:         '<div class="rec-reasons">' + escapeHtml(recInfo.reasons.join(" \u00b7 ")) + '</div></div>' +
+3971:         (recIdx === d.currentIndex
+3972:           ? '<span class="rec-badge">Viewing Now</span>'
+3973:           : '<button type="button" class="jump-pivot-btn" id="btnViewRec">View #' + recS.num + '</button>') +
+3974:         '</div>';
+3975:     }
+3976: 
+3977:     var html = '<div class="compare-card">' +
+3978:       '<div class="compare-head-row">' +
+3979:       '<div class="title">Candidate Comparison (' + sorted.length + ' lineups \u2014 click row to inspect)</div>' +
+3980:       '<div class="compare-controls">' + profileSelect + toggleBtn + '</div>' +
+3981:       '</div>' + recBanner +
+3982:       '<div class="compare-scroll"><table class="compare-table" id="compareTable"><thead><tr>' +
+3983:       th("order", "#", true) +
+3984:       '<th class="l">' + (isShowdown ? "CPT / Split" : "Stack / QB") + '</th>' +
+3985:       th(isShowdown ? "salLeft" : "sal", isShowdown ? "$ Left" : "Sal", false) +
+3986:       th("proj", "Proj", false) +
+3987:       (hasRange ? th("p90", "p10\u2013p90", false) : "") +
+3988:       (hasOwn ? th("own", "Own%", false) : "") +
+3989:       (hasRoi ? th("simRoi", "Sim ROI", false) : "") +
+3990:       (hasCash ? th("cashPct", activeIsMult ? "Hit %" : "Cash %", false) : "") +
+3991:       (hasTop1 ? th("top1Pct", "Top-1%", false) : "") +
+3992:       (hasDup ? th("dupExp", "Dups", false) : "") +
+3993:       (hasConf ? th("avgConf", "Conf", false) : "") +
+3994:       (hasConf ? th("minRS", "Min RS", false) : "") +
+3995:       th("recScore", "Score", false) +
+3996:       '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div>';
+3997:     return { html: html, recIndex: recIdx };
+3998:   }
+3999: 
+
+
+######## 4e. render(): scoreboard + Lineup Health Strip + sim blocks (index.html lines 4000-4200) ########
+4000:   function render() {
+4001:     var viewer = document.getElementById("viewer");
+4002:     var site = state.activeSite;
+4003:     var d = state.data[site];
+4004:     var cfg = SITE_CONFIG[site];
+4005: 
+4006:     renderExposureSummary();
+4007:     renderCheatSheet();
+4008: 
+4009:     if (!d) { viewer.innerHTML = ""; return; }
+4010: 
+4011:     if (d.currentIndex >= d.ids.length) d.currentIndex = d.ids.length - 1;
+4012:     if (d.currentIndex < 0) d.currentIndex = 0;
+4013: 
+4014:     var id = d.ids[d.currentIndex];
+4015:     var rows = d.lineups[id];
+4016:     var isShowdown = isShowdownRows(rows);
+4017:     cfg = effectiveCfg(site, isShowdown);
+4018: 
+4019:     var totalSalary = rows.reduce(function (s, r) { return s + (parseFloat(r.salary) || 0); }, 0);
+4020:     var totalPts = rows.reduce(function (s, r) { return s + (parseFloat(r.projection) || 0); }, 0);
+4021:     var overCap = totalSalary > cfg.cap;
+4022:     var pctFilled = Math.min(1, totalSalary / cfg.cap);
+4023:     var segCount = 20;
+4024:     var filledSegs = Math.round(pctFilled * segCount);
+4025: 
+4026:     // Ownership per player isn't in the lineup CSV itself (optimizer.py
+4027:     // has no concept of it) -- joined here, at display time, against
+4028:     // whichever player pool is currently loaded for this site (which
+4029:     // carries build_projections.py's baked-in estimated_ownership_pct,
+4030:     // per item #5). Falls back to "--" per player, and skips the total
+4031:     // stat entirely, if no pool is loaded or a given player isn't in it
+4032:     // (e.g. viewing a lineup from a different pool upload).
+4033:     var pool = state.pool[site];
+4034:     // Showdown: a player has SEPARATE Captain and FLEX ownership, so the
+4035:     // join key includes roster_role (same player_id on both rows). Joining on
+4036:     // player_id alone made the Captain slot show the FLEX row's number.
+4037:     // Classic rows carry no roster_role, key stays the bare player_id.
+4038:     var ownKey = function (o) { return o.roster_role ? (o.player_id + ":" + o.roster_role) : o.player_id; };
+4039:     var ownershipById = {};
+4040:     if (pool) {
+4041:       pool.players.forEach(function (p) { if (p.ownership != null) ownershipById[ownKey(p)] = p.ownership; });
+4042:     }
+4043:     var injuryById = {};
+4044:     if (pool) {
+4045:       pool.players.forEach(function (p) { injuryById[p.player_id] = injuryFlagHtml(p.injury_status, p.injury_raw_status); });
+4046:     }
+4047:     var ffcById = {};
+4048:     if (pool) {
+4049:       pool.players.forEach(function (p) { if (p.ffc != null) ffcById[ownKey(p)] = p.ffc; });
+4050:     }
+4051:     var rowFfc = rows.map(function (r) { return ffcById[ownKey(r)]; });
+4052:     var rowOwnerships = rows.map(function (r) { return ownershipById[ownKey(r)]; });
+4053:     var allHaveOwnership = rowOwnerships.every(function (o) { return o != null; });
+4054:     var totalOwnership = allHaveOwnership ? rowOwnerships.reduce(function (s, o) { return s + o; }, 0) : null;
+4055:     // FFC total: FFC's number where it lists the player, the model's otherwise
+4056:     // (FFC only lists ~50 players per slate). Shown next to the model total so
+4057:     // lineups can be compared for uniqueness under either view.
+4058:     var totalFfcOwn = (totalOwnership != null && rowFfc.some(function (f) { return f != null; }))
+4059:       ? rows.reduce(function (sum, r, ri) { return sum + (rowFfc[ri] != null ? rowFfc[ri] : rowOwnerships[ri]); }, 0)
+4060:       : null;
+4061: 
+4062:     var segsHtml = "";
+4063:     for (var s2 = 0; s2 < segCount; s2++) {
+4064:       var cls = "cap-seg";
+4065:       if (s2 < filledSegs) {
+4066:         cls += overCap ? " filled over" : (s2 >= segCount - 3 ? " filled hot" : " filled");
+4067:       }
+4068:       segsHtml += '<div class="' + cls + '"></div>';
+4069:     }
+4070: 
+4071:     var cheatByPid = buildCheatSheetMap(site);
+4072:     var nearMaxIdx = findNearMaxPivotIndex(d, ownershipById, ownKey);
+4073:     var isNearMax = nearMaxIdx === d.currentIndex;
+4074: 
+4075:     var navHtml =
+4076:       '<div class="lineup-nav">' +
+4077:       '<button class="nav-btn" id="prevBtn" ' + (d.currentIndex === 0 ? "disabled" : "") + '>&#8249;</button>' +
+4078:       '<div class="lineup-title">LINEUP ' + (d.currentIndex + 1) +
+4079:       (d.ids.length > 1 ? ' <span class="count">/ ' + d.ids.length + '</span>' : '') +
+4080:       (isNearMax ? '<span class="near-max-badge" title="Projects within ' + (NEAR_MAX_PROJ_PCT * 100) + '% of the best loaded lineup with the lowest total ownership">\u2605 Near-max pivot</span>' : '') +
+4081:       '</div>' +
+4082:       '<button class="nav-btn" id="nextBtn" ' + (d.currentIndex === d.ids.length - 1 ? "disabled" : "") + '>&#8250;</button>' +
+4083:       '</div>';
+4084: 
+4085:     var lineupValue = totalSalary > 0 ? totalPts / (totalSalary / 1000) : 0;
+4086: 
+4087:     // Lineup health strip: cheat-sheet coverage/confidence/badges for this lineup, its p10-p90 range from the
+4088:     // pool's statline columns, and the near-max pivot jump. Items whose data isn't loaded are simply left out.
+4089:     var poolRowByKey = {};
+4090:     if (pool) pool.players.forEach(function (p) { poolRowByKey[ownKey(p)] = p; });
+4091:     var onSheet = rows.map(function (r) { return cheatByPid[r.player_id]; }).filter(function (c) { return !!c; });
+4092:     var healthItems = [];
+4093:     if (state.cheatSheet[site] && state.cheatSheet[site].rows && state.cheatSheet[site].rows.length) {
+4094:       healthItems.push('<span class="lh-item">On sheet <strong>' + onSheet.length + '/' + rows.length + '</strong></span>');
+4095:       if (onSheet.length) {
+4096:         var avgConf = onSheet.reduce(function (s2, c) { return s2 + (parseInt(c.confidence, 10) || 0); }, 0) / onSheet.length;
+4097:         healthItems.push('<span class="lh-item">Avg conf <span class="' + (avgConf >= 7 ? "lh-good" : avgConf >= 5 ? "lh-warn" : "lh-bad") + '">' + avgConf.toFixed(1) + '/10</span></span>');
+4098:       }
+4099:       var fragile = onSheet.filter(function (c) { return /Fragile Chalk/i.test(c.badge || ""); }).length;
+4100:       healthItems.push('<span class="lh-item">Fragile chalk <span class="' + (fragile === 0 ? "lh-good" : fragile === 1 ? "lh-warn" : "lh-bad") + '">' + fragile + '</span></span>');
+4101:       var lev = onSheet.filter(function (c) { return /Leverage/i.test(c.badge || "") || /GPP leverage/i.test(c.tag_bar || ""); }).length;
+4102:       healthItems.push('<span class="lh-item">Leverage <strong>' + lev + '</strong></span>');
+4103:     }
+4104:     var rangeRows = rows.map(function (r) { return poolRowByKey[ownKey(r)]; });
+4105:     if (rangeRows.length && rangeRows.every(function (p) { return p && p.statline_p10 != null && p.statline_p90 != null; })) {
+4106:       var p10 = rangeRows.reduce(function (s2, p) { return s2 + p.statline_p10; }, 0);
+4107:       var p90 = rangeRows.reduce(function (s2, p) { return s2 + p.statline_p90; }, 0);
+4108:       healthItems.push('<span class="lh-item" title="Sum of each player\u2019s statline p10 / p90 (not a joint lineup distribution)">p10\u2013p90 <strong>' + p10.toFixed(1) + '\u2013' + p90.toFixed(1) + '</strong></span>');
+4109:     }
+4110:     if (nearMaxIdx >= 0 && !isNearMax) {
+4111:       healthItems.push('<button type="button" class="jump-pivot-btn" id="btnJumpNearMax" title="Lineup ' + (nearMaxIdx + 1) + ' projects within ' + (NEAR_MAX_PROJ_PCT * 100) + '% of the best loaded lineup with the lowest total ownership">\u2605 Jump to near-max pivot (#' + (nearMaxIdx + 1) + ')</button>');
+4112:     }
+4113:     var healthHtml = healthItems.length ? '<div class="lineup-health">' + healthItems.join("") + '</div>' : "";
+4114: 
+4115:     // Sim blocks: unified Sim ROI / Cash % (Hit % for multipliers) / Top-1% for this lineup, when the CSV carries sim columns.
+4116:     var detectedContest = detectNflContest(rows);
+4117:     var sm0 = extractLineupSimMetrics(rows[0] || {}, detectedContest);
+4118:     var simBlocksHtml = "";
+4119:     if (sm0.simRoi != null || sm0.cashPct != null || sm0.top1Pct != null) {
+4120:       var simTip = ["Contest: " + CONTEST_LABELS[sm0.contestKey],
+4121:         sm0.proxyEv != null ? "Proxy EV: " + sm0.proxyEv.toFixed(2) + "x" : "",
+4122:         sm0.simEv != null ? "Sim EV: " + sm0.simEv.toFixed(3) : "",
+4123:         sm0.dupExp != null ? "Exp. dups: " + sm0.dupExp.toFixed(2) : "",
+4124:         sm0.dupFactor != null ? "Dup factor: " + sm0.dupFactor.toFixed(3) : ""].filter(Boolean).join(" | ");
+4125:       if (sm0.simRoi != null) {
+4126:         simBlocksHtml += '<div class="pts-block" title="' + escapeHtml(simTip) + '"><div class="pts-label">Sim ROI</div>' +
+4127:           '<div class="pts-value mono" style="color:' + (sm0.simRoi >= 0 ? "var(--good)" : "var(--bad)") + ';">' + fmtSimRoi(sm0.simRoi) + '</div></div>';
+4128:       }
+4129:       if (sm0.cashPct != null) {
+4130:         simBlocksHtml += '<div class="pts-block"><div class="pts-label">' + (sm0.isMult ? "Hit %" : "Cash %") + '</div>' +
+4131:           '<div class="pts-value mono">' + sm0.cashPct.toFixed(1) + '%</div></div>';
+4132:       }
+4133:       if (sm0.top1Pct != null) {
+4134:         simBlocksHtml += '<div class="pts-block"><div class="pts-label">Top-1%</div>' +
+4135:           '<div class="pts-value mono">' + sm0.top1Pct.toFixed(2) + '%</div></div>';
+4136:       }
+4137:     }
+4138: 
+4139:     var head =
+4140:       '<div class="scoreboard">' +
+4141:       '<div class="scoreboard-top">' + navHtml + simBlocksHtml +
+4142:       (totalOwnership != null ?
+4143:         '<div class="pts-block"><div class="pts-label">' + (totalFfcOwn != null ? 'Own \u00b7 Model' : 'Total Own') + '</div>' +
+4144:         '<div class="pts-value mono">' + totalOwnership.toFixed(1) + '%</div></div>' : '') +
+4145:       (totalFfcOwn != null ?
+4146:         '<div class="pts-block" title="FFC\u2019s projected ownership where it lists the player; the model\u2019s number otherwise"><div class="pts-label">Own \u00b7 FFC</div>' +
+4147:         '<div class="pts-value mono">' + totalFfcOwn.toFixed(1) + '%</div></div>' : '') +
+4148:       '<div class="pts-block"><div class="pts-label">Value</div>' +
+4149:       '<div class="pts-value mono">' + lineupValue.toFixed(2) + '</div></div>' +
+4150:       '<div class="pts-block"><div class="pts-label">Projected</div>' +
+4151:       '<div class="pts-value mono">' + fmtPts(totalPts) + '</div></div>' +
+4152:       '</div>' +
+4153:       '<div class="cap-row">' +
+4154:       '<div class="cap-labels"><span>SALARY USED</span>' +
+4155:       '<span class="cap-amount mono ' + (overCap ? "over" : "") + '">' + fmtMoney(totalSalary) + ' / ' + fmtMoney(cfg.cap) + '</span></div>' +
+4156:       '<div class="cap-meter">' + segsHtml + '</div>' +
+4157:       '</div>' + healthHtml + '</div>';
+4158: 
+4159:     var expandedIdx = state.expandedPivotRow[site];
+4160:     var pivotStore = state.pivots[site];
+4161: 
+4162:     var rowsHtml = rows.map(function (r, i) {
+4163:       var isZero = parseFloat(r.projection) === 0;
+4164:       var own = rowOwnerships[i];
+4165:       var salaryNum = parseFloat(r.salary) || 0;
+4166:       var projNum = parseFloat(r.projection) || 0;
+4167:       // Same formula already used for the player-pool browser's VAL column
+4168:       // (renderPlayerList()) -- points per $1,000 salary, the standard DFS
+4169:       // "value" metric. Kept consistent across both views rather than
+4170:       // introducing a second definition.
+4171:       var value = salaryNum > 0 ? projNum / (salaryNum / 1000) : 0;
+4172:       var isExpanded = expandedIdx === i;
+4173:       var swappedFlag = state.swappedSlots[site][id + "|" + r.roster_slot] ? '<span class="pivot-swapped-flag">SWAPPED</span>' : "";
+4174:       var rCs = cheatByPid[r.player_id];
+4175:       var rConfPill = cheatConfPillHtml(rCs);
+4176:       var rBadgeHtml = rCs ? cheatBadgesHtml(rCs) : "";
+4177:       var rowHtml = '<div class="roster-row pivot-clickable' + (isExpanded ? " pivot-expanded" : "") + '" data-row-index="' + i + '">' +
+4178:         '<div class="slot-badge">' + r.roster_slot + '</div>' +
+4179:         '<div class="player-cell"><div class="player-name">' + escapeHtml(r.player_name.trim()) + (injuryById[r.player_id] || "") +
+4180:         (isZero ? '<span class="zero-flag">0 PTS</span>' : '') + swappedFlag + rConfPill + rBadgeHtml + '</div>' +
+4181:         '<div class="player-meta">' + escapeHtml(r.team) + (r.opponent ? " vs " + escapeHtml(r.opponent) : "") +
+4182:         (rCs && rCs.role_tier ? (' \u00b7 ' + escapeHtml(rCs.role_tier)) : "") + '</div></div>' +
+4183:         '<div class="pos-cell">' + escapeHtml(r.position) + '</div>' +
+4184:         '<div class="salary-cell mono">' + fmtMoney(salaryNum) + '</div>' +
+4185:         '<div class="proj-cell mono ' + (isZero ? "zero" : "") + '">' + fmtPts(projNum) + '</div>' +
+4186:         '<div class="value-cell mono">' + value.toFixed(2) + '</div>' +
+4187:         '<div class="own-cell">' + ownRangeHtml(own, rowFfc[i]) + '</div>' +
+4188:         '</div>';
+4189:       if (isExpanded) {
+4190:         rowHtml += renderPivotPanel(site, r, i, pivotStore);
+4191:       }
+4192:       return rowHtml;
+4193:     }).join("");
+4194: 
+4195:     var rosterHtml =
+4196:       '<div class="roster">' +
+4197:       '<div class="roster-row head"><div>SLOT</div><div>PLAYER</div><div class="pos-cell">POS</div>' +
+4198:       '<div class="salary-cell">SALARY</div><div class="proj-cell">PROJ</div><div class="value-cell">VALUE</div><div class="own-cell">OWN</div></div>' +
+4199:       rowsHtml + '</div>';
+4200: 

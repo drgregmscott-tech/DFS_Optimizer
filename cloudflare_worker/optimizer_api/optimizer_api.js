@@ -475,14 +475,15 @@ const SIM_BUILD_PATTERNS = {
   include_extra_lineups: /^(true|false)$/,
   extra_request_id: /^[A-Za-z0-9-]{1,64}$/,
 };
-function readSimBuildKeys(url, params, isShowdown) {
+function readSimBuildKeys(url, params, isShowdown, site = "dk") {
   const pats = { ...SIM_BUILD_PATTERNS, uniqueness: isShowdown ? /^[0-5]$/ : /^[0-8]$/ };
   if (isShowdown) delete pats.allow_skill_vs_opp_dst; // Showdown sends sd_allow_skill_vs_opp_dst
   for (const key of Object.keys(pats)) {
     const v = url.searchParams.get(key);
     if (v === null || v === "") continue;
     if (!pats[key].test(v)) return json({ error: `invalid ${key}: ${JSON.stringify(v.slice(0, 40))}.` }, 400);
-    if (key === "min_salary" && Number(v) > 50000) return json({ error: "invalid min_salary: cannot exceed 50000." }, 400);
+    const salCap = site === "fd" ? 60000 : 50000;
+    if (key === "min_salary" && Number(v) > salCap) return json({ error: `invalid min_salary: cannot exceed ${salCap}.` }, 400);
     params[key] = v;
   }
   return null;
@@ -492,8 +493,11 @@ async function handleDispatchSims(url, env) {
   const site = url.searchParams.get("site");
   const slateId = url.searchParams.get("slate_id");
   if (typeof slateId === "string" && /^dk_showdown_/.test(slateId)) return handleDispatchSimsShowdown(url, env, slateId);
-  if (site !== "dk") {
-    return json({ error: "Sim builds are DraftKings classic only (site must be dk)." }, 400);
+  if (site === "fd" && typeof slateId === "string" && /showdown/i.test(slateId)) {
+    return json({ error: "FanDuel Showdown sims are not supported; FanDuel sims support Classic slates only." }, 400);
+  }
+  if (!validSite(site)) {
+    return json({ error: "Sim builds support DraftKings and FanDuel classic only (site must be dk or fd)." }, 400);
   }
   if (!validSlateId(slateId)) {
     return json({ error: "slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
@@ -501,6 +505,9 @@ async function handleDispatchSims(url, env) {
   const contest = url.searchParams.get("contest");
   if (!["3max", "20max", "se", "3x", "5x", "10x"].includes(contest)) {
     return json({ error: "contest must be 3max, 20max, se, 3x, 5x, or 10x." }, 400);
+  }
+  if (site === "fd" && !["se", "3max", "20max"].includes(contest)) {
+    return json({ error: "FanDuel sims support GPP contests only (se, 3max, 20max); the 3x/5x/10x multipliers are DraftKings only." }, 400);
   }
   const clientIdRaw = url.searchParams.get("client_id");
   const client_id = clientIdRaw && /^[A-Za-z0-9_-]{1,64}$/.test(clientIdRaw) ? clientIdRaw : "shared";
@@ -545,7 +552,7 @@ async function handleDispatchSims(url, env) {
       params[key] = v;
     }
   }
-  const buildErrC = readSimBuildKeys(url, params, false);
+  const buildErrC = readSimBuildKeys(url, params, false, site);
   if (buildErrC) return buildErrC;
   const client_payload = { request_id, site, slate_id: slateId, client_id, params };
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
@@ -725,7 +732,7 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "sims-mult-v2" }); // deliberately no GitHub call -- see docstring
+    if (action === "ping") return json({ ok: true, build: "sims-fd-v1" }); // deliberately no GitHub call -- see docstring
     return json({ error: "action must be 'dispatch', 'poll', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', 'dispatch_sims', 'poll_sims', or 'ping'." }, 400);
   },
 };

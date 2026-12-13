@@ -91,7 +91,9 @@ const ok = (n, r) => checks.push([n, !!r]);
   r = await call({ site: "dk", slate_id: "dk_classic_wk14_main_13Dec2026", contest: "10max" });
   ok("classic bad-contest message lists all six contests", r.status === 400 && r.body.error === "contest must be 3max, 20max, se, 3x, 5x, or 10x.");
   r = await call({ site: "fd", slate_id: "fd_classic_wk14_main_13Dec2026", contest: "se" });
-  ok("classic FD message unchanged", r.status === 400 && r.body.error === "Sim builds are DraftKings classic only (site must be dk).");
+  ok("FD multiplier rejected", (await call({ site: "fd", slate_id: "fd_classic_wk14_main_13Dec2026", contest: "3x" })).body.error.startsWith("FanDuel sims support GPP contests only"));
+  ok("FD Showdown rejected", (await call({ site: "fd", slate_id: "fd_showdown_x", contest: "se" })).body.error.startsWith("FanDuel Showdown sims are not supported"));
+  ok("unknown site rejected", (await call({ site: "zz", slate_id: "dk_classic_wk14_main_13Dec2026", contest: "se" })).status === 400);
 
   // ---- build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection, allow_skill_vs_opp_dst) ----
   const CL = { site: "dk", slate_id: "dk_classic_wk14_main_13Dec2026", contest: "20max" };

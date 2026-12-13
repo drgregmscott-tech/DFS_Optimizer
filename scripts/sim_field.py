@@ -1,5 +1,7 @@
 """
-sim_field.py -- simulated DK classic field for the sims selection layer (step 2).
+sim_field.py -- simulated DK and FD classic field for the sims selection layer (step 2).
+DK: $50,000 cap. FD: $60,000 cap, with FanDuel's max-4-players-per-team rule (defense included) enforced in the
+accept filter via `max_per_team` (see SITE_CAP_SALARY / SITE_MIN_SALARY below).
 
 A FORK of classic_field.simulate_field (classic_field.py is not edited): main's sampler ends by resampling the accepted
 lineups with replacement, which on wk14 gave ~5.5k unique of 20k and would corrupt the duplicate penalty. The fork adds
@@ -7,7 +9,7 @@ D1 Part 1's opt-in k_calibrate + accumulate, plus realistic field structure:
   - WR/TE-biased hot stack slots (~88% WR/TE vs ~12% RB, instead of uniform across RB/WR/TE/FLEX)
   - Opposing-team bring-backs on ~38% of stacked field lineups
   - Avoidance of DST vs own offensive skill players on ~85% of field lineups
-Field ownership comes from the slate's estimated_ownership_pct (DK only; FD has no real ownership).
+Field ownership comes from the slate's estimated_ownership_pct.
 Also holds build_field (cached once per slate), field_matrix and field_summary.
 """
 import hashlib
@@ -26,6 +28,10 @@ from classic_field import (  # noqa: E402,F401
     CAP_SALARY, DEFENSE_POSITION_LABELS, MIN_SALARY, N_RB, N_WR, STACK_K_PROBS, _topk_distinct,
 )
 
+# Per-site salary cap and field salary floor. CAP_SALARY / MIN_SALARY above stay exported (DK values) for old callers.
+SITE_CAP_SALARY = {"dk": 50000, "fd": 60000}
+SITE_MIN_SALARY = {"dk": 49700, "fd": 59500}
+
 # Relative slot weights for QB-stack hot slots across [RB0, RB1, WR0, WR1, WR2, TE, FLEX].
 # Biases stacks heavily toward WR/TE (~88% WR/TE, ~12% RB) instead of uniform (~35% RB).
 SLOT_STACK_WEIGHTS = np.array([0.22, 0.12, 1.80, 1.50, 1.00, 1.25, 0.70], dtype=float)
@@ -33,6 +39,14 @@ SLOT_STACK_WEIGHTS = np.array([0.22, 0.12, 1.80, 1.50, 1.00, 1.25, 0.70], dtype=
 SLOT_BB_WEIGHTS = np.array([0.85, 0.55, 1.60, 1.40, 1.00, 0.85, 0.90], dtype=float)
 BRING_BACK_PROB = 0.38
 AVOID_DST_VS_SKILL_PROB = 0.85
+
+
+def _team_cap_ok(qb, rb, wr, te, flex, dst, team_id, max_per_team):
+    """True where no team has more than max_per_team of the 9 lineup slots (valid team_id >= 0 only)."""
+    tids = np.column_stack([team_id[qb], team_id[rb[:, 0]], team_id[rb[:, 1]], team_id[wr[:, 0]], team_id[wr[:, 1]],
+                            team_id[wr[:, 2]], team_id[te], team_id[flex], team_id[dst]])
+    same = (tids[:, :, None] == tids[:, None, :]) & (tids[:, :, None] >= 0)
+    return same.sum(axis=2).max(axis=1) <= int(max_per_team)
 
 
 def _gumbel_pick(w, rng, exclude=None):
@@ -47,11 +61,13 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
                          min_salary=MIN_SALARY, k_calibrate=True, accumulate=True, info=None,
                          adaptive=False, min_accept=2500, max_batches=4, early_stop_pp=1.0,
                          bring_back_prob=BRING_BACK_PROB,
-                         avoid_dst_vs_skill_prob=AVOID_DST_VS_SKILL_PROB):
+                         avoid_dst_vs_skill_prob=AVOID_DST_VS_SKILL_PROB,
+                         cap_salary=CAP_SALARY, max_per_team=None):
     """pool needs columns: position, team, salary, own (target ownership %); optional `opponent`
     enables realistic bring-backs and DST-vs-skill avoidance.
     Returns a dict of index arrays {qb, rb[n,2], wr[n,3], te, flex, dst} into
-    `pool`'s row order, for n accepted lineups."""
+    `pool`'s row order, for n accepted lineups. cap_salary / min_salary set the accepted salary window;
+    max_per_team (4 on FanDuel) additionally rejects lineups with more than that many players from one team."""
     rng = np.random.default_rng(seed)
     pos = pool.position.to_numpy(dtype=object)
     team = pool.team.to_numpy(dtype=object)
@@ -89,6 +105,13 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
     eff_avoid_dst = float(avoid_dst_vs_skill_prob) if has_opp else 0.0
     dst_oid = opp_id[idx["DST"]]
     valid_dst_opp = dst_oid >= 0
+
+    def _accept(b):
+        tot = sal[b[0]] + sal[b[1]].sum(axis=1) + sal[b[2]].sum(axis=1) + sal[b[3]] + sal[b[4]] + sal[b[5]]
+        ok_ = (tot <= cap_salary) & (tot >= min_salary)
+        if max_per_team is not None:
+            ok_ &= _team_cap_ok(*b, team_id, max_per_team)
+        return ok_
 
     def _slot_weight(is_hot, is_bb, cand_idx, base_w, qb_tid, qb_oid, exclude=None):
         """Per-row weights over cand_idx: hot -> QB teammates; bb -> QB opponents; cold -> non-teammates.
@@ -192,8 +215,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
             parts_it, got, nb = [], 0, 0
             while nb < max_batches and got < min_accept:
                 b = _draw_batch(wQB, wRB, wWR, wTE, wFLEX, wDST)
-                tot = sal[b[0]] + sal[b[1]].sum(axis=1) + sal[b[2]].sum(axis=1) + sal[b[3]] + sal[b[4]] + sal[b[5]]
-                okb = (tot <= CAP_SALARY) & (tot >= min_salary)
+                okb = _accept(b)
                 parts_it.append(tuple(a[okb] for a in b))
                 got += int(okb.sum())
                 nb += 1
@@ -215,8 +237,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
                 break
         else:
             qb, rb, wr, te, flex, dst = _draw_batch(wQB, wRB, wWR, wTE, wFLEX, wDST)
-            tot = sal[qb] + sal[rb].sum(axis=1) + sal[wr].sum(axis=1) + sal[te] + sal[flex] + sal[dst]
-            ok = (tot <= CAP_SALARY) & (tot >= min_salary)
+            ok = _accept((qb, rb, wr, te, flex, dst))
             if info is not None:
                 info["accepted"].append(int(ok.sum()))
         if not adaptive and ok.sum() < 2000:
@@ -229,8 +250,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
                 info["fallback_iteration"] = int(it)
             wRB, wWR, wTE, wFLEX = (a.copy() for a in best[1:5])
             qb, rb, wr, te, flex, dst = _draw_batch(wQB, wRB, wWR, wTE, wFLEX, wDST)
-            tot = sal[qb] + sal[rb].sum(axis=1) + sal[wr].sum(axis=1) + sal[te] + sal[flex] + sal[dst]
-            ok = (tot <= CAP_SALARY) & (tot >= min_salary)
+            ok = _accept((qb, rb, wr, te, flex, dst))
             qb, rb, wr, te, flex, dst = qb[ok], rb[ok], wr[ok], te[ok], flex[ok], dst[ok]
             w = np.ones(len(qb))
             break
@@ -294,8 +314,7 @@ def simulate_field_accum(pool: pd.DataFrame, n=20000, seed=0, iters=15, batch=10
                 raise RuntimeError("simulate_field_accum: 5 consecutive batches accepted no lineups (salary window "
                                    "infeasible for these weights); field cannot be built")
             b = _draw_batch(wQB, wRB, wWR, wTE, wFLEX, wDST)
-            tot = sal[b[0]] + sal[b[1]].sum(axis=1) + sal[b[2]].sum(axis=1) + sal[b[3]] + sal[b[4]] + sal[b[5]]
-            ok = (tot <= CAP_SALARY) & (tot >= min_salary)
+            ok = _accept(b)
             parts.append(tuple(a[ok] for a in b))
             got += int(ok.sum())
             empty = empty + 1 if int(ok.sum()) == 0 else 0
@@ -371,7 +390,7 @@ def field_cache_key(fpool: pd.DataFrame, n: int, seed: int, batch: int, flags: d
     h.update(np.ascontiguousarray(fpool["salary"].to_numpy(float)).tobytes())
     h.update(np.ascontiguousarray(fpool["own"].to_numpy(float)).tobytes())
     h.update(json.dumps([int(n), int(seed), int(batch), sorted(flags.items()),
-                         [float(x) for x in STACK_K_PROBS], int(MIN_SALARY)]).encode())
+                         [float(x) for x in STACK_K_PROBS], int(MIN_SALARY)]).encode())  # cap_salary / max_per_team ride in `flags`
     h.update(hashlib.sha256(Path(__file__).read_bytes()).digest())
     return h.hexdigest()
 
@@ -380,7 +399,8 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
                 accumulate: bool = True, cache_dir=None, min_salary: int = MIN_SALARY, adaptive: bool = True,
                 w_cap: float = 5.0, weighted: bool = False, early_stop_pp: float | None = None,
                 iters: int | None = None, bring_back_prob: float = BRING_BACK_PROB,
-                avoid_dst_vs_skill_prob: float = AVOID_DST_VS_SKILL_PROB):
+                avoid_dst_vs_skill_prob: float = AVOID_DST_VS_SKILL_PROB,
+                cap_salary: int = CAP_SALARY, max_per_team: int | None = None):
     """Field from our ownership. Depends only on ownership, salary, team, opponent, seed, batch and flags, so it is
     cached once per slate as field_<sha12>.npz in cache_dir.
     Returns (field index dict into fp rows, info dict); info["w"] holds the lineup weights (or None)."""
@@ -404,7 +424,8 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
     flags = dict(k_calibrate=bool(k_calibrate), accumulate=bool(accumulate), min_salary=int(min_salary),
                  adaptive=bool(adaptive), w_cap=float(w_cap), early_stop_pp=float(early_stop_pp), iters=int(iters),
                  weights=("gis_v1" if weighted else "none"),
-                 bring_back_prob=float(bring_back_prob), avoid_dst_vs_skill_prob=float(avoid_dst_vs_skill_prob))
+                 bring_back_prob=float(bring_back_prob), avoid_dst_vs_skill_prob=float(avoid_dst_vs_skill_prob),
+                 cap_salary=int(cap_salary), max_per_team=max_per_team)
     key = field_cache_key(fpool, field_n, seed, batch, flags)
     path = Path(cache_dir) / f"field_{key[:12]}.npz" if cache_dir else None
     keys = ("qb", "rb", "wr", "te", "flex", "dst")
@@ -425,7 +446,8 @@ def build_field(fp: pd.DataFrame, field_n: int, seed: int, batch: int = 100000, 
                                    min_salary=min_salary, k_calibrate=k_calibrate, accumulate=accumulate, info=info,
                                    adaptive=adaptive, iters=iters, early_stop_pp=early_stop_pp,
                                    bring_back_prob=bring_back_prob,
-                                   avoid_dst_vs_skill_prob=avoid_dst_vs_skill_prob)
+                                   avoid_dst_vs_skill_prob=avoid_dst_vs_skill_prob,
+                                   cap_salary=int(cap_salary), max_per_team=max_per_team)
         info["cache"] = "miss"
         tgt_full = np.zeros(len(fp))
         tgt_full[sel] = own[sel]

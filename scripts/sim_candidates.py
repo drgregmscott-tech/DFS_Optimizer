@@ -179,8 +179,10 @@ def _uninstall_any_team_patch():
 
 
 def _init_worker(players, ids, cand_pts, eligible, mode, cfg, rules, lams, final):
+    mpt = cfg.get("max_per_team")  # FanDuel: at most 4 players per team (defense included) -> >= 3 distinct teams
     _W.update(players=players, ids=ids, cand_pts=cand_pts, eligible=eligible, mode=mode, cfg=cfg,
-              rules=rules, lams=lams, final=final)
+              rules=rules, lams=lams, final=final,
+              max_team_players=({t: int(mpt) for t in players["team"].unique()} if mpt else None))
     if mode == "qb" and rules.stack_search == "any":
         _install_any_team_patch(eligible)
 
@@ -226,7 +228,8 @@ def _solve_one(proj, cand):
         bring_back=rules.bring_back, target_team=cand["target_team"], target_game=None,
         locked_player_ids=(set(rules.locked_ids) if rules.locked_ids else None),
         lam=0.0, own_penalty=0.0, min_salary=rules.min_salary, min_total_ownership=0.0,
-        exclude_skill_vs_opp_dst=rules.exclude_skill_vs_opp_dst)
+        exclude_skill_vs_opp_dst=rules.exclude_skill_vs_opp_dst,
+        max_team_players=W["max_team_players"])
 
 
 def _teams_for_draw():
@@ -343,9 +346,13 @@ def validate_candidates(cands: pd.DataFrame, players: pd.DataFrame, cfg: dict, r
                                    stack_positions=set(rules.stack_positions),
                                    bring_back=rules.bring_back, target_team=qbt)
             if rules.exclude_skill_vs_opp_dst:
-                dst = sel[sel["position"] == "DST"].iloc[0]
-                assert not ((sel["team"] == dst["opponent"]) & (sel["position"] != "DST")).any(), \
+                is_def = sel["position"].isin(opt.DEFENSE_POSITION_LABELS)
+                dst = sel[is_def].iloc[0]
+                assert not ((sel["team"] == dst["opponent"]) & ~is_def).any(), \
                     "skill player vs own DST opponent"
+            if cfg.get("max_per_team"):
+                assert int(sel["team"].value_counts().max()) <= int(cfg["max_per_team"]), \
+                    f"more than {cfg['max_per_team']} players from one team"
             if rules.locked_ids:
                 missing = set(rules.locked_ids) - set(sel["player_id"])
                 assert not missing, f"locked ids missing: {sorted(missing)}"
@@ -367,7 +374,8 @@ _DK_MIN_BY_POS = {"QB": 1, "RB": 2, "WR": 3, "TE": 1, "DST": 1}
 def pool_shortage_reason(players: pd.DataFrame, n_excluded: int):
     """Plain-language reason if the remaining pool cannot fill a DK classic lineup (1 QB, 2 RB, 3 WR, 1 TE,
     1 FLEX from RB/WR/TE, 1 DST); None if the position counts are enough."""
-    have = {p: int((players["position"] == p).sum()) for p in _DK_MIN_BY_POS}
+    have = {p: int((players["position"].isin(opt.DEFENSE_POSITION_LABELS) if p == "DST"
+                    else players["position"] == p).sum()) for p in _DK_MIN_BY_POS}
     short = [f"{p} (have {have[p]}, need {need})" for p, need in _DK_MIN_BY_POS.items() if have[p] < need]
     if not short and have["RB"] + have["WR"] + have["TE"] < 7:
         short = [f"RB/WR/TE for FLEX (have {have['RB'] + have['WR'] + have['TE']}, need 7)"]
@@ -470,17 +478,17 @@ def run(site, slate_id, *, n_draws=DEFAULT_N_DRAWS, seed=sm.DEFAULT_SEED, cand_l
         rules=CandRules(), params=sim_joint.JointParams(), workers=DEFAULT_WORKERS, use_dud=True,
         excluded_ids=frozenset()) -> dict:
     """Pure (no file I/O). Returns dict with cands, readout, validation_failures, infeasible, audit summary, meta."""
-    if site != "dk":
-        raise SystemExit("sim_candidates step 1 is DK classic only (--site dk).")
+    if site not in ("dk", "fd"):
+        raise SystemExit("sim_candidates step 1 supports DK and FD classic only (--site dk|fd).")
     t_start = time.time()
     config = opt.SITE_CONFIGS[site]
     fixed_counts, flex_count = opt.parse_roster_requirements(config["roster_slots"])
     cfg = dict(cap=config["salary_cap"], fixed_counts=fixed_counts, flex_count=flex_count,
-               roster_slots=config["roster_slots"])
+               roster_slots=config["roster_slots"], max_per_team=(4 if site == "fd" else None))
     variance = sm.load_variance()
     fp = opt.load_final_projections(site, slate_id).reset_index(drop=True)
     if opt.is_showdown_pool(fp):
-        raise SystemExit("Showdown slates are not supported in step 1 (DK classic only).")
+        raise SystemExit("Showdown slates are not supported in step 1 (classic only).")
     fp["player_id"] = fp["player_id"].astype(str)
 
     season, week = opt.infer_season_week_from_slate_id(slate_id)
@@ -641,10 +649,10 @@ def main(argv=None) -> int:
     repo = REPO.resolve()
     if out == repo or repo in out.parents:
         raise SystemExit(f"--out-dir {out} is inside the repo {repo}; refusing (output/ is git-tracked).")
-    if args.site != "dk":
-        raise SystemExit("sim_candidates step 1 is DK classic only (--site dk).")
+    if args.site not in ("dk", "fd"):
+        raise SystemExit("sim_candidates step 1 supports DK and FD classic only (--site dk|fd).")
     if "showdown" in args.slate_id.lower():
-        raise SystemExit("Showdown slates are not supported in step 1 (DK classic only).")
+        raise SystemExit("Showdown slates are not supported in step 1 (classic only).")
     if args.stack_mode == "none" and args.bring_back:
         raise SystemExit("--bring-back requires --stack-mode qb.")
     out.mkdir(parents=True, exist_ok=True)
