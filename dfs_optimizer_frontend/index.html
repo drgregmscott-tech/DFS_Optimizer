@@ -1418,6 +1418,20 @@
     background-position: right 10px center;
     padding-right: 28px;
   }
+  .active-slate-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .active-slate-bar { margin-top: 0; padding: 0 18px 12px; }
+  .active-slate-row select {
+    flex: 1; min-width: 180px; background: var(--panel-2); color: var(--bone);
+    border: 1px solid var(--line); border-radius: 6px; padding: 7px 28px 7px 10px; font-size: 13px;
+    cursor: pointer; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .active-slate-row select:focus { outline: none; border-color: var(--amber); }
+  .active-slate-row select option, .active-slate-row select optgroup { background: var(--panel-2); color: var(--bone); }
+  .active-slate-hint { flex-basis: 100%; font-size: 11px; color: var(--dim); }
+  .active-slate-hint:empty { display: none; }
+  .active-slate-hint.error { color: var(--bad); }
   .slate-select-row select:focus { outline: none; border-color: var(--amber); }
   .slate-select-row select option { background: var(--panel-2); color: var(--bone); }
   .slate-delete-btn {
@@ -2109,6 +2123,12 @@ in this browser's localStorage.</p>
       <div class="title">Slates</div>
       <div class="chevron">&#9656;</div>
     </div>
+      <div class="active-slate-row active-slate-bar" id="activeSlateRow">
+        <span class="field-label" style="white-space:nowrap; margin:0;">Active Slate</span>
+        <select id="activeSlateSelect" title="Committed slates on GitHub for this site — one click loads projections, Cheat Sheet and Pivots together"><option value="">— set Worker URL/Token to load —</option></select>
+        <button class="upload-btn pull-latest-btn" id="btnActiveSlateRefresh" title="Reload this slate's projections, Cheat Sheet and Pivots from GitHub">&#8635; Refresh</button>
+        <span class="active-slate-hint" id="activeSlateHint"></span>
+      </div>
     <div class="slates-body">
       <div class="slate-row" style="margin-top:12px;">
         <div style="flex:1; min-width:220px;">
@@ -2724,7 +2744,13 @@ in this browser's localStorage.</p>
     swappedSlots: { dk: {}, fd: {} },           // "lineupId|roster_slot" -> true, for the "SWAPPED" flag
     // ---- Cheat Sheet panel addition ----
     cheatSheet: { dk: null, fd: null },         // each: { filename, rows: [...] } -- output/cheat_sheet_{site}_{slate_id}.csv, read live, same pattern as pivots
-    cheatSheetTabs: { ALL: true }               // same multi-select shape as exposureTabs/poolTabs
+    cheatSheetTabs: { ALL: true },              // same multi-select shape as exposureTabs/poolTabs
+    // ---- Active Slate (Worker get_active_slate / list_active_slates) ----
+    activeSlates: { dk: [], fd: [] },           // [{ site, slate_id, format, label, week, has_cheat_sheet, has_pivots }]
+    activeSlateLoaded: { dk: false, fd: false },
+    activeSlateId: { dk: null, fd: null },      // slate_id last loaded via the active-slate path
+    activeSlateReq: { dk: 0, fd: 0 },           // monotonic per-site counter; stale responses are dropped
+    activeSlateInflight: { dk: false, fd: false }
   };
 
   // Slate management (slate-mgmt session): index entries are now
@@ -3248,7 +3274,7 @@ in this browser's localStorage.</p>
         return;
       }
       // Stash the parsed data and show the label field.
-      pendingSlate = { file: file, rows: rows, kind: kind };
+      pendingSlate = { file: file, rows: rows, kind: kind, raw: e.target.result };
 
       // FIX (found live -- an FD upload silently saved as a DK slate):
       // this used to trust whatever state.activeSite/the site toggle
@@ -3289,6 +3315,13 @@ in this browser's localStorage.</p>
       var suggested = file.name.replace(/\.[^.]+$/, "");
       var prefixMatch = suggested.match(/^(?:final_projections|lineup_single|lineups_multi|pivot_suggestions)_(?:dk|fd)_(.+)$/i);
       if (prefixMatch) { suggested = prefixMatch[1]; }
+      // Active Slate upload: a projections CSV without the
+      // final_projections_{site}_{slate_id}.csv name targets the currently
+      // selected active slate (or "main") -- this label IS the slate_id it
+      // gets committed under (upload_projections), so default it to that.
+      else if (kind === "pool" && cloudConfigured()) {
+        suggested = currentSelectedSlateId(pendingSlate.site) || state.activeSlateId[pendingSlate.site] || "main";
+      }
       document.getElementById("slateLabel").value = suggested;
       document.getElementById("slateLabelRow").style.display = "flex";
       setSlateStatus(rows.length + (kind === "pool" ? " players" : kind === "pivots" ? " pivot suggestion rows" : " lineup rows") + " ready — enter a name then click Save." + siteSwitchNote);
@@ -3313,6 +3346,7 @@ in this browser's localStorage.</p>
     var kind = pendingSlate.kind;
     var rows = pendingSlate.rows;
     var file = pendingSlate.file;
+    var rawCsv = pendingSlate.raw;
     pendingSlate = null;
     document.getElementById("slateLabelRow").style.display = "none";
 
@@ -3345,7 +3379,11 @@ in this browser's localStorage.</p>
     applySlatePayload(site, kind, file.name, payload);
     persistSlate(site, slateId, label, kind, file.name, payload, week, uploadedAt);
     updateFreshnessBadge(uploadedAt);
-    if (kind === "pool") checkDefinitiveFreshness(site, slateId, uploadedAt);
+    // Pool + Worker configured -> also commit it as the active slate's
+    // output/final_projections_{site}_{slateId}.csv (upload_projections).
+    // check_freshness is skipped then: it would race our own commit.
+    var willUploadActive = kind === "pool" && cloudConfigured() && !!rawCsv;
+    if (kind === "pool" && !willUploadActive) checkDefinitiveFreshness(site, slateId, uploadedAt);
 
     var localMsg = label + " — " + rows.length + (kind === "pool" ? " players (player pool)" : " rows (built lineup)");
     setSlateStatus(localMsg, true);
@@ -3362,9 +3400,22 @@ in this browser's localStorage.</p>
     renderPlayerList();
     renderSlateOverview();
 
-    // Cloud save (async).
+    // Cloud save (async) + active-slate upload; both report into one status line.
+    var syncNotes = { save: "", upload: "" };
+    var showSync = function () { setSlateStatus(localMsg + syncNotes.save + syncNotes.upload, true); };
+    if (willUploadActive) {
+      if (site === state.activeSite) { cancelActiveSlateLoad(site); syncSlateSelectTo(site, slateId, label); renderActiveSlateSelect(); }
+      syncNotes.upload = " · syncing to active slate…";
+      showSync();
+      uploadProjectionsToActive(site, slateId, file.name, rawCsv, label, payload, week, function (note, isErr) {
+        syncNotes.upload = note;
+        showSync();
+        if (site === state.activeSite) setActiveSlateHint(isErr ? note.replace(/^ · /, "") : "", isErr);
+      });
+    }
     cloudSaveSlate(site, slateId, label, kind, file.name, payload, week, function (ok, errMsg) {
-      setSlateStatus(localMsg + (ok ? " · synced to cloud" : (cloudConfigured() ? " · cloud sync failed (" + errMsg + ")" : "")), true);
+      syncNotes.save = ok ? " · synced to cloud" : (cloudConfigured() ? " · cloud sync failed (" + errMsg + ")" : "");
+      showSync();
     });
   }
 
@@ -3505,6 +3556,11 @@ in this browser's localStorage.</p>
       b.classList.toggle("active", b.getAttribute("data-site") === site);
     });
     state.activeSite = site;
+    // A manual pick here wins over any active-slate load still in flight.
+    cancelActiveSlateLoad(site);
+    state.activeSlateId[site] = null;
+    renderActiveSlateSelect();
+    setActiveSlateHint("");
     setSlateStatus("Loading…");
     loadSlateForActive(site, slateId, function (source, filename, savedAt) {
       if (source === "cloud") setSlateStatus((filename || slateId) + " — loaded from cloud", true);
@@ -3592,7 +3648,314 @@ in this browser's localStorage.</p>
       .catch(function (err) { setSlateStatus("Pull failed: " + err.message, false); updateDeleteBtnState(); });
   }
 
-  document.getElementById("btnPullLatest").addEventListener("click", pullLatestProjections);
+  // ---------------- Active Slate (Worker build nfl-active-slate-v1) ----------------
+  // One Worker call (get_active_slate) returns the committed
+  // output/final_projections_{site}_{slate_id}.csv PLUS that slate's cheat
+  // sheet and pivots CSVs, and the list of every committed slate for the
+  // site. This loader feeds them through the exact same ingestion the
+  // "Pull Latest Projections" path uses (parseCSV -> poolRowsToPayload ->
+  // applySlatePayload -> persistSlate), and keeps #slateSelect pointed at
+  // the loaded slate -- dispatch / dispatch_sims / check_freshness /
+  // save_slate / simIsShowdown() all read the slate from there, unchanged.
+  var ACTIVE_SLATE_PREF_KEY = "dfs_active_slate_pref_v1_"; // + site -> last slate_id loaded
+
+  function setActiveSlateHint(text, isError) {
+    var el = document.getElementById("activeSlateHint");
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("error", !!isError);
+  }
+
+  function readActiveSlatePref(site) {
+    try { return localStorage.getItem(ACTIVE_SLATE_PREF_KEY + site) || null; } catch (e) { return null; }
+  }
+  function writeActiveSlatePref(site, slateId) {
+    try { localStorage.setItem(ACTIVE_SLATE_PREF_KEY + site, slateId); } catch (e) { /* ignore */ }
+  }
+
+  // slate_id currently selected in #slateSelect for this site, or null.
+  function currentSelectedSlateId(site) {
+    var sel = document.getElementById("slateSelect");
+    var v = (sel && sel.value) || "";
+    return v.indexOf(site + "|") === 0 ? v.split("|").slice(1).join("|") : null;
+  }
+
+  function findActiveSlateMeta(site, slateId) {
+    var list = state.activeSlates[site] || [];
+    for (var i = 0; i < list.length; i++) { if (list[i].slate_id === slateId) return list[i]; }
+    return null;
+  }
+
+  function renderActiveSlateSelect() {
+    var sel = document.getElementById("activeSlateSelect");
+    if (!sel) return;
+    var site = state.activeSite;
+    var list = state.activeSlates[site] || [];
+    var refreshBtn = document.getElementById("btnActiveSlateRefresh");
+    if (refreshBtn) refreshBtn.disabled = !cloudConfigured();
+    if (!list.length) {
+      sel.innerHTML = '<option value="">' + (cloudConfigured()
+        ? (state.activeSlateInflight[site] ? "Loading " + site.toUpperCase() + " slates…" : "— no committed " + site.toUpperCase() + " slates yet —")
+        : "— set Worker URL/Token to load —") + "</option>";
+      sel.disabled = true;
+      return;
+    }
+    var current = currentSelectedSlateId(site) || state.activeSlateId[site] || "";
+    var opt = function (s) {
+      return '<option value="' + escapeHtml(s.slate_id) + '">' + escapeHtml(s.label || s.slate_id) +
+        (s.has_cheat_sheet ? " ✓" : "") + "</option>";
+    };
+    var classic = list.filter(function (s) { return s.format !== "showdown"; });
+    var showdown = list.filter(function (s) { return s.format === "showdown"; });
+    var html = "";
+    var known = list.some(function (s) { return s.slate_id === current; });
+    if (!known) html += '<option value="">' + (current ? "— " + escapeHtml(current) + " (not an active slate) —" : "— pick a slate —") + "</option>";
+    if (classic.length) html += '<optgroup label="Classic">' + classic.map(opt).join("") + "</optgroup>";
+    if (showdown.length) html += '<optgroup label="Showdown">' + showdown.map(opt).join("") + "</optgroup>";
+    sel.innerHTML = html;
+    sel.value = known ? current : "";
+    sel.disabled = false;
+  }
+
+  // Point #slateSelect at site|slateId, adding the entry if needed while
+  // keeping any cloud-merged entries the dropdown already shows.
+  function syncSlateSelectTo(site, slateId, label) {
+    var sel = document.getElementById("slateSelect");
+    var idx = readSlateIndex();
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var parts = o.value.split("|");
+      var s = parts[0], id = parts.slice(1).join("|");
+      if (s && id && !idx.some(function (e2) { return e2.site === s && e2.slateId === id; })) {
+        idx.push({ site: s, slateId: id, label: o.text.replace(/^(DK|FD) · /, "") });
+      }
+    });
+    if (!idx.some(function (e2) { return e2.site === site && e2.slateId === slateId; })) {
+      idx.push({ site: site, slateId: slateId, label: label || slateId });
+    }
+    buildDropdown(idx);
+    var val = site + "|" + slateId;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === val) { sel.selectedIndex = i; break; }
+    }
+    updateDeleteBtnState();
+  }
+
+  // Locks / excludes / thumbs are player_id-keyed per site; carrying them
+  // into a different slate would silently constrain the new build.
+  function resetPerSlateSelections(site) {
+    state.locked[site] = {};
+    state.excluded[site] = {};
+    state.thumbs[site] = {};
+  }
+
+  // Cancels any in-flight active-slate response for this site (its reply
+  // will be dropped as stale).
+  function cancelActiveSlateLoad(site) {
+    state.activeSlateReq[site]++;
+    state.activeSlateInflight[site] = false;
+  }
+
+  function applyActiveSlateData(site, data) {
+    var slateId = data.slate_id;
+    var isActive = site === state.activeSite;
+    var rows;
+    try { rows = parseCSV(data.csv || ""); } catch (e) { rows = []; }
+    if (!rows.length || detectSlateKind(rows) !== "pool") {
+      if (isActive) { renderActiveSlateSelect(); setActiveSlateHint("Active slate " + slateId + " loaded, but its file doesn't look like a final_projections CSV.", true); }
+      return null;
+    }
+    var prevId = currentSelectedSlateId(site) || state.activeSlateId[site];
+    if (prevId && prevId !== slateId) resetPerSlateSelections(site);
+
+    var payload = poolRowsToPayload(rows);
+    var filename = data.filename || ("final_projections_" + site + "_" + slateId + ".csv");
+    var updatedAt = data.updatedAt || new Date().toISOString();
+    var label = data.label || slateId;
+    applySlatePayload(site, "pool", filename, payload);
+    persistSlate(site, slateId, label, "pool", filename, payload, data.week || "1", updatedAt);
+
+    // Cheat Sheet + Pivots arrive in the same response -- no extra calls.
+    // Absent = clear, so a previous slate's sheet/pivots never linger.
+    state.cheatSheet[site] = (data.cheat_sheet_found && data.cheat_sheet_csv)
+      ? { filename: "cheat_sheet_" + site + "_" + slateId + ".csv", rows: parseCSV(data.cheat_sheet_csv) }
+      : null;
+    state.expandedPivotRow[site] = null;
+    if (data.pivots_found && data.pivots_csv) {
+      var pivFile = "pivot_suggestions_" + site + "_" + slateId + ".csv";
+      var pivRows = parseCSV(data.pivots_csv);
+      applyPivotsPayload(site, pivFile, pivRows);
+      try { localStorage.setItem(pivotsStorageKey(site, slateId), JSON.stringify({ filename: pivFile, payload: pivRows })); } catch (e) { /* best-effort cache */ }
+    } else {
+      state.pivots[site] = null;
+    }
+
+    state.activeSlateId[site] = slateId;
+    state.activeSlateLoaded[site] = true;
+    writeActiveSlatePref(site, slateId);
+
+    if (isActive) {
+      syncSlateSelectTo(site, slateId, label);
+      renderActiveSlateSelect();
+      updateFreshnessBadge(updatedAt);
+      var freshEl = document.getElementById("slateFreshness");
+      if (freshEl) {
+        freshEl.textContent = "✓ UP TO DATE — matches the latest automated projections.";
+        freshEl.className = "slate-freshness fresh definitive";
+        freshEl.title = "Loaded directly from GitHub just now. Latest committed file: " + new Date(updatedAt).toLocaleString() + ".";
+      }
+      setSlateStatus(site.toUpperCase() + " · " + label + " — " + rows.length + " players" +
+        (state.cheatSheet[site] ? " · Cheat Sheet" : "") + (state.pivots[site] ? " · Pivots" : "") +
+        " (active slate, live from GitHub)", true);
+      setActiveSlateHint("");
+      render();
+      renderPlayerList();
+      renderSlateOverview();
+      updateDeleteBtnState();
+    }
+    return data;
+  }
+
+  // opts: { auto: bool (silent when unconfigured), manual: bool,
+  //         fromPref: bool (requestedSlateId came from localStorage -- fall
+  //         back to the default if it is no longer committed),
+  //         fallbackPull: bool (on failure, run the legacy Pull Latest) }
+  function loadActiveSlate(site, requestedSlateId, opts) {
+    opts = opts || {};
+    requestedSlateId = requestedSlateId || null;
+    if (!cloudConfigured()) {
+      if (!opts.auto && site === state.activeSite) setActiveSlateHint("Set the Worker URL/Token (⚙) to load active slates.", true);
+      renderActiveSlateSelect();
+      return Promise.resolve(null);
+    }
+    var reqId = ++state.activeSlateReq[site];
+    state.activeSlateInflight[site] = true;
+    if (site === state.activeSite) {
+      renderActiveSlateSelect();
+      setActiveSlateHint("Loading " + site.toUpperCase() + (requestedSlateId ? " · " + requestedSlateId : " active slate") + "…");
+    }
+    var params = { site: site };
+    if (requestedSlateId) params.slate_id = requestedSlateId;
+    return fetch(workerUrl("get_active_slate", params), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (reqId !== state.activeSlateReq[site]) return null; // stale (site/slate flipped since)
+        state.activeSlateInflight[site] = false;
+        if (!data || data.error) throw new Error((data && data.error) || "empty response");
+        state.activeSlates[site] = Array.isArray(data.slates) ? data.slates : [];
+        if (!data.found) {
+          if (requestedSlateId && opts.fromPref) return loadActiveSlate(site, null, { auto: opts.auto });
+          if (requestedSlateId && opts.fallbackPull) { renderActiveSlateSelect(); setActiveSlateHint(""); pullLatestProjections(); return null; }
+          if (site === state.activeSite) {
+            renderActiveSlateSelect();
+            setActiveSlateHint(requestedSlateId
+              ? "No committed projections for " + requestedSlateId + " on " + site.toUpperCase() + " yet."
+              : "No committed slates found for " + site.toUpperCase() + " yet — drop a projections CSV to begin.");
+          }
+          return null;
+        }
+        return applyActiveSlateData(site, data);
+      })
+      .catch(function (err) {
+        if (reqId !== state.activeSlateReq[site]) return null;
+        state.activeSlateInflight[site] = false;
+        if (site === state.activeSite) {
+          renderActiveSlateSelect();
+          if (opts.fallbackPull) { setActiveSlateHint(""); pullLatestProjections(); }
+          else setActiveSlateHint("Active slate load failed: " + err.message, !opts.auto);
+        }
+        return null;
+      });
+  }
+
+  // Dropdown-only refresh (no projections load) via list_active_slates.
+  function refreshActiveSlateList(site) {
+    if (!cloudConfigured()) { renderActiveSlateSelect(); return; }
+    fetch(workerUrl("list_active_slates", { site: site }), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && Array.isArray(data.slates)) {
+          state.activeSlates[site] = data.slates.filter(function (s) { return !s.site || s.site === site; });
+          if (site === state.activeSite) renderActiveSlateSelect();
+        }
+      })
+      .catch(function () { /* dropdown keeps whatever it had */ });
+  }
+
+  // Auto-load entry point (boot / site toggle / settings save): prefers
+  // the slate last loaded on this device, else the Worker's default.
+  function autoLoadActiveSlate(site) {
+    var pref = readActiveSlatePref(site);
+    return loadActiveSlate(site, pref, { auto: true, fromPref: !!pref });
+  }
+
+  // Direct upload of a projections CSV to output/final_projections_{site}_{slateId}.csv
+  // (Worker upload_projections) so backend ILP / Sim runs see it immediately.
+  // done(note, isError) receives a short status suffix.
+  function uploadProjectionsToActive(site, slateId, filename, rawCsv, label, payload, week, done) {
+    fetch(workerUrl("upload_projections", { site: site, slate_id: slateId }), {
+      method: "POST", cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ csv: rawCsv, filename: filename }),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }, function () { return { status: r.status, data: {} }; }); })
+      .then(function (res) {
+        var d = res.data || {};
+        if (!d.ok) { done(" · active-slate upload FAILED (" + (d.error || ("HTTP " + res.status)) + ")", true); return; }
+        var sid = d.slate_id || slateId;
+        var meta = findActiveSlateMeta(site, sid);
+        if (!meta) {
+          meta = { site: site, slate_id: sid, format: d.format || "classic", label: d.label || label || sid, week: null, has_cheat_sheet: false, has_pivots: false };
+          state.activeSlates[site] = (state.activeSlates[site] || []).concat([meta]);
+        } else {
+          if (d.format) meta.format = d.format;
+          if (d.label) meta.label = d.label;
+        }
+        state.activeSlateId[site] = sid;
+        state.activeSlateLoaded[site] = true;
+        writeActiveSlatePref(site, sid);
+        if (d.updatedAt) {
+          // Re-stamp the local copy with GitHub's commit time so later
+          // check_freshness calls compare against the file we just wrote.
+          persistSlate(site, sid, label || sid, "pool", filename, payload, week, d.updatedAt);
+          if (site === state.activeSite) {
+            updateFreshnessBadge(d.updatedAt);
+            var freshEl = document.getElementById("slateFreshness");
+            if (freshEl) {
+              freshEl.textContent = "✓ UP TO DATE — this upload is the committed active slate.";
+              freshEl.className = "slate-freshness fresh definitive";
+              freshEl.title = "Committed to GitHub " + new Date(d.updatedAt).toLocaleString() + (d.path ? " (" + d.path + ")" : "") + ".";
+            }
+          }
+        }
+        if (site === state.activeSite) {
+          if (sid !== slateId) syncSlateSelectTo(site, sid, meta.label);
+          renderActiveSlateSelect();
+        }
+        done(" · Synced to active slate (" + site.toUpperCase() + " · " + (meta.label || sid) + " · " + (d.rows != null ? d.rows : "?") + " players)", false);
+      })
+      .catch(function (err) { done(" · active-slate upload FAILED (" + err.message + ")", true); });
+  }
+
+  document.getElementById("activeSlateSelect").addEventListener("change", function () {
+    if (!this.value) return;
+    loadActiveSlate(state.activeSite, this.value, { manual: true });
+  });
+  document.getElementById("btnActiveSlateRefresh").addEventListener("click", function () {
+    var site = state.activeSite;
+    var sid = document.getElementById("activeSlateSelect").value || state.activeSlateId[site] || null;
+    loadActiveSlate(site, sid, { manual: true });
+  });
+
+  // "Pull Latest Projections" now reloads projections + Cheat Sheet +
+  // Pivots in one get_active_slate call; the legacy pull_latest path is
+  // kept as the fallback (older Worker build, or a slate the active-slate
+  // listing doesn't cover).
+  document.getElementById("btnPullLatest").addEventListener("click", function () {
+    var sel = document.getElementById("slateSelect");
+    var parts = (sel.value || "").split("|");
+    if (!sel.value || !cloudConfigured() || parts[0] !== state.activeSite) { pullLatestProjections(); return; }
+    loadActiveSlate(parts[0], parts.slice(1).join("|") || null, { manual: true, fallbackPull: true });
+  });
 
   // ---------------- Rendering ----------------
 
@@ -4588,7 +4951,17 @@ in this browser's localStorage.</p>
       b.classList.toggle("active", b === btn);
     });
     updateMinSalaryBounds();
+    var newSite = state.activeSite;
+    // If this site's active slate was already loaded, point #slateSelect
+    // back at it so refreshForActiveSlate (and dispatch) use that slate_id.
+    if (state.activeSlateLoaded[newSite] && state.activeSlateId[newSite] && !currentSelectedSlateId(newSite)) {
+      var meta = findActiveSlateMeta(newSite, state.activeSlateId[newSite]);
+      syncSlateSelectTo(newSite, state.activeSlateId[newSite], meta ? meta.label : null);
+    }
     refreshForActiveSlate();
+    setActiveSlateHint("");
+    renderActiveSlateSelect();
+    if (!state.activeSlateLoaded[newSite] && !state.activeSlateInflight[newSite]) autoLoadActiveSlate(newSite);
   });
 
   document.getElementById("btnSlate").addEventListener("click", function () {
@@ -4608,7 +4981,10 @@ in this browser's localStorage.</p>
   document.getElementById("slatesPanel").addEventListener("drop", function (e) {
     e.preventDefault();
     var file = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) handleSlateFile(file);
+    if (file) {
+      this.classList.add("open"); // label/confirm row lives in the collapsible body
+      handleSlateFile(file);
+    }
   });
 
   // =========================================================================
@@ -6100,6 +6476,9 @@ in this browser's localStorage.</p>
     document.getElementById("settingsModal").classList.add("hidden");
     refreshPresetDropdown();
     refreshForActiveSlate();
+    var siteNow = state.activeSite;
+    if (!state.pool[siteNow] && !state.activeSlateInflight[siteNow]) autoLoadActiveSlate(siteNow);
+    else refreshActiveSlateList(siteNow);
   });
 
   // Session 7.3 -- "Test Connection" isolates exactly where a failure is,
@@ -7569,9 +7948,11 @@ in this browser's localStorage.</p>
       buildDropdown(merged); // preserves sel.value if local was non-empty
 
       // Auto-load if this device had nothing locally -- cross-device case.
-      if (!hadLocalSlates && sel.value) {
-        var p2 = sel.value.split("|");
-        var s2 = p2[0], sid2 = p2.slice(1).join("|");
+      // Skipped when the active-slate loader already has (or is fetching)
+      // this site's slate, so the two can't race each other.
+      var p2 = (sel.value || "").split("|");
+      var s2 = p2[0], sid2 = p2.slice(1).join("|");
+      if (!hadLocalSlates && sel.value && !state.activeSlateLoaded[s2] && !state.activeSlateInflight[s2]) {
         setSlateStatus("Loading from cloud…");
         loadSlateForActive(s2, sid2, function (source2, filename2, savedAt2) {
           if (source2 !== "none") {
@@ -7592,6 +7973,12 @@ in this browser's localStorage.</p>
       }
     });
   }());
+
+  // Active Slate auto-load: default (or last-used) committed slate +
+  // Cheat Sheet + Pivots with zero clicks. Silent no-op when the Worker
+  // isn't configured, so local/offline CSV use is unchanged.
+  renderActiveSlateSelect();
+  if (cloudConfigured()) autoLoadActiveSlate(state.activeSite);
 
   renderPlayerList();
   renderSlateOverview();
