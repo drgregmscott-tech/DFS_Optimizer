@@ -13,23 +13,22 @@
  * its own:
  *
  *   1. DISPATCH -- fire a `repository_dispatch` event (type
- *      `run_optimizer_request`) carrying the UI's current controls
- *      (site/week/exposure/uniqueness/stacking/lock/exclude) as
- *      `client_payload`, which run_optimizer_dispatch.yml picks up and
- *      runs through the real, already-validated `optimizer.py`. Returns a
- *      `request_id` immediately -- this endpoint does NOT wait for the
- *      Action to finish (GitHub Actions cold start + solve is commonly
- *      30-90+ seconds, see this session's architecture discussion).
+ *      `run_optimizer_request` or `run_sims_request`) carrying the UI's
+ *      current controls as `client_payload`, which the GitHub Actions
+ *      workflows run through `optimizer.py` / `sim_select*.py`. Returns a
+ *      `request_id` immediately.
  *
- *   2. POLL -- given a `request_id`, use the GitHub Contents API
- *      (authenticated, works against a private repo) to check whether
- *      `output/ui_requests/{request_id}.csv` (success) or
- *      `output/ui_requests/{request_id}.error.txt` (optimizer.py raised)
- *      exists yet, and return its content directly -- so the frontend never
- *      needs its own GitHub credentials to read the private repo's result.
+ *   2. POLL -- given a `request_id`, read `output/ui_requests/{request_id}.*`
+ *      from the private repo via the GitHub Contents API.
+ *
+ * Active Slate Auto-Load & Direct Projections Upload (PGA/NHL parity):
+ *   GET  /?action=list_active_slates&token=<TOK>[&site=dk|fd]
+ *   GET  /?action=get_active_slate&token=<TOK>&site=dk|fd[&slate_id=<id>]
+ *   POST /?action=upload_projections&token=<TOK>&site=dk|fd&slate_id=<id>
  */
 
 const POLL_PENDING_RETRY_HINT_MS = 4000; // suggested to the client, not enforced server-side
+const MAX_UPLOAD_CSV_BYTES = 5 * 1024 * 1024; // 5 MB safety guard
 
 function auth(request, env) {
   const url = new URL(request.url);
@@ -52,6 +51,29 @@ function json(body, status = 200) {
   });
 }
 
+function missingGitHubEnv(env) {
+  return !env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO;
+}
+
+function base64ToUtf8(b64) {
+  const bin = atob((b64 || "").replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+function utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(bin);
+}
+
 async function handleDispatch(url, env) {
   const site = url.searchParams.get("site");
   const slateId = url.searchParams.get("slate_id");
@@ -60,7 +82,7 @@ async function handleDispatch(url, env) {
   }
   const clientIdRaw = url.searchParams.get("client_id");
   const client_id = clientIdRaw && /^[A-Za-z0-9_-]{1,64}$/.test(clientIdRaw) ? clientIdRaw : "shared";
-  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+  if (missingGitHubEnv(env)) {
     return json(
       { error: "Worker is missing required secrets/env vars (GH_DISPATCH_TOKEN, GITHUB_OWNER, GITHUB_REPO) -- see this file's setup header." },
       500,
@@ -113,12 +135,7 @@ async function handleDispatch(url, env) {
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
   const ghResponse = await fetch(dispatchUrl, {
     method: "POST",
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
-      "User-Agent": "dfs-optimizer-api-worker",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
+    headers: ghHeaders(env),
     body: JSON.stringify({
       event_type: "run_optimizer_request",
       client_payload,
@@ -135,21 +152,24 @@ async function handleDispatch(url, env) {
 
 async function fetchRepoFile(env, path) {
   const contentsUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`;
-  const res = await fetch(contentsUrl, {
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
-      "User-Agent": "dfs-optimizer-api-worker",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-  });
+  const res = await fetch(contentsUrl, { headers: ghHeaders(env) });
   if (res.status === 404) return null;
   if (!res.ok) {
     throw new Error(`GitHub contents API failed for ${path} (status ${res.status}): ${await res.text()}`);
   }
   const data = await res.json();
-  const decoded = decodeURIComponent(escape(atob(data.content.replace(/\s/g, ""))));
-  return decoded;
+  // Files > 1 MB return empty `content` with `sha` on the Contents API;
+  // fall back to the Git Blobs API cleanly if that ever occurs.
+  if (!data.content && data.sha) {
+    const blobUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/git/blobs/${data.sha}`;
+    const blobRes = await fetch(blobUrl, { headers: ghHeaders(env) });
+    if (!blobRes.ok) {
+      throw new Error(`GitHub blob API failed for ${path} (status ${blobRes.status}): ${await blobRes.text()}`);
+    }
+    const blobData = await blobRes.json();
+    return base64ToUtf8(blobData.content || "");
+  }
+  return base64ToUtf8(data.content || "");
 }
 
 async function fetchRepoFileLastCommitDate(env, path) {
@@ -159,7 +179,7 @@ async function fetchRepoFileLastCommitDate(env, path) {
     if (!res.ok) return null;
     const commits = await res.json();
     if (!Array.isArray(commits) || !commits.length) return null;
-    return commits[0].commit && commits[0].commit.committer && commits[0].commit.committer.date || null;
+    return (commits[0].commit && commits[0].commit.committer && commits[0].commit.committer.date) || null;
   } catch (e) {
     return null;
   }
@@ -203,7 +223,7 @@ async function withFreshSha(env, apiUrl, attemptFn) {
 
 async function putRepoFile(env, path, contentText, message) {
   const apiUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`;
-  const b64 = btoa(unescape(encodeURIComponent(contentText)));
+  const b64 = utf8ToBase64(contentText);
   await withFreshSha(env, apiUrl, function (sha) {
     const body = { message, content: b64, branch: "main" };
     if (sha) body.sha = sha;
@@ -226,6 +246,47 @@ async function listRepoDir(env, dirPath) {
   return Array.isArray(data) ? data : [];
 }
 
+// Lists direct filenames inside `output/`. Uses the fast single-call Contents
+// API when `output/` has < 1,000 entries, and falls back to the Git Trees API
+// (up to 100,000 entries) if `output/` grows past GitHub's 1,000-entry limit.
+async function listOutputFilenames(env) {
+  const contentsUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/output`;
+  const res = await fetch(contentsUrl, { headers: ghHeaders(env) });
+  if (res.status === 404) return [];
+  if (res.ok) {
+    const data = await res.json();
+    if (Array.isArray(data) && data.length < 1000) {
+      return data
+        .filter((e) => e && e.type === "file" && typeof e.name === "string")
+        .map((e) => e.name);
+    }
+  } else if (res.status !== 403) {
+    throw new Error(`GitHub contents API list failed for output (status ${res.status}): ${await res.text()}`);
+  }
+
+  const rootUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/git/trees/main`;
+  const rootRes = await fetch(rootUrl, { headers: ghHeaders(env) });
+  if (!rootRes.ok) {
+    throw new Error(`GitHub git trees API failed for main (status ${rootRes.status}): ${await rootRes.text()}`);
+  }
+  const rootData = await rootRes.json();
+  const outputNode = Array.isArray(rootData.tree)
+    ? rootData.tree.find((item) => item && item.path === "output" && item.type === "tree")
+    : null;
+  if (!outputNode || !outputNode.sha) return [];
+
+  const outUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/git/trees/${outputNode.sha}`;
+  const outRes = await fetch(outUrl, { headers: ghHeaders(env) });
+  if (!outRes.ok) {
+    throw new Error(`GitHub git trees API failed for output (status ${outRes.status}): ${await outRes.text()}`);
+  }
+  const outData = await outRes.json();
+  if (!Array.isArray(outData.tree)) return [];
+  return outData.tree
+    .filter((item) => item && item.type === "blob" && typeof item.path === "string")
+    .map((item) => item.path);
+}
+
 function validSite(site) {
   return site === "dk" || site === "fd";
 }
@@ -233,13 +294,326 @@ function validSlateId(slateId) {
   return typeof slateId === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(slateId);
 }
 
+// ---------------------------------------------------------------------
+// Active Slate Discovery, Auto-Load & Direct Projections Upload
+// ---------------------------------------------------------------------
+
+function slateFormat(slateId) {
+  return /showdown/i.test(slateId) ? "showdown" : "classic";
+}
+
+function parseSlateWeek(slateId) {
+  const m = /(?:^|[_-])(?:week|wk|w)[_-]?(\d{1,2})(?=$|[_-])/i.exec(slateId);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n >= 1 && n <= 25 ? n : null;
+}
+
+function parseSlateDateKey(slateId) {
+  const iso = /(20\d{2})-(\d{2})-(\d{2})/.exec(slateId);
+  if (iso) return `${iso[1]}${iso[2]}${iso[3]}`;
+  const compact = /(?:^|[_-])(20\d{6})(?=$|[_-])/.exec(slateId);
+  if (compact) return compact[1];
+  return null;
+}
+
+function isMainSlateId(slateId) {
+  return /(?:^|[_-])main(?:$|[_-])/i.test(slateId) || /^classic$/i.test(slateId);
+}
+
+function formatSlateLabel(slateId, format) {
+  let clean = slateId;
+  if (format === "showdown") {
+    clean = clean.replace(/^(?:dk|fd)_showdown[_-]?/i, "").replace(/^showdown[_-]?/i, "");
+  }
+  const tokens = clean.split(/_+/).filter(Boolean);
+  const pretty = tokens
+    .map((t) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+      if (/^(?:mnf|snf|tnf|nfl|qb|rb|wr|te|dst|dk|fd)$/i.test(t)) return t.toUpperCase();
+      if (/^(?:wk|w)\d{1,2}$/i.test(t)) return t.toUpperCase();
+      if (/^[a-z]{2,3}$/i.test(t) && format === "showdown") return t.toUpperCase();
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    })
+    .join(" ");
+  if (format === "showdown") {
+    return pretty ? `Showdown · ${pretty}` : "Showdown";
+  }
+  return pretty || slateId;
+}
+
+function compareActiveSlates(a, b) {
+  // Classic before Showdown so the dropdown groups cleanly and Classic defaults first.
+  const fa = a.format === "classic" ? 0 : 1;
+  const fb = b.format === "classic" ? 0 : 1;
+  if (fa !== fb) return fa - fb;
+
+  // Newer embedded date or higher week number first when both entries carry one.
+  if (a._dateKey && b._dateKey && a._dateKey !== b._dateKey) {
+    return a._dateKey < b._dateKey ? 1 : -1;
+  }
+  if (a.week !== null && b.week !== null && a.week !== b.week) {
+    return b.week - a.week;
+  }
+
+  // Within the same week (or undated slates), prioritize main slate and slates with cheat sheets.
+  if (a._isMain !== b._isMain) return a._isMain ? -1 : 1;
+  if (a.has_cheat_sheet !== b.has_cheat_sheet) return a.has_cheat_sheet ? -1 : 1;
+
+  if (a._dateKey && !b._dateKey) return -1;
+  if (!a._dateKey && b._dateKey) return 1;
+  if (a.week !== null && b.week === null) return -1;
+  if (a.week === null && b.week !== null) return 1;
+
+  return a.slate_id.localeCompare(b.slate_id);
+}
+
+async function discoverActiveSlates(env, filterSite = null) {
+  const filenames = await listOutputFilenames(env);
+  const projRe = /^final_projections_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.csv$/;
+  const cheatRe = /^cheat_sheet_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.csv$/;
+  const pivotRe = /^pivot_suggestions_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.csv$/;
+
+  const projItems = [];
+  const cheatSet = new Set();
+  const pivotSet = new Set();
+
+  for (const name of filenames) {
+    let m = projRe.exec(name);
+    if (m) {
+      if (!filterSite || m[1] === filterSite) {
+        projItems.push({ site: m[1], slate_id: m[2] });
+      }
+      continue;
+    }
+    m = cheatRe.exec(name);
+    if (m) {
+      if (!filterSite || m[1] === filterSite) cheatSet.add(`${m[1]}:${m[2]}`);
+      continue;
+    }
+    m = pivotRe.exec(name);
+    if (m) {
+      if (!filterSite || m[1] === filterSite) pivotSet.add(`${m[1]}:${m[2]}`);
+    }
+  }
+
+  const enriched = projItems.map(({ site, slate_id }) => {
+    const format = slateFormat(slate_id);
+    const key = `${site}:${slate_id}`;
+    return {
+      site,
+      slate_id,
+      format,
+      label: formatSlateLabel(slate_id, format),
+      week: parseSlateWeek(slate_id),
+      has_cheat_sheet: cheatSet.has(key),
+      has_pivots: pivotSet.has(key),
+      _dateKey: parseSlateDateKey(slate_id),
+      _isMain: isMainSlateId(slate_id),
+    };
+  });
+
+  enriched.sort((a, b) => {
+    if (a.site !== b.site) return a.site.localeCompare(b.site);
+    return compareActiveSlates(a, b);
+  });
+
+  const slates = enriched.map(({ _dateKey, _isMain, ...pub }) => pub);
+  return { slates, cheatSet, pivotSet };
+}
+
+async function handleListActiveSlates(url, env) {
+  const site = url.searchParams.get("site");
+  if (site && !validSite(site)) {
+    return json({ error: "site must be dk or fd when provided." }, 400);
+  }
+  if (missingGitHubEnv(env)) {
+    return json({ error: "Worker is missing required secrets/env vars." }, 500);
+  }
+
+  try {
+    const { slates } = await discoverActiveSlates(env, site || null);
+    if (site) {
+      return json({
+        site,
+        default_slate_id: slates.length > 0 ? slates[0].slate_id : null,
+        slates,
+      });
+    }
+    const dkFirst = slates.find((s) => s.site === "dk");
+    const fdFirst = slates.find((s) => s.site === "fd");
+    return json({
+      defaults: {
+        dk: dkFirst ? dkFirst.slate_id : null,
+        fd: fdFirst ? fdFirst.slate_id : null,
+      },
+      slates,
+    });
+  } catch (err) {
+    return json({ error: `List active slates failed: ${err.message}` }, 502);
+  }
+}
+
+async function handleGetActiveSlate(url, env) {
+  const site = url.searchParams.get("site");
+  const requestedSlateId = url.searchParams.get("slate_id");
+  if (!validSite(site)) {
+    return json({ error: "site must be dk or fd." }, 400);
+  }
+  if (requestedSlateId && !validSlateId(requestedSlateId)) {
+    return json({ error: "slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
+  }
+  if (missingGitHubEnv(env)) {
+    return json({ error: "Worker is missing required secrets/env vars." }, 500);
+  }
+
+  try {
+    const { slates, cheatSet, pivotSet } = await discoverActiveSlates(env, site);
+    const targetSlateId = requestedSlateId || (slates.length > 0 ? slates[0].slate_id : null);
+    if (!targetSlateId) {
+      return json({ found: false, site, slate_id: null, slates: [] });
+    }
+
+    const key = `${site}:${targetSlateId}`;
+    const inDiscovered = slates.some((s) => s.slate_id === targetSlateId);
+    const projPath = `output/final_projections_${site}_${targetSlateId}.csv`;
+    const cheatPath = `output/cheat_sheet_${site}_${targetSlateId}.csv`;
+    const pivotsPath = `output/pivot_suggestions_${site}_${targetSlateId}.csv`;
+
+    const shouldFetchCheat = cheatSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
+    const shouldFetchPivots = pivotSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
+
+    const [csv, updatedAt, cheatSheetCsv, pivotsCsv] = await Promise.all([
+      fetchRepoFile(env, projPath),
+      fetchRepoFileLastCommitDate(env, projPath),
+      shouldFetchCheat ? fetchRepoFile(env, cheatPath).catch(() => null) : Promise.resolve(null),
+      shouldFetchPivots ? fetchRepoFile(env, pivotsPath).catch(() => null) : Promise.resolve(null),
+    ]);
+
+    if (csv === null) {
+      return json({
+        found: false,
+        site,
+        slate_id: targetSlateId,
+        slates,
+      });
+    }
+
+    const format = slateFormat(targetSlateId);
+    return json({
+      found: true,
+      site,
+      slate_id: targetSlateId,
+      format,
+      label: formatSlateLabel(targetSlateId, format),
+      week: parseSlateWeek(targetSlateId),
+      filename: `final_projections_${site}_${targetSlateId}.csv`,
+      csv,
+      updatedAt,
+      cheat_sheet_found: cheatSheetCsv !== null,
+      cheat_sheet_csv: cheatSheetCsv,
+      pivots_found: pivotsCsv !== null,
+      pivots_csv: pivotsCsv,
+      slates,
+    });
+  } catch (err) {
+    return json({ error: `Get active slate failed: ${err.message}` }, 502);
+  }
+}
+
+async function handleUploadProjections(request, url, env) {
+  const site = url.searchParams.get("site");
+  const slateId = url.searchParams.get("slate_id");
+  if (!validSite(site) || !validSlateId(slateId)) {
+    return json({ error: "site must be dk/fd and slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
+  }
+  if (missingGitHubEnv(env)) {
+    return json({ error: "Worker is missing required secrets/env vars." }, 500);
+  }
+
+  let csvText = "";
+  let rawFilename = url.searchParams.get("filename") || "";
+  const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
+
+  if (contentType.startsWith("text/")) {
+    csvText = await request.text();
+  } else {
+    let body;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return json({ error: "Request body must be JSON with a csv string (or text/csv)." }, 400);
+    }
+    if (!body || typeof body.csv !== "string") {
+      return json({ error: "Body must include a csv string." }, 400);
+    }
+    csvText = body.csv;
+    if (typeof body.filename === "string") rawFilename = body.filename;
+  }
+
+  csvText = csvText.replace(/^\uFEFF/, "");
+  if (!csvText.trim()) {
+    return json({ error: "Uploaded CSV is empty." }, 400);
+  }
+  if (new TextEncoder().encode(csvText).byteLength > MAX_UPLOAD_CSV_BYTES) {
+    return json({ error: "Uploaded CSV exceeds 5 MB limit." }, 400);
+  }
+
+  const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) {
+    return json({ error: "Uploaded CSV must contain a header row and at least one player row." }, 400);
+  }
+
+  const headerCols = lines[0]
+    .split(",")
+    .map((c) => c.trim().replace(/^["']|["']$/g, "").toLowerCase());
+  const hasName = headerCols.some((c) => c === "player_name" || c === "name" || c === "player");
+  const hasSalary = headerCols.some((c) => c === "salary");
+  const hasProj = headerCols.some(
+    (c) => c === "final_projection" || c === "projection" || c === "proj" || c === "projected_points" || c === "fpts",
+  );
+  if (!hasName || !hasSalary || !hasProj) {
+    return json(
+      { error: "Uploaded CSV must include name/player_name, salary, and final_projection/projection columns." },
+      400,
+    );
+  }
+
+  const safeFilename = rawFilename.replace(/[^a-zA-Z0-9._ -]/g, "").slice(0, 80).trim();
+  const path = `output/final_projections_${site}_${slateId}.csv`;
+  const commitMsg = `UI projections upload: ${site} ${slateId}${safeFilename ? ` (${safeFilename})` : ""} [skip ci]`;
+
+  try {
+    await putRepoFile(env, path, csvText, commitMsg);
+  } catch (err) {
+    return json({ error: `Upload projections failed: ${err.message}` }, 502);
+  }
+
+  const format = slateFormat(slateId);
+  return json({
+    ok: true,
+    site,
+    slate_id: slateId,
+    format,
+    label: formatSlateLabel(slateId, format),
+    path,
+    filename: `final_projections_${site}_${slateId}.csv`,
+    rows: lines.length - 1,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+// ---------------------------------------------------------------------
+// Legacy Cloud Slates, Helpers & Presets
+// ---------------------------------------------------------------------
+
 async function handleSaveSlate(request, url, env) {
   const site = url.searchParams.get("site");
   const slateId = url.searchParams.get("slate_id");
   if (!validSite(site) || !validSlateId(slateId)) {
     return json({ error: "site must be dk/fd and slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
   }
-  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+  if (missingGitHubEnv(env)) {
     return json({ error: "Worker is missing required secrets/env vars -- see this file's setup header." }, 500);
   }
   let body;
@@ -373,7 +747,7 @@ async function handleDeleteSlate(url, env) {
   if (!validSite(site) || !validSlateId(slateId)) {
     return json({ error: "site must be dk/fd and slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
   }
-  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+  if (missingGitHubEnv(env)) {
     return json({ error: "Worker is missing required secrets/env vars." }, 500);
   }
   const path = `data/ui_slates/${site}_${slateId}.json`;
@@ -409,7 +783,7 @@ async function handleGetPresets(env) {
 }
 
 async function handleSavePresets(request, env) {
-  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+  if (missingGitHubEnv(env)) {
     return json({ error: "Worker is missing required secrets/env vars." }, 500);
   }
   let body;
@@ -460,12 +834,10 @@ async function handlePoll(url, env) {
 // ---------------------------------------------------------------------
 // Sim (GPP / Multiplier) build mode -- additive. Dispatches
 // run_sims_dispatch.yml (event type run_sims_request) and polls its
-// request-scoped result files. DK classic and DK showdown.
+// request-scoped result files. DK/FD classic and DK showdown.
 // ---------------------------------------------------------------------
 const SIM_POLL_PENDING_RETRY_HINT_MS = 10000;
 
-// Build-panel keys for Sim mode (both formats). Returns an error Response, or null after copying valid values into
-// `params`. A blank/absent key is simply not sent (the workflow then uses its defaults). The workflow validates again.
 const SIM_BUILD_PATTERNS = {
   n_lineups: /^(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150)$/,
   max_exposure: /^(?:[1-9]|[1-9][0-9]|100)$/,
@@ -477,7 +849,7 @@ const SIM_BUILD_PATTERNS = {
 };
 function readSimBuildKeys(url, params, isShowdown, site = "dk") {
   const pats = { ...SIM_BUILD_PATTERNS, uniqueness: isShowdown ? /^[0-5]$/ : /^[0-8]$/ };
-  if (isShowdown) delete pats.allow_skill_vs_opp_dst; // Showdown sends sd_allow_skill_vs_opp_dst
+  if (isShowdown) delete pats.allow_skill_vs_opp_dst;
   for (const key of Object.keys(pats)) {
     const v = url.searchParams.get(key);
     if (v === null || v === "") continue;
@@ -511,7 +883,7 @@ async function handleDispatchSims(url, env) {
   }
   const clientIdRaw = url.searchParams.get("client_id");
   const client_id = clientIdRaw && /^[A-Za-z0-9_-]{1,64}$/.test(clientIdRaw) ? clientIdRaw : "shared";
-  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+  if (missingGitHubEnv(env)) {
     return json({ error: "Worker is missing required secrets/env vars (GH_DISPATCH_TOKEN, GITHUB_OWNER, GITHUB_REPO)." }, 500);
   }
   const request_id = crypto.randomUUID();
@@ -558,12 +930,7 @@ async function handleDispatchSims(url, env) {
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
   const ghResponse = await fetch(dispatchUrl, {
     method: "POST",
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
-      "User-Agent": "dfs-optimizer-api-worker",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
+    headers: ghHeaders(env),
     body: JSON.stringify({ event_type: "run_sims_request", client_payload }),
   });
   if (ghResponse.status !== 204) {
@@ -574,9 +941,7 @@ async function handleDispatchSims(url, env) {
 }
 
 // ---------------------------------------------------------------------
-// Sim (GPP) build mode, Showdown branch. Reached from handleDispatchSims for dk_showdown_* slates. DK only, SE and
-// 3-max only; no stack_size (Showdown stacking is the sd_* rules); sd_* values are validated here and again by the
-// workflow. Added beside the Classic handler; the Classic patterns/messages above are untouched.
+// Sim (GPP) build mode, Showdown branch.
 // ---------------------------------------------------------------------
 const SD_IDS_RE = /^[A-Za-z0-9_.,:-]{1,10000}$/;
 const SD_DEC = /^[0-9]{1,2}(\.[0-9]{1,3})?$/;
@@ -609,7 +974,7 @@ async function handleDispatchSimsShowdown(url, env, slateId) {
   }
   const clientIdRaw = url.searchParams.get("client_id");
   const client_id = clientIdRaw && /^[A-Za-z0-9_-]{1,64}$/.test(clientIdRaw) ? clientIdRaw : "shared";
-  if (!env.GH_DISPATCH_TOKEN || !env.GITHUB_OWNER || !env.GITHUB_REPO) {
+  if (missingGitHubEnv(env)) {
     return json({ error: "Worker is missing required secrets/env vars (GH_DISPATCH_TOKEN, GITHUB_OWNER, GITHUB_REPO)." }, 500);
   }
   const params = { contest, format: "showdown" };
@@ -654,12 +1019,7 @@ async function handleDispatchSimsShowdown(url, env, slateId) {
   const dispatchUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/dispatches`;
   const ghResponse = await fetch(dispatchUrl, {
     method: "POST",
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
-      "User-Agent": "dfs-optimizer-api-worker",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
+    headers: ghHeaders(env),
     body: JSON.stringify({ event_type: "run_sims_request", client_payload }),
   });
   if (ghResponse.status !== 204) {
@@ -705,7 +1065,7 @@ export default {
     const url = new URL(request.url);
     const action = url.searchParams.get("action");
 
-    const postActions = ["save_slate", "save_presets"];
+    const postActions = ["save_slate", "save_presets", "upload_projections"];
     const deleteActions = ["delete_slate"];
     const methodOk =
       request.method === "GET" ||
@@ -722,6 +1082,9 @@ export default {
     if (action === "poll") return handlePoll(url, env);
     if (action === "dispatch_sims") return handleDispatchSims(url, env);
     if (action === "poll_sims") return handlePollSims(url, env);
+    if (action === "list_active_slates") return handleListActiveSlates(url, env);
+    if (action === "get_active_slate") return handleGetActiveSlate(url, env);
+    if (action === "upload_projections") return handleUploadProjections(request, url, env);
     if (action === "save_slate") return handleSaveSlate(request, url, env);
     if (action === "load_slate") return handleLoadSlate(url, env);
     if (action === "load_pivots") return handleLoadPivots(url, env);
@@ -732,7 +1095,9 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "sims-fd-v1" }); // deliberately no GitHub call -- see docstring
-    return json({ error: "action must be 'dispatch', 'poll', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', 'dispatch_sims', 'poll_sims', or 'ping'." }, 400);
+    if (action === "ping") return json({ ok: true, build: "nfl-active-slate-v1" });
+    return json({
+      error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
+    }, 400);
   },
 };
