@@ -592,6 +592,30 @@
       "season": 2026,
       "week": 14,
       "lock_time_utc": "2026-12-15T01:15:00Z"
+    },
+    {
+      "slate_id": "dk_classic_wk15_main_20Dec2026",
+      "site": "dk",
+      "format": "classic",
+      "season": 2026,
+      "week": 15,
+      "lock_time_utc": "2026-12-20T18:00:00Z"
+    },
+    {
+      "slate_id": "fd_classic_wk15_main_20Dec2026",
+      "site": "fd",
+      "format": "classic",
+      "season": 2026,
+      "week": 15,
+      "lock_time_utc": "2026-12-20T18:00:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk15_SF_LAC_17Dec2026",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 15,
+      "lock_time_utc": "2026-12-18T01:15:00Z"
     }
   ]
 }
