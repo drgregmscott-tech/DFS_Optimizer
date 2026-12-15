@@ -6892,3 +6892,7 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-14T00:23:42.555031+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,status_apply,success
 2026-12-14T00:23:42.555031+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,pivot_finder,skipped
 2026-12-14T00:23:42.555031+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,cheat_sheet,skipped
+2026-12-15T00:04:17.370203+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,build_projections,success
+2026-12-15T00:04:17.370203+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,status_apply,success
+2026-12-15T00:04:17.370203+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,pivot_finder,skipped
+2026-12-15T00:04:17.370203+00:00,full_refresh_dispatch,dk,dk_showdown_wk14_PIT_JAX_14Dec2026,cheat_sheet,skipped
