@@ -1,146 +1,153 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
-RB,1,1,00-0033280,Christian McCaffrey,SF,LAC,11400,26.28974357293729,55.8702486671534,10,1.479,"matchup, game environment, history, usage, value, range, captain","• Matchup: LAC allows 1.16x league-avg rushing pts (smash spot), 1.00x receiving pts (neutral) to RBs
+RB,1,1,00-0033280,Christian McCaffrey,SF,LAC,11400,26.28974357293729,63.26243339946252,10,1.47,"matchup, game environment, history, usage, value, range, captain","• Matchup: LAC allows 1.16x league-avg rushing pts (smash spot), 1.00x receiving pts (neutral) to RBs
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 22.2 pts/game season avg, 13 games (projection running above average)
 • Usage: 18.8 touches projected (13.1 carries + 5.7 targets, 68% of RB carries); 20.7 touches/game last 3 (actual), 77% of snaps last 3 games (locked-in role)
 • Value: 2.31 pts/$1K (cheap for this slate)
 • Range: 6.5–54.1 pts (4.7x ceiling; low bust risk; under half his average in 0 of 12 games)
-• Captain: $17,100, 39.4 pts, 18.3% owned as CPT; RB captain is fine; the builds don't require a partner",,False,97.1,locked-in role,low bust risk,,0.942,17100,39.43461535940594,18.34546383105085,2.31,favorable,elite,Proj above avg (+4.1),,pos:Favorable matchup;pos:Elite env (30.6);pos:Locked-in role (97);pos:Low bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj above avg (+4.1),9.0
-WR,1,2,00-0035719,Deebo Samuel Sr.,SF,LAC,7400,15.833249289781692,50.99530263331205,8,1.012,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): LAC allows 0.95x league-avg (neutral); teammates at WR2/3: 1.07x (favorable)
+• Captain: $17,100, 39.4 pts, 12.2% owned as CPT; RB captain is fine; the builds don't require a partner",,False,97.1,locked-in role,low bust risk,,0.944,17100,39.43461535940594,12.235379842931602,2.31,favorable,elite,Proj above avg (+4.1),,pos:Favorable matchup;pos:Elite env (30.6);pos:Locked-in role (97);pos:Low bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+4.1),10.0
+WR,1,2,00-0035719,Deebo Samuel Sr.,SF,LAC,7400,16.008827140631706,56.85823524830281,8,1.034,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): LAC allows 0.95x league-avg (neutral); teammates at WR2/3: 1.07x (favorable)
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 14.0 pts/game season avg, 9 games (in line with average)
 • Usage: 5.4 targets projected (17% of team targets); 6.7 targets/game last 3 (actual), 62% of snaps last 3 games (part-time role; missed recent time; usage trending up; questionable)
-• Value: 2.14 pts/$1K (cheap for this slate)
-• Range: 3.1–34.4 pts (4.6x ceiling; high bust risk; under half his average in 2 of 8 games)
-• Captain: $11,100, 23.7 pts, 9.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",Fragile Chalk,False,39.3,part-time role,high bust risk,,0.772,11100,23.74987393467254,9.678575523403714,2.14,neutral,elite,,,neu:Neutral matchup;pos:Elite env (30.6);warn:Part-time role (39);neg:High bust risk;pos:2.1 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
-TE,1,3,00-0033288,George Kittle,SF,LAC,9000,14.943766158157162,34.37985862735294,8,0.409,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): LAC allows 0.95x league-avg (neutral); teammates at TE2/3: 0.99x (neutral; small numbers, swings a lot)
-• Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
-• History: 14.3 pts/game season avg, 13 games (in line with average)
-• Usage: 5.8 targets projected (19% of team targets); 5.7 targets/game last 3 (actual), 85% of snaps last 3 games (solid role; usage dipping)
-• Value: 1.66 pts/$1K (fair for this slate)
-• Range: 3.2–32.4 pts (3.6x ceiling; low bust risk; under half his average in 1 of 12 games)
-• Captain: $13,500, 22.4 pts, 5.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",,False,72.7,solid role,low bust risk,,0.746,13500,22.415649237235744,5.674524816559274,1.66,neutral,elite,,,neu:Neutral matchup;pos:Elite env (30.6);neu:Solid role (73);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-QB,1,4,00-0037834,Brock Purdy,SF,LAC,11000,35.599184402242074,47.62199253081605,8,2.206,"matchup, game environment, history, usage, value, range, captain","• Matchup: LAC allows 1.00x league-avg to QBs (neutral)
+• Value: 2.16 pts/$1K (cheap for this slate)
+• Range: 3.1–34.7 pts (4.7x ceiling; high bust risk; under half his average in 2 of 8 games)
+• Captain: $11,100, 24.0 pts, 11.0% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",Fragile Chalk,False,39.2,part-time role,high bust risk,,0.775,11100,24.01324071094756,10.993711372294865,2.16,neutral,elite,,,neu:Neutral matchup;pos:Elite env (30.6);warn:Part-time role (39);neg:High bust risk;pos:2.2 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
+QB,1,3,00-0037834,Brock Purdy,SF,LAC,11000,35.599184402242074,42.95869679091163,8,2.232,"matchup, game environment, history, usage, value, range, captain","• Matchup: LAC allows 1.00x league-avg to QBs (neutral)
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 23.7 pts/game season avg, 12 games (projection running above average)
 • Usage: 35.0 pass att + 4.0 rush att projected; 29.3 pass att/game last 3 (actual), 96% of snaps last 3 games (locked-in role)
 • Value: 3.24 pts/$1K (cheap for this slate)
 • Range: 15.9–56.9 pts (5.2x ceiling; low bust risk; under half his average in 0 of 11 games)
-• Captain: $16,500, 53.4 pts, 38.8% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,96.3,locked-in role,low bust risk,,0.715,16500,53.39877660336311,38.82181893415554,3.24,neutral,elite,Proj above avg (+11.9),,neu:Neutral matchup;pos:Elite env (30.6);pos:Locked-in role (96);pos:Low bust risk;pos:3.2 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+11.9),10.0
-WR,2,5,00-0040172,Jordan Watkins,SF,LAC,2000,3.8621964635886297,17.56609247430747,7,0.636,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LAC allows 1.07x league-avg (favorable); teammates at WR1: 0.95x (neutral)
+• Captain: $16,500, 53.4 pts, 42.5% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,96.3,locked-in role,low bust risk,,0.716,16500,53.39877660336311,42.48634380013529,3.24,neutral,elite,Proj above avg (+11.9),,neu:Neutral matchup;pos:Elite env (30.6);pos:Locked-in role (96);pos:Low bust risk;pos:3.2 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+11.9),10.0
+TE,1,4,00-0033288,George Kittle,SF,LAC,9000,14.943766158157162,34.27790299258221,7,0.416,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): LAC allows 0.95x league-avg (neutral); teammates at TE2/3: 0.99x (neutral; small numbers, swings a lot)
+• Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
+• History: 14.3 pts/game season avg, 13 games (in line with average)
+• Usage: 5.8 targets projected (19% of team targets); 5.7 targets/game last 3 (actual), 85% of snaps last 3 games (solid role; usage dipping)
+• Value: 1.66 pts/$1K (fair for this slate)
+• Range: 3.2–32.4 pts (3.6x ceiling; low bust risk; under half his average in 1 of 12 games)
+• Captain: $13,500, 22.4 pts, 5.1% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",,False,72.7,solid role,low bust risk,,0.703,13500,22.415649237235744,5.132542619167381,1.66,neutral,elite,,,neu:Neutral matchup;pos:Elite env (30.6);neu:Solid role (73);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
+WR,2,5,00-0040172,Jordan Watkins,SF,LAC,2000,3.909482205712858,24.231200011203715,7,0.704,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LAC allows 1.07x league-avg (favorable); teammates at WR1: 0.95x (neutral)
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 5.5 pts/game season avg, 8 games (in line with average)
-• Usage: 1.4 targets projected (4% of team targets); 1.3 targets/game last 3 (actual), 60% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 1.93 pts/$1K (fair for this slate)
-• Range: 0.0–9.7 pts (4.8x ceiling; very high bust risk; under half his average in 3 of 9 games)
-• Captain: $3,000, 5.8 pts, 0.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",Boom/Bust Dart,False,22.6,punt-level role,very high bust risk,,0.685,3000,5.7932946953829445,0.736151797311072,1.93,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);neg:Punt-level role (23);neg:Very high bust risk;neu:1.9 pts/$1K (fair for this slate);pos:Value grade 8/10;pos:GPP leverage (18% own),8.0
-WR,3,6,00-0039915,Ladd McConkey,LAC,SF,7800,13.54055020567059,37.90687683366547,7,0.408,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): SF allows 1.04x league-avg (neutral); teammates at WR2/3: 1.03x (neutral)
+• Usage: 1.4 targets projected (5% of team targets); 1.3 targets/game last 3 (actual), 60% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.95 pts/$1K (fair for this slate)
+• Range: 0.0–10.1 pts (5.1x ceiling; very high bust risk; under half his average in 3 of 9 games)
+• Captain: $3,000, 5.9 pts, 0.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",Boom/Bust Dart,False,22.6,punt-level role,very high bust risk,,0.689,3000,5.864223308569287,0.6658408582247987,1.95,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);neg:Punt-level role (23);neg:Very high bust risk;neu:2.0 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+WR,3,6,00-0039915,Ladd McConkey,LAC,SF,7800,13.436272565773194,33.89800111113607,7,0.449,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): SF allows 1.04x league-avg (neutral); teammates at WR2/3: 1.03x (neutral)
 • Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 11.6 pts/game season avg, 10 games (in line with average)
-• Usage: 7.6 targets projected (30% of team targets); 7.3 targets/game last 3 (actual), 78% of snaps last 3 games (locked-in role)
-• Value: 1.74 pts/$1K (fair for this slate)
-• Range: 3.4–28.9 pts (3.7x ceiling; low bust risk; under half his average in 2 of 9 games)
-• Captain: $11,700, 20.3 pts, 4.2% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,88.9,locked-in role,low bust risk,,0.665,11700,20.310825308505883,4.198063125463241,1.74,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);pos:Locked-in role (89);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-K,1,7,00-0037224,Cameron Dicker,LAC,SF,4800,8.41665,19.765962240409603,7,0.022,"game environment, history, kicker usage, value, range, captain","• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
+• Usage: 7.5 targets projected (25% of team targets); 7.3 targets/game last 3 (actual), 78% of snaps last 3 games (locked-in role)
+• Value: 1.72 pts/$1K (fair for this slate)
+• Range: 3.2–29.3 pts (3.8x ceiling; low bust risk; under half his average in 2 of 9 games)
+• Captain: $11,700, 20.2 pts, 6.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,87.4,locked-in role,low bust risk,,0.668,11700,20.15440884865979,6.680785835666546,1.72,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);pos:Locked-in role (87);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+K,1,7,00-0037224,Cameron Dicker,LAC,SF,4800,8.41665,19.27073868955151,7,0.022,"game environment, history, kicker usage, value, range, captain","• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 8.1 pts/game season avg (in line with average)
 • Kicker usage: 1.7 FG attempts + 2.0 extra-point attempts per game, last 3 games; indoors
 • Value: 1.75 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,200, 12.6 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.645,7200,12.624975,0.258533649550619,1.75,,low-scoring,,,neg:Low-scoring env (20.1);neu:1.8 pts/$1K (fair for this slate),
-K,2,8,00-0034173,Eddy Pineiro,SF,LAC,5000,8.20635,28.00177984058027,6,-0.112,"game environment, history, kicker usage, value, range, captain","• Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
+• Captain: $7,200, 12.6 pts, 1.0% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.656,7200,12.624975,0.9813380091517552,1.75,,low-scoring,,,neg:Low-scoring env (20.1);neu:1.8 pts/$1K (fair for this slate),
+TE,2,8,00-0033885,David Njoku,LAC,SF,2800,5.543492558965279,25.040401177877392,6,0.449,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): SF allows 1.02x league-avg (neutral); teammates at TE2/3: 0.92x (below average; small numbers, swings a lot)
+• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
+• History: 4.3 pts/game season avg, 6 games (in line with average)
+• Usage: 3.5 targets projected (12% of team targets); 3.3 targets/game last 3 (actual), 44% of snaps last 3 games (punt-level role)
+• Value: 1.98 pts/$1K (cheap for this slate)
+• Range: 1.1–11.8 pts (4.2x ceiling; very high bust risk; under half his average in 3 of 6 games)
+• Captain: $4,200, 8.3 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)","Boom/Bust Dart, Fragile Chalk",False,30.0,punt-level role,very high bust risk,,0.606,4200,8.315238838447918,0.6658408582247987,1.98,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);neg:Punt-level role (30);neg:Very high bust risk;pos:2.0 pts/$1K (cheap for this slate);pos:Value grade 8/10,8.0
+K,2,9,00-0034173,Eddy Pineiro,SF,LAC,5000,8.20635,27.30021314353131,6,-0.109,"game environment, history, kicker usage, value, range, captain","• Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 7.2 pts/game season avg (in line with average)
 • Kicker usage: 2.7 FG attempts + 3.0 extra-point attempts per game, last 3 games; indoors
 • Value: 1.64 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 12.3 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.566,7500,12.309525,0.258533649550619,1.64,,elite,,,pos:Elite env (30.6);neu:1.6 pts/$1K (fair for this slate),
-WR,4,9,00-0030279,Keenan Allen,SF,LAC,6400,10.123454936603745,29.30567514681932,6,0.167,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LAC allows 1.07x league-avg (favorable); teammates at WR1: 0.95x (neutral)
+• Captain: $7,500, 12.3 pts, 0.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.556,7500,12.309525,0.2338407210653486,1.64,,elite,,,pos:Elite env (30.6);neu:1.6 pts/$1K (fair for this slate),
+WR,4,10,00-0030279,Keenan Allen,SF,LAC,6400,10.2537149247324,28.571440186234828,6,0.216,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LAC allows 1.07x league-avg (favorable); teammates at WR1: 0.95x (neutral)
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 10.1 pts/game season avg, 13 games (in line with average)
-• Usage: 4.9 targets projected (15% of team targets); 4.3 targets/game last 3 (actual), 58% of snaps last 3 games (part-time role)
-• Value: 1.58 pts/$1K (fair for this slate)
-• Range: 2.1–22.4 pts (3.5x ceiling; elevated bust risk; under half his average in 2 of 12 games)
-• Captain: $9,600, 15.2 pts, 0.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",Fragile Chalk,False,42.5,part-time role,elevated bust risk,,0.562,9600,15.185182404905618,0.736151797311072,1.58,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);warn:Part-time role (43);warn:Elevated bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-QB,2,10,00-0036355,Justin Herbert,LAC,SF,9600,15.022882965433174,28.114913118644598,5,-0.007,"matchup, game environment, history, usage, value, range, captain","• Matchup: SF allows 0.96x league-avg to QBs (neutral)
+• Usage: 4.8 targets projected (15% of team targets); 4.3 targets/game last 3 (actual), 58% of snaps last 3 games (part-time role)
+• Value: 1.60 pts/$1K (fair for this slate)
+• Range: 2.1–22.8 pts (3.6x ceiling; elevated bust risk; under half his average in 2 of 12 games)
+• Captain: $9,600, 15.4 pts, 3.8% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",Fragile Chalk,False,42.2,part-time role,elevated bust risk,,0.545,9600,15.3805723870986,3.7970999521436384,1.6,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);warn:Part-time role (42);warn:Elevated bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+QB,2,11,00-0036355,Justin Herbert,LAC,SF,9600,15.022882965433174,28.18585389022956,6,-0.001,"matchup, game environment, history, usage, value, range, captain","• Matchup: SF allows 0.96x league-avg to QBs (neutral)
 • Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 14.4 pts/game season avg, 12 games (in line with average)
 • Usage: 33.7 pass att + 4.3 rush att projected; 25.0 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
 • Value: 1.56 pts/$1K (fair for this slate)
 • Range: 5.3–26.8 pts (2.8x ceiling; low bust risk; under half his average in 1 of 11 games)
-• Captain: $14,400, 22.5 pts, 4.2% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,91.3,locked-in role,low bust risk,,0.531,14400,22.53432444814976,4.198063125463241,1.56,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);pos:Locked-in role (91);pos:Low bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-WR,5,11,00-0038544,Quentin Johnston,LAC,SF,5800,8.886750576418484,21.38908394569478,5,0.076,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SF allows 1.03x league-avg (neutral); teammates at WR1: 1.04x (neutral)
+• Captain: $14,400, 22.5 pts, 0.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,91.3,locked-in role,low bust risk,,0.543,14400,22.53432444814976,0.6658408582247987,1.56,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);pos:Locked-in role (91);pos:Low bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+WR,5,12,00-0038544,Quentin Johnston,LAC,SF,5800,8.79258373998038,22.99402571657009,5,0.06,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SF allows 1.03x league-avg (neutral); teammates at WR1: 1.04x (neutral)
 • Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 7.0 pts/game season avg, 12 games (in line with average)
-• Usage: 5.4 targets projected (22% of team targets); 5.0 targets/game last 3 (actual), 75% of snaps last 3 games (solid role; usage trending up)
-• Value: 1.53 pts/$1K (fair for this slate)
-• Range: 1.7–19.6 pts (3.4x ceiling; moderate bust risk; under half his average in 3 of 11 games)
-• Captain: $8,700, 13.3 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,66.4,solid role,moderate bust risk,,0.516,8700,13.330125864627725,0.736151797311072,1.53,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);neu:Solid role (66);neu:Moderate bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
-TE,2,12,00-0033885,David Njoku,LAC,SF,2800,4.903959655179386,28.513306884035053,5,0.138,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): SF allows 1.02x league-avg (neutral); teammates at TE2/3: 0.92x (below average; small numbers, swings a lot)
-• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
-• History: 4.3 pts/game season avg, 6 games (in line with average)
-• Usage: 3.1 targets projected (12% of team targets); 3.3 targets/game last 3 (actual), 44% of snaps last 3 games (punt-level role; missed recent time; questionable)
-• Value: 1.75 pts/$1K (fair for this slate)
-• Range: 0.6–10.6 pts (3.8x ceiling; very high bust risk; under half his average in 3 of 6 games)
-• Captain: $4,200, 7.4 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)","Boom/Bust Dart, Fragile Chalk",False,18.6,punt-level role,very high bust risk,,0.504,4200,7.355939482769079,0.736151797311072,1.75,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);neg:Punt-level role (19);neg:Very high bust risk;neu:1.8 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
-TE,3,13,00-0036887,Luke Farrell,SF,LAC,600,2.1548289181731874,4.772619822851644,5,-0.443,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): LAC allows 0.99x league-avg (neutral; small numbers, swings a lot); teammates at TE1: 0.95x (neutral)
+• Usage: 5.4 targets projected (18% of team targets); 5.0 targets/game last 3 (actual), 75% of snaps last 3 games (partial role; usage trending up)
+• Value: 1.52 pts/$1K (fair for this slate)
+• Range: 1.7–19.6 pts (3.4x ceiling; elevated bust risk; under half his average in 3 of 11 games)
+• Captain: $8,700, 13.2 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,61.4,partial role,elevated bust risk,,0.516,8700,13.18887560997057,0.6658408582247987,1.52,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);warn:Partial role (61);warn:Elevated bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+TE,3,13,00-0036887,Luke Farrell,SF,LAC,600,2.1678999538367383,3.911130742489256,5,-0.393,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): LAC allows 0.99x league-avg (neutral; small numbers, swings a lot); teammates at TE1: 0.95x (neutral)
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 1.5 pts/game season avg, 11 games (in line with average)
 • Usage: 1.0 targets projected (3% of team targets); 1.7 targets/game last 3 (actual), 41% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
-• Value: 3.59 pts/$1K (pricey for this slate; in the $600–$1,000 band that has trailed true $500-or-less punts)
-• Range: 0.0–6.2 pts (very high bust risk; under half his average in 7 of 12 games)
-• Captain: $900, 3.2 pts, 0.3% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.464,900,3.232243377259781,0.2511317783438211,3.59,neutral,elite,,,neu:Neutral matchup;pos:Elite env (30.6);neg:Punt-level role (24);neg:Very high bust risk;neg:3.6 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-RB,2,14,00-0040666,Omarion Hampton,LAC,SF,8000,8.284099801567496,1.751554166329801,4,-0.451,"matchup, game environment, history, usage, value, range, captain","• Matchup: SF allows 0.72x league-avg rushing pts (tough), 1.14x receiving pts (favorable) to RBs
+• Value: 3.61 pts/$1K (pricey for this slate; in the $600–$1,000 band that has trailed true $500-or-less punts)
+• Range: 0.0–6.5 pts (very high bust risk; under half his average in 7 of 12 games)
+• Captain: $900, 3.3 pts, 0.2% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.482,900,3.251849930755108,0.2271458134460154,3.61,neutral,elite,,,neu:Neutral matchup;pos:Elite env (30.6);neg:Punt-level role (24);neg:Very high bust risk;neg:3.6 pts/$1K (pricey for this slate);neg:Value grade 3/10;pos:GPP leverage (4% own),3.0
+RB,2,14,00-0040666,Omarion Hampton,LAC,SF,8000,8.256718962668346,1.707670096168178,5,-0.444,"matchup, game environment, history, usage, value, range, captain","• Matchup: SF allows 0.72x league-avg rushing pts (tough), 1.14x receiving pts (favorable) to RBs
 • Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 10.9 pts/game season avg, 13 games (in line with average)
 • Usage: 13.4 touches projected (12.3 carries + 1.2 targets, 88% of RB carries); 19.0 touches/game last 3 (actual), 59% of snaps last 3 games (solid role)
-• Value: 1.04 pts/$1K (pricey for this slate)
-• Range: 1.1–19.5 pts (2.4x ceiling; moderate bust risk; under half his average in 3 of 12 games)
-• Captain: $12,000, 12.4 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,78.3,solid role,moderate bust risk,,0.445,12000,12.426149702351244,0.736151797311072,1.04,tough,low-scoring,,,neg:Tough matchup;neg:Low-scoring env (20.1);neu:Solid role (78);neu:Moderate bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-TE,4,15,00-0038046,Charlie Kolar,LAC,SF,1600,2.562499463371486,16.52425843060652,4,-0.276,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): SF allows 0.92x league-avg (below average; small numbers, swings a lot); teammates at TE1: 1.02x (neutral)
-• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
-• History: 3.1 pts/game season avg, 11 games (in line with average)
-• Usage: 1.7 targets projected (7% of team targets); 1.3 targets/game last 3 (actual), 59% of snaps last 3 games (punt-level role)
-• Value: 1.60 pts/$1K (fair for this slate)
-• Range: 0.0–6.8 pts (high bust risk; under half his average in 2 of 10 games)
-• Captain: $2,400, 3.8 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,32.4,punt-level role,high bust risk,,0.388,2400,3.843749195057229,0.736151797311072,1.6,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (20.1);neg:Punt-level role (32);neg:High bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-WR,6,16,00-0031408,Mike Evans,SF,LAC,8600,10.809890767682017,15.434927108607416,4,-0.125,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LAC allows 1.07x league-avg (favorable); teammates at WR1: 0.95x (neutral)
+• Value: 1.03 pts/$1K (pricey for this slate)
+• Range: 1.1–19.7 pts (2.5x ceiling; moderate bust risk; under half his average in 3 of 12 games)
+• Captain: $12,000, 12.4 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,78.3,solid role,moderate bust risk,,0.463,12000,12.38507844400252,0.6658408582247987,1.03,tough,low-scoring,,,neg:Tough matchup;neg:Low-scoring env (20.1);neu:Solid role (78);neu:Moderate bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+WR,6,15,00-0031408,Mike Evans,SF,LAC,8600,10.809890767682017,15.04821487486989,4,-0.121,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): LAC allows 1.07x league-avg (favorable); teammates at WR1: 0.95x (neutral)
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 13.6 pts/game season avg, 10 games (in line with average)
 • Usage: 4.6 targets projected (15% of team targets); 5.7 targets/game last 3 (actual), 59% of snaps last 3 games (part-time role; missed recent time; usage trending down; questionable)
 • Value: 1.26 pts/$1K (fair for this slate)
 • Range: 1.9–24.9 pts (2.9x ceiling; high bust risk; under half his average in 1 of 9 games)
-• Captain: $12,900, 16.2 pts, 0.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",,False,21.2,part-time role,high bust risk,,0.375,12900,16.214836151523023,0.736151797311072,1.26,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);warn:Part-time role (21);neg:High bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-RB,3,17,00-0041052,Kaelon Black,SF,LAC,4400,6.169740048002978,14.8694609452936,3,-0.113,"matchup, game environment, history, usage, value, range, captain","• Matchup: LAC allows 1.16x league-avg rushing pts (smash spot), 1.00x receiving pts (neutral) to RBs
+• Captain: $12,900, 16.2 pts, 0.7% owned as CPT; fine as captain, but needs Brock Purdy in the FLEX (the builds enforce it)",,False,21.2,part-time role,high bust risk,,0.391,12900,16.214836151523023,0.6658408582247987,1.26,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);warn:Part-time role (21);neg:High bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+RB,3,16,00-0041052,Kaelon Black,SF,LAC,4400,6.202016333296047,13.346233447981684,4,-0.053,"matchup, game environment, history, usage, value, range, captain","• Matchup: LAC allows 1.16x league-avg rushing pts (smash spot), 1.00x receiving pts (neutral) to RBs
 • Game environment: SF implied 30.6 (elite; league average is 22.3), game total 50.8 (shootout-level), favored by 10.5
 • History: 5.7 pts/game season avg, 13 games (in line with average)
 • Usage: 6.3 touches projected (5.3 carries + 1.0 targets, 28% of RB carries); 5.7 touches/game last 3 (actual), 22% of snaps last 3 games (punt-level role)
-• Value: 1.40 pts/$1K (fair for this slate)
-• Range: 0.6–14.3 pts (3.2x ceiling; high bust risk; under half his average in 4 of 12 games)
-• Captain: $6,600, 9.3 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,30.0,punt-level role,high bust risk,,0.329,6600,9.254610072004466,0.736151797311072,1.4,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);neg:Punt-level role (30);neg:High bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
-TE,5,18,00-0040189,Oronde Gadsden II,LAC,SF,2600,2.2138475781847085,1.751554166329801,1,-0.836,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): SF allows 0.92x league-avg (below average; small numbers, swings a lot); teammates at TE1: 1.02x (neutral)
+• Value: 1.41 pts/$1K (fair for this slate)
+• Range: 0.6–14.8 pts (3.4x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $6,600, 9.3 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,30.0,punt-level role,high bust risk,,0.367,6600,9.30302449994407,0.6658408582247987,1.41,favorable,elite,,,pos:Favorable matchup;pos:Elite env (30.6);neg:Punt-level role (30);neg:High bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
+TE,4,17,00-0038046,Charlie Kolar,LAC,SF,1600,2.414936585570514,12.118014660550836,3,-0.47,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): SF allows 0.92x league-avg (below average; small numbers, swings a lot); teammates at TE1: 1.02x (neutral)
+• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
+• History: 3.1 pts/game season avg, 11 games (in line with average)
+• Usage: 1.7 targets projected (6% of team targets); 1.3 targets/game last 3 (actual), 59% of snaps last 3 games (punt-level role)
+• Value: 1.51 pts/$1K (fair for this slate)
+• Range: 0.0–5.9 pts (high bust risk; under half his average in 2 of 10 games)
+• Captain: $2,400, 3.6 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,32.4,punt-level role,high bust risk,,0.333,2400,3.6224048783557694,0.6658408582247987,1.51,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (20.1);neg:Punt-level role (32);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+WR,7,18,00-0040727,Tre' Harris,LAC,SF,5200,6.480020341806617,1.707670096168178,3,-0.387,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): SF allows 1.03x league-avg (neutral); teammates at WR1: 1.04x (neutral)
+• Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
+• History: 7.3 pts/game season avg, 11 games (in line with average)
+• Usage: 4.1 targets projected (14% of team targets); 4.3 targets/game last 3 (actual), 64% of snaps last 3 games (part-time role; missed recent time; questionable)
+• Value: 1.25 pts/$1K (fair for this slate)
+• Range: 1.2–13.6 pts (2.6x ceiling; high bust risk; under half his average in 3 of 11 games)
+• Captain: $7,800, 9.7 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,28.1,part-time role,high bust risk,,0.329,7800,9.720030512709926,0.6658408582247987,1.25,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);warn:Part-time role (28);neg:High bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+TE,5,19,00-0040189,Oronde Gadsden II,LAC,SF,2600,2.135450252768829,1.707670096168178,1,-0.931,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): SF allows 0.92x league-avg (below average; small numbers, swings a lot); teammates at TE1: 1.02x (neutral)
 • Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 4.2 pts/game season avg, 12 games (in line with average)
 • Usage: 1.4 targets projected (5% of team targets); 1.3 targets/game last 3 (actual), 27% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 0.85 pts/$1K (pricey for this slate)
-• Range: 0.0–6.1 pts (2.3x ceiling; very high bust risk; under half his average in 6 of 12 games)
-• Captain: $3,900, 3.3 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,27.0,punt-level role,very high bust risk,,0.185,3900,3.3207713672770627,0.736151797311072,0.85,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (20.1);neg:Punt-level role (27);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-DST,1,19,DST_SF,49ers,SF,LAC,5400,8.283411853,16.10928288366754,1,-1.476,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.42x vs 0.58x; relative to tonight's other defense only)
+• Value: 0.82 pts/$1K (pricey for this slate)
+• Range: 0.0–5.6 pts (2.1x ceiling; very high bust risk; under half his average in 6 of 12 games)
+• Captain: $3,900, 3.2 pts, 0.7% owned as CPT; fine as captain, but needs Justin Herbert in the FLEX (the builds enforce it)",,False,27.0,punt-level role,very high bust risk,,0.181,3900,3.203175379153244,0.6658408582247987,0.82,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (20.1);neg:Punt-level role (27);neg:Very high bust risk;neg:0.8 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,1,20,DST_SF,49ers,SF,LAC,5400,8.283411853,16.944831714904385,1,-1.476,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.42x vs 0.58x; relative to tonight's other defense only)
 • Game environment: opponent LAC implied 20.1 (plus; league average is 22.3), game total 50.8 (shootout-level)
 • History: 8.2 pts/game season avg (in line with average)
 • Upside setup: good — LAC implied only 20.1, 2.2 below the league average; favored by 10.5; LAC allows sacks on 9.0% of dropbacks; LAC QB throws interceptions on 3.1% of attempts; shootout-level game total 50.8, works against
 • Value: 1.53 pts/$1K (fair for this slate)
 • Range: about 4–13 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $8,100, 12.4 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no LAC skill players, so it rarely makes a build",,False,,,,2.0,0.16,8100,12.4251177795,1.1424330576786763,1.53,,plus,,good,pos:Plus env (opp 20.1);pos:Setup good;neu:1.5 pts/$1K (fair for this slate),
-RB,4,20,00-0038454,Keaton Mitchell,LAC,SF,3400,2.5758733783254693,1.751554166329801,1,-1.079,"matchup, game environment, history, usage, value, range, captain","• Matchup: SF allows 0.72x league-avg rushing pts (tough), 1.14x receiving pts (favorable) to RBs
+• Captain: $8,100, 12.4 pts, 1.0% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no LAC skill players, so it rarely makes a build",,False,,,,2.0,0.158,8100,12.4251177795,1.0333175988534802,1.53,,plus,,good,pos:Plus env (opp 20.1);pos:Setup good;neu:1.5 pts/$1K (fair for this slate),
+RB,4,21,00-0038454,Keaton Mitchell,LAC,SF,3400,2.5996394559976266,1.707670096168178,1,-1.032,"matchup, game environment, history, usage, value, range, captain","• Matchup: SF allows 0.72x league-avg rushing pts (tough), 1.14x receiving pts (favorable) to RBs
 • Game environment: LAC implied 20.1 (low-scoring; league average is 22.3), game total 50.8 (shootout-level), underdog by 10.5
 • History: 4.6 pts/game season avg, 12 games (in line with average)
-• Usage: 2.7 touches projected (1.2 carries + 1.5 targets, 8% of RB carries); 3.0 touches/game last 3 (actual), 22% of snaps last 3 games (punt-level role; missed recent time)
+• Usage: 2.6 touches projected (1.1 carries + 1.5 targets, 8% of RB carries); 3.0 touches/game last 3 (actual), 22% of snaps last 3 games (punt-level role; missed recent time)
 • Value: 0.76 pts/$1K (pricey for this slate)
-• Range: 0.0–6.1 pts (1.8x ceiling; very high bust risk; under half his average in 5 of 11 games)
-• Captain: $5,100, 3.9 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,very high bust risk,,0.145,5100,3.863810067488204,0.736151797311072,0.76,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);neg:Punt-level role (27);neg:Very high bust risk;neg:0.8 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-DST,2,21,DST_LAC,Chargers,LAC,SF,3000,3.38094232,1.0548122243693263,1,-1.634,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.58x vs 1.42x; relative to tonight's other defense only)
+• Range: 0.0–6.5 pts (1.9x ceiling; very high bust risk; under half his average in 5 of 11 games)
+• Captain: $5,100, 3.9 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,very high bust risk,,0.143,5100,3.89945918399644,0.6658408582247987,0.76,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (20.1);neg:Punt-level role (27);neg:Very high bust risk;neg:0.8 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,2,22,DST_LAC,Chargers,LAC,SF,3000,3.38094232,1.0283845782528742,1,-1.635,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.58x vs 1.42x; relative to tonight's other defense only)
 • Game environment: opponent SF implied 30.6 (brutal; league average is 22.3), game total 50.8 (shootout-level)
 • History: 4.5 pts/game season avg (in line with average)
 • Upside setup: poor — SF QB throws interceptions on 2.4% of attempts; SF implied 30.6, 8.3 above the league average, works against; underdog by 10.5, works against; shootout-level game total 50.8, works against; SF rarely sacked (5.3% of dropbacks, works against)
 • Value: 1.13 pts/$1K (pricey for this slate)
 • Range: about 0–8 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $4,500, 5.1 pts, 1.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no SF skill players, so it rarely makes a build",,False,,,,-2.0,0.069,4500,5.07141348,1.1424330576786763,1.13,,brutal,,poor,neg:Brutal env (opp 30.6);neg:Setup poor;neg:1.1 pts/$1K (pricey for this slate),
+• Captain: $4,500, 5.1 pts, 1.0% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no SF skill players, so it rarely makes a build",,False,,,,-2.0,0.068,4500,5.07141348,1.0333175988534802,1.13,,brutal,,poor,neg:Brutal env (opp 30.6);neg:Setup poor;neg:1.1 pts/$1K (pricey for this slate),
