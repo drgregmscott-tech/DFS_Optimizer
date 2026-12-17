@@ -6925,3 +6925,15 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-17T23:33:32.403714+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,status_apply,success
 2026-12-17T23:33:32.403714+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,pivot_finder,success
 2026-12-17T23:33:32.403714+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,cheat_sheet,success
+2026-12-17T23:54:29.769491+00:00,injury_refresh_scheduled,dk,dk_classic_wk15_main_20Dec2026,build_projections,success
+2026-12-17T23:54:29.769491+00:00,injury_refresh_scheduled,dk,dk_classic_wk15_main_20Dec2026,status_apply,success
+2026-12-17T23:54:29.769491+00:00,injury_refresh_scheduled,dk,dk_classic_wk15_main_20Dec2026,pivot_finder,success
+2026-12-17T23:54:29.769491+00:00,injury_refresh_scheduled,dk,dk_classic_wk15_main_20Dec2026,cheat_sheet,success
+2026-12-17T23:53:49.072449+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_SF_LAC_17Dec2026,build_projections,success
+2026-12-17T23:53:49.072449+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_SF_LAC_17Dec2026,status_apply,success
+2026-12-17T23:53:49.072449+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_SF_LAC_17Dec2026,pivot_finder,skipped
+2026-12-17T23:53:49.072449+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_SF_LAC_17Dec2026,cheat_sheet,skipped
+2026-12-17T23:53:16.604075+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,build_projections,success
+2026-12-17T23:53:16.604075+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,status_apply,success
+2026-12-17T23:53:16.604075+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,pivot_finder,success
+2026-12-17T23:53:16.604075+00:00,injury_refresh_scheduled,fd,fd_classic_wk15_main_20Dec2026,cheat_sheet,success
