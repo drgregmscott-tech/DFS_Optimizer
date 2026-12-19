@@ -1,0 +1,192 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "452d43258d28fa5593a1dc6a5cfbf171421a0c70",
+  "site": "fd",
+  "slate_id": "fd_classic_wk15_main_20Dec2026",
+  "contest": "se",
+  "score_mode": "payout",
+  "target_pct": null,
+  "n_pick": 5,
+  "max_shared": 8,
+  "n_pick_source": "cli",
+  "confirm_sims": 2000,
+  "max_exposure": 1.0,
+  "salary_cap": 60000,
+  "contest_size": 4761,
+  "contest_size_source": "cli",
+  "field_n": 20000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 601,
+    "baseline": 99
+  },
+  "n_extra_duplicates_dropped": 1,
+  "field_summary": {
+    "own_mae": 0.538377418719591,
+    "own_max_err_pp": 33.84667206737343,
+    "stack_k_max_err_pp": 1.9384000000000012,
+    "bring_back_pct": 60.27,
+    "dst_vs_skill_pct": 2.65,
+    "unweighted_own_mae": 0.538377418719591,
+    "unweighted_own_max_err_pp": 33.84667206737343,
+    "unweighted_stack_k_max_err_pp": 1.9384000000000012,
+    "mean_salary": 59735.42,
+    "n_unique_lineups": 20000,
+    "field_n": 20000,
+    "unique_frac": 1.0,
+    "fallback_fired": true
+  },
+  "field_calibration": {
+    "accepted": [
+      3635,
+      3547,
+      2661,
+      857
+    ],
+    "batches": [
+      1,
+      2,
+      4,
+      4
+    ],
+    "fallback_iteration": 3,
+    "top5_player_errors_weighted_pp": [
+      {
+        "name": "Ja'Marr Chase",
+        "target": 20.133327932626564,
+        "field": 53.98,
+        "err": 33.84667206737343
+      },
+      {
+        "name": "Joe Burrow",
+        "target": 18.86998097115466,
+        "field": 33.56,
+        "err": 14.690019028845342
+      },
+      {
+        "name": "Chuba Hubbard",
+        "target": 30.57234550480714,
+        "field": 43.714999999999996,
+        "err": 13.142654495192858
+      },
+      {
+        "name": "CeeDee Lamb",
+        "target": 11.853643871137276,
+        "field": 21.715,
+        "err": 9.861356128862724
+      },
+      {
+        "name": "Green Bay Packers",
+        "target": 31.71651099851046,
+        "field": 37.964999999999996,
+        "err": 6.248489001489535
+      }
+    ],
+    "top5_player_errors_unweighted_pp": [
+      {
+        "name": "Ja'Marr Chase",
+        "target": 20.133327932626564,
+        "field": 53.98,
+        "err": 33.84667206737343
+      },
+      {
+        "name": "Joe Burrow",
+        "target": 18.86998097115466,
+        "field": 33.56,
+        "err": 14.690019028845342
+      },
+      {
+        "name": "Chuba Hubbard",
+        "target": 30.57234550480714,
+        "field": 43.714999999999996,
+        "err": 13.142654495192858
+      },
+      {
+        "name": "CeeDee Lamb",
+        "target": 11.853643871137276,
+        "field": 21.715,
+        "err": 9.861356128862724
+      },
+      {
+        "name": "Green Bay Packers",
+        "target": 31.71651099851046,
+        "field": 37.964999999999996,
+        "err": 6.248489001489535
+      }
+    ]
+  },
+  "field_weights": {},
+  "field_min_salary": 59500,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": true,
+    "iteration": 3,
+    "best_iteration": 2,
+    "accepted_at_stop": 857,
+    "message": "Field calibration stopped early (iteration 3, only 857 lineups passed the salary window). The field was built from the best earlier calibration (iteration 2). Field-vs-ownership errors are in the field summary."
+  },
+  "warnings": [
+    "Field calibration stopped early (iteration 3, only 857 lineups passed the salary window). The field was built from the best earlier calibration (iteration 2). Field-vs-ownership errors are in the field summary."
+  ],
+  "timings_s": {
+    "field": 183.29,
+    "sims": 12.03,
+    "scoring": 9.2,
+    "select": 0.09,
+    "confirm": 3.99,
+    "total": 209.01
+  },
+  "waived_checks": [
+    "S5 max player ownership error 5.77 pp vs 2.0 bar (Gibbs 28.1% target, ~22% field), waived by the owner on 2026-12-09. Cause: the real salary window cannot reach the top chalk players' ownership; the bound is unchanged.",
+    "S8 cold run 10.5 min vs 10 min bar: minor miss, noted."
+  ],
+  "weighted_field": false,
+  "assumptions": [
+    "site = FD classic (cap $60,000)",
+    "field ownership = estimated_ownership_pct from final_projections (v2 model)",
+    "field = 20k-lineup sample with salary floor $59,500 and the real stack-k mix, ownership/stack calibrated, no resampling with replacement",
+    "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = 1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function cash probability (3x/5x/10x multipliers)",
+    "sim correlation is not recalibrated (step 3)",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $59,500 (default is the real-contest fit)"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 21.4,
+    "coverage_top1_baseline_pct": 18.55,
+    "pick1_proxy_ev": 3.8059,
+    "pick1_target_hit_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": -0.15,
+    "paired_top1_se": 0.6653646406689542
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "621f93e0-f12e-48e9-8965-6d6dc46b6533",
+  "n_lineups": 5,
+  "step1_summary": {
+    "slate_id": "fd_classic_wk15_main_20Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 601,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 22,
+    "stack_search": "any",
+    "stack_search_effective": "any",
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 1.03,
+      "candidate_solve": 27.13,
+      "total": 43.88
+    },
+    "git_head": "452d43258d28fa5593a1dc6a5cfbf171421a0c70"
+  }
+}
