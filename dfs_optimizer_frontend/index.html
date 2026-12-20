@@ -3911,7 +3911,7 @@ in this browser's localStorage.</p>
     state.cheatSheet[site] = (data.cheat_sheet_found && data.cheat_sheet_csv)
       ? { filename: "cheat_sheet_" + site + "_" + slateId + ".csv", rows: parseCSV(data.cheat_sheet_csv) }
       : null;
-    // Field Blueprint arrives in the same response (Classic main slates only).
+    // Field Blueprint arrives in the same response (Classic main & DK early slates).
     setFieldBlueprint(site, data.field_blueprint_found ? data.field_blueprint : null, true);
     state.expandedPivotRow[site] = null;
     if (data.pivots_found && data.pivots_csv) {
@@ -5785,7 +5785,7 @@ in this browser's localStorage.</p>
     var tableEl = document.getElementById("cheatSheetTable");
     var sheet = state.cheatSheet[site];
     if (!sheet || !sheet.rows || sheet.rows.length === 0) {
-      tableEl.innerHTML = '<div class="cheat-empty">No cheat sheet generated yet for this slate -- built automatically for the main classic slate and each showdown slate by the refresh pipeline (scripts/cheat_sheet.py, scripts/cheat_sheet_showdown.py).</div>';
+      tableEl.innerHTML = '<div class="cheat-empty">No cheat sheet generated yet for this slate -- built automatically for main classic, DK early, and showdown slates by the refresh pipeline (scripts/cheat_sheet.py, scripts/cheat_sheet_showdown.py).</div>';
       return;
     }
     var allActive = state.cheatSheetTabs.ALL || Object.keys(state.cheatSheetTabs).length === 0;
@@ -6397,7 +6397,7 @@ in this browser's localStorage.</p>
     var bp = state.fieldBlueprint[site];
     var view = bpView(site);
     if (!bp || !view) {
-      el.innerHTML = '<div class="cheat-empty">No field blueprint yet for this slate -- built automatically for Classic main slates by the refresh pipeline (scripts/field_blueprint.py) on full and injury refreshes.</div>';
+      el.innerHTML = '<div class="cheat-empty">No field blueprint yet for this slate -- built automatically for Classic main and DK early slates by the refresh pipeline (scripts/field_blueprint.py) on full and injury refreshes.</div>';
       return;
     }
     var poolMap = bpPoolMap(site);

@@ -647,7 +647,7 @@ jobs:
             --status-file "${{ steps.status_file.outputs.path }}" \
             --projections-file "output/final_projections_${{ matrix.site }}_${{ matrix.slate_id }}.csv"
 
-      # Cheat sheet (weekly top-plays list) -- classic main slate only, per
+      # Cheat sheet (weekly top-plays list) -- Classic main slates + DK early slates, per
       # user scope. Rebuilt fresh off final_projections every time this
       # step runs, same cadence as "Rebuild projections" above (no mode
       # gate -- that step itself has none, so vegas_only refreshes already
@@ -658,17 +658,17 @@ jobs:
       # same way the DK ownership pull step above excludes showdown slates.
       - name: Rebuild cheat sheet
         id: cheat_sheet
-        if: contains(matrix.slate_id, '_main_') && !contains(matrix.slate_id, 'showdown')
+        if: (contains(matrix.slate_id, '_main_') || (matrix.site == 'dk' && contains(matrix.slate_id, '_early_'))) && !contains(matrix.slate_id, 'showdown')
         continue-on-error: true
         run: python3 scripts/cheat_sheet.py --site ${{ matrix.site }} --season ${{ matrix.season }} --week ${{ matrix.week }} --slate-id ${{ matrix.slate_id }}
 
       # SE GPP Field Blueprint (read-only Chalk Skeletons, Triage & Structural Pivots).
-      # Classic main slates only, skipped on mid-week vegas_only ticks to save Actions minutes.
+      # Classic main slates + DK early slates, skipped on mid-week vegas_only ticks to save Actions minutes.
       # Fail-safe (continue-on-error) so it never blocks projections or cheat sheets.
       # Packaged & committed automatically via `git add output/` in Package/commit_results.
       - name: Rebuild SE GPP field blueprint
         id: field_blueprint
-        if: (needs.prepare.outputs.mode == 'full' || needs.prepare.outputs.mode == 'injury_only') && contains(matrix.slate_id, '_main_') && !contains(matrix.slate_id, 'showdown')
+        if: (needs.prepare.outputs.mode == 'full' || needs.prepare.outputs.mode == 'injury_only') && (contains(matrix.slate_id, '_main_') || (matrix.site == 'dk' && contains(matrix.slate_id, '_early_'))) && !contains(matrix.slate_id, 'showdown')
         continue-on-error: true
         run: |
           python3 scripts/field_blueprint.py --site ${{ matrix.site }} \
