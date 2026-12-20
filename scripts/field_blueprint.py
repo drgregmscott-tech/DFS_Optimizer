@@ -738,11 +738,11 @@ def build_chalk_triage(df: pd.DataFrame, xray: dict, skeletons: list[dict], cash
             if f_own[i] >= 8.0 or cond_cqb >= 15.0:
                 cash_stack_set.add(int(i))
 
-    # Eligibility gate for the Chalk Triage board: true chalk (>=10% RB/WR, >=8% QB/TE/DST) OR big FFC alert (>=25%)
+    # Eligibility gate for the Chalk Triage board: true chalk (>=10% RB/WR, >=8% TE/DST, >=7% QB) OR big FFC alert (>=25%)
     chalk_set = {int(cash_qb_idx)} | cash_stack_set
     for i in np.where(df["is_active"].to_numpy(bool))[0]:
         pos = str(df["position"].iat[i])
-        min_own = 8.0 if (pos in ("QB", "TE") or pos in def_labels) else 10.0
+        min_own = 7.0 if pos == "QB" else (8.0 if (pos == "TE" or pos in def_labels) else 10.0)
         if f_own[i] >= min_own or (np.isfinite(ffc[i]) and ffc[i] >= 25.0):
             chalk_set.add(int(i))
 
@@ -755,7 +755,7 @@ def build_chalk_triage(df: pd.DataFrame, xray: dict, skeletons: list[dict], cash
         mult = float(t1_mult[i]) if np.isfinite(t1_mult[i]) else 1.0
         edge = float(w_edge[i])
         cheap = _is_cheap_enabler(pos, sal, site)
-        min_own = 8.0 if (pos in ("QB", "TE") or pos in def_labels) else 10.0
+        min_own = 7.0 if pos == "QB" else (8.0 if (pos == "TE" or pos in def_labels) else 10.0)
 
         if i == cash_qb_idx:
             return "CASH QB (FORK)"
@@ -1342,17 +1342,65 @@ def _fmt_slot_lineup(df: pd.DataFrame, idxs: list[int], cfg: dict, xray: dict, t
     return lu
 
 
+def build_lane_recommendation(df: pd.DataFrame, cash_qb_idx: int, skeletons: list[dict],
+                              forks: list[dict], two_for_twos: list[dict]) -> dict:
+    """Recommend Lane A (Fade Cash QB), Lane B (Keep Cash QB & Break Dups), or Split from OOS metrics."""
+    qb_name = str(df["player_name"].iat[cash_qb_idx])
+    s1 = skeletons[0]["sim_metrics"] if skeletons else {"sim_roi": 0.0, "top1_pct": 0.0}
+    best_a = forks[0] if forks else None
+    all_b = [sw for blk in two_for_twos for sw in blk.get("best_swaps", [])]
+    best_b = max(all_b, key=lambda x: x["sim_roi"]) if all_b else None
+
+    a_roi = float(best_a["sim_roi"]) if best_a else -999.0
+    a_t1 = float(best_a["top1_pct"]) if best_a else 0.0
+    b_roi = float(best_b["sim_roi"]) if best_b else -999.0
+    b_t1 = float(best_b["top1_pct"]) if best_b else 0.0
+    c_roi = float(s1["sim_roi"])
+
+    if best_a and (a_roi >= b_roi + 15.0 and a_t1 >= b_t1 + 0.25):
+        lane = "LANE_A"
+        headline = f"FADE {qb_name.upper()} + STACK (Lane A)"
+        action_hint = f"Exclude {qb_name} + Cash Stack + Leaks, or target {best_a['qb_name']} + {', '.join(best_a['stack_mates'])}."
+    elif best_b and (b_roi >= a_roi + 15.0 and b_t1 >= a_t1 + 0.25):
+        lane = "LANE_B"
+        headline = f"KEEP {qb_name.upper()}, BREAK DUPLICATION (Lane B)"
+        action_hint = f"Keep {qb_name}, exclude Overowned Leaks/Enablers, and run Sim Engine."
+    else:
+        lane = "SPLIT"
+        headline = "CLOSE CALL -- COMPETE BOTH LANES IN SIM ENGINE"
+        action_hint = "Exclude Overowned Leaks/Enablers only (leave QB open) so Sim Engine competes Lane A & B head-to-head."
+
+    a_txt = (f"Best Fade ({best_a['qb_name']} + {', '.join(best_a['stack_mates'])}: "
+             f"{a_roi:+.1f}% OOS ROI, {a_t1:.2f}% Top-1%, {best_a['bust_top1_pct']:.2f}% Bust Top-1%)") if best_a else "No Fade"
+    b_txt = (f"Best Keep-QB Swap ({b_roi:+.1f}% OOS ROI, {b_t1:.2f}% Top-1%)") if best_b else "No Swap"
+    return {
+        "recommended_lane": lane,
+        "headline": headline,
+        "reason": f"{a_txt} vs. {b_txt} vs. Cash Skeleton ({c_roi:+.1f}% OOS ROI).",
+        "action_hint": action_hint,
+        "cash_oos_roi": round(c_roi, 2),
+        "best_lane_a_oos_roi": (round(a_roi, 2) if best_a else None),
+        "best_lane_b_oos_roi": (round(b_roi, 2) if best_b else None),
+    }
+
+
 def print_report(site: str, slate_id: str, df: pd.DataFrame, cfg: dict, xray: dict,
                  qb_board: list[dict], cash_qb_idx: int, build_rules: dict,
                  skeletons: list[dict], triage: list[dict], triage_tags: dict[int, str],
                  forks: list[dict], twists: list[dict], two_for_twos: list[dict],
-                 bust_board: dict, dead_zones: list[dict], timings: dict):
+                 bust_board: dict, dead_zones: list[dict], timings: dict,
+                 lane_rec: dict | None = None):
     bar = "=" * 102
     sub = "-" * 102
     print(f"\n{bar}")
     print(f" NFL CLASSIC SE GPP FIELD BLUEPRINT | {site.upper()} | {slate_id} | "
           f"Rules: QB+{build_rules['stack_size']}, BB={build_rules['bring_back']}, MaxTE={build_rules['max_te']} | OOS Eval")
     print(f"{bar}")
+    if lane_rec:
+        print(f" RECOMMENDED LANE: {lane_rec['recommended_lane']} -- {lane_rec['headline']}")
+        print(f"   Why : {lane_rec['reason']}")
+        print(f"   Do  : {lane_rec['action_hint']}")
+        print(f"{bar}")
 
     # 0. Cash QB Gravity Board
     print("\n[0] CASH QB GRAVITY BOARD (Who anchors the slate's comfortable builds?)")
@@ -1396,7 +1444,7 @@ def print_report(site: str, slate_id: str, df: pd.DataFrame, cfg: dict, xray: di
     print("[2] CHALK TRIAGE -- KEEP THE GOOD CHALK, ATTACK THE LEAKS")
     print(sub)
     print(f"  {'Verdict':<22} {'Player':<22} {'Pos':<4} {'Tm':<4} {'Sal':>6} {'Fld%':>6} {'FFC%':>6} {'WinSh%':>7} {'Edge':>6} {'T1x':>5} {'w/CQB':>6} {'RS':>4}  Alert")
-    for r in triage[:24]:
+    for r in triage[:28]:
         ffc_s = f"{r['ffc_own_pct']:5.1f}%" if r["ffc_own_pct"] is not None else "    --"
         print(f"  {r['verdict']:<22} {r['player_name']:<22} {r['position']:<4} {r['team']:<4} "
               f"${r['salary']:>5,} {r['field_own_pct']:>5.1f}% {ffc_s} {r['win_share_pct']:>6.1f}% "
@@ -1545,6 +1593,7 @@ def _build_view_for_cash_qb(df: pd.DataFrame, base_xray: dict, pts_search: np.nd
     )
     bust_board = build_conditional_bust_board(df, xray, cash_qb_idx)
     sel_qb = qb_board[[r["idx"] for r in qb_board].index(cash_qb_idx)]
+    lane_rec = build_lane_recommendation(df, cash_qb_idx, skeletons, forks, two_for_twos)
 
     return {
         "cash_qb_idx": cash_qb_idx,
@@ -1557,6 +1606,7 @@ def _build_view_for_cash_qb(df: pd.DataFrame, base_xray: dict, pts_search: np.nd
         "twists": twists,
         "two_for_twos": two_for_twos,
         "bust_board": bust_board,
+        "lane_recommendation": lane_rec,
     }
 
 
@@ -1565,6 +1615,7 @@ def _serialize_view(df: pd.DataFrame, cfg: dict, view: dict) -> dict:
     tags = view["triage_tags"]
     return {
         "selected_cash_qb": view["selected_cash_qb"],
+        "lane_recommendation": view["lane_recommendation"],
         "chalk_skeletons": [
             {
                 **{k: v for k, v in sk.items() if k != "player_indices"},
@@ -1677,6 +1728,7 @@ def run(site: str, slate_id: str, *, projections_csv: str | None = None, cheat_s
         primary["skeletons"], primary["triage"], primary["triage_tags"],
         primary["forks"], primary["twists"], primary["two_for_twos"],
         primary["bust_board"], dead_zones, timings,
+        lane_rec=primary["lane_recommendation"],
     )
 
     primary_ser = _serialize_view(df, cfg, primary)

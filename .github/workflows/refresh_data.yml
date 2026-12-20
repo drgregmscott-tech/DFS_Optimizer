@@ -665,6 +665,20 @@ jobs:
         continue-on-error: true
         run: python3 scripts/cheat_sheet.py --site ${{ matrix.site }} --season ${{ matrix.season }} --week ${{ matrix.week }} --slate-id ${{ matrix.slate_id }}
 
+      # SE GPP Field Blueprint (read-only Chalk Skeletons, Triage & Structural Pivots).
+      # Classic main slates only, skipped on mid-week vegas_only ticks to save Actions minutes.
+      # Fail-safe (continue-on-error) so it never blocks projections or cheat sheets.
+      # Packaged & committed automatically via `git add output/` in Package/commit_results.
+      - name: Rebuild SE GPP field blueprint
+        id: field_blueprint
+        if: (needs.prepare.outputs.mode == 'full' || needs.prepare.outputs.mode == 'injury_only') && contains(matrix.slate_id, '_main_') && !contains(matrix.slate_id, 'showdown')
+        continue-on-error: true
+        run: |
+          python3 scripts/field_blueprint.py --site ${{ matrix.site }} \
+            --slate-id ${{ matrix.slate_id }} \
+            --field-n 8000 --n-sims 4000 --alt-cash-qbs 2 --workers 4 \
+            --out-json "output/field_blueprint_${{ matrix.site }}_${{ matrix.slate_id }}.json"
+
       # Showdown sibling (2026-11-09) -- runs for every showdown slate (no
       # "_main_" restriction; a showdown slate IS the whole slate, there's
       # no main/early/afternoon split the way classic has). Two scripts:
@@ -742,6 +756,7 @@ jobs:
               rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'build_projections', 'status': outcome('BUILD_OUTCOME')})
               rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'status_apply', 'status': outcome('APPLY_OUTCOME')})
               rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'pivot_finder', 'status': outcome('PIVOT_OUTCOME')})
+              rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'field_blueprint', 'status': outcome('BLUEPRINT_OUTCOME')})
           # cheat_sheet.py runs on every mode (same as build_projections --
           # see the Rebuild cheat sheet step's own comment), so it's logged
           # unconditionally rather than inside the mode check above.
@@ -759,6 +774,7 @@ jobs:
           APPLY_OUTCOME: ${{ steps.apply_status.outcome }}
           PIVOT_OUTCOME: ${{ steps.pivot.outcome }}
           CHEAT_SHEET_OUTCOME: ${{ steps.cheat_sheet.outcome || steps.cheat_sheet_showdown.outcome }}
+          BLUEPRINT_OUTCOME: ${{ steps.field_blueprint.outcome }}
 
       # Session (2026-10-05): replaces the old per-leg `git commit`+`push`.
       # Packages only the files THIS leg actually changed (via `git add` +

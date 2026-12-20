@@ -373,10 +373,12 @@ async function discoverActiveSlates(env, filterSite = null) {
   const projRe = /^final_projections_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.csv$/;
   const cheatRe = /^cheat_sheet_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.csv$/;
   const pivotRe = /^pivot_suggestions_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.csv$/;
+  const bpRe = /^field_blueprint_(dk|fd)_([a-zA-Z0-9_-]{1,64})\.json$/;
 
   const projItems = [];
   const cheatSet = new Set();
   const pivotSet = new Set();
+  const blueprintSet = new Set();
 
   for (const name of filenames) {
     let m = projRe.exec(name);
@@ -394,6 +396,12 @@ async function discoverActiveSlates(env, filterSite = null) {
     m = pivotRe.exec(name);
     if (m) {
       if (!filterSite || m[1] === filterSite) pivotSet.add(`${m[1]}:${m[2]}`);
+      continue;
+    }
+    m = bpRe.exec(name);
+    if (m) {
+      if (!filterSite || m[1] === filterSite) blueprintSet.add(`${m[1]}:${m[2]}`);
+      continue;
     }
   }
 
@@ -408,6 +416,7 @@ async function discoverActiveSlates(env, filterSite = null) {
       week: parseSlateWeek(slate_id),
       has_cheat_sheet: cheatSet.has(key),
       has_pivots: pivotSet.has(key),
+      has_field_blueprint: blueprintSet.has(key),
       _dateKey: parseSlateDateKey(slate_id),
       _isMain: isMainSlateId(slate_id),
     };
@@ -419,7 +428,7 @@ async function discoverActiveSlates(env, filterSite = null) {
   });
 
   const slates = enriched.map(({ _dateKey, _isMain, ...pub }) => pub);
-  return { slates, cheatSet, pivotSet };
+  return { slates, cheatSet, pivotSet, blueprintSet };
 }
 
 async function handleListActiveSlates(url, env) {
@@ -468,7 +477,7 @@ async function handleGetActiveSlate(url, env) {
   }
 
   try {
-    const { slates, cheatSet, pivotSet } = await discoverActiveSlates(env, site);
+    const { slates, cheatSet, pivotSet, blueprintSet } = await discoverActiveSlates(env, site);
     const targetSlateId = requestedSlateId || (slates.length > 0 ? slates[0].slate_id : null);
     if (!targetSlateId) {
       return json({ found: false, site, slate_id: null, slates: [] });
@@ -479,16 +488,28 @@ async function handleGetActiveSlate(url, env) {
     const projPath = `output/final_projections_${site}_${targetSlateId}.csv`;
     const cheatPath = `output/cheat_sheet_${site}_${targetSlateId}.csv`;
     const pivotsPath = `output/pivot_suggestions_${site}_${targetSlateId}.csv`;
+    const bpPath = `output/field_blueprint_${site}_${targetSlateId}.json`;
 
     const shouldFetchCheat = cheatSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
     const shouldFetchPivots = pivotSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
+    const shouldFetchBp = blueprintSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered && slateFormat(targetSlateId) === "classic");
 
-    const [csv, updatedAt, cheatSheetCsv, pivotsCsv] = await Promise.all([
+    const [csv, updatedAt, cheatSheetCsv, pivotsCsv, bpText] = await Promise.all([
       fetchRepoFile(env, projPath),
       fetchRepoFileLastCommitDate(env, projPath),
       shouldFetchCheat ? fetchRepoFile(env, cheatPath).catch(() => null) : Promise.resolve(null),
       shouldFetchPivots ? fetchRepoFile(env, pivotsPath).catch(() => null) : Promise.resolve(null),
+      shouldFetchBp ? fetchRepoFile(env, bpPath).catch(() => null) : Promise.resolve(null),
     ]);
+
+    let fieldBlueprint = null;
+    if (bpText) {
+      try {
+        fieldBlueprint = JSON.parse(bpText);
+      } catch (e) {
+        fieldBlueprint = null;
+      }
+    }
 
     if (csv === null) {
       return json({
@@ -514,6 +535,8 @@ async function handleGetActiveSlate(url, env) {
       cheat_sheet_csv: cheatSheetCsv,
       pivots_found: pivotsCsv !== null,
       pivots_csv: pivotsCsv,
+      field_blueprint_found: fieldBlueprint !== null,
+      field_blueprint: fieldBlueprint,
       slates,
     });
   } catch (err) {
@@ -686,6 +709,21 @@ async function handleLoadCheatSheet(url, env) {
     return json({ found: true, csv: csv });
   } catch (err) {
     return json({ error: `Load failed: ${err.message}` }, 502);
+  }
+}
+
+async function handleLoadFieldBlueprint(url, env) {
+  const site = url.searchParams.get("site");
+  const slateId = url.searchParams.get("slate_id");
+  if (!validSite(site) || !validSlateId(slateId)) {
+    return json({ error: "site must be dk/fd and slate_id must be 1-64 alphanumeric/hyphen/underscore chars." }, 400);
+  }
+  try {
+    const text = await fetchRepoFile(env, `output/field_blueprint_${site}_${slateId}.json`);
+    if (text === null) return json({ found: false });
+    return json({ found: true, blueprint: JSON.parse(text) });
+  } catch (err) {
+    return json({ error: `Load field blueprint failed: ${err.message}` }, 502);
   }
 }
 
@@ -1089,15 +1127,16 @@ export default {
     if (action === "load_slate") return handleLoadSlate(url, env);
     if (action === "load_pivots") return handleLoadPivots(url, env);
     if (action === "load_cheat_sheet") return handleLoadCheatSheet(url, env);
+    if (action === "load_field_blueprint") return handleLoadFieldBlueprint(url, env);
     if (action === "check_freshness") return handleCheckFreshness(url, env);
     if (action === "pull_latest_projections") return handlePullLatestProjections(url, env);
     if (action === "list_slates") return handleListSlates(env);
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "nfl-active-slate-v1" });
+    if (action === "ping") return json({ ok: true, build: "nfl-blueprint-v1" });
     return json({
-      error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
+      error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'load_field_blueprint', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
     }, 400);
   },
 };
