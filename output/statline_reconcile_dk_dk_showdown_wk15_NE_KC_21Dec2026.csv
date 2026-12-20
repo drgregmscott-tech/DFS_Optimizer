@@ -1,7 +1,7 @@
 team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
 KC,recv,1.0,recent,42.42,31.87,0.7513,10.55
-NE,pass,1.0,exclusive,25.32,30.96,1.2229,5.64
-NE,rush,1.0,recent,31.94,26.32,0.8242,5.62
-NE,recv,1.0,recent,35.11,29.79,0.8483,5.33
-KC,rush,1.0,recent,32.98,29.05,0.8808,3.93
-KC,pass,1.0,exclusive,35.93,32.98,0.9179,2.95
+NE,pass,1.0,exclusive,25.32,30.96,1.2227,5.64
+NE,rush,1.0,recent,31.95,26.35,0.8249,5.59
+NE,recv,1.0,recent,35.11,29.78,0.8482,5.33
+KC,rush,1.0,recent,32.97,29.02,0.88,3.96
+KC,pass,1.0,exclusive,35.93,32.98,0.918,2.95

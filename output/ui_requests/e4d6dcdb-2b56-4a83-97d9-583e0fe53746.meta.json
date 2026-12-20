@@ -1,0 +1,196 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "d53c68035a095693d21bd08e596a5686d63d3af9",
+  "site": "dk",
+  "slate_id": "dk_classic_wk15_main_20Dec2026",
+  "contest": "se",
+  "score_mode": "payout",
+  "target_pct": null,
+  "n_pick": 5,
+  "max_shared": 8,
+  "n_pick_source": "cli",
+  "confirm_sims": 2000,
+  "max_exposure": 1.0,
+  "salary_cap": 50000,
+  "contest_size": 6000,
+  "contest_size_source": "cli",
+  "field_n": 20000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 601,
+    "baseline": 100
+  },
+  "n_extra_duplicates_dropped": 0,
+  "field_summary": {
+    "own_mae": 0.11073607164497055,
+    "own_max_err_pp": 1.9072368208226433,
+    "stack_k_max_err_pp": 0.15049999999999786,
+    "bring_back_pct": 50.29,
+    "dst_vs_skill_pct": 3.33,
+    "unweighted_own_mae": 0.11073607164497055,
+    "unweighted_own_max_err_pp": 1.9072368208226433,
+    "unweighted_stack_k_max_err_pp": 0.15049999999999786,
+    "mean_salary": 49850.3,
+    "n_unique_lineups": 19999,
+    "field_n": 20000,
+    "unique_frac": 0.99995,
+    "fallback_fired": false
+  },
+  "field_calibration": {
+    "accepted": [
+      4168,
+      4103,
+      4008,
+      3955,
+      3928,
+      3962,
+      3894
+    ],
+    "batches": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "fallback_iteration": null,
+    "top5_player_errors_weighted_pp": [
+      {
+        "name": "Mike Gesicki",
+        "target": 2.247763179177356,
+        "field": 4.154999999999999,
+        "err": 1.9072368208226433
+      },
+      {
+        "name": "Jonnu Smith",
+        "target": 0.6663714958641271,
+        "field": 1.91,
+        "err": 1.2436285041358728
+      },
+      {
+        "name": "Ja'Marr Chase",
+        "target": 27.775106960612856,
+        "field": 28.835,
+        "err": 1.0598930393871449
+      },
+      {
+        "name": "Bucky Irving",
+        "target": 19.67150032491739,
+        "field": 18.634999999999998,
+        "err": 1.036500324917391
+      },
+      {
+        "name": "Konata Mumpfield",
+        "target": 13.947834509665762,
+        "field": 14.899999999999999,
+        "err": 0.9521654903342363
+      }
+    ],
+    "top5_player_errors_unweighted_pp": [
+      {
+        "name": "Mike Gesicki",
+        "target": 2.247763179177356,
+        "field": 4.154999999999999,
+        "err": 1.9072368208226433
+      },
+      {
+        "name": "Jonnu Smith",
+        "target": 0.6663714958641271,
+        "field": 1.91,
+        "err": 1.2436285041358728
+      },
+      {
+        "name": "Ja'Marr Chase",
+        "target": 27.775106960612856,
+        "field": 28.835,
+        "err": 1.0598930393871449
+      },
+      {
+        "name": "Bucky Irving",
+        "target": 19.67150032491739,
+        "field": 18.634999999999998,
+        "err": 1.036500324917391
+      },
+      {
+        "name": "Konata Mumpfield",
+        "target": 13.947834509665762,
+        "field": 14.899999999999999,
+        "err": 0.9521654903342363
+      }
+    ]
+  },
+  "field_weights": {},
+  "field_min_salary": 49700,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": false,
+    "iteration": null,
+    "best_iteration": 3,
+    "accepted_at_stop": null,
+    "message": null
+  },
+  "warnings": [],
+  "timings_s": {
+    "field": 55.49,
+    "sims": 12.68,
+    "scoring": 9.43,
+    "select": 0.09,
+    "confirm": 4.16,
+    "total": 82.28
+  },
+  "waived_checks": [
+    "S5 max player ownership error 5.77 pp vs 2.0 bar (Gibbs 28.1% target, ~22% field), waived by the owner on 2026-12-09. Cause: the real salary window cannot reach the top chalk players' ownership; the bound is unchanged.",
+    "S8 cold run 10.5 min vs 10 min bar: minor miss, noted."
+  ],
+  "weighted_field": false,
+  "assumptions": [
+    "site = DK classic (cap $50,000)",
+    "field ownership = estimated_ownership_pct from final_projections (v2 model)",
+    "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no resampling with replacement",
+    "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = 1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function cash probability (3x/5x/10x multipliers)",
+    "sim correlation is not recalibrated (step 3)",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $49,700 (default is the real-contest fit)"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 12.15,
+    "coverage_top1_baseline_pct": 9.950000000000001,
+    "pick1_proxy_ev": 2.1926499999999995,
+    "pick1_target_hit_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": -0.2,
+    "paired_top1_se": 0.48486858918101416
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "e4d6dcdb-2b56-4a83-97d9-583e0fe53746",
+  "n_lineups": 5,
+  "step1_summary": {
+    "slate_id": "dk_classic_wk15_main_20Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 601,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 22,
+    "stack_search": "any",
+    "stack_search_effective": "any",
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 1.06,
+      "candidate_solve": 25.62,
+      "total": 42.57
+    },
+    "git_head": "d53c68035a095693d21bd08e596a5686d63d3af9"
+  }
+}
