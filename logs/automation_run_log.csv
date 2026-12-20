@@ -7211,3 +7211,13 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-20T18:02:33.896955+00:00,light_vegas_refresh,dk,dk_showdown_wk15_DET_MIN_20Dec2026,cheat_sheet,skipped
 2026-12-20T18:02:01.109692+00:00,light_vegas_refresh,dk,dk_showdown_wk15_NE_KC_21Dec2026,cheat_sheet,skipped
 2026-12-20T18:01:59.781186+00:00,light_vegas_refresh,fd,fd_classic_wk15_main_20Dec2026,cheat_sheet,success
+2026-12-20T23:43:11.639043+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_DET_MIN_20Dec2026,build_projections,success
+2026-12-20T23:43:11.639043+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_DET_MIN_20Dec2026,status_apply,success
+2026-12-20T23:43:11.639043+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_DET_MIN_20Dec2026,pivot_finder,skipped
+2026-12-20T23:43:11.639043+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_DET_MIN_20Dec2026,field_blueprint,skipped
+2026-12-20T23:43:11.639043+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_DET_MIN_20Dec2026,cheat_sheet,skipped
+2026-12-20T23:43:37.089379+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_NE_KC_21Dec2026,build_projections,success
+2026-12-20T23:43:37.089379+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_NE_KC_21Dec2026,status_apply,success
+2026-12-20T23:43:37.089379+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_NE_KC_21Dec2026,pivot_finder,skipped
+2026-12-20T23:43:37.089379+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_NE_KC_21Dec2026,field_blueprint,skipped
+2026-12-20T23:43:37.089379+00:00,injury_refresh_scheduled,dk,dk_showdown_wk15_NE_KC_21Dec2026,cheat_sheet,skipped
