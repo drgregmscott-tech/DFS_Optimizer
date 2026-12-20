@@ -356,6 +356,8 @@ jobs:
           # Separate Odds API account/quota for player props (scripts/props_ingest.py
           # prefers this; an empty value falls back to ODDS_API_KEY).
           echo "ODDS_API_KEY_PROPS=${{ secrets.ODDS_API_KEY_PROPS }}" >> config/api_keys.env
+          # PropLine is the primary props provider; the Odds API keys above are its fallback.
+          echo "PROPLINE_API_KEY=${{ secrets.PROPLINE_API_KEY }}" >> config/api_keys.env
 
       # Pulled once under the first active slate's slate_id -- Vegas lines
       # are site- and slate-agnostic, so every slate's build below points
@@ -486,22 +488,17 @@ jobs:
       #     done < /tmp/pairs.txt
 
       # Player-prop lines (scripts/props_auto.py; WK2_POSTMORTEM.md). Runs only
-      # in full mode. For every slate that locks within ~100 minutes and has no
-      # snapshot from the last 2 hours it pulls that slate's games ONCE (games
-      # shared by several slates are bought once) and writes
-      # data/props/props_{slate_id}.csv, which the projection builds below pick
-      # up automatically. Each slate is due only near ITS OWN lock, so a
-      # Thursday-night showdown, Sunday's classic slates, and the Sunday/Monday
-      # night showdowns are pulled at different runs. Fail-safe by design:
-      # exits 0 on any problem (builds then use the last snapshot if <72h old,
-      # else engine only); committed by the step below along with data/.
+      # in full mode. Every DK and FD slate within --lead-minutes of its lock gets
+      # data/props/props_{slate_id}.csv, which the builds below pick up, from
+      # PropLine (free, one bulk request; re-pulled once 90 min old) with The
+      # Odds API as fallback (credit-guarded, at most once per 6h per slate).
+      # Fail-safe: exits 0 on any problem (builds then use the last snapshot if
+      # <72h old, else engine only); what happened is recorded in
+      # data/props/props_status.json, committed by the step below with data/.
       - name: Pull player props for slates near lock
         id: props
         if: needs.prepare.outputs.mode == 'full'
         continue-on-error: true
-        # lead 600 min so the Sunday 08:00Z run pulls (24-game main est. 144 credits
-        # > old 120 cap, so raise the cap). Later runs re-try but the credit
-        # check skips them (fail-safe) so Monday's showdown pull is protected.
         run: python3 scripts/props_auto.py --lead-minutes 600 --max-credits 150
 
       # Commit whatever was successfully refreshed. A failed pull above
@@ -967,4 +964,20 @@ jobs:
             exit 1
           fi
           echo "No real failures detected."
+
+      - name: Report props status
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          from datetime import datetime, timezone, timedelta
+          if not os.path.exists('data/props/props_status.json'):
+              raise SystemExit(0)
+          d = json.load(open('data/props/props_status.json'))
+          cutoff = datetime.now(timezone.utc) - timedelta(hours=2)
+          for sid, e in d.get('slates', {}).items():
+              recent = datetime.fromisoformat(e['updated_at_utc'].replace('Z', '+00:00')) >= cutoff
+              if recent and e.get('status') in ('skipped_budget', 'error'):
+                  have = e.get('pulled_at_utc') or 'none'
+                  print(f"::warning::props_pull {sid}: {e['status']} ({e.get('reason')}); last snapshot: {have}")
+          EOF
           echo "All jobs completed (some individual steps may have used continue-on-error and fallen back to last-known-good -- check logs/automation_run_log.csv for per-slate detail)."

@@ -463,6 +463,24 @@ async function handleListActiveSlates(url, env) {
   }
 }
 
+// Outcome of the last props pull for one slate (data/props/props_status.json,
+// written by scripts/props_auto.py). Falls back to whether a snapshot file is
+// committed. Returns null if GitHub can't be read -- never fails the slate load.
+async function fetchPropsStatus(env, slateId) {
+  try {
+    const text = await fetchRepoFile(env, "data/props/props_status.json");
+    const entry = text ? (JSON.parse(text).slates || {})[slateId] : null;
+    if (entry) return entry;
+    const files = await listRepoDir(env, "data/props");
+    const has = files.some((f) => f.name === `props_${slateId}.csv` || f.name === `audit_${slateId}.csv`);
+    return has
+      ? { status: "unknown", reason: "snapshot file exists, pull details not recorded" }
+      : { status: "missing", reason: "no props pull recorded" };
+  } catch (e) {
+    return null;
+  }
+}
+
 async function handleGetActiveSlate(url, env) {
   const site = url.searchParams.get("site");
   const requestedSlateId = url.searchParams.get("slate_id");
@@ -494,12 +512,13 @@ async function handleGetActiveSlate(url, env) {
     const shouldFetchPivots = pivotSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
     const shouldFetchBp = blueprintSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered && slateFormat(targetSlateId) === "classic");
 
-    const [csv, updatedAt, cheatSheetCsv, pivotsCsv, bpText] = await Promise.all([
+    const [csv, updatedAt, cheatSheetCsv, pivotsCsv, bpText, propsStatus] = await Promise.all([
       fetchRepoFile(env, projPath),
       fetchRepoFileLastCommitDate(env, projPath),
       shouldFetchCheat ? fetchRepoFile(env, cheatPath).catch(() => null) : Promise.resolve(null),
       shouldFetchPivots ? fetchRepoFile(env, pivotsPath).catch(() => null) : Promise.resolve(null),
       shouldFetchBp ? fetchRepoFile(env, bpPath).catch(() => null) : Promise.resolve(null),
+      fetchPropsStatus(env, targetSlateId),
     ]);
 
     let fieldBlueprint = null;
@@ -537,6 +556,7 @@ async function handleGetActiveSlate(url, env) {
       pivots_csv: pivotsCsv,
       field_blueprint_found: fieldBlueprint !== null,
       field_blueprint: fieldBlueprint,
+      props_status: propsStatus,
       slates,
     });
   } catch (err) {
@@ -1134,7 +1154,7 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "nfl-blueprint-v1" });
+    if (action === "ping") return json({ ok: true, build: "nfl-props-v2" });
     return json({
       error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'load_field_blueprint', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
     }, 400);

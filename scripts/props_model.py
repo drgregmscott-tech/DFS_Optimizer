@@ -35,14 +35,19 @@ For every (player, market, book):
      listed players' implied probabilities are scaled so they sum to the
      number of distinct TD scorers the Vegas total implies (falling back to
      a flat 1/1.15). Expected TDs = -ln(1 - p) (Poisson).
-  4. Books are combined by taking the MEDIAN of the per-book implied means,
+  4. Each book gets ONE line per player/stat (the most balanced one, so alternate
+     lines cannot count as extra books). Books are combined by taking the MEDIAN of the per-book implied means,
      which handles books posting different lines (63.5 vs 64.5) and
      outliers. A market needs >= MIN_BOOKS books, else it is ignored.
 
 THE BLEND (apply_market_anchor)
 --------------------------------
 Per stat, target mean = w * market + (1 - w) * engine, with the target/engine
-ratio clamped to [CLAMP_LO, CLAMP_HI]. When the engine has no prior history
+ratio clamped to [CLAMP_LO, CLAMP_HI]. Step-up exception: when the market is
+more than STEPUP_RATIO_LO times the engine (a backup promoted by injury whose
+history is a few stray touches), w ramps linearly toward
+ZERO_ENGINE_MARKET_WEIGHT by STEPUP_RATIO_HI (sooner when
+role_change_injury_flag is set) and the upper clamp no longer binds. When the engine has no prior history
 (engine_mean <= 0) but >= MIN_BOOKS sportsbooks post a line, we anchor at
 max(w, ZERO_ENGINE_MARKET_WEIGHT) using position-baseline efficiency rates so
 injury-promoted backups and debut starters receive real simulated volume and
@@ -70,6 +75,9 @@ MIN_BOOKS = 2
 DEFAULT_WEIGHT = 0.5
 ZERO_ENGINE_MARKET_WEIGHT = 0.85   # weight on multi-book market when engine has 0 history
 CLAMP_LO, CLAMP_HI = 0.35, 3.0
+STEPUP_RATIO_LO = 2.0        # market/engine at which the step-up ramp starts (<= this: unchanged)
+STEPUP_RATIO_HI = 4.0        # ratio at which the ramp reaches ZERO_ENGINE_MARKET_WEIGHT
+STEPUP_RATIO_HI_INJURY = 2.5  # same, when role_change_injury_flag confirms the promotion
 NB_R = 20.0          # receptions / pass TD dispersion (var = mu + mu^2/r)
 DEFAULT_TD_VIG_DIVISOR = 1.15
 FG_POINTS_PER_GAME = 10.0   # expected field-goal points per game, for the TD budget
@@ -248,17 +256,23 @@ def market_means(props: pd.DataFrame, game_totals: dict | None = None) -> pd.Dat
 
     # two-sided markets
     two = props[props["stat"] != "anytime_td"]
+    main_line = {}  # (event, pkey, stat, book) -> (imbalance, line, p_over, player)
     for (event, pkey, stat, book, line), g in two.groupby(["event_id", "pkey", "stat", "book", "line"]):
         sides = {r.side: american_to_prob(r.price) for r in g.itertuples()}
         if "Over" not in sides or "Under" not in sides:
             continue
         p_over = power_devig(sides["Over"], sides["Under"])
         p_over = float(np.clip(p_over, 0.03, 0.97))
+        cand = (abs(p_over - 0.5), float(line), p_over, g["player"].iloc[0])
+        k = (event, pkey, stat, book)
+        if k not in main_line or cand[:2] < main_line[k][:2]:
+            main_line[k] = cand
+    for (event, pkey, stat, book), (_, line, p_over, player) in main_line.items():
         if stat in ("rec", "pass_td"):
             mu = mean_from_count_line(float(line), p_over)
         else:
             mu = mean_from_yards_line(stat, float(line), p_over)
-        d = slot(event, pkey, g["player"].iloc[0])
+        d = slot(event, pkey, player)
         d.setdefault(f"_{stat}", []).append(mu)
 
     # one-sided anytime TD, de-vigged at the game level
@@ -300,7 +314,7 @@ def _pos_rate(vpos: dict, comp: str, key: str, default: float) -> float:
     return val if val > 1e-6 else default
 
 
-def _blend(engine_mean: float, market_mean: float, w: float) -> float:
+def _blend(engine_mean: float, market_mean: float, w: float, injury_promoted: bool = False) -> float:
     if not np.isfinite(market_mean):
         return engine_mean
     if engine_mean <= 1e-9:
@@ -308,6 +322,14 @@ def _blend(engine_mean: float, market_mean: float, w: float) -> float:
         # posted a live market line: lean strongly on the market rather than halving it.
         w_eff = max(float(w), ZERO_ENGINE_MARKET_WEIGHT)
         return max(w_eff * market_mean, 0.0)
+    ratio = market_mean / engine_mean
+    if ratio > STEPUP_RATIO_LO and w < ZERO_ENGINE_MARKET_WEIGHT:
+        # A few stray backup touches are barely more evidence than none: ramp toward
+        # the zero-history weight, and do not cap at a multiple of that tiny baseline.
+        hi = STEPUP_RATIO_HI_INJURY if injury_promoted else STEPUP_RATIO_HI
+        t = min((ratio - STEPUP_RATIO_LO) / (hi - STEPUP_RATIO_LO), 1.0)
+        w_eff = w + t * (ZERO_ENGINE_MARKET_WEIGHT - w)
+        return float(w_eff * market_mean + (1 - w_eff) * engine_mean)
     target = w * market_mean + (1 - w) * engine_mean
     return float(np.clip(target, CLAMP_LO * engine_mean, CLAMP_HI * engine_mean))
 
@@ -349,6 +371,8 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
         wx_vol_r = _num(row.get("rush_vol_factor"), 1.0) or 1.0
         cr = float(np.clip(_num(row.get("catch_rate"), vpos.get("catch_rate", 0.65)) or vpos.get("catch_rate", 0.65), 0.05, 1.0))
         touched = False
+        flag = row.get("role_change_injury_flag")
+        promoted = bool(flag) if pd.notna(flag) else False
 
         # ---- receiving + rushing components (RB/WR/TE) ---------------------
         if pos in ("RB", "WR", "TE"):
@@ -379,16 +403,16 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
             has_rec = np.isfinite(m.get("rec", np.nan))
             has_ryd = np.isfinite(m.get("rec_yd", np.nan))
             if has_rec:
-                new_tgt = _blend(e_rec, float(m["rec"]), weight) / cr
+                new_tgt = _blend(e_rec, float(m["rec"]), weight, promoted) / cr
                 touched = True
             elif has_ryd:
-                tgt_ryd = _blend(e_ryd, float(m["rec_yd"]), weight)
+                tgt_ryd = _blend(e_ryd, float(m["rec_yd"]), weight, promoted)
                 new_tgt = tgt_ryd / max(eff_ydr, 1e-9)
                 touched = True
 
             new_ydr = eff_ydr if new_tgt > 1e-9 else ydr
             if has_ryd and has_rec and new_tgt > 1e-9:
-                new_ydr = _blend(e_ryd, float(m["rec_yd"]), weight) / new_tgt
+                new_ydr = _blend(e_ryd, float(m["rec_yd"]), weight, promoted) / new_tgt
                 touched = True
 
             # Rushing: yards prop drives carry volume (rush_mu), keeping YPC steady
@@ -397,7 +421,7 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
             eff_rtdr = rtdr if rtdr > 1e-9 else base_rush_tdr
             new_rydr = rydr
             if np.isfinite(m.get("rush_yd", np.nan)):
-                tgt_rush_yd = _blend(e_rush_yd, float(m["rush_yd"]), weight)
+                tgt_rush_yd = _blend(e_rush_yd, float(m["rush_yd"]), weight, promoted)
                 new_att = tgt_rush_yd / max(eff_rydr, 1e-9)
                 new_rydr = eff_rydr
                 touched = True
@@ -410,14 +434,14 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
                 lam = -math.log(1.0 - float(m["anytime_p"]))
                 df.at[idx, "props_td_market"] = lam
                 if e_td > 1e-9:
-                    tgt_td = _blend(e_td, lam, weight)
+                    tgt_td = _blend(e_td, lam, weight, promoted)
                     ratio = tgt_td / e_td
                     new_tdr = tdr * ratio * (tgt / new_tgt if new_tgt > 1e-9 else 1.0)
                     new_rtdr = rtdr * ratio * (att / new_att if new_att > 1e-9 else 1.0)
                     touched = True
                 elif new_tgt > 1e-9 or new_att > 1e-9:
                     # 0-history player with volume now established from yardage/rec props
-                    tgt_td = _blend(0.0, lam, weight)
+                    tgt_td = _blend(0.0, lam, weight, promoted)
                     implied_rec_td = new_tgt * eff_tdr
                     implied_rush_td = new_att * eff_rtdr
                     implied_tot = implied_rec_td + implied_rush_td
@@ -448,7 +472,7 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
 
             new_att, new_ydr, new_tdr = att, ydr, tdr
             if np.isfinite(m.get("pass_yd", np.nan)):
-                tgt_pyd = _blend(e_pyd, float(m["pass_yd"]), weight)
+                tgt_pyd = _blend(e_pyd, float(m["pass_yd"]), weight, promoted)
                 if att > 1e-9:
                     new_ydr = tgt_pyd / att
                 else:
@@ -460,7 +484,7 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
                         new_tdr = base_ptdr
                 touched = True
             if np.isfinite(m.get("pass_td", np.nan)) and new_att > 1e-9:
-                new_tdr = _blend(e_ptd, float(m["pass_td"]), weight) / new_att
+                new_tdr = _blend(e_ptd, float(m["pass_td"]), weight, promoted) / new_att
                 touched = True
             df.at[idx, "pass_mu"] = new_att / wx_vol_p if wx_vol_p else new_att
             df.at[idx, "pass_yd_rate"] = new_ydr / (fac * wx_eff_p)
@@ -479,7 +503,7 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
             eff_rydr = rydr if rydr > 1e-9 else base_rydr
             new_rydr = rydr
             if np.isfinite(m.get("rush_yd", np.nan)):
-                tgt_rush_yd = _blend(e_rush_yd, float(m["rush_yd"]), weight)
+                tgt_rush_yd = _blend(e_rush_yd, float(m["rush_yd"]), weight, promoted)
                 new_att_r = tgt_rush_yd / max(eff_rydr, 1e-9)
                 new_rydr = eff_rydr
                 touched = True
@@ -489,7 +513,7 @@ def apply_market_anchor(df: pd.DataFrame, market: pd.DataFrame, variance: dict,
                 lam = -math.log(1.0 - float(m["anytime_p"]))
                 df.at[idx, "props_td_engine"], df.at[idx, "props_td_market"] = e_rtd, lam
                 if new_att_r > 1e-9:
-                    new_rtdr = _blend(e_rtd, lam, weight) / new_att_r
+                    new_rtdr = _blend(e_rtd, lam, weight, promoted) / new_att_r
                     touched = True
 
             df.at[idx, "rush_mu"] = new_att_r / wx_vol_r if wx_vol_r else new_att_r

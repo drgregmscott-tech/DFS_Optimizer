@@ -856,6 +856,13 @@
   .slate-freshness.aging { color: var(--amber); }
   .slate-freshness.stale { color: var(--bad); }
   .slate-freshness.definitive { font-weight: 600; }
+  .props-pill {
+    display: none; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
+    border: 1px solid currentColor; font-size: 11px; width: fit-content;
+  }
+  .props-pill.ok { display: block; color: var(--good); }
+  .props-pill.warn { display: block; color: var(--amber); font-weight: 600; }
+  .props-pill.bad { display: block; color: var(--bad); font-weight: 700; }
 
   .pull-latest-btn {
     background: transparent;
@@ -2211,6 +2218,7 @@ in this browser's localStorage.</p>
             <span class="pool-status" id="slateStatus">No slate loaded</span>
           </div>
           <span class="slate-freshness" id="slateFreshness"></span>
+          <span class="props-pill" id="propsPill"></span>
           <div class="slate-label-row" id="slateLabelRow" style="display:none;">
             <span class="field-label" style="white-space:nowrap; margin:0;">Name:</span>
             <input type="text" id="slateLabel" placeholder="e.g. classic_wk3, preseason_wk1, thanksgiving" maxlength="64">
@@ -2832,7 +2840,8 @@ in this browser's localStorage.</p>
     activeSlateLoaded: { dk: false, fd: false },
     activeSlateId: { dk: null, fd: null },      // slate_id last loaded via the active-slate path
     activeSlateReq: { dk: 0, fd: 0 },           // monotonic per-site counter; stale responses are dropped
-    activeSlateInflight: { dk: false, fd: false }
+    activeSlateInflight: { dk: false, fd: false },
+    propsStatus: {}                              // "site:slate_id" -> props_status from get_active_slate
   };
 
   // Slate management (slate-mgmt session): index entries are now
@@ -3514,7 +3523,47 @@ in this browser's localStorage.</p>
   var FRESHNESS_AGING_MIN = 45;
   var FRESHNESS_STALE_MIN = 120;
 
+  // Props status for the selected slate, so a skipped pull is never silent.
+  function renderPropsPill() {
+    var el = document.getElementById("propsPill");
+    if (!el) return;
+    var site = state.activeSite;
+    var slateId = currentSelectedSlateId(site);
+    var p = slateId ? state.propsStatus[site + ":" + slateId] : null;
+    el.className = "props-pill";
+    el.textContent = "";
+    el.title = "";
+    if (!p) return;
+    var pulled = p.pulled_at_utc ? new Date(p.pulled_at_utc) : null;
+    var ageHours = pulled ? (Date.now() - pulled.getTime()) / 3600000 : null;
+    var provider = p.provider === "propline" ? "PropLine" : p.provider === "odds_api" ? "Odds API" : "snapshot";
+    var when = pulled ? pulled.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    var counts = provider + " · " + (p.n_games || "?") + "g · " + (p.n_players || "?") + "p (" + when + ")";
+    var failed = p.status === "error" || p.status === "skipped_budget";
+    var level, text;
+    if (!pulled || ageHours > 72) {   // the build ignores snapshots older than 72h
+      level = failed ? "bad" : "warn";
+      var why = pulled ? "snapshot older than 72h" : (p.reason || p.status);
+      text = "⚠ No Props (" + (why.length > 70 ? why.slice(0, 67) + "…" : why) + ") — engine only";
+    } else if (failed) {
+      level = "warn";
+      text = "⚠ Props refresh failed — using " + counts;
+    } else {
+      level = "ok";
+      text = "Props: " + counts;
+    }
+    el.className = "props-pill " + level;
+    el.textContent = text;
+    el.title = [
+      "Status: " + p.status + (p.reason ? " — " + p.reason : ""),
+      "Provider: " + provider,
+      pulled ? "Pulled: " + pulled.toLocaleString() : "",
+      p.books ? "Books: " + p.books.join(", ") : "",
+    ].filter(Boolean).join("\n");
+  }
+
   function updateFreshnessBadge(savedAtIso) {
+    renderPropsPill();
     var el = document.getElementById("slateFreshness");
     if (!el) return;
     var ts = savedAtIso ? new Date(savedAtIso).getTime() : NaN;
@@ -3877,6 +3926,7 @@ in this browser's localStorage.</p>
     state.activeSlateId[site] = slateId;
     state.activeSlateLoaded[site] = true;
     writeActiveSlatePref(site, slateId);
+    state.propsStatus[site + ":" + slateId] = data.props_status || null;
 
     if (isActive) {
       syncSlateSelectTo(site, slateId, label);
