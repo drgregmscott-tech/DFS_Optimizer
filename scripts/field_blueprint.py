@@ -1092,6 +1092,8 @@ def _fmt_slot_lineup(df: pd.DataFrame, idxs: list[int], cfg: dict, xray: dict, t
     lu = opt.assign_roster_slots(sel, cfg["fixed_counts"], None, None)
     id_to_i = {str(df["player_id"].iat[i]): i for i in idxs}
     lu["_idx"] = [id_to_i[str(pid)] for pid in lu["player_id"]]
+    # assign_roster_slots renames final_projection -> projection; restore it.
+    lu["final_projection"] = [float(df["final_projection"].iat[i]) for i in lu["_idx"]]
     lu["field_own"] = [xray["field_own_pct"][i] for i in lu["_idx"]]
     lu["win_share"] = [xray["win_share_pct"][i] for i in lu["_idx"]]
     lu["ffc_own"] = [df["ffc_own_pct"].iat[i] for i in lu["_idx"]]
