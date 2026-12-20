@@ -1,286 +1,281 @@
 position,rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,price_tier,tier_rank,tier_band,matchup_tier,matchup_factor_display,env_tier,value_per_k,history_trend,setup_tier,tag_bar,matchup_split,matchup_split_tier,matchup_split_factor,matchup_rush_factor,matchup_rec_factor,confidence_abs,pts_vs_price
-QB,1,00-0039164,Anthony Richardson Sr.,IND,TEN,5500,20.014288886328323,8.178387012304167,9,1.9409215070777617,"matchup, game environment, history, usage, range","• Matchup: TEN allows 1.21x league-avg to QBs (smash spot)
-• Game environment: IND implied 22.9 of a 47.2 total, underdog by 1.4 (middling)
-• History: 11.5 pts/game season avg, 4 games (projection running above average)
-• Usage: 33.3 pass att + 9.2 rush att projected, 42% of snaps last 3 games (partial role; only 4 games this season; usage trending up)
-• Range: 9.4–35.3 pts (6.4x ceiling; elevated bust risk; under half his average in 2 of 3 games)",Leverage Pick,False,63.8,partial role,elevated bust risk,,0.888,Value,1.0,"under $5,800",smash spot,1.21,middling,3.64,Proj above avg (+8.5),,val:Value;pos:Smash spot matchup (1.21x);neu:Middling env (22.9);warn:Partial role (64);warn:Elevated bust risk;pos:3.6 pts/$1K;pos:+2.5 pts vs price;pos:GPP leverage (8% own);neu:Proj above avg (+8.5),,,,,,9,2.53
-QB,2,00-0036442,Joe Burrow,CIN,CAR,7200,24.19131195106352,18.522161252177437,9,1.0391836265613175,"matchup, game environment, history, usage, range","• Matchup: CAR allows 1.04x league-avg to QBs (neutral)
-• Game environment: CIN implied 29.9 of a 56.4 total, favored by 3.5 (elite)
+QB,1,00-0036442,Joe Burrow,CIN,CAR,7200,24.51350568473998,18.85243443031084,9,1.1771076934216858,"matchup, game environment, history, usage, range","• Matchup: CAR allows 1.04x league-avg to QBs (neutral)
+• Game environment: CIN implied 30.5 of a 56.9 total, favored by 4.0 (elite)
 • History: 24.6 pts/game season avg, 13 games (in line with average)
-• Usage: 30.7 pass att + 2.5 rush att projected, 97% of snaps last 3 games (solid role)
-• Range: 12.4–43.3 pts (6.0x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,80.3,solid role,low bust risk,,0.886,Premium,1.0,"$6,800+",neutral,1.04,elite,3.36,,,prem:Premium;neu:Neutral matchup (1.04x);pos:Elite env (29.9);neu:Solid role (80);pos:Low bust risk;pos:3.4 pts/$1K;pos:+1.3 pts vs price,,,,,,9,1.33
-QB,3,00-0034855,Baker Mayfield,TB,NO,5400,18.26250579487533,9.139930434480112,8,0.8304681419944321,"matchup, game environment, history, usage, range","• Matchup: NO allows 1.08x league-avg to QBs (favorable)
-• Game environment: TB implied 24.8 of a 43.1 total, favored by 6.5 (plus)
+• Usage: 30.8 pass att + 2.5 rush att projected, 97% of snaps last 3 games (solid role)
+• Range: 12.7–43.7 pts (6.1x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,80.4,solid role,low bust risk,,0.886,Premium,1.0,"$6,800+",neutral,1.04,elite,3.4,,,prem:Premium;neu:Neutral matchup (1.04x);pos:Elite env (30.5);neu:Solid role (80);pos:Low bust risk;pos:3.4 pts/$1K;pos:+1.5 pts vs price,,,,,,9,1.51
+QB,2,00-0034855,Baker Mayfield,TB,NO,5400,18.18499906962144,9.017965329209474,9,0.7719400652571302,"matchup, game environment, history, usage, range","• Matchup: NO allows 1.08x league-avg to QBs (favorable)
+• Game environment: TB implied 24.8 of a 43.2 total, favored by 6.4 (plus)
 • History: 14.8 pts/game season avg, 10 games (projection running above average)
-• Usage: 33.2 pass att + 3.0 rush att projected, 100% of snaps last 3 games (locked-in role)
-• Range: 8.1–32.4 pts (6.0x ceiling; low bust risk; under half his average in 1 of 9 games)",Solid Value,False,89.6,locked-in role,low bust risk,,0.819,Value,2.0,"under $5,800",favorable,1.08,plus,3.38,Proj above avg (+3.5),,val:Value;pos:Favorable matchup (1.08x);pos:Plus env (24.8);pos:Locked-in role (90);pos:Low bust risk;pos:3.4 pts/$1K;pos:+1.1 pts vs price;pos:GPP leverage (9% own);neu:Proj above avg (+3.5),,,,,,8,1.1
-QB,4,00-0039150,Bryce Young,CAR,CIN,6300,20.65771413513156,5.636821885365959,7,0.5485441091572419,"matchup, game environment, history, usage, range","• Matchup: CIN allows 1.02x league-avg to QBs (neutral)
-• Game environment: CAR implied 26.5 of a 56.4 total, underdog by 3.5 (plus)
+• Usage: 35.3 pass att + 3.2 rush att projected, 100% of snaps last 3 games (locked-in role)
+• Range: 8.0–32.3 pts (6.0x ceiling; low bust risk; under half his average in 1 of 9 games)",Solid Value,False,97.4,locked-in role,low bust risk,,0.881,Value,1.0,"under $5,800",favorable,1.08,plus,3.37,Proj above avg (+3.4),,val:Value;pos:Favorable matchup (1.08x);pos:Plus env (24.8);pos:Locked-in role (97);pos:Low bust risk;pos:3.4 pts/$1K;pos:+1.0 pts vs price;pos:GPP leverage (9% own);neu:Proj above avg (+3.4),,,,,,9,1.01
+QB,3,00-0039164,Anthony Richardson Sr.,IND,TEN,5500,20.03312988200105,8.127449173955787,9,2.0062102110492264,"matchup, game environment, history, usage, range","• Matchup: TEN allows 1.21x league-avg to QBs (smash spot)
+• Game environment: IND implied 22.8 of a 47.7 total, underdog by 2.0 (middling)
+• History: 11.5 pts/game season avg, 4 games (projection running above average)
+• Usage: 33.4 pass att + 9.3 rush att projected, 42% of snaps last 3 games (partial role; only 4 games this season; usage trending up)
+• Range: 9.4–35.7 pts (6.5x ceiling; elevated bust risk; under half his average in 2 of 3 games)",Leverage Pick,False,64.4,partial role,elevated bust risk,,0.862,Value,2.0,"under $5,800",smash spot,1.21,middling,3.64,Proj above avg (+8.5),,val:Value;pos:Smash spot matchup (1.21x);neu:Middling env (22.8);warn:Partial role (64);warn:Elevated bust risk;pos:3.6 pts/$1K;pos:+2.5 pts vs price;pos:GPP leverage (8% own);neu:Proj above avg (+8.5),,,,,,9,2.53
+QB,4,00-0039150,Bryce Young,CAR,CIN,6300,20.628365675299666,5.593122857732831,8,0.503207933493059,"matchup, game environment, history, usage, range","• Matchup: CIN allows 1.02x league-avg to QBs (neutral)
+• Game environment: CAR implied 26.4 of a 56.9 total, underdog by 4.0 (plus)
 • History: 20.0 pts/game season avg, 13 games (in line with average)
-• Usage: 34.0 pass att + 1.2 rush att projected, 100% of snaps last 3 games (locked-in role)
-• Range: 9.8–36.6 pts (5.8x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,92.6,locked-in role,low bust risk,,0.746,Mid,1.0,"$5,800-6,700",neutral,1.02,plus,3.28,,,mid:Mid;neu:Neutral matchup (1.02x);pos:Plus env (26.5);pos:Locked-in role (93);pos:Low bust risk;neu:3.3 pts/$1K;neu:+0.6 pts vs price,,,,,,7,0.64
-QB,5,00-0027973,Andy Dalton,ATL,WAS,4300,13.979630228207608,5.1702551535671,7,0.07212400146518212,"matchup, game environment, history, usage, range","• Matchup: WAS allows 1.07x league-avg to QBs (favorable)
-• Game environment: ATL implied 18.9 of a 43.3 total, underdog by 5.5 (low-scoring)
-• History: 9.8 pts/game season avg, 3 games (projection running above average)
-• Usage: 37.3 pass att + 1.1 rush att projected, 52% of snaps last 2 games (solid role; only 3 games this season; usage trending up)
-• Range: 4.9–24.7 pts (5.8x ceiling; moderate bust risk; under half his average in 1 of 2 games)",,False,74.7,solid role,moderate bust risk,,0.738,Value,3.0,"under $5,800",favorable,1.07,low-scoring,3.25,Proj above avg (+4.2),,val:Value;pos:Favorable matchup (1.07x);neg:Low-scoring env (18.9);neu:Solid role (75);neu:Moderate bust risk;neu:3.3 pts/$1K;neu:+0.3 pts vs price;neu:Proj above avg (+4.2),,,,,,7,0.29
-QB,6,00-0040234,Quinn Ewers,JAX,HOU,4000,13.366574279916987,2.78852947102157,6,0.4493863719104187,"matchup, game environment, history, usage, range","• Matchup: HOU allows 0.99x league-avg to QBs (neutral)
-• Game environment: JAX implied 18.3 of a 40.5 total, underdog by 3.9 (low-scoring)
+• Usage: 34.4 pass att + 1.2 rush att projected, 100% of snaps last 3 games (locked-in role)
+• Range: 9.8–36.5 pts (5.8x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,94.1,locked-in role,low bust risk,,0.817,Mid,1.0,"$5,800-6,700",neutral,1.02,plus,3.27,,,mid:Mid;neu:Neutral matchup (1.02x);pos:Plus env (26.4);pos:Locked-in role (94);pos:Low bust risk;neu:3.3 pts/$1K;neu:+0.5 pts vs price,,,,,,8,0.54
+QB,5,00-0036264,Jordan Love,GB,MIA,6000,20.268682633066664,21.400074375978296,8,0.9806977217077177,"matchup, game environment, history, usage, range","• Matchup: MIA allows 1.01x league-avg to QBs (neutral)
+• Game environment: GB implied 29.4 of a 44.9 total, favored by 13.9 (elite)
+• History: 21.8 pts/game season avg, 13 games (in line with average)
+• Usage: 28.5 pass att + 0.8 rush att projected, 98% of snaps last 3 games (solid role)
+• Range: 9.5–36.8 pts (6.1x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,71.9,solid role,low bust risk,,0.761,Mid,2.0,"$5,800-6,700",neutral,1.01,elite,3.38,,,mid:Mid;neu:Neutral matchup (1.01x);pos:Elite env (29.4);neu:Solid role (72);pos:Low bust risk;pos:3.4 pts/$1K;pos:+1.1 pts vs price,,,,,,8,1.15
+QB,6,00-0040234,Quinn Ewers,JAX,HOU,4000,13.34698000187621,2.651725141848999,6,0.34112707605584,"matchup, game environment, history, usage, range","• Matchup: HOU allows 0.99x league-avg to QBs (neutral)
+• Game environment: JAX implied 18.2 of a 40.5 total, underdog by 4.1 (low-scoring)
 • History: 0.2 pts/game season avg, 1 game (projection running above average)
 • Usage: 35.3 pass att + 2.1 rush att projected, 12% of snaps last 2 games (solid role; only 1 game this season)
-• Range: 4.4–23.7 pts (5.9x ceiling; elevated bust risk; under half his average in 1 of 2 games)",Value Pick,False,65.2,solid role,elevated bust risk,,0.655,Value,4.0,"under $5,800",neutral,0.99,low-scoring,3.34,Proj above avg (+13.2),,val:Value;neu:Neutral matchup (0.99x);neg:Low-scoring env (18.3);neu:Solid role (65);warn:Elevated bust risk;neu:3.3 pts/$1K;neu:+0.6 pts vs price;pos:GPP leverage (3% own);neu:Proj above avg (+13.2),,,,,,6,0.63
-RB,1,00-0038951,Sean Tucker,TB,NO,4200,14.97803911107638,54.86381450039415,10,2.138170811212333,"matchup, game environment, history, usage, range","• Matchup: NO allows 1.29x league-avg rushing pts (smash spot), 1.07x receiving pts (favorable) to RBs
-• Game environment: TB implied 24.8 of a 43.1 total, favored by 6.5 (plus)
+• Range: 4.4–23.4 pts (5.9x ceiling; elevated bust risk; under half his average in 1 of 2 games)",Value Pick,False,65.4,solid role,elevated bust risk,,0.656,Value,3.0,"under $5,800",neutral,0.99,low-scoring,3.34,Proj above avg (+13.1),,val:Value;neu:Neutral matchup (0.99x);neg:Low-scoring env (18.2);neu:Solid role (65);warn:Elevated bust risk;neu:3.3 pts/$1K;neu:+0.7 pts vs price;pos:GPP leverage (3% own);neu:Proj above avg (+13.1),,,,,,6,0.7
+RB,1,00-0038951,Sean Tucker,TB,NO,4200,14.927349640760209,54.98553590395067,10,2.111018649449244,"matchup, game environment, history, usage, range","• Matchup: NO allows 1.29x league-avg rushing pts (smash spot), 1.07x receiving pts (favorable) to RBs
+• Game environment: TB implied 24.8 of a 43.2 total, favored by 6.4 (plus)
 • History: 2.2 pts/game season avg, 8 games (projection running above average)
-• Usage: 16.3 touches projected (14.6 carries + 1.7 targets) + injury step-up worth 1.5 pts; inheriting vacated work puts him near 123 touches, 12% of snaps last 3 games (solid role; usage trending up)
-• Range: 4.3–32.0 pts (7.6x ceiling; elevated bust risk; under half his average in 3 of 5 games)","Value Pick, Fragile Chalk",False,71.3,solid role,elevated bust risk,,0.942,Value,1.0,"under $5,800",smash spot,1.2,plus,3.57,Proj above avg (+12.8),,"val:Value;pos:Smash spot matchup (rush 1.29x, rec 1.07x);pos:Plus env (24.8);neu:Solid role (71);warn:Step-up role;warn:Elevated bust risk;pos:3.6 pts/$1K;pos:+8.5 pts vs price;neu:Proj above avg (+12.8)",RB,smash spot,,1.29,1.07,10,8.49
-RB,2,00-0035700,Josh Jacobs,GB,MIA,6300,17.13261962093674,29.318851759729267,10,1.2223470630109412,"matchup, game environment, history, usage, range","• Matchup: MIA allows 1.05x league-avg rushing pts (favorable), 1.13x receiving pts (favorable) to RBs
-• Game environment: GB implied 29.2 of a 45.0 total, favored by 13.5 (elite)
+• Usage: 16.3 touches projected (14.6 carries + 1.7 targets) + injury step-up worth 1.5 pts; inheriting vacated work puts him near 118 touches, 12% of snaps last 3 games (solid role; usage trending up)
+• Range: 4.3–32.0 pts (7.6x ceiling; elevated bust risk; under half his average in 3 of 5 games)","Value Pick, Fragile Chalk",False,71.3,solid role,elevated bust risk,,0.942,Value,1.0,"under $5,800",smash spot,1.2,plus,3.55,Proj above avg (+12.7),,"val:Value;pos:Smash spot matchup (rush 1.29x, rec 1.07x);pos:Plus env (24.8);neu:Solid role (71);warn:Step-up role;warn:Elevated bust risk;pos:3.6 pts/$1K;pos:+8.5 pts vs price;neu:Proj above avg (+12.7)",RB,smash spot,,1.29,1.07,10,8.48
+RB,2,00-0035700,Josh Jacobs,GB,MIA,6300,17.353793568502432,30.1134718666461,10,1.260974071808529,"matchup, game environment, history, usage, range","• Matchup: MIA allows 1.05x league-avg rushing pts (favorable), 1.13x receiving pts (favorable) to RBs
+• Game environment: GB implied 29.4 of a 44.9 total, favored by 13.9 (elite)
 • History: 14.5 pts/game season avg, 5 games (in line with average)
-• Usage: 19.5 touches projected (16.1 carries + 3.4 targets, 78% of RB carries), 50% of snaps last 3 games (locked-in role; usage trending up)
-• Range: 5.0–38.1 pts (6.0x ceiling; low bust risk; under half his average in 1 of 4 games)",,False,87.7,locked-in role,low bust risk,,0.908,Mid,1.0,"$5,800-6,900",favorable,1.08,elite,2.72,,,"mid:Mid;pos:Favorable matchup (rush 1.05x, rec 1.13x);pos:Elite env (29.2);pos:Locked-in role (88);pos:Low bust risk;pos:2.7 pts/$1K;pos:+2.7 pts vs price",RB,favorable,,1.05,1.13,10,2.67
-RB,3,00-0035261,Tony Pollard,TEN,IND,7200,19.72080686136196,17.402222572019923,9,1.1442962810675639,"matchup, game environment, history, usage, range","• Matchup: IND allows 1.03x league-avg rushing pts (neutral), 0.97x receiving pts (neutral) to RBs
-• Game environment: TEN implied 24.3 of a 47.2 total, favored by 1.4 (plus)
+• Usage: 19.5 touches projected (16.1 carries + 3.3 targets, 78% of RB carries), 50% of snaps last 3 games (locked-in role; usage trending up)
+• Range: 5.1–38.6 pts (6.1x ceiling; low bust risk; under half his average in 1 of 4 games)",,False,87.7,locked-in role,low bust risk,,0.91,Mid,1.0,"$5,800-6,900",favorable,1.08,elite,2.75,,,"mid:Mid;pos:Favorable matchup (rush 1.05x, rec 1.13x);pos:Elite env (29.4);pos:Locked-in role (88);pos:Low bust risk;pos:2.8 pts/$1K;pos:+2.8 pts vs price",RB,favorable,,1.05,1.13,10,2.83
+RB,3,00-0035261,Tony Pollard,TEN,IND,7200,19.948175106185307,17.524223836648368,10,1.207221585291401,"matchup, game environment, history, usage, range","• Matchup: IND allows 1.03x league-avg rushing pts (neutral), 0.97x receiving pts (neutral) to RBs
+• Game environment: TEN implied 24.8 of a 47.7 total, favored by 2.0 (plus)
 • History: 16.5 pts/game season avg, 13 games (projection running above average)
-• Usage: 22.0 touches projected (18.2 carries + 3.9 targets, 74% of RB carries), 89% of snaps last 3 games (locked-in role)
-• Range: 5.8–40.3 pts (5.6x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,99.3,locked-in role,low bust risk,,0.894,Premium,1.0,"$7,000+",neutral,1.01,plus,2.74,Proj above avg (+3.2),,"prem:Premium;neu:Neutral matchup (rush 1.03x, rec 0.97x);pos:Plus env (24.3);pos:Locked-in role (99);pos:Low bust risk;pos:2.7 pts/$1K;pos:+1.8 pts vs price;neu:Proj above avg (+3.2)",RB,neutral,,1.03,0.97,9,1.84
-RB,4,00-0036555,Chuba Hubbard,CAR,CIN,8000,22.18055422940889,24.71806286396333,9,1.3646643492931183,"matchup, game environment, history, usage, range","• Matchup: CIN allows 0.93x league-avg rushing pts (below average), 0.91x receiving pts (below average) to RBs
-• Game environment: CAR implied 26.5 of a 56.4 total, underdog by 3.5 (plus)
+• Usage: 21.8 touches projected (17.9 carries + 3.9 targets, 73% of RB carries), 89% of snaps last 3 games (locked-in role)
+• Range: 5.9–41.1 pts (5.7x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,99.2,locked-in role,low bust risk,,0.897,Premium,1.0,"$7,000+",neutral,1.01,plus,2.77,Proj above avg (+3.4),,"prem:Premium;neu:Neutral matchup (rush 1.03x, rec 0.97x);pos:Plus env (24.8);pos:Locked-in role (99);pos:Low bust risk;pos:2.8 pts/$1K;pos:+2.0 pts vs price;neu:Proj above avg (+3.4)",RB,neutral,,1.03,0.97,10,1.97
+RB,4,00-0036555,Chuba Hubbard,CAR,CIN,8000,22.26545599655106,24.24930681350312,9,1.4154435909355818,"matchup, game environment, history, usage, range","• Matchup: CIN allows 0.93x league-avg rushing pts (below average), 0.91x receiving pts (below average) to RBs
+• Game environment: CAR implied 26.4 of a 56.9 total, underdog by 4.0 (plus)
 • History: 24.5 pts/game season avg, 13 games (in line with average)
-• Usage: 19.4 touches projected (15.9 carries + 3.5 targets, 72% of RB carries), 85% of snaps last 3 games (locked-in role)
-• Range: 6.7–47.3 pts (5.9x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,98.7,locked-in role,low bust risk,,0.845,Premium,2.0,"$7,000+",below average,0.92,plus,2.77,,,"prem:Premium;neg:Below average matchup (rush 0.93x, rec 0.91x);pos:Plus env (26.5);pos:Locked-in role (99);pos:Low bust risk;pos:2.8 pts/$1K;pos:+1.3 pts vs price",RB,below average,,0.93,0.91,9,1.26
-RB,5,00-0038597,Chase Brown,CIN,CAR,6600,17.36895467928539,11.061514953511576,8,1.024274714255651,"matchup, game environment, history, usage, range","• Matchup: CAR allows 1.29x league-avg rushing pts (smash spot), 1.11x receiving pts (favorable) to RBs
-• Game environment: CIN implied 29.9 of a 56.4 total, favored by 3.5 (elite)
+• Usage: 19.5 touches projected (15.9 carries + 3.5 targets, 72% of RB carries), 85% of snaps last 3 games (locked-in role)
+• Range: 6.7–48.1 pts (6.0x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,98.8,locked-in role,low bust risk,,0.89,Premium,2.0,"$7,000+",below average,0.92,plus,2.78,,,"prem:Premium;neg:Below average matchup (rush 0.93x, rec 0.91x);pos:Plus env (26.4);pos:Locked-in role (99);pos:Low bust risk;pos:2.8 pts/$1K;pos:+1.2 pts vs price",RB,below average,,0.93,0.91,9,1.21
+RB,5,00-0038597,Chase Brown,CIN,CAR,6600,17.52940588671217,11.365504298108936,8,1.0814895838585177,"matchup, game environment, history, usage, range","• Matchup: CAR allows 1.29x league-avg rushing pts (smash spot), 1.11x receiving pts (favorable) to RBs
+• Game environment: CIN implied 30.5 of a 56.9 total, favored by 4.0 (elite)
 • History: 13.5 pts/game season avg, 13 games (projection running above average)
-• Usage: 15.2 touches projected (10.2 carries + 5.1 targets, 54% of RB carries), 61% of snaps last 3 games (solid role)
-• Range: 5.1–36.4 pts (5.5x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,75.2,solid role,low bust risk,,0.808,Mid,2.0,"$5,800-6,900",smash spot,1.22,elite,2.63,Proj above avg (+3.9),,"mid:Mid;pos:Smash spot matchup (rush 1.29x, rec 1.11x);pos:Elite env (29.9);neu:Solid role (75);pos:Low bust risk;pos:2.6 pts/$1K;pos:+1.8 pts vs price;pos:GPP leverage (11% own);neu:Proj above avg (+3.9)",RB,smash spot,,1.29,1.11,8,1.77
-RB,6,00-0036223,Jonathan Taylor,IND,TEN,7300,19.168310486389142,23.67298622166783,7,0.9928111605833545,"matchup, game environment, history, usage, range","• Matchup: TEN allows 1.06x league-avg rushing pts (favorable), 0.93x receiving pts (below average) to RBs
-• Game environment: IND implied 22.9 of a 47.2 total, underdog by 1.4 (middling)
+• Usage: 15.1 touches projected (10.1 carries + 5.0 targets, 54% of RB carries), 61% of snaps last 3 games (solid role)
+• Range: 5.1–37.1 pts (5.6x ceiling; low bust risk; under half his average in 1 of 12 games)",Leverage Pick,False,75.1,solid role,low bust risk,,0.814,Mid,2.0,"$5,800-6,900",smash spot,1.22,elite,2.66,Proj above avg (+4.0),,"mid:Mid;pos:Smash spot matchup (rush 1.29x, rec 1.11x);pos:Elite env (30.5);neu:Solid role (75);pos:Low bust risk;pos:2.7 pts/$1K;pos:+1.9 pts vs price;pos:GPP leverage (11% own);neu:Proj above avg (+4.0)",RB,smash spot,,1.29,1.11,8,1.86
+RB,6,00-0036223,Jonathan Taylor,IND,TEN,7300,19.469603167930053,22.889015860011515,8,0.9890362722870966,"matchup, game environment, history, usage, range","• Matchup: TEN allows 1.06x league-avg rushing pts (favorable), 0.93x receiving pts (below average) to RBs
+• Game environment: IND implied 22.8 of a 47.7 total, underdog by 2.0 (middling)
 • History: 18.4 pts/game season avg, 13 games (in line with average)
-• Usage: 20.9 touches projected (16.8 carries + 4.1 targets, 62% of RB carries), 75% of snaps last 3 games (locked-in role; usage trending up)
-• Range: 5.7–40.1 pts (5.5x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,94.3,locked-in role,low bust risk,,0.739,Premium,3.0,"$7,000+",neutral,1.01,middling,2.63,,,"prem:Premium;neu:Neutral matchup (rush 1.06x, rec 0.93x);neu:Middling env (22.9);pos:Locked-in role (94);pos:Low bust risk;pos:2.6 pts/$1K;neu:+0.9 pts vs price",RB,neutral,,1.06,0.93,7,0.91
-RB,7,00-0037228,Jaylen Warren,PIT,BAL,6100,14.62560709393401,6.951244266397181,7,0.6945632002910904,"matchup, game environment, history, usage, range","• Matchup: BAL allows 1.03x league-avg rushing pts (neutral), 0.79x receiving pts (tough) to RBs
-• Game environment: PIT implied 21.0 of a 39.5 total, favored by 2.5 (middling)
+• Usage: 20.8 touches projected (16.7 carries + 4.1 targets, 62% of RB carries), 75% of snaps last 3 games (locked-in role; usage trending up)
+• Range: 5.8–39.9 pts (5.5x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,94.3,locked-in role,low bust risk,,0.785,Premium,3.0,"$7,000+",neutral,1.01,middling,2.67,,,"prem:Premium;neu:Neutral matchup (rush 1.06x, rec 0.93x);neu:Middling env (22.8);pos:Locked-in role (94);pos:Low bust risk;pos:2.7 pts/$1K;pos:+1.1 pts vs price",RB,neutral,,1.06,0.93,8,1.11
+RB,7,00-0037228,Jaylen Warren,PIT,BAL,6100,14.604263548766037,6.881937039022804,7,0.6328396357919263,"matchup, game environment, history, usage, range","• Matchup: BAL allows 1.03x league-avg rushing pts (neutral), 0.79x receiving pts (tough) to RBs
+• Game environment: PIT implied 21.0 of a 39.6 total, favored by 2.4 (middling)
 • History: 15.0 pts/game season avg, 13 games (in line with average)
-• Usage: 19.0 touches projected (14.9 carries + 4.1 targets, 54% of RB carries), 71% of snaps last 3 games (locked-in role)
-• Range: 4.2–31.6 pts (5.2x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,89.0,locked-in role,low bust risk,,0.723,Mid,3.0,"$5,800-6,900",neutral,0.95,middling,2.4,,,"mid:Mid;neu:Neutral matchup (rush 1.03x, rec 0.79x);neu:Middling env (21.0);pos:Locked-in role (89);pos:Low bust risk;neu:2.4 pts/$1K;neu:+0.9 pts vs price;pos:GPP leverage (7% own)",RB,neutral,,1.03,0.79,7,0.92
-RB,8,00-0040242,Jacory Croskey-Merritt,WAS,ATL,5600,12.52332531160224,3.7305114470273537,7,0.5701815576889556,"matchup, game environment, history, usage, range","• Matchup: ATL allows 1.16x league-avg rushing pts (smash spot), 1.20x receiving pts (smash spot) to RBs
-• Game environment: WAS implied 24.4 of a 43.3 total, favored by 5.5 (plus)
-• History: 11.7 pts/game season avg, 9 games (in line with average)
-• Usage: 15.7 touches projected (14.0 carries + 1.8 targets, 64% of RB carries), 47% of snaps last 3 games (solid role)
-• Range: 3.5–28.9 pts (5.2x ceiling; low bust risk; under half his average in 1 of 8 games)",Leverage Pick,False,74.4,solid role,low bust risk,,0.709,Value,2.0,"under $5,800",smash spot,1.18,plus,2.24,,,"val:Value;pos:Smash spot matchup (rush 1.16x, rec 1.20x);pos:Plus env (24.4);neu:Solid role (74);pos:Low bust risk;neu:2.2 pts/$1K;neu:+0.7 pts vs price;pos:GPP leverage (4% own)",RB,smash spot,,1.16,1.2,7,0.72
-RB,9,00-0038542,Bijan Robinson,ATL,WAS,7700,19.37446593818604,12.945269522863663,7,0.7796448822164542,"matchup, game environment, history, usage, range","• Matchup: WAS allows 0.89x league-avg rushing pts (below average), 0.97x receiving pts (neutral) to RBs
+• Usage: 18.9 touches projected (14.8 carries + 4.1 targets, 54% of RB carries), 71% of snaps last 3 games (locked-in role)
+• Range: 4.1–31.1 pts (5.1x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,88.9,locked-in role,low bust risk,,0.688,Mid,3.0,"$5,800-6,900",neutral,0.95,middling,2.39,,,"mid:Mid;neu:Neutral matchup (rush 1.03x, rec 0.79x);neu:Middling env (21.0);pos:Locked-in role (89);pos:Low bust risk;neu:2.4 pts/$1K;neu:+0.9 pts vs price;pos:GPP leverage (7% own)",RB,neutral,,1.03,0.79,7,0.85
+RB,8,00-0038542,Bijan Robinson,ATL,WAS,7700,19.259738836830387,13.32138127470482,6,0.7166978334233509,"matchup, game environment, history, usage, range","• Matchup: WAS allows 0.89x league-avg rushing pts (below average), 0.97x receiving pts (neutral) to RBs
 • Game environment: ATL implied 18.9 of a 43.3 total, underdog by 5.5 (low-scoring)
 • History: 20.4 pts/game season avg, 13 games (in line with average)
-• Usage: 23.0 touches projected (17.8 carries + 5.1 targets, 76% of RB carries), 80% of snaps last 3 games (locked-in role; usage trending down)
-• Range: 5.7–38.9 pts (5.0x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,92.5,locked-in role,low bust risk,,0.698,Premium,4.0,"$7,000+",below average,0.92,low-scoring,2.52,,,"prem:Premium;neg:Below average matchup (rush 0.89x, rec 0.97x);neg:Low-scoring env (18.9);pos:Locked-in role (92);pos:Low bust risk;pos:2.5 pts/$1K;neu:-0.4 pts vs price",RB,below average,,0.89,0.97,7,-0.41
-RB,10,00-0040583,Woody Marks,HOU,JAX,5600,11.653205417577,6.332443952694368,6,0.018158975826259294,"matchup, game environment, history, usage, range","• Matchup: JAX allows 0.70x league-avg rushing pts (tough), 1.00x receiving pts (neutral) to RBs
-• Game environment: HOU implied 22.2 of a 40.5 total, favored by 3.9 (middling)
-• History: 8.6 pts/game season avg, 12 games (projection running above average)
-• Usage: 15.2 touches projected (11.7 carries + 3.5 targets, 52% of RB carries), 47% of snaps last 3 games (solid role)
-• Range: 3.2–24.1 pts (4.3x ceiling; low bust risk; under half his average in 0 of 11 games)",,False,67.2,solid role,low bust risk,,0.617,Value,3.0,"under $5,800",tough,0.81,middling,2.08,Proj above avg (+3.1),,"val:Value;neg:Tough matchup (rush 0.70x, rec 1.00x);neu:Middling env (22.2);neu:Solid role (67);pos:Low bust risk;neu:2.1 pts/$1K;neu:-0.2 pts vs price;neu:Proj above avg (+3.1)",RB,tough,,0.7,1.0,6,-0.15
-RB,11,00-0036973,Travis Etienne Jr.,NO,TB,5300,10.866181297840344,2.758695714111187,5,0.023074320836454696,"matchup, game environment, history, usage, range","• Matchup: TB allows 0.92x league-avg rushing pts (below average), 0.83x receiving pts (tough) to RBs
-• Game environment: NO implied 18.3 of a 43.1 total, underdog by 6.5 (low-scoring)
-• History: 11.0 pts/game season avg, 8 games (in line with average)
-• Usage: 16.2 touches projected (13.3 carries + 2.9 targets, 54% of RB carries), 41% of snaps last 3 games (solid role)
-• Range: 2.9–23.1 pts (4.4x ceiling; low bust risk; under half his average in 0 of 7 games)",,False,68.3,solid role,low bust risk,,0.614,Value,4.0,"under $5,800",below average,0.88,low-scoring,2.05,,,"val:Value;neg:Below average matchup (rush 0.92x, rec 0.83x);neg:Low-scoring env (18.3);neu:Solid role (68);pos:Low bust risk;neu:2.1 pts/$1K;neu:+0.2 pts vs price",RB,below average,,0.92,0.83,5,0.2
-RB,12,00-0032764,Derrick Henry,BAL,PIT,6200,13.656205456065251,3.971926109423106,5,0.38109886327616466,"matchup, game environment, history, usage, range","• Matchup: PIT allows 0.84x league-avg rushing pts (tough), 1.23x receiving pts (smash spot) to RBs
-• Game environment: BAL implied 18.5 of a 39.5 total, underdog by 2.5 (low-scoring)
+• Usage: 22.9 touches projected (17.9 carries + 5.0 targets, 76% of RB carries), 80% of snaps last 3 games (locked-in role; usage trending down)
+• Range: 5.7–38.3 pts (5.0x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,92.5,locked-in role,low bust risk,,0.684,Premium,4.0,"$7,000+",below average,0.92,low-scoring,2.5,,,"prem:Premium;neg:Below average matchup (rush 0.89x, rec 0.97x);neg:Low-scoring env (18.9);pos:Locked-in role (92);pos:Low bust risk;pos:2.5 pts/$1K;neu:-0.6 pts vs price",RB,below average,,0.89,0.97,6,-0.64
+RB,9,00-0040242,Jacory Croskey-Merritt,WAS,ATL,5600,12.386052948737298,3.744077268531038,6,0.48517517563708723,"matchup, game environment, history, usage, range","• Matchup: ATL allows 1.16x league-avg rushing pts (smash spot), 1.20x receiving pts (smash spot) to RBs
+• Game environment: WAS implied 24.4 of a 43.3 total, favored by 5.5 (plus)
+• History: 11.7 pts/game season avg, 9 games (in line with average)
+• Usage: 15.6 touches projected (13.8 carries + 1.8 targets, 64% of RB carries), 47% of snaps last 3 games (solid role)
+• Range: 3.4–28.2 pts (5.0x ceiling; low bust risk; under half his average in 1 of 8 games)",,False,73.8,solid role,low bust risk,,0.653,Value,2.0,"under $5,800",smash spot,1.18,plus,2.21,,,"val:Value;pos:Smash spot matchup (rush 1.16x, rec 1.20x);pos:Plus env (24.4);neu:Solid role (74);pos:Low bust risk;neu:2.2 pts/$1K;neu:+0.6 pts vs price;pos:GPP leverage (4% own)",RB,smash spot,,1.16,1.2,6,0.56
+RB,10,00-0032764,Derrick Henry,BAL,PIT,6200,13.654210465601407,4.0245105108591614,6,0.3659416279270365,"matchup, game environment, history, usage, range","• Matchup: PIT allows 0.84x league-avg rushing pts (tough), 1.23x receiving pts (smash spot) to RBs
+• Game environment: BAL implied 18.6 of a 39.6 total, underdog by 2.4 (low-scoring)
 • History: 15.9 pts/game season avg, 13 games (in line with average)
-• Usage: 20.8 touches projected (18.0 carries + 2.8 targets, 75% of RB carries), 53% of snaps last 3 games (locked-in role)
-• Range: 3.8–29.5 pts (4.8x ceiling; low bust risk; under half his average in 3 of 12 games)",,False,89.0,locked-in role,low bust risk,,0.613,Mid,4.0,"$5,800-6,900",below average,0.99,low-scoring,2.2,,,"mid:Mid;neg:Below average matchup (rush 0.84x, rec 1.23x);neg:Low-scoring env (18.5);pos:Locked-in role (89);pos:Low bust risk;neu:2.2 pts/$1K;neu:-0.4 pts vs price;pos:GPP leverage (4% own)",RB,below average,,0.84,1.23,5,-0.43
-RB,13,00-0041096,Kaytron Allen,MIA,GB,4400,8.959960167897542,1.737054231035765,5,-0.05061509562722241,"matchup, game environment, history, usage, range","• Matchup: GB allows 1.27x league-avg rushing pts (smash spot), 1.00x receiving pts (neutral) to RBs
-• Game environment: MIA implied 15.8 of a 45.0 total, underdog by 13.5 (bottom-tier)
+• Usage: 20.6 touches projected (17.9 carries + 2.7 targets, 75% of RB carries), 53% of snaps last 3 games (locked-in role)
+• Range: 3.8–29.4 pts (4.7x ceiling; low bust risk; under half his average in 3 of 12 games)",,False,89.1,locked-in role,low bust risk,,0.633,Mid,4.0,"$5,800-6,900",below average,0.99,low-scoring,2.2,,,"mid:Mid;neg:Below average matchup (rush 0.84x, rec 1.23x);neg:Low-scoring env (18.6);pos:Locked-in role (89);pos:Low bust risk;neu:2.2 pts/$1K;neu:-0.5 pts vs price;pos:GPP leverage (4% own)",RB,below average,,0.84,1.23,6,-0.48
+RB,11,00-0041096,Kaytron Allen,MIA,GB,4400,8.875879821904128,1.6702605567807642,5,-0.09214645528634705,"matchup, game environment, history, usage, range","• Matchup: GB allows 1.27x league-avg rushing pts (smash spot), 1.00x receiving pts (neutral) to RBs
+• Game environment: MIA implied 15.5 of a 44.9 total, underdog by 13.9 (bottom-tier)
 • History: 1.7 pts/game season avg, 10 games (projection running above average)
-• Usage: 20.3 touches projected (19.1 carries + 1.2 targets, 56% of RB carries), 14% of snaps last 3 games (solid role; usage trending up)
-• Range: 2.3–19.1 pts (4.3x ceiling; moderate bust risk; under half his average in 2 of 6 games)",,False,71.4,solid role,moderate bust risk,,0.558,Value,5.0,"under $5,800",smash spot,1.16,bottom-tier,2.04,Proj above avg (+7.3),,"val:Value;pos:Smash spot matchup (rush 1.27x, rec 1.00x);neg:Bottom-tier env (15.8);neu:Solid role (71);neu:Moderate bust risk;neu:2.0 pts/$1K;pos:+1.7 pts vs price;neu:Proj above avg (+7.3)",RB,smash spot,,1.27,1.0,5,1.71
-RB,14,00-0040715,Cam Skattebo,NYG,CLE,5800,11.279457788816938,3.2158604470314067,3,-0.13320304489061327,"matchup, game environment, history, usage, range","• Matchup: CLE allows 0.97x league-avg rushing pts (neutral), 0.85x receiving pts (below average) to RBs
-• Game environment: NYG implied 21.6 of a 40.8 total, favored by 2.5 (middling)
+• Usage: 20.5 touches projected (19.3 carries + 1.2 targets, 56% of RB carries), 14% of snaps last 3 games (solid role; usage trending up)
+• Range: 2.3–18.9 pts (4.3x ceiling; moderate bust risk; under half his average in 2 of 6 games)",,False,71.5,solid role,moderate bust risk,,0.571,Value,3.0,"under $5,800",smash spot,1.16,bottom-tier,2.02,Proj above avg (+7.2),,"val:Value;pos:Smash spot matchup (rush 1.27x, rec 1.00x);neg:Bottom-tier env (15.5);neu:Solid role (71);neu:Moderate bust risk;neu:2.0 pts/$1K;pos:+1.7 pts vs price;neu:Proj above avg (+7.2)",RB,smash spot,,1.27,1.0,5,1.66
+RB,12,00-0040583,Woody Marks,HOU,JAX,5600,11.635897597351024,6.373265159697836,4,0.012713932499590921,"matchup, game environment, history, usage, range","• Matchup: JAX allows 0.70x league-avg rushing pts (tough), 1.00x receiving pts (neutral) to RBs
+• Game environment: HOU implied 22.3 of a 40.5 total, favored by 4.1 (middling)
+• History: 8.6 pts/game season avg, 12 games (projection running above average)
+• Usage: 15.2 touches projected (11.8 carries + 3.4 targets, 52% of RB carries), 47% of snaps last 3 games (solid role)
+• Range: 3.2–24.2 pts (4.3x ceiling; low bust risk; under half his average in 0 of 11 games)",,False,67.5,solid role,low bust risk,,0.518,Value,4.0,"under $5,800",tough,0.81,middling,2.08,Proj above avg (+3.0),,"val:Value;neg:Tough matchup (rush 0.70x, rec 1.00x);neu:Middling env (22.3);neu:Solid role (67);pos:Low bust risk;neu:2.1 pts/$1K;neu:-0.2 pts vs price;neu:Proj above avg (+3.0)",RB,tough,,0.7,1.0,4,-0.19
+RB,13,00-0036973,Travis Etienne Jr.,NO,TB,5300,10.964123637616796,2.8473770998285084,4,0.018588112102225753,"matchup, game environment, history, usage, range","• Matchup: TB allows 0.92x league-avg rushing pts (below average), 0.83x receiving pts (tough) to RBs
+• Game environment: NO implied 18.4 of a 43.2 total, underdog by 6.4 (low-scoring)
+• History: 11.0 pts/game season avg, 8 games (in line with average)
+• Usage: 16.2 touches projected (13.4 carries + 2.9 targets, 54% of RB carries), 41% of snaps last 3 games (solid role)
+• Range: 2.9–23.0 pts (4.3x ceiling; low bust risk; under half his average in 0 of 7 games)",,False,68.6,solid role,low bust risk,,0.509,Value,5.0,"under $5,800",below average,0.88,low-scoring,2.07,,,"val:Value;neg:Below average matchup (rush 0.92x, rec 0.83x);neg:Low-scoring env (18.4);neu:Solid role (69);pos:Low bust risk;neu:2.1 pts/$1K;neu:+0.3 pts vs price",RB,below average,,0.92,0.83,4,0.29
+RB,14,00-0040715,Cam Skattebo,NYG,CLE,5800,11.292939199404772,3.2067350821543044,3,-0.08509685645403901,"matchup, game environment, history, usage, range","• Matchup: CLE allows 0.97x league-avg rushing pts (neutral), 0.85x receiving pts (below average) to RBs
+• Game environment: NYG implied 21.5 of a 40.6 total, favored by 2.4 (middling)
 • History: 11.1 pts/game season avg, 10 games (in line with average)
-• Usage: 16.1 touches projected (14.0 carries + 2.1 targets, 47% of RB carries), 76% of snaps last 3 games (solid role; usage dipping)
-• Range: 3.0–23.8 pts (4.1x ceiling; low bust risk; under half his average in 1 of 10 games)",,False,78.8,solid role,low bust risk,,0.455,Mid,5.0,"$5,800-6,900",neutral,0.92,middling,1.94,,,"mid:Mid;neu:Neutral matchup (rush 0.97x, rec 0.85x);neu:Middling env (21.6);neu:Solid role (79);pos:Low bust risk;neu:1.9 pts/$1K;neg:-1.3 pts vs price",RB,neutral,,0.97,0.85,3,-1.28
-RB,15,00-0040719,Bhayshul Tuten,JAX,HOU,6900,13.633702606553271,3.713841429003547,3,-0.10232972575527682,"matchup, game environment, history, usage, range","• Matchup: HOU allows 0.98x league-avg rushing pts (neutral), 0.96x receiving pts (neutral) to RBs
-• Game environment: JAX implied 18.3 of a 40.5 total, underdog by 3.9 (low-scoring)
+• Usage: 16.1 touches projected (14.0 carries + 2.1 targets, 46% of RB carries), 76% of snaps last 3 games (solid role; usage dipping)
+• Range: 3.1–24.4 pts (4.2x ceiling; low bust risk; under half his average in 1 of 10 games)",,False,78.7,solid role,low bust risk,,0.465,Mid,5.0,"$5,800-6,900",neutral,0.92,middling,1.95,,,"mid:Mid;neu:Neutral matchup (rush 0.97x, rec 0.85x);neu:Middling env (21.5);neu:Solid role (79);pos:Low bust risk;neu:1.9 pts/$1K;neg:-1.3 pts vs price",RB,neutral,,0.97,0.85,3,-1.3
+RB,15,00-0040719,Bhayshul Tuten,JAX,HOU,6900,13.714411994946673,3.835116933755271,3,-0.07126808081672725,"matchup, game environment, history, usage, range","• Matchup: HOU allows 0.98x league-avg rushing pts (neutral), 0.96x receiving pts (neutral) to RBs
+• Game environment: JAX implied 18.2 of a 40.5 total, underdog by 4.1 (low-scoring)
 • History: 15.7 pts/game season avg, 11 games (in line with average)
-• Usage: 21.7 touches projected (19.5 carries + 2.2 targets, 49% of RB carries), 50% of snaps last 3 games (solid role)
-• Range: 3.8–27.7 pts (4.0x ceiling; low bust risk; under half his average in 0 of 10 games)",,False,76.0,solid role,low bust risk,,0.452,Mid,6.0,"$5,800-6,900",neutral,0.97,low-scoring,1.98,,,"mid:Mid;neu:Neutral matchup (rush 0.98x, rec 0.96x);neg:Low-scoring env (18.3);neu:Solid role (76);pos:Low bust risk;neu:2.0 pts/$1K;neg:-3.1 pts vs price",RB,neutral,,0.98,0.96,3,-3.11
-WR,1,00-0036900,Ja'Marr Chase,CIN,CAR,8100,22.42578838720064,34.82298007352056,10,2.2036933771894334,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CAR allows 1.13x league-avg (favorable); teammates at WR2/3: 1.04x (neutral)
-• Game environment: CIN implied 29.9 of a 56.4 total, favored by 3.5 (elite)
+• Usage: 22.0 touches projected (19.7 carries + 2.3 targets, 49% of RB carries), 50% of snaps last 3 games (solid role)
+• Range: 3.9–28.1 pts (4.1x ceiling; low bust risk; under half his average in 0 of 10 games)",,False,76.0,solid role,low bust risk,,0.438,Mid,6.0,"$5,800-6,900",neutral,0.97,low-scoring,1.99,,,"mid:Mid;neu:Neutral matchup (rush 0.98x, rec 0.96x);neg:Low-scoring env (18.2);neu:Solid role (76);pos:Low bust risk;neu:2.0 pts/$1K;neg:-3.1 pts vs price",RB,neutral,,0.98,0.96,3,-3.11
+WR,1,00-0036900,Ja'Marr Chase,CIN,CAR,8100,22.399933478131224,35.08581509435174,10,2.1767777316074453,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CAR allows 1.13x league-avg (favorable); teammates at WR2/3: 1.04x (neutral)
+• Game environment: CIN implied 30.5 of a 56.9 total, favored by 4.0 (elite)
 • History: 20.0 pts/game season avg, 13 games (in line with average)
 • Usage: 10.0 targets projected (26% of team targets), 89% of snaps last 3 games (locked-in role; usage trending up)
-• Range: 6.7–50.0 pts (6.2x ceiling; low bust risk; under half his average in 4 of 12 games)",,False,100.0,locked-in role,low bust risk,,0.985,Premium,1.0,"$7,000+",favorable,1.09,elite,2.77,,,"prem:Premium;pos:Favorable matchup, WR1 (1.13x);pos:Elite env (29.9);pos:Locked-in role (100);pos:Low bust risk;pos:2.8 pts/$1K;pos:+2.7 pts vs price",WR1,favorable,1.13,,,10,2.71
-WR,2,00-0041438,Carnell Tate,TEN,IND,6900,17.522591863378537,30.653790104111785,10,1.339330924701066,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): IND allows 0.92x league-avg (below average); teammates at WR2/3: 0.97x (neutral)
-• Game environment: TEN implied 24.3 of a 47.2 total, favored by 1.4 (plus)
-• History: 16.5 pts/game season avg, 11 games (in line with average)
-• Usage: 8.3 targets projected (24% of team targets), 80% of snaps last 3 games (locked-in role)
-• Range: 5.0–37.7 pts (5.5x ceiling; low bust risk; under half his average in 2 of 10 games)",,False,92.0,locked-in role,low bust risk,,0.917,Mid,1.0,"$5,500-6,900",below average,0.98,plus,2.54,,,"mid:Mid;neg:Below average matchup, WR1 (0.92x);pos:Plus env (24.3);pos:Locked-in role (92);pos:Low bust risk;pos:2.5 pts/$1K;pos:+1.5 pts vs price",WR1,below average,0.92,,,10,1.49
-WR,3,00-0038124,Christian Watson,GB,MIA,7500,17.83037450411326,16.804547686879943,10,1.449643796546331,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): MIA allows 0.96x league-avg (neutral); teammates at WR1: 0.96x (neutral)
-• Game environment: GB implied 29.2 of a 45.0 total, favored by 13.5 (elite)
-• History: 19.5 pts/game season avg, 13 games (in line with average)
-• Usage: 7.2 targets projected (23% of team targets), 73% of snaps last 3 games (solid role; usage trending up)
-• Range: 5.1–41.8 pts (5.6x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,78.7,solid role,low bust risk,,0.91,Premium,2.0,"$7,000+",neutral,0.94,elite,2.38,,,"prem:Premium;neu:Neutral matchup, WR2/3 (0.96x);pos:Elite env (29.2);neu:Solid role (79);pos:Low bust risk;pos:2.4 pts/$1K;neu:-0.0 pts vs price",WR2_3,neutral,0.96,,,10,-0.04
-WR,4,00-0037238,Drake London,ATL,WAS,6500,16.920401043917913,23.310097716737197,10,1.3195932143738307,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): WAS allows 1.18x league-avg (smash spot); teammates at WR2/3: 0.95x (neutral)
+• Range: 6.7–49.7 pts (6.1x ceiling; low bust risk; under half his average in 4 of 12 games)",,False,100.0,locked-in role,low bust risk,,0.99,Premium,1.0,"$7,000+",favorable,1.09,elite,2.77,,,"prem:Premium;pos:Favorable matchup, WR1 (1.13x);pos:Elite env (30.5);pos:Locked-in role (100);pos:Low bust risk;pos:2.8 pts/$1K;pos:+2.6 pts vs price",WR1,favorable,1.13,,,10,2.62
+WR,2,00-0037238,Drake London,ATL,WAS,6500,17.121189978897867,23.208469704716567,10,1.5654874561149938,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): WAS allows 1.18x league-avg (smash spot); teammates at WR2/3: 0.95x (neutral)
 • Game environment: ATL implied 18.9 of a 43.3 total, underdog by 5.5 (low-scoring)
 • History: 16.9 pts/game season avg, 13 games (in line with average)
 • Usage: 10.0 targets projected (27% of team targets), 87% of snaps last 3 games (locked-in role)
-• Range: 4.8–34.7 pts (5.3x ceiling; low bust risk; under half his average in 2 of 12 games)","Value Pick, Solid Value",False,100.0,locked-in role,low bust risk,,0.899,Mid,2.0,"$5,500-6,900",smash spot,1.05,low-scoring,2.6,,,"mid:Mid;pos:Smash spot matchup, WR1 (1.18x);neg:Low-scoring env (18.9);pos:Locked-in role (100);pos:Low bust risk;pos:2.6 pts/$1K;pos:+2.1 pts vs price",WR1,smash spot,1.18,,,10,2.12
-WR,5,00-0039491,Jalen Coker,CAR,CIN,5400,13.553546445908047,23.2719111861094,10,1.4563368729449895,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CIN allows 0.98x league-avg (neutral); teammates at WR1: 0.93x (below average)
-• Game environment: CAR implied 26.5 of a 56.4 total, underdog by 3.5 (plus)
+• Range: 4.8–36.4 pts (5.6x ceiling; low bust risk; under half his average in 2 of 12 games)","Value Pick, Solid Value",False,100.0,locked-in role,low bust risk,,0.947,Mid,1.0,"$5,500-6,900",smash spot,1.05,low-scoring,2.63,,,"mid:Mid;pos:Smash spot matchup, WR1 (1.18x);neg:Low-scoring env (18.9);pos:Locked-in role (100);pos:Low bust risk;pos:2.6 pts/$1K;pos:+2.3 pts vs price",WR1,smash spot,1.18,,,10,2.28
+WR,3,00-0039491,Jalen Coker,CAR,CIN,5400,13.557832286845125,23.081035611939697,10,1.4111405101548766,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CIN allows 0.98x league-avg (neutral); teammates at WR1: 0.93x (below average)
+• Game environment: CAR implied 26.4 of a 56.9 total, underdog by 4.0 (plus)
 • History: 12.4 pts/game season avg, 12 games (in line with average)
 • Usage: 6.4 targets projected (19% of team targets), 85% of snaps last 3 games (solid role)
-• Range: 3.6–31.1 pts (5.8x ceiling; moderate bust risk; under half his average in 4 of 11 games)",Solid Value,False,75.8,solid role,moderate bust risk,,0.897,Value,1.0,"under $5,500",neutral,0.96,plus,2.51,,,"val:Value;neu:Neutral matchup, WR2/3 (0.98x);pos:Plus env (26.5);neu:Solid role (76);neu:Moderate bust risk;pos:2.5 pts/$1K;pos:+2.1 pts vs price",WR2_3,neutral,0.98,,,10,2.13
-WR,6,00-0040667,Matthew Golden,GB,MIA,7600,18.767108546487297,18.63169399811521,9,1.3053152741422833,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): MIA allows 0.96x league-avg (neutral); teammates at WR2/3: 0.96x (neutral)
-• Game environment: GB implied 29.2 of a 45.0 total, favored by 13.5 (elite)
-• History: 19.0 pts/game season avg, 13 games (in line with average)
-• Usage: 8.3 targets projected (26% of team targets), 80% of snaps last 3 games (locked-in role)
-• Range: 5.4–40.3 pts (5.3x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,95.1,locked-in role,low bust risk,,0.885,Premium,3.0,"$7,000+",neutral,0.94,elite,2.47,,,"prem:Premium;neu:Neutral matchup, WR1 (0.96x);pos:Elite env (29.2);pos:Locked-in role (95);pos:Low bust risk;pos:2.5 pts/$1K;neu:+0.6 pts vs price",WR1,neutral,0.96,,,9,0.59
-WR,7,00-0037239,Chris Olave,NO,TB,6600,15.77633858141204,9.111678874865271,8,0.9107742699731988,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): TB allows 1.07x league-avg (favorable); teammates at WR2/3: 0.91x (below average)
-• Game environment: NO implied 18.3 of a 43.1 total, underdog by 6.5 (low-scoring)
+• Range: 3.6–30.7 pts (5.7x ceiling; moderate bust risk; under half his average in 4 of 11 games)",Solid Value,False,75.6,solid role,moderate bust risk,,0.92,Value,1.0,"under $5,500",neutral,0.96,plus,2.51,,,"val:Value;neu:Neutral matchup, WR2/3 (0.98x);pos:Plus env (26.4);neu:Solid role (76);neu:Moderate bust risk;pos:2.5 pts/$1K;pos:+2.1 pts vs price",WR2_3,neutral,0.98,,,10,2.1
+WR,4,00-0037239,Chris Olave,NO,TB,6600,15.546886005987808,9.070882143534211,9,0.8884340588874994,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): TB allows 1.07x league-avg (favorable); teammates at WR2/3: 0.91x (below average)
+• Game environment: NO implied 18.4 of a 43.2 total, underdog by 6.4 (low-scoring)
 • History: 18.0 pts/game season avg, 13 games (in line with average)
-• Usage: 8.8 targets projected (24% of team targets), 86% of snaps last 3 games (locked-in role)
-• Range: 4.3–32.4 pts (4.9x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,96.9,locked-in role,low bust risk,,0.793,Mid,3.0,"$5,500-6,900",favorable,0.99,low-scoring,2.39,,,"mid:Mid;pos:Favorable matchup, WR1 (1.07x);neg:Low-scoring env (18.3);pos:Locked-in role (97);pos:Low bust risk;pos:2.4 pts/$1K;neu:+0.7 pts vs price;pos:GPP leverage (9% own)",WR1,favorable,1.07,,,8,0.67
-WR,8,00-0040124,Tetairoa McMillan,CAR,CIN,6400,15.403596517449374,20.77725015350221,8,1.0332751931570932,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CIN allows 0.93x league-avg (below average); teammates at WR2/3: 0.98x (neutral)
-• Game environment: CAR implied 26.5 of a 56.4 total, underdog by 3.5 (plus)
+• Usage: 8.7 targets projected (24% of team targets), 86% of snaps last 3 games (locked-in role)
+• Range: 4.3–32.4 pts (4.9x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,96.9,locked-in role,low bust risk,,0.829,Mid,2.0,"$5,500-6,900",favorable,0.99,low-scoring,2.36,,,"mid:Mid;pos:Favorable matchup, WR1 (1.07x);neg:Low-scoring env (18.4);pos:Locked-in role (97);pos:Low bust risk;pos:2.4 pts/$1K;neu:+0.4 pts vs price;pos:GPP leverage (9% own)",WR1,favorable,1.07,,,9,0.39
+WR,5,00-0040124,Tetairoa McMillan,CAR,CIN,6400,15.438277164136046,20.613192236705025,8,0.9592662092917353,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CIN allows 0.93x league-avg (below average); teammates at WR2/3: 0.98x (neutral)
+• Game environment: CAR implied 26.4 of a 56.9 total, underdog by 4.0 (plus)
 • History: 16.3 pts/game season avg, 13 games (in line with average)
 • Usage: 7.8 targets projected (23% of team targets), 86% of snaps last 3 games (locked-in role)
-• Range: 4.2–33.2 pts (5.2x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,90.4,locked-in role,low bust risk,,0.774,Mid,4.0,"$5,500-6,900",below average,0.96,plus,2.41,,,"mid:Mid;neg:Below average matchup, WR1 (0.93x);pos:Plus env (26.5);pos:Locked-in role (90);pos:Low bust risk;pos:2.4 pts/$1K;neu:+0.9 pts vs price",WR1,below average,0.93,,,8,0.91
-WR,9,00-0040129,Emeka Egbuka,TB,NO,5000,11.63776477682202,11.381092846916422,8,0.8241234644382303,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): NO allows 1.00x league-avg (neutral); teammates at WR2/3: 0.95x (neutral)
-• Game environment: TB implied 24.8 of a 43.1 total, favored by 6.5 (plus)
+• Range: 4.2–32.6 pts (5.1x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,90.2,locked-in role,low bust risk,,0.824,Mid,3.0,"$5,500-6,900",below average,0.96,plus,2.41,,,"mid:Mid;neg:Below average matchup, WR1 (0.93x);pos:Plus env (26.4);pos:Locked-in role (90);pos:Low bust risk;pos:2.4 pts/$1K;neu:+0.9 pts vs price",WR1,below average,0.93,,,8,0.9
+WR,6,00-0041438,Carnell Tate,TEN,IND,6900,17.397186117960352,31.07865956764985,8,1.213042268211796,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): IND allows 0.92x league-avg (below average); teammates at WR2/3: 0.97x (neutral)
+• Game environment: TEN implied 24.8 of a 47.7 total, favored by 2.0 (plus)
+• History: 16.5 pts/game season avg, 11 games (in line with average)
+• Usage: 8.3 targets projected (24% of team targets), 80% of snaps last 3 games (locked-in role)
+• Range: 4.9–36.8 pts (5.3x ceiling; low bust risk; under half his average in 2 of 10 games)",,False,92.1,locked-in role,low bust risk,,0.818,Mid,4.0,"$5,500-6,900",below average,0.98,plus,2.52,,,"mid:Mid;neg:Below average matchup, WR1 (0.92x);pos:Plus env (24.8);pos:Locked-in role (92);pos:Low bust risk;pos:2.5 pts/$1K;pos:+1.3 pts vs price",WR1,below average,0.92,,,8,1.32
+WR,7,00-0040129,Emeka Egbuka,TB,NO,5000,11.593717192067004,11.28704814798645,8,0.8483352659862154,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): NO allows 1.00x league-avg (neutral); teammates at WR2/3: 0.95x (neutral)
+• Game environment: TB implied 24.8 of a 43.2 total, favored by 6.4 (plus)
 • History: 11.1 pts/game season avg, 11 games (in line with average)
-• Usage: 6.7 targets projected (19% of team targets), 77% of snaps last 3 games (solid role)
-• Range: 2.9–25.3 pts (5.1x ceiling; moderate bust risk; under half his average in 2 of 10 games)",Solid Value,False,72.3,solid role,moderate bust risk,,0.773,Value,2.0,"under $5,500",neutral,0.97,plus,2.33,,,"val:Value;neu:Neutral matchup, WR1 (1.00x);pos:Plus env (24.8);neu:Solid role (72);neu:Moderate bust risk;pos:2.3 pts/$1K;pos:+1.4 pts vs price;pos:GPP leverage (11% own)",WR1,neutral,1.0,,,8,1.44
-WR,10,00-0039064,Zay Flowers,BAL,PIT,7400,17.326662542841255,4.440529592449133,7,0.8064203140496803,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): PIT allows 0.91x league-avg (below average); teammates at WR2/3: 1.05x (favorable)
-• Game environment: BAL implied 18.5 of a 39.5 total, underdog by 2.5 (low-scoring)
-• History: 17.8 pts/game season avg, 12 games (in line with average)
-• Usage: 9.2 targets projected (26% of team targets), 87% of snaps last 3 games (locked-in role)
-• Range: 4.9–34.8 pts (4.7x ceiling; low bust risk; under half his average in 2 of 11 games)",,False,100.0,locked-in role,low bust risk,,0.753,Premium,4.0,"$7,000+",below average,0.97,low-scoring,2.34,,,"prem:Premium;neg:Below average matchup, WR1 (0.91x);neg:Low-scoring env (18.5);pos:Locked-in role (100);pos:Low bust risk;pos:2.3 pts/$1K;neu:-0.2 pts vs price;pos:GPP leverage (4% own)",WR1,below average,0.91,,,7,-0.24
-WR,11,00-0041523,Caleb Douglas,MIA,GB,4700,10.49968583164737,6.7792184043279216,7,0.4063733135605553,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): GB allows 1.01x league-avg (neutral); teammates at WR2/3: 1.11x (favorable)
-• Game environment: MIA implied 15.8 of a 45.0 total, underdog by 13.5 (bottom-tier)
+• Usage: 6.6 targets projected (19% of team targets), 77% of snaps last 3 games (solid role)
+• Range: 2.9–25.6 pts (5.1x ceiling; moderate bust risk; under half his average in 2 of 10 games)",Solid Value,False,71.5,solid role,moderate bust risk,,0.796,Value,2.0,"under $5,500",neutral,0.97,plus,2.32,,,"val:Value;neu:Neutral matchup, WR1 (1.00x);pos:Plus env (24.8);neu:Solid role (72);neu:Moderate bust risk;pos:2.3 pts/$1K;pos:+1.4 pts vs price;pos:GPP leverage (11% own)",WR1,neutral,1.0,,,8,1.37
+WR,8,00-0040667,Matthew Golden,GB,MIA,7600,18.655062001006584,18.63229598591403,8,1.1972149452918424,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): MIA allows 0.96x league-avg (neutral); teammates at WR2/3: 0.96x (neutral)
+• Game environment: GB implied 29.4 of a 44.9 total, favored by 13.9 (elite)
+• History: 19.0 pts/game season avg, 13 games (in line with average)
+• Usage: 8.2 targets projected (26% of team targets), 80% of snaps last 3 games (locked-in role)
+• Range: 5.4–39.4 pts (5.2x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,94.6,locked-in role,low bust risk,,0.794,Premium,2.0,"$7,000+",neutral,0.94,elite,2.45,,,"prem:Premium;neu:Neutral matchup, WR1 (0.96x);pos:Elite env (29.4);pos:Locked-in role (95);pos:Low bust risk;pos:2.5 pts/$1K;neu:+0.4 pts vs price",WR1,neutral,0.96,,,8,0.42
+WR,9,00-0041048,Ted Hurst III,TB,NO,4200,9.448311461124288,9.273615482382578,8,0.9273251362010076,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): NO allows 0.95x league-avg (neutral); teammates at WR1: 1.00x (neutral)
+• Game environment: TB implied 24.8 of a 43.2 total, favored by 6.4 (plus)
+• History: 7.3 pts/game season avg, 12 games (in line with average)
+• Usage: 5.3 targets projected (15% of team targets), 62% of snaps last 3 games (partial role)
+• Range: 2.1–22.6 pts (5.4x ceiling; high bust risk; under half his average in 4 of 12 games)","Leverage Pick, Boom/Bust Dart",False,47.4,partial role,high bust risk,,0.794,Value,3.0,"under $5,500",neutral,0.97,plus,2.25,,,"val:Value;neu:Neutral matchup, WR2/3 (0.95x);pos:Plus env (24.8);warn:Partial role (47);neg:High bust risk;neu:2.2 pts/$1K;pos:+1.7 pts vs price;pos:GPP leverage (9% own)",WR2_3,neutral,0.95,,,8,1.69
+WR,10,00-0038124,Christian Watson,GB,MIA,7500,18.12265768171099,16.8406155263997,8,1.2848772198367115,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): MIA allows 0.96x league-avg (neutral); teammates at WR1: 0.96x (neutral)
+• Game environment: GB implied 29.4 of a 44.9 total, favored by 13.9 (elite)
+• History: 19.5 pts/game season avg, 13 games (in line with average)
+• Usage: 7.6 targets projected (24% of team targets), 73% of snaps last 3 games (solid role; usage trending up)
+• Range: 5.2–39.9 pts (5.3x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,83.1,solid role,low bust risk,,0.787,Premium,3.0,"$7,000+",neutral,0.94,elite,2.42,,,"prem:Premium;neu:Neutral matchup, WR2/3 (0.96x);pos:Elite env (29.4);neu:Solid role (83);pos:Low bust risk;pos:2.4 pts/$1K;neu:+0.2 pts vs price",WR2_3,neutral,0.96,,,8,0.19
+WR,11,00-0041523,Caleb Douglas,MIA,GB,4700,10.793265403755855,6.886452831507405,7,0.6283579050908562,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): GB allows 1.01x league-avg (neutral); teammates at WR2/3: 1.11x (favorable)
+• Game environment: MIA implied 15.5 of a 44.9 total, underdog by 13.9 (bottom-tier)
 • History: 10.7 pts/game season avg, 10 games (in line with average)
 • Usage: 6.7 targets projected (20% of team targets), 77% of snaps last 3 games (solid role; usage trending down)
-• Range: 2.5–21.7 pts (4.6x ceiling; moderate bust risk; under half his average in 2 of 9 games)",,False,66.7,solid role,moderate bust risk,,0.714,Value,3.0,"under $5,500",neutral,1.06,bottom-tier,2.23,,,"val:Value;neu:Neutral matchup, WR1 (1.01x);neg:Bottom-tier env (15.8);neu:Solid role (67);neu:Moderate bust risk;neu:2.2 pts/$1K;pos:+1.2 pts vs price",WR1,neutral,1.01,,,7,1.23
-WR,12,00-0036410,Tee Higgins,CIN,CAR,7100,16.19432830880696,11.079108944877326,6,0.7171599495163818,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CAR allows 1.04x league-avg (neutral); teammates at WR1: 1.13x (favorable)
-• Game environment: CIN implied 29.9 of a 56.4 total, favored by 3.5 (elite)
+• Range: 2.6–22.7 pts (4.8x ceiling; moderate bust risk; under half his average in 2 of 9 games)",Solid Value,False,66.7,solid role,moderate bust risk,,0.712,Value,4.0,"under $5,500",neutral,1.06,bottom-tier,2.3,,,"val:Value;neu:Neutral matchup, WR1 (1.01x);neg:Bottom-tier env (15.5);neu:Solid role (67);neu:Moderate bust risk;pos:2.3 pts/$1K;pos:+1.5 pts vs price;pos:GPP leverage (7% own)",WR1,neutral,1.01,,,7,1.5
+WR,12,00-0036410,Tee Higgins,CIN,CAR,7100,16.287820323060977,11.128433232213377,7,0.7996267471809102,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CAR allows 1.04x league-avg (neutral); teammates at WR1: 1.13x (favorable)
+• Game environment: CIN implied 30.5 of a 56.9 total, favored by 4.0 (elite)
 • History: 18.2 pts/game season avg, 11 games (in line with average)
 • Usage: 6.5 targets projected (17% of team targets), 81% of snaps last 3 games (partial role; missed recent time; usage dipping)
-• Range: 4.5–33.8 pts (4.8x ceiling; moderate bust risk; under half his average in 2 of 10 games)",,False,61.8,partial role,moderate bust risk,,0.667,Premium,5.0,"$7,000+",neutral,1.09,elite,2.28,,,"prem:Premium;neu:Neutral matchup, WR2/3 (1.04x);pos:Elite env (29.9);warn:Partial role (62);neu:Moderate bust risk;pos:2.3 pts/$1K;neu:-0.5 pts vs price",WR2_3,neutral,1.04,,,6,-0.45
-WR,13,00-0031588,Stefon Diggs,WAS,ATL,5600,12.613018361441174,5.879752038062875,5,0.7342426993233315,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): ATL allows 0.97x league-avg (neutral); teammates at WR2/3: 1.08x (favorable)
-• Game environment: WAS implied 24.4 of a 43.3 total, favored by 5.5 (plus)
-• History: 12.3 pts/game season avg, 12 games (in line with average)
-• Usage: 7.0 targets projected (21% of team targets), 65% of snaps last 3 games (solid role; usage dipping)
-• Range: 3.2–27.5 pts (4.9x ceiling; moderate bust risk; under half his average in 1 of 11 games)",,False,65.8,solid role,moderate bust risk,,0.614,Mid,5.0,"$5,500-6,900",neutral,1.03,plus,2.25,,,"mid:Mid;neu:Neutral matchup, WR1 (0.97x);pos:Plus env (24.4);neu:Solid role (66);neu:Moderate bust risk;neu:2.3 pts/$1K;neu:+0.6 pts vs price;pos:GPP leverage (6% own)",WR1,neutral,0.97,,,5,0.58
-WR,14,00-0041547,KC Concepcion Jr.,CLE,NYG,5800,12.68353004106,5.295290870185485,5,0.4717478117086508,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): NYG allows 1.15x league-avg (smash spot); teammates at WR2/3: 0.93x (below average)
-• Game environment: CLE implied 19.1 of a 40.8 total, underdog by 2.5 (low-scoring)
-• History: 11.5 pts/game season avg, 13 games (in line with average)
-• Usage: 7.2 targets projected (21% of team targets), 84% of snaps last 3 games (solid role)
-• Range: 3.2–26.9 pts (4.6x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,83.1,solid role,low bust risk,,0.588,Mid,6.0,"$5,500-6,900",smash spot,1.03,low-scoring,2.19,,,"mid:Mid;pos:Smash spot matchup, WR1 (1.15x);neg:Low-scoring env (19.1);neu:Solid role (83);pos:Low bust risk;neu:2.2 pts/$1K;neu:+0.0 pts vs price;pos:GPP leverage (5% own)",WR1,smash spot,1.15,,,5,0.03
-WR,15,00-0036554,Nico Collins,HOU,JAX,6700,15.022860898246265,7.955928093463935,5,0.7601000927276041,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): JAX allows 1.02x league-avg (neutral); teammates at WR2/3: 1.09x (favorable)
-• Game environment: HOU implied 22.2 of a 40.5 total, favored by 3.9 (middling)
+• Range: 4.5–34.4 pts (4.8x ceiling; moderate bust risk; under half his average in 2 of 10 games)",,False,62.0,partial role,moderate bust risk,,0.705,Premium,4.0,"$7,000+",neutral,1.09,elite,2.29,,,"prem:Premium;neu:Neutral matchup, WR2/3 (1.04x);pos:Elite env (30.5);warn:Partial role (62);neu:Moderate bust risk;neu:2.3 pts/$1K;neu:-0.4 pts vs price",WR2_3,neutral,1.04,,,7,-0.41
+WR,13,00-0039064,Zay Flowers,BAL,PIT,7400,17.215903871416113,4.444133760691389,7,0.7055059326156538,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): PIT allows 0.91x league-avg (below average); teammates at WR2/3: 1.05x (favorable)
+• Game environment: BAL implied 18.6 of a 39.6 total, underdog by 2.4 (low-scoring)
+• History: 17.8 pts/game season avg, 12 games (in line with average)
+• Usage: 8.7 targets projected (25% of team targets), 87% of snaps last 3 games (locked-in role)
+• Range: 4.9–34.0 pts (4.6x ceiling; low bust risk; under half his average in 2 of 11 games)",,False,98.6,locked-in role,low bust risk,,0.69,Premium,5.0,"$7,000+",below average,0.97,low-scoring,2.33,,,"prem:Premium;neg:Below average matchup, WR1 (0.91x);neg:Low-scoring env (18.6);pos:Locked-in role (99);pos:Low bust risk;pos:2.3 pts/$1K;neu:-0.4 pts vs price;pos:GPP leverage (4% own)",WR1,below average,0.91,,,7,-0.4
+WR,14,00-0036554,Nico Collins,HOU,JAX,6700,15.303032772819616,7.778830748897936,6,0.8674209913619215,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): JAX allows 1.02x league-avg (neutral); teammates at WR2/3: 1.09x (favorable)
+• Game environment: HOU implied 22.3 of a 40.5 total, favored by 4.1 (middling)
 • History: 15.7 pts/game season avg, 11 games (in line with average)
 • Usage: 7.6 targets projected (22% of team targets), 88% of snaps last 3 games (locked-in role)
-• Range: 4.1–32.6 pts (4.9x ceiling; low bust risk; under half his average in 2 of 10 games)",,False,87.7,locked-in role,low bust risk,,0.58,Mid,7.0,"$5,500-6,900",neutral,1.05,middling,2.24,,,"mid:Mid;neu:Neutral matchup, WR1 (1.02x);neu:Middling env (22.2);pos:Locked-in role (88);pos:Low bust risk;neu:2.2 pts/$1K;neu:-0.4 pts vs price;pos:GPP leverage (8% own)",WR1,neutral,1.02,,,5,-0.39
-WR,16,00-0038618,Xavier Hutchinson,HOU,JAX,4500,8.65632333867688,4.202227239411811,5,-0.08732258543199978,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.09x league-avg (favorable); teammates at WR1: 1.02x (neutral)
-• Game environment: HOU implied 22.2 of a 40.5 total, favored by 3.9 (middling)
-• History: 9.0 pts/game season avg, 13 games (in line with average)
-• Usage: 5.7 targets projected (16% of team targets), 80% of snaps last 3 games (partial role; usage trending up)
-• Range: 1.8–19.5 pts (4.3x ceiling; moderate bust risk; under half his average in 3 of 12 games)",,False,64.6,partial role,moderate bust risk,,0.564,Value,4.0,"under $5,500",favorable,1.05,middling,1.92,,,"val:Value;pos:Favorable matchup, WR2/3 (1.09x);neu:Middling env (22.2);warn:Partial role (65);neu:Moderate bust risk;neu:1.9 pts/$1K;neu:-0.0 pts vs price",WR2_3,favorable,1.09,,,5,-0.0
-WR,17,00-0041042,Malachi Fields,NYG,CLE,4300,7.92715065464369,1.8040833342847025,5,-0.2547006789924439,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CLE allows 0.94x league-avg (below average); teammates at WR1: 0.99x (neutral)
-• Game environment: NYG implied 21.6 of a 40.8 total, favored by 2.5 (middling)
+• Range: 4.2–33.2 pts (4.9x ceiling; low bust risk; under half his average in 2 of 10 games)",,False,87.8,locked-in role,low bust risk,,0.671,Mid,5.0,"$5,500-6,900",neutral,1.05,middling,2.28,,,"mid:Mid;neu:Neutral matchup, WR1 (1.02x);neu:Middling env (22.3);pos:Locked-in role (88);pos:Low bust risk;neu:2.3 pts/$1K;neu:-0.2 pts vs price;pos:GPP leverage (8% own)",WR1,neutral,1.02,,,6,-0.16
+WR,15,00-0031588,Stefon Diggs,WAS,ATL,5600,12.523588114112664,5.766060990015446,6,0.6853237462076475,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): ATL allows 0.97x league-avg (neutral); teammates at WR2/3: 1.08x (favorable)
+• Game environment: WAS implied 24.4 of a 43.3 total, favored by 5.5 (plus)
+• History: 12.3 pts/game season avg, 12 games (in line with average)
+• Usage: 6.9 targets projected (21% of team targets), 65% of snaps last 3 games (solid role; usage dipping)
+• Range: 3.2–27.3 pts (4.9x ceiling; moderate bust risk; under half his average in 1 of 11 games)",,False,66.0,solid role,moderate bust risk,,0.663,Mid,6.0,"$5,500-6,900",neutral,1.03,plus,2.24,,,"mid:Mid;neu:Neutral matchup, WR1 (0.97x);pos:Plus env (24.4);neu:Solid role (66);neu:Moderate bust risk;neu:2.2 pts/$1K;neu:+0.5 pts vs price;pos:GPP leverage (6% own)",WR1,neutral,0.97,,,6,0.45
+WR,16,00-0041547,KC Concepcion Jr.,CLE,NYG,5800,12.816141005297098,5.277098621817224,5,0.4576624002983275,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): NYG allows 1.15x league-avg (smash spot); teammates at WR2/3: 0.93x (below average)
+• Game environment: CLE implied 19.1 of a 40.6 total, underdog by 2.4 (low-scoring)
+• History: 11.5 pts/game season avg, 13 games (in line with average)
+• Usage: 7.2 targets projected (21% of team targets), 84% of snaps last 3 games (solid role)
+• Range: 3.3–26.6 pts (4.6x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,82.8,solid role,low bust risk,,0.595,Mid,7.0,"$5,500-6,900",smash spot,1.03,low-scoring,2.21,,,"mid:Mid;pos:Smash spot matchup, WR1 (1.15x);neg:Low-scoring env (19.1);neu:Solid role (83);pos:Low bust risk;neu:2.2 pts/$1K;neu:+0.1 pts vs price",WR1,smash spot,1.15,,,5,0.13
+WR,17,00-0039337,Malik Nabers,NYG,CLE,7000,15.162055891066183,4.793520809623299,4,0.24448002630419632,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CLE allows 0.99x league-avg (neutral); teammates at WR2/3: 0.94x (below average)
+• Game environment: NYG implied 21.5 of a 40.6 total, favored by 2.4 (middling)
+• History: 15.3 pts/game season avg, 13 games (in line with average)
+• Usage: 8.6 targets projected (26% of team targets), 73% of snaps last 3 games (locked-in role)
+• Range: 4.1–29.7 pts (4.2x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,92.2,locked-in role,low bust risk,,0.53,Premium,6.0,"$7,000+",neutral,0.96,middling,2.17,,,"prem:Premium;neu:Neutral matchup, WR1 (0.99x);neu:Middling env (21.5);pos:Locked-in role (92);pos:Low bust risk;neu:2.2 pts/$1K;neg:-1.2 pts vs price",WR1,neutral,0.99,,,4,-1.23
+WR,18,00-0035640,DK Metcalf,PIT,BAL,5700,11.532344771136732,4.6880850717644496,4,0.022724766395555714,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): BAL allows 1.10x league-avg (favorable); teammates at WR2/3: 1.02x (neutral)
+• Game environment: PIT implied 21.0 of a 39.6 total, favored by 2.4 (middling)
+• History: 10.2 pts/game season avg, 13 games (in line with average)
+• Usage: 7.1 targets projected (20% of team targets), 78% of snaps last 3 games (solid role)
+• Range: 2.8–24.3 pts (4.3x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,77.5,solid role,low bust risk,,0.522,Mid,8.0,"$5,500-6,900",favorable,1.06,middling,2.02,,,"mid:Mid;pos:Favorable matchup, WR1 (1.10x);neu:Middling env (21.0);neu:Solid role (77);pos:Low bust risk;neu:2.0 pts/$1K;neu:-0.8 pts vs price",WR1,favorable,1.1,,,4,-0.85
+WR,19,00-0039424,Devaughn Vele,NO,TB,4400,8.270315638257266,1.860822845697724,4,-0.49707187556911725,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): TB allows 0.91x league-avg (below average); teammates at WR1: 1.07x (favorable)
+• Game environment: NO implied 18.4 of a 43.2 total, underdog by 6.4 (low-scoring)
+• History: 10.6 pts/game season avg, 13 games (in line with average)
+• Usage: 5.2 targets projected (14% of team targets), 91% of snaps last 3 games (partial role; usage dipping)
+• Range: 1.7–16.9 pts (3.8x ceiling; moderate bust risk; under half his average in 2 of 12 games)",,False,58.6,partial role,moderate bust risk,,0.513,Value,5.0,"under $5,500",below average,0.99,low-scoring,1.88,,,"val:Value;neg:Below average matchup, WR2/3 (0.91x);neg:Low-scoring env (18.4);warn:Partial role (59);neu:Moderate bust risk;neu:1.9 pts/$1K;neu:-0.1 pts vs price",WR2_3,below average,0.91,,,4,-0.1
+WR,20,00-0041042,Malachi Fields,NYG,CLE,4300,7.900733989593289,1.7280001318108564,4,-0.36037505508180956,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CLE allows 0.94x league-avg (below average); teammates at WR1: 0.99x (neutral)
+• Game environment: NYG implied 21.5 of a 40.6 total, favored by 2.4 (middling)
 • History: 7.6 pts/game season avg, 13 games (in line with average)
 • Usage: 4.9 targets projected (15% of team targets), 86% of snaps last 3 games (partial role)
-• Range: 1.5–18.1 pts (4.2x ceiling; moderate bust risk; under half his average in 2 of 12 games)",,False,60.5,partial role,moderate bust risk,,0.552,Value,5.0,"under $5,500",below average,0.96,middling,1.84,,,"val:Value;neg:Below average matchup, WR2/3 (0.94x);neu:Middling env (21.6);warn:Partial role (60);neu:Moderate bust risk;neu:1.8 pts/$1K;neu:-0.1 pts vs price",WR2_3,below average,0.94,,,5,-0.12
-WR,18,00-0032951,Laquon Treadwell,IND,TEN,3800,6.791670699753023,6.105477381154248,4,-0.5493037300365746,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): TEN allows 1.21x league-avg (smash spot); teammates at WR2/3: 1.27x (smash spot)
-• Game environment: IND implied 22.9 of a 47.2 total, underdog by 1.4 (middling)
-• History: 4.7 pts/game season avg, 13 games (in line with average)
-• Usage: 4.3 targets projected (14% of team targets), 82% of snaps last 3 games (partial role; usage trending up)
-• Range: 1.1–15.2 pts (4.0x ceiling; elevated bust risk; under half his average in 3 of 12 games)",,False,52.1,partial role,elevated bust risk,,0.533,Value,6.0,"under $5,500",smash spot,1.26,middling,1.79,,,"val:Value;pos:Smash spot matchup, WR1 (1.21x);neu:Middling env (22.9);warn:Partial role (52);warn:Elevated bust risk;neu:1.8 pts/$1K;neu:+0.3 pts vs price",WR1,smash spot,1.21,,,4,0.28
-WR,19,00-0039337,Malik Nabers,NYG,CLE,7000,14.941424523316936,4.862212888252908,4,0.24398432612230972,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CLE allows 0.99x league-avg (neutral); teammates at WR2/3: 0.94x (below average)
-• Game environment: NYG implied 21.6 of a 40.8 total, favored by 2.5 (middling)
-• History: 15.3 pts/game season avg, 13 games (in line with average)
-• Usage: 8.5 targets projected (26% of team targets), 73% of snaps last 3 games (locked-in role)
-• Range: 4.0–30.0 pts (4.3x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,92.1,locked-in role,low bust risk,,0.533,Premium,6.0,"$7,000+",neutral,0.96,middling,2.13,,,"prem:Premium;neu:Neutral matchup, WR1 (0.99x);neu:Middling env (21.6);pos:Locked-in role (92);pos:Low bust risk;neu:2.1 pts/$1K;neg:-1.4 pts vs price",WR1,neutral,0.99,,,4,-1.4
-WR,20,00-0035640,DK Metcalf,PIT,BAL,5700,11.34493952706878,4.636803957474475,3,-0.04673806498221073,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): BAL allows 1.10x league-avg (favorable); teammates at WR2/3: 1.02x (neutral)
-• Game environment: PIT implied 21.0 of a 39.5 total, favored by 2.5 (middling)
-• History: 10.2 pts/game season avg, 13 games (in line with average)
-• Usage: 7.2 targets projected (20% of team targets), 78% of snaps last 3 games (solid role)
-• Range: 2.8–24.0 pts (4.2x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,78.1,solid role,low bust risk,,0.471,Mid,8.0,"$5,500-6,900",favorable,1.06,middling,1.99,,,"mid:Mid;pos:Favorable matchup, WR1 (1.10x);neu:Middling env (21.0);neu:Solid role (78);pos:Low bust risk;neu:2.0 pts/$1K;neu:-1.0 pts vs price",WR1,favorable,1.1,,,3,-1.0
-WR,21,00-0041048,Ted Hurst III,TB,NO,4200,9.263323650961665,9.11670126373958,3,0.8314001034667876,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): NO allows 0.95x league-avg (neutral); teammates at WR1: 1.00x (neutral)
-• Game environment: TB implied 24.8 of a 43.1 total, favored by 6.5 (plus)
-• History: 7.3 pts/game season avg, 12 games (in line with average)
-• Usage: 5.0 targets projected (14% of team targets), 62% of snaps last 3 games (fragile role)
-• Range: 2.0–22.2 pts (5.3x ceiling; high bust risk; under half his average in 4 of 12 games)","Leverage Pick, Boom/Bust Dart",True,44.1,fragile role,high bust risk,,0.72,Value,,"under $5,500",neutral,0.97,plus,2.21,,,"val:Value;neu:Neutral matchup, WR2/3 (0.95x);pos:Plus env (24.8);neg:Fragile role (44);neg:High bust risk;neu:2.2 pts/$1K;pos:+1.5 pts vs price;pos:GPP leverage (9% own)",WR2_3,neutral,0.95,,,3,1.53
-TE,1,00-0037005,Tommy Tremble,CAR,CIN,3700,9.95913345417816,23.08705998037357,10,1.4638982609291769,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): CIN allows 1.14x league-avg (favorable); teammates at TE2/3: 0.92x (below average; small numbers, swings a lot)
-• Game environment: CAR implied 26.5 of a 56.4 total, underdog by 3.5 (plus)
+• Range: 1.5–17.6 pts (4.1x ceiling; moderate bust risk; under half his average in 2 of 12 games)",,False,60.5,partial role,moderate bust risk,,0.512,Value,6.0,"under $5,500",below average,0.96,middling,1.84,,,"val:Value;neg:Below average matchup, WR2/3 (0.94x);neu:Middling env (21.5);warn:Partial role (60);neu:Moderate bust risk;neu:1.8 pts/$1K;neu:-0.2 pts vs price",WR2_3,below average,0.94,,,4,-0.16
+TE,1,00-0037005,Tommy Tremble,CAR,CIN,3700,10.006952857021377,23.122993767619437,10,1.6662267874462162,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): CIN allows 1.14x league-avg (favorable); teammates at TE2/3: 0.92x (below average; small numbers, swings a lot)
+• Game environment: CAR implied 26.4 of a 56.9 total, underdog by 4.0 (plus)
 • History: 8.0 pts/game season avg, 13 games (in line with average)
 • Usage: 4.9 targets projected (14% of team targets), 80% of snaps last 3 games (partial role; usage trending up)
-• Range: 1.9–21.7 pts (5.9x ceiling; elevated bust risk; under half his average in 5 of 12 games)",Fragile Chalk,False,58.8,partial role,elevated bust risk,,0.904,Value,1.0,"under $4,000",favorable,1.1,plus,2.69,,,"val:Value;pos:Favorable matchup, TE1 (1.14x);pos:Plus env (26.5);warn:Partial role (59);warn:Elevated bust risk;pos:2.7 pts/$1K;pos:+2.0 pts vs price",TE1,favorable,1.14,,,10,2.01
-TE,2,00-0037809,Chig Okonkwo,WAS,ATL,4100,10.52090750196037,9.20836244451906,9,1.1403890911602999,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): ATL allows 1.10x league-avg (favorable); teammates at TE2/3: 0.85x (below average; small numbers, swings a lot)
+• Range: 1.9–22.6 pts (6.1x ceiling; elevated bust risk; under half his average in 5 of 12 games)",Fragile Chalk,False,58.5,partial role,elevated bust risk,,0.903,Value,1.0,"under $4,000",favorable,1.1,plus,2.7,,,"val:Value;pos:Favorable matchup, TE1 (1.14x);pos:Plus env (26.4);warn:Partial role (59);warn:Elevated bust risk;pos:2.7 pts/$1K;pos:+2.1 pts vs price",TE1,favorable,1.14,,,10,2.05
+TE,2,00-0038129,Cade Otton,TB,NO,3500,8.90274500442097,14.69271595368447,9,1.119915400582765,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): NO allows 1.25x league-avg (smash spot); teammates at TE2/3: 0.87x (below average; small numbers, swings a lot)
+• Game environment: TB implied 24.8 of a 43.2 total, favored by 6.4 (plus)
+• History: 6.8 pts/game season avg, 12 games (in line with average)
+• Usage: 5.1 targets projected (14% of team targets), 90% of snaps last 3 games (partial role)
+• Range: 1.6–19.4 pts (5.5x ceiling; elevated bust risk; under half his average in 4 of 12 games)",Value Pick,False,63.5,partial role,elevated bust risk,,0.843,Value,2.0,"under $4,000",smash spot,1.14,plus,2.54,,,"val:Value;pos:Smash spot matchup, TE1 (1.25x);pos:Plus env (24.8);warn:Partial role (63);warn:Elevated bust risk;pos:2.5 pts/$1K;pos:+1.5 pts vs price",TE1,smash spot,1.25,,,9,1.52
+TE,3,00-0037809,Chig Okonkwo,WAS,ATL,4100,10.461779957522632,9.035998188140644,8,1.0077121644600573,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): ATL allows 1.10x league-avg (favorable); teammates at TE2/3: 0.85x (below average; small numbers, swings a lot)
 • Game environment: WAS implied 24.4 of a 43.3 total, favored by 5.5 (plus)
 • History: 7.0 pts/game season avg, 11 games (projection running above average)
 • Usage: 6.4 targets projected (19% of team targets), 72% of snaps last 3 games (solid role)
-• Range: 2.0–21.9 pts (5.3x ceiling; moderate bust risk; under half his average in 3 of 10 games)",,False,72.3,solid role,moderate bust risk,,0.855,Mid,1.0,"$4,000-5,400",favorable,1.01,plus,2.57,Proj above avg (+3.5),,"mid:Mid;pos:Favorable matchup, TE1 (1.10x);pos:Plus env (24.4);neu:Solid role (72);neu:Moderate bust risk;pos:2.6 pts/$1K;pos:+1.4 pts vs price;pos:GPP leverage (9% own);neu:Proj above avg (+3.5)",TE1,favorable,1.1,,,9,1.43
-TE,3,00-0040584,Gunnar Helm,TEN,IND,3100,7.793843199149845,6.01377223811773,8,1.149513150051437,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): IND allows 0.97x league-avg (neutral); teammates at TE2/3: 1.03x (neutral; small numbers, swings a lot)
-• Game environment: TEN implied 24.3 of a 47.2 total, favored by 1.4 (plus)
+• Range: 2.0–21.3 pts (5.2x ceiling; moderate bust risk; under half his average in 3 of 10 games)",,False,72.7,solid role,moderate bust risk,,0.812,Mid,1.0,"$4,000-5,400",favorable,1.01,plus,2.55,Proj above avg (+3.5),,"mid:Mid;pos:Favorable matchup, TE1 (1.10x);pos:Plus env (24.4);neu:Solid role (73);neu:Moderate bust risk;pos:2.6 pts/$1K;pos:+1.4 pts vs price;pos:GPP leverage (9% own);neu:Proj above avg (+3.5)",TE1,favorable,1.1,,,8,1.36
+TE,4,00-0040584,Gunnar Helm,TEN,IND,3100,7.569898959825569,5.726578524370934,8,0.8709198480678846,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): IND allows 0.97x league-avg (neutral); teammates at TE2/3: 1.03x (neutral; small numbers, swings a lot)
+• Game environment: TEN implied 24.8 of a 47.7 total, favored by 2.0 (plus)
 • History: 5.1 pts/game season avg, 12 games (in line with average)
-• Usage: 4.4 targets projected (13% of team targets), 84% of snaps last 3 games (partial role; usage trending up)
-• Range: 1.3–17.3 pts (5.6x ceiling; elevated bust risk; under half his average in 3 of 12 games)","Value Pick, Leverage Pick",False,54.5,partial role,elevated bust risk,,0.803,Value,2.0,"under $4,000",neutral,0.98,plus,2.51,,,"val:Value;neu:Neutral matchup, TE1 (0.97x);pos:Plus env (24.3);warn:Partial role (54);warn:Elevated bust risk;pos:2.5 pts/$1K;pos:+1.6 pts vs price;pos:GPP leverage (6% own)",TE1,neutral,0.97,,,8,1.55
-TE,4,00-0038129,Cade Otton,TB,NO,3500,8.751398028209266,14.19690917053516,8,0.9090563432342867,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): NO allows 1.25x league-avg (smash spot); teammates at TE2/3: 0.87x (below average; small numbers, swings a lot)
-• Game environment: TB implied 24.8 of a 43.1 total, favored by 6.5 (plus)
-• History: 6.8 pts/game season avg, 12 games (in line with average)
-• Usage: 5.0 targets projected (14% of team targets), 90% of snaps last 3 games (partial role)
-• Range: 1.5–18.6 pts (5.3x ceiling; elevated bust risk; under half his average in 4 of 12 games)",,False,62.7,partial role,elevated bust risk,,0.787,Value,3.0,"under $4,000",smash spot,1.14,plus,2.5,,,"val:Value;pos:Smash spot matchup, TE1 (1.25x);pos:Plus env (24.8);warn:Partial role (63);warn:Elevated bust risk;pos:2.5 pts/$1K;pos:+1.4 pts vs price",TE1,smash spot,1.25,,,8,1.37
-TE,5,00-0037838,Isaiah Likely,NYG,CLE,5800,13.04882833929441,10.40193758645811,7,0.5666671785235362,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): CLE allows 0.98x league-avg (neutral); teammates at TE2/3: 1.16x (smash spot; small numbers, swings a lot)
-• Game environment: NYG implied 21.6 of a 40.8 total, favored by 2.5 (middling)
-• History: 15.9 pts/game season avg, 13 games (in line with average)
-• Usage: 7.3 targets projected (22% of team targets), 78% of snaps last 3 games (locked-in role; usage trending up)
-• Range: 2.7–27.2 pts (4.7x ceiling; moderate bust risk; under half his average in 4 of 12 games)",,False,88.4,locked-in role,moderate bust risk,,0.703,Premium,1.0,"$5,500+",neutral,1.03,middling,2.25,,,"prem:Premium;neu:Neutral matchup, TE1 (0.98x);neu:Middling env (21.6);pos:Locked-in role (88);neu:Moderate bust risk;neu:2.2 pts/$1K;neu:-0.9 pts vs price",TE1,neutral,0.98,,,7,-0.9
-TE,6,00-0036970,Kyle Pitts Sr.,ATL,WAS,3800,9.059333514492089,2.4617213561797,7,0.6750200867403255,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): WAS allows 1.48x league-avg (smash spot); teammates at TE2/3: 0.89x (below average; small numbers, swings a lot)
+• Usage: 4.3 targets projected (12% of team targets), 84% of snaps last 3 games (partial role; usage trending up)
+• Range: 1.2–16.5 pts (5.3x ceiling; elevated bust risk; under half his average in 3 of 12 games)",Leverage Pick,False,53.9,partial role,elevated bust risk,,0.763,Value,3.0,"under $4,000",neutral,0.98,plus,2.44,,,"val:Value;neu:Neutral matchup, TE1 (0.97x);pos:Plus env (24.8);warn:Partial role (54);warn:Elevated bust risk;pos:2.4 pts/$1K;pos:+1.3 pts vs price;pos:GPP leverage (6% own)",TE1,neutral,0.97,,,8,1.34
+TE,5,00-0040663,Harold Fannin Jr.,CLE,NYG,5300,13.057538358970344,5.086684141184735,7,0.8778016401428228,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): NYG allows 0.89x league-avg (below average); teammates at TE2/3: 1.15x (smash spot; small numbers, swings a lot)
+• Game environment: CLE implied 19.1 of a 40.6 total, underdog by 2.4 (low-scoring)
+• History: 12.5 pts/game season avg, 13 games (in line with average)
+• Usage: 7.4 targets projected (21% of team targets), 85% of snaps last 3 games (locked-in role)
+• Range: 2.7–25.7 pts (4.8x ceiling; low bust risk; under half his average in 3 of 12 games)",,False,91.5,locked-in role,low bust risk,,0.737,Mid,2.0,"$4,000-5,400",below average,0.96,low-scoring,2.46,,,"mid:Mid;neg:Below average matchup, TE1 (0.89x);neg:Low-scoring env (19.1);pos:Locked-in role (92);pos:Low bust risk;pos:2.5 pts/$1K;neu:+0.5 pts vs price",TE1,below average,0.89,,,7,0.52
+TE,6,00-0040128,Tyler Warren,IND,TEN,4300,10.3264206926261,16.304697796088565,7,0.581726941891135,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): TEN allows 0.85x league-avg (below average); teammates at TE2/3: 1.23x (smash spot; small numbers, swings a lot)
+• Game environment: IND implied 22.8 of a 47.7 total, underdog by 2.0 (middling)
+• History: 9.9 pts/game season avg, 11 games (in line with average)
+• Usage: 6.1 targets projected (20% of team targets), 83% of snaps last 3 games (solid role; usage trending up)
+• Range: 2.0–21.1 pts (4.9x ceiling; moderate bust risk; under half his average in 2 of 10 games)",,False,78.9,solid role,moderate bust risk,,0.694,Mid,3.0,"$4,000-5,400",below average,0.93,middling,2.4,,,"mid:Mid;neg:Below average matchup, TE1 (0.85x);neu:Middling env (22.8);neu:Solid role (79);neu:Moderate bust risk;neu:2.4 pts/$1K;neu:+0.7 pts vs price",TE1,below average,0.85,,,7,0.65
+TE,7,00-0036970,Kyle Pitts Sr.,ATL,WAS,3800,9.217858561200837,2.518047130095111,6,0.7962771095326857,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): WAS allows 1.48x league-avg (smash spot); teammates at TE2/3: 0.89x (below average; small numbers, swings a lot)
 • Game environment: ATL implied 18.9 of a 43.3 total, underdog by 5.5 (low-scoring)
 • History: 7.5 pts/game season avg, 13 games (in line with average)
-• Usage: 5.6 targets projected (15% of team targets), 78% of snaps last 3 games (partial role)
-• Range: 1.6–18.8 pts (4.9x ceiling; elevated bust risk; under half his average in 4 of 12 games)",,False,64.4,partial role,elevated bust risk,,0.692,Value,4.0,"under $4,000",smash spot,1.29,low-scoring,2.38,,,"val:Value;pos:Smash spot matchup, TE1 (1.48x);neg:Low-scoring env (18.9);warn:Partial role (64);warn:Elevated bust risk;neu:2.4 pts/$1K;neu:+0.8 pts vs price;pos:GPP leverage (2% own)",TE1,smash spot,1.48,,,7,0.82
-TE,7,00-0040663,Harold Fannin Jr.,CLE,NYG,5300,12.846868689968106,5.232228175865978,6,0.8513437664083313,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): NYG allows 0.89x league-avg (below average); teammates at TE2/3: 1.15x (smash spot; small numbers, swings a lot)
-• Game environment: CLE implied 19.1 of a 40.8 total, underdog by 2.5 (low-scoring)
-• History: 12.5 pts/game season avg, 13 games (in line with average)
-• Usage: 6.9 targets projected (20% of team targets), 85% of snaps last 3 games (locked-in role)
-• Range: 2.6–25.7 pts (4.9x ceiling; low bust risk; under half his average in 3 of 12 games)",,False,86.7,locked-in role,low bust risk,,0.678,Mid,2.0,"$4,000-5,400",below average,0.96,low-scoring,2.42,,,"mid:Mid;neg:Below average matchup, TE1 (0.89x);neg:Low-scoring env (19.1);pos:Locked-in role (87);pos:Low bust risk;neu:2.4 pts/$1K;neu:+0.3 pts vs price",TE1,below average,0.89,,,6,0.33
-TE,8,00-0040128,Tyler Warren,IND,TEN,4300,10.46871480807545,16.902136805393592,6,0.5528692845155989,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): TEN allows 0.85x league-avg (below average); teammates at TE2/3: 1.23x (smash spot; small numbers, swings a lot)
-• Game environment: IND implied 22.9 of a 47.2 total, underdog by 1.4 (middling)
-• History: 9.9 pts/game season avg, 11 games (in line with average)
-• Usage: 6.2 targets projected (20% of team targets), 83% of snaps last 3 games (solid role; usage trending up)
-• Range: 2.0–20.8 pts (4.8x ceiling; low bust risk; under half his average in 2 of 10 games)",,False,79.5,solid role,low bust risk,,0.646,Mid,3.0,"$4,000-5,400",below average,0.93,middling,2.43,,,"mid:Mid;neg:Below average matchup, TE1 (0.85x);neu:Middling env (22.9);neu:Solid role (79);pos:Low bust risk;pos:2.4 pts/$1K;neu:+0.8 pts vs price",TE1,below average,0.85,,,6,0.8
-DST,1,DST_NYG,Giants,NYG,CLE,2900,8.4254068555,11.003753674042674,10,0.973693758164367,"matchup, game environment, history, upside setup, range","• Matchup: 1.30x matchup factor (smash spot)
-• Game environment: opponent CLE implied 19.1 of a 40.8 total (plus)
+• Usage: 5.7 targets projected (15% of team targets), 78% of snaps last 3 games (solid role)
+• Range: 1.7–19.2 pts (5.0x ceiling; elevated bust risk; under half his average in 4 of 12 games)",,False,65.4,solid role,elevated bust risk,,0.673,Value,4.0,"under $4,000",smash spot,1.29,low-scoring,2.43,,,"val:Value;pos:Smash spot matchup, TE1 (1.48x);neg:Low-scoring env (18.9);neu:Solid role (65);warn:Elevated bust risk;neu:2.4 pts/$1K;neu:+1.0 pts vs price;pos:GPP leverage (3% own)",TE1,smash spot,1.48,,,6,0.98
+TE,8,00-0037838,Isaiah Likely,NYG,CLE,5800,13.017845710582169,11.162640045491642,6,0.47190353191251067,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): CLE allows 0.98x league-avg (neutral); teammates at TE2/3: 1.16x (smash spot; small numbers, swings a lot)
+• Game environment: NYG implied 21.5 of a 40.6 total, favored by 2.4 (middling)
+• History: 15.9 pts/game season avg, 13 games (in line with average)
+• Usage: 7.2 targets projected (22% of team targets), 78% of snaps last 3 games (locked-in role; usage trending up)
+• Range: 2.7–26.7 pts (4.6x ceiling; moderate bust risk; under half his average in 4 of 12 games)",,False,87.5,locked-in role,moderate bust risk,,0.659,Premium,1.0,"$5,500+",neutral,1.03,middling,2.24,,,"prem:Premium;neu:Neutral matchup, TE1 (0.98x);neu:Middling env (21.5);pos:Locked-in role (88);neu:Moderate bust risk;neu:2.2 pts/$1K;neu:-1.0 pts vs price",TE1,neutral,0.98,,,6,-0.95
+DST,1,DST_NYG,Giants,NYG,CLE,2900,8.415176667999997,10.703740722840974,10,0.9723979374403412,"matchup, game environment, history, upside setup, range","• Matchup: 1.30x matchup factor (smash spot)
+• Game environment: opponent CLE implied 19.1 of a 40.6 total (plus)
 • History: 5.5 pts/game season avg (in line with average)
-• Upside setup: strong, #1 of 16 on the slate: CLE implied only 19.1, 3.1 below the slate average; low game total 40.8; CLE allows sacks on 8.7% of dropbacks; CLE QB throws interceptions on 3.0% of attempts; CLE missing Quinshon Judkins
-• Range: about 4–13 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,4.0,0.931,Value,1.0,"under $3,300",smash spot,1.3,plus,2.91,,strong,val:Value;pos:Smash spot matchup (1.30x);pos:Plus env (opp 19.1);pos:Setup strong (#1/16);pos:2.9 pts/$1K;pos:+1.5 pts vs price,,,,,,10,1.47
-DST,2,DST_GB,Packers,GB,MIA,3700,10.08867166,15.508007310239558,9,1.2246403148070002,"matchup, game environment, history, upside setup, range","• Matchup: 1.55x matchup factor (smash spot)
-• Game environment: opponent MIA implied 15.8 of a 45.0 total (elite)
+• Upside setup: strong, #1 of 16 on the slate: CLE implied only 19.1, 3.2 below the slate average; low game total 40.6; CLE allows sacks on 8.7% of dropbacks; CLE QB throws interceptions on 3.0% of attempts; CLE missing Quinshon Judkins
+• Range: about 4–13 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,4.0,0.951,Value,1.0,"under $3,300",smash spot,1.3,plus,2.9,,strong,val:Value;pos:Smash spot matchup (1.30x);pos:Plus env (opp 19.1);pos:Setup strong (#1/16);pos:2.9 pts/$1K;pos:+1.5 pts vs price,,,,,,10,1.46
+DST,2,DST_GB,Packers,GB,MIA,3700,10.253173075,16.99635122231102,9,1.2654051135063742,"matchup, game environment, history, upside setup, range","• Matchup: 1.58x matchup factor (smash spot)
+• Game environment: opponent MIA implied 15.5 of a 44.9 total (elite)
 • History: 6.6 pts/game season avg (projection running above average)
-• Upside setup: strong, #3 of 16 on the slate: MIA implied only 15.8, 6.5 below the slate average; favored by 13.5; MIA allows sacks on 8.1% of dropbacks; MIA missing Ollie Gordon II
-• Range: about 6–14 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.87,Premium,1.0,"$3,300+",smash spot,1.55,elite,2.73,Proj above avg (+3.5),strong,prem:Premium;pos:Smash spot matchup (1.55x);pos:Elite env (opp 15.8);pos:Setup strong (#3/16);pos:2.7 pts/$1K;neu:+0.6 pts vs price;neu:Proj above avg (+3.5),,,,,,9,0.59
-DST,3,DST_CLE,Browns,CLE,NYG,2700,7.415482745499999,7.786569251151039,8,0.548631785504429,"matchup, game environment, history, upside setup, range","• Matchup: 1.14x matchup factor (favorable)
-• Game environment: opponent NYG implied 21.6 of a 40.8 total (middling)
-• History: 6.6 pts/game season avg (in line with average)
-• Upside setup: strong, #3 of 16 on the slate: low game total 40.8; NYG allows sacks on 7.6% of dropbacks; NYG QB throws interceptions on 3.4% of attempts
-• Range: about 3–12 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.82,Value,2.0,"under $3,300",favorable,1.14,middling,2.75,,strong,val:Value;pos:Favorable matchup (1.14x);neu:Middling env (opp 21.6);pos:Setup strong (#3/16);pos:2.7 pts/$1K;pos:+1.1 pts vs price,,,,,,8,1.1
-DST,4,DST_HOU,Texans,HOU,JAX,2600,7.229538857500001,14.911132671498844,7,0.6472909365269837,"matchup, game environment, history, upside setup, range","• Matchup: 1.11x matchup factor (favorable)
-• Game environment: opponent JAX implied 18.3 of a 40.5 total (plus)
+• Upside setup: strong, #3 of 16 on the slate: MIA implied only 15.5, 6.8 below the slate average; favored by 13.9; MIA allows sacks on 8.1% of dropbacks; MIA missing Ollie Gordon II
+• Range: about 6–15 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.87,Premium,1.0,"$3,300+",smash spot,1.58,elite,2.77,Proj above avg (+3.7),strong,prem:Premium;pos:Smash spot matchup (1.58x);pos:Elite env (opp 15.5);pos:Setup strong (#3/16);pos:2.8 pts/$1K;neu:+0.7 pts vs price;neu:Proj above avg (+3.7),,,,,,9,0.69
+DST,3,DST_HOU,Texans,HOU,JAX,2600,7.2634212385,15.456373221842782,8,0.6573843087813493,"matchup, game environment, history, upside setup, range","• Matchup: 1.12x matchup factor (favorable)
+• Game environment: opponent JAX implied 18.2 of a 40.5 total (plus)
 • History: 6.5 pts/game season avg (in line with average)
-• Upside setup: good, #6 of 16 on the slate: JAX implied only 18.3, 4.0 below the slate average; low game total 40.5; JAX QB throws interceptions on 2.4% of attempts; JAX QB Quinn Ewers has only 1 game this season; JAX rarely sacked (5.3% of dropbacks, works against)
-• Range: about 3–12 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Value Pick,False,,,,2.0,0.732,Value,3.0,"under $3,300",favorable,1.11,plus,2.78,,good,val:Value;pos:Favorable matchup (1.11x);pos:Plus env (opp 18.3);pos:Setup good (#6/16);pos:2.8 pts/$1K;pos:+1.2 pts vs price,,,,,,7,1.23
-DST,5,DST_TB,Buccaneers,TB,NO,3400,8.2685167,7.686726299827795,7,0.6245019643704351,"matchup, game environment, history, upside setup, range","• Matchup: 1.27x matchup factor (favorable)
-• Game environment: opponent NO implied 18.3 of a 43.1 total (plus)
+• Upside setup: good, #6 of 16 on the slate: JAX implied only 18.2, 4.1 below the slate average; low game total 40.5; JAX QB throws interceptions on 2.4% of attempts; JAX QB Quinn Ewers has only 1 game this season; JAX rarely sacked (5.3% of dropbacks, works against)
+• Range: about 3–12 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Value Pick,False,,,,2.0,0.812,Value,2.0,"under $3,300",favorable,1.12,plus,2.79,,good,val:Value;pos:Favorable matchup (1.12x);pos:Plus env (opp 18.2);pos:Setup good (#6/16);pos:2.8 pts/$1K;pos:+1.3 pts vs price,,,,,,8,1.29
+DST,4,DST_CLE,Browns,CLE,NYG,2700,7.340188565500001,7.477162360998404,8,0.5269088901095832,"matchup, game environment, history, upside setup, range","• Matchup: 1.13x matchup factor (favorable)
+• Game environment: opponent NYG implied 21.5 of a 40.6 total (middling)
+• History: 6.6 pts/game season avg (in line with average)
+• Upside setup: strong, #3 of 16 on the slate: low game total 40.6; NYG allows sacks on 7.6% of dropbacks; NYG QB throws interceptions on 3.4% of attempts
+• Range: about 3–12 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.8,Value,3.0,"under $3,300",favorable,1.13,middling,2.72,,strong,val:Value;pos:Favorable matchup (1.13x);neu:Middling env (opp 21.5);pos:Setup strong (#3/16);pos:2.7 pts/$1K;pos:+1.0 pts vs price,,,,,,8,1.04
+DST,5,DST_TB,Buccaneers,TB,NO,3400,8.281447657000001,7.470921347208234,7,0.6243477163394034,"matchup, game environment, history, upside setup, range","• Matchup: 1.28x matchup factor (favorable)
+• Game environment: opponent NO implied 18.4 of a 43.2 total (plus)
 • History: 8.7 pts/game season avg (in line with average)
-• Upside setup: strong, #1 of 16 on the slate: NO implied only 18.3, 4.0 below the slate average; favored by 6.5; NO allows sacks on 6.9% of dropbacks; NO QB throws interceptions on 2.5% of attempts; high dropback volume for NO (39.3 per game); NO QB Spencer Rattler has only 3 games this season
-• Range: about 4–13 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,4.0,0.706,Premium,2.0,"$3,300+",favorable,1.27,plus,2.43,,strong,prem:Premium;pos:Favorable matchup (1.27x);pos:Plus env (opp 18.3);pos:Setup strong (#1/16);neu:2.4 pts/$1K;neu:-0.3 pts vs price,,,,,,7,-0.27
-DST,6,DST_BAL,Ravens,BAL,PIT,2700,6.971328924999999,6.250402823941421,6,0.39454579711527543,"matchup, game environment, history, upside setup, range","• Matchup: 1.07x matchup factor (neutral)
-• Game environment: opponent PIT implied 21.0 of a 39.5 total (middling)
+• Upside setup: strong, #1 of 16 on the slate: NO implied only 18.4, 3.9 below the slate average; favored by 6.4; NO allows sacks on 6.9% of dropbacks; NO QB throws interceptions on 2.5% of attempts; high dropback volume for NO (39.3 per game); NO QB Spencer Rattler has only 3 games this season
+• Range: about 4–13 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,4.0,0.726,Premium,2.0,"$3,300+",favorable,1.28,plus,2.44,,strong,prem:Premium;pos:Favorable matchup (1.28x);pos:Plus env (opp 18.4);pos:Setup strong (#1/16);neu:2.4 pts/$1K;neu:-0.3 pts vs price,,,,,,7,-0.3
+DST,6,DST_BAL,Ravens,BAL,PIT,2700,7.0239530095000005,6.847762719397956,6,0.41255764762806096,"matchup, game environment, history, upside setup, range","• Matchup: 1.08x matchup factor (neutral)
+• Game environment: opponent PIT implied 21.0 of a 39.6 total (middling)
 • History: 4.9 pts/game season avg (in line with average)
-• Upside setup: strong, #3 of 16 on the slate: low game total 39.5; PIT allows sacks on 6.9% of dropbacks; PIT QB throws interceptions on 2.7% of attempts
-• Range: about 3–11 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.663,Value,4.0,"under $3,300",neutral,1.07,middling,2.58,,strong,val:Value;neu:Neutral matchup (1.07x);neu:Middling env (opp 21.0);pos:Setup strong (#3/16);neu:2.6 pts/$1K;neu:+0.7 pts vs price,,,,,,6,0.66
-DST,7,DST_CAR,Panthers,CAR,CIN,2400,3.967091143,0.787901886245297,1,-1.478574489481136,"matchup, game environment, history, upside setup, range","• Matchup: 0.61x matchup factor (tough)
-• Game environment: opponent CIN implied 29.9 of a 56.4 total (brutal)
+• Upside setup: strong, #3 of 16 on the slate: low game total 39.6; PIT allows sacks on 6.9% of dropbacks; PIT QB throws interceptions on 2.7% of attempts
+• Range: about 3–11 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.663,Value,4.0,"under $3,300",neutral,1.08,middling,2.6,,strong,val:Value;neu:Neutral matchup (1.08x);neu:Middling env (opp 21.0);pos:Setup strong (#3/16);neu:2.6 pts/$1K;neu:+0.7 pts vs price,,,,,,6,0.72
+DST,7,DST_CAR,Panthers,CAR,CIN,2400,3.921505427500001,0.7033774787603185,1,-1.4998011110581466,"matchup, game environment, history, upside setup, range","• Matchup: 0.60x matchup factor (tough)
+• Game environment: opponent CIN implied 30.5 of a 56.9 total (brutal)
 • History: 5.5 pts/game season avg (in line with average)
-• Upside setup: poor, #16 of 16 on the slate: high dropback volume for CIN (38.4 per game); CIN implied 29.9, 7.7 above the slate average, works against; shootout-level game total 56.4, works against; CIN QB protects the ball (1.8% INT rate, works against)
-• Range: about 0–8 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Leverage Pick,True,,,,-2.0,0.036,Value,,"under $3,300",tough,0.61,brutal,1.65,,poor,val:Value;neg:Tough matchup (0.61x);neg:Brutal env (opp 29.9);neg:Setup poor (#16/16);neu:1.7 pts/$1K;neg:-1.4 pts vs price;pos:GPP leverage (1% own),,,,,,1,-1.39
+• Upside setup: poor, #16 of 16 on the slate: high dropback volume for CIN (38.4 per game); CIN implied 30.5, 8.2 above the slate average, works against; shootout-level game total 56.9, works against; CIN QB protects the ball (1.8% INT rate, works against)
+• Range: about 0–8 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Leverage Pick,True,,,,-2.0,0.025,Value,,"under $3,300",tough,0.6,brutal,1.63,,poor,val:Value;neg:Tough matchup (0.60x);neg:Brutal env (opp 30.5);neg:Setup poor (#16/16);neu:1.6 pts/$1K;neg:-1.4 pts vs price;pos:GPP leverage (1% own),,,,,,1,-1.4
