@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-20T12:58:32Z",
+  "updated_at_utc": "2026-12-20T13:19:52Z",
   "provider_used": "propline",
-  "quota_remaining": 997.0,
+  "quota_remaining": null,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
       "status": "skipped_not_due",
@@ -9,7 +9,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T12:58:32Z"
+      "updated_at_utc": "2026-12-20T13:19:52Z"
     },
     "dk_showdown_wk15_NE_KC_21Dec2026": {
       "status": "skipped_not_due",
@@ -17,15 +17,15 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T12:58:32Z"
+      "updated_at_utc": "2026-12-20T13:19:52Z"
     },
     "dk_classic_wk15_main_20Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 21 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 997.0,
-      "updated_at_utc": "2026-12-20T12:58:32Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-20T13:19:52Z",
       "pulled_at_utc": "2026-12-20T12:58:37Z",
       "n_games": 11,
       "n_players": 411,
@@ -45,12 +45,12 @@
       ]
     },
     "fd_classic_wk15_main_20Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 21 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 997.0,
-      "updated_at_utc": "2026-12-20T12:58:32Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-20T13:19:52Z",
       "pulled_at_utc": "2026-12-20T12:58:37Z",
       "n_games": 11,
       "n_players": 411,
@@ -70,12 +70,12 @@
       ]
     },
     "dk_classic_wk15_early_20Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 21 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 997.0,
-      "updated_at_utc": "2026-12-20T12:58:32Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-20T13:19:52Z",
       "pulled_at_utc": "2026-12-20T12:58:37Z",
       "n_games": 8,
       "n_players": 299,
