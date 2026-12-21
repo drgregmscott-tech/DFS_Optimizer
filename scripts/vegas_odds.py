@@ -3,85 +3,24 @@ vegas_odds.py
 =============
 
 Session 2.3 -- Vegas Integration.
-
-Pulls current NFL spread + total (over/under) lines from The Odds API and
-converts them into per-team implied point totals, one row per team per
-game.
-
-Site-agnostic: implied team totals don't depend on DK vs FD, so this
-script's output is shared by both sites' blend pipelines (Session 2.4).
-
-Implied total formula:
-  A team's own `point` value in the `spreads` market is already signed the
-  standard way (negative = favorite, positive = underdog). Given that and
-  the game's total (`totals` market, same number for both teams):
-
-    team_implied_total = (total / 2) - (team_spread / 2)
-
-  Example: total=48, home team spread=-6.5 (favored by 6.5):
-    home_implied = 48/2 - (-6.5/2) = 24 + 3.25 = 27.25
-    away_implied = 48/2 - ( 6.5/2) = 24 - 3.25 = 20.75
-  27.25 + 20.75 = 48.0 -- implied totals always sum back to the game total,
-  which is a cheap built-in sanity check used in validation below.
-
-Consensus across books: the Odds API returns one spread/total per
-bookmaker. Rather than pin the output to a single book (which could be an
-outlier), this script averages the spread and total across every US-region
-bookmaker returned for a game, then computes implied totals from the
-averaged numbers. This is a design decision, not specified on the roadmap
-card -- flagged here and in SESSION_LOG so it doesn't get silently
-relitigated later.
-
-IMPORTANT -- the API returns EVERY currently-listed upcoming game, not just
-one slate's games. `--slate-id` only labels the output filename; it does not
-filter which games are pulled. This means a single team can appear in
-multiple rows (one per upcoming game it's part of) in the same output file.
-The `opponent` and `commence_time` columns exist specifically so a
-downstream consumer (e.g. Session 2.4's blend pipeline) can disambiguate
-which row corresponds to the game it actually cares about, rather than
-assuming one row per team.
-
-Session 13.5-pause Bug Fix Session (decision #1, this file): was `--week`,
-not `--slate-id`, through Session 13.5. That was a real, recurring problem
--- `--week` was never anything more than a filename label here (this
-script always pulls "every currently live game" regardless of its value),
-but downstream code borrowed the SAME week number used for historical
-stats lookback (a legitimate, deliberate carryover -- see build_projections
-.py decision #4/#19) to also key vegas lookups (not legitimate -- a
-preseason/Madden-Sim/Thanksgiving/playoff slate has no real relationship
-between "which past week's stats to borrow" and "which vegas file has this
-slate's actual lines"). Concretely this caused an output/vegas_implied_
-totals_23.csv left over from an unrelated earlier pull to get silently
-reused for a real preseason Week 1 Showdown slate, because both happened
-to reuse week=23 for stats-lookback purposes. Renamed to --slate-id to
-match the salaries/projections files (Session 2.4's `final_projections_
-{site}_{slate_id}.csv` fix, same reasoning), removing the NFL-week concept
-from vegas entirely -- every slate now gets its own explicitly-named vegas
-snapshot with no collision risk across different logical periods that
-happen to share a week number.
-
-Credit cost: 2 per call (spreads + totals markets, us region only). See
-SESSION_LOG for the weekly polling cadence this was budgeted against.
-
-Setup required before this script will run:
-  1. Sign up for a free Odds API key at https://the-odds-api.com (Starter
-     plan, 500 credits/month) -- this is a manual step, not automatable
-     from here (account creation).
-  2. Add `ODDS_API_KEY=your_key_here` to config/api_keys.env (gitignored,
-     see Session 2.3's SESSION_LOG entry / README's Config section).
-
-Usage:
-  python3 vegas_odds.py --slate-id showdown_preseason_wk1_ari_car
+Phase 1 Audit Fix (2026-12-21): Added commence_time window filtering anchored
+to active slates in data/current_slate.json ([min_lock - 6h, max_lock + 12h])
+so next-week games posted early by sportsbooks never pollute this week's
+vegas_implied_totals_{slate_id}.csv or DST league_avg calculations.
 """
 
 import argparse
+import csv
+import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = REPO_ROOT / "config"
+DATA_DIR = REPO_ROOT / "data"
 OUTPUT_DIR = REPO_ROOT / "output"
 
 API_HOST = "https://api.the-odds-api.com"
@@ -90,10 +29,11 @@ REGIONS = "us"
 MARKETS = "spreads,totals"
 ODDS_FORMAT = "american"
 
-# Full team name (as returned by The Odds API) -> nflverse team abbreviation
-# (as used in weekly_stats_{season}.parquet's `team`/`opponent_team` columns,
-# confirmed in Session 2.2's output -- notably `LA` not `LAR` for the Rams,
-# and `WAS` not `WSH`).
+LOCK_BUFFER_MIN = 5
+DEFAULT_HOURS_BEFORE = 6.0
+DEFAULT_HOURS_AFTER = 12.0
+FALLBACK_DAYS_AHEAD = 6.0
+
 TEAM_NAME_MAP = {
     "Arizona Cardinals": "ARI",
     "Atlanta Falcons": "ATL",
@@ -130,33 +70,110 @@ TEAM_NAME_MAP = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Step 0: API key
-# ---------------------------------------------------------------------------
+def parse_utc(s: str) -> datetime | None:
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def resolve_commence_window(
+    slate_id: str,
+    hours_before: float = DEFAULT_HOURS_BEFORE,
+    hours_after: float = DEFAULT_HOURS_AFTER,
+    now: datetime | None = None,
+) -> tuple[datetime, datetime, str]:
+    """Derive [start, end] UTC window covering all currently active slates
+    in data/current_slate.json (since shared_pull pulls Vegas once for all
+    active slates). Falls back to the named slate_id if already locked, or
+    [now - hours_before, now + 6d] if current_slate.json is unavailable."""
+    now = now or datetime.now(timezone.utc)
+    buffer = timedelta(minutes=LOCK_BUFFER_MIN)
+    active_locks: list[datetime] = []
+    named_lock: datetime | None = None
+
+    cfg_path = DATA_DIR / "current_slate.json"
+    if cfg_path.exists():
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            for s in cfg.get("slates", []):
+                dt = parse_utc(s.get("lock_time_utc", ""))
+                if dt is None:
+                    continue
+                if s.get("slate_id") == slate_id:
+                    named_lock = dt
+                if now < dt + buffer:
+                    active_locks.append(dt)
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    if active_locks:
+        lo = min(active_locks) - timedelta(hours=hours_before)
+        hi = max(active_locks) + timedelta(hours=hours_after)
+        return lo, hi, f"{len(active_locks)} active slate(s)"
+    if named_lock is not None:
+        lo = named_lock - timedelta(hours=hours_before)
+        hi = named_lock + timedelta(hours=hours_after)
+        return lo, hi, f"named slate {slate_id}"
+    return (
+        now - timedelta(hours=hours_before),
+        now + timedelta(days=FALLBACK_DAYS_AHEAD),
+        f"fallback +{FALLBACK_DAYS_AHEAD:g}d window",
+    )
+
+
+def filter_games_by_window(
+    games: list[dict],
+    window_start: datetime,
+    window_end: datetime,
+    source_desc: str,
+) -> list[dict]:
+    kept = []
+    dropped = []
+    for g in games:
+        ct = parse_utc(g.get("commence_time", ""))
+        if ct is None or (window_start <= ct <= window_end):
+            kept.append((ct or datetime.max.replace(tzinfo=timezone.utc), g))
+        else:
+            dropped.append(f"{g.get('away_team')}@{g.get('home_team')} ({g.get('commence_time')})")
+
+    kept.sort(key=lambda pair: pair[0])
+    filtered = [g for _, g in kept]
+
+    if dropped:
+        print(
+            f"Commence-time filter [{window_start.strftime('%Y-%m-%d %H:%MZ')} .. "
+            f"{window_end.strftime('%Y-%m-%d %H:%MZ')}] ({source_desc}): "
+            f"kept {len(filtered)}/{len(games)} games (dropped {len(dropped)} out-of-window)."
+        )
+    else:
+        print(
+            f"Commence-time filter ({source_desc}): all {len(filtered)} game(s) inside window."
+        )
+
+    if not filtered and games:
+        print(
+            "WARNING: commence-time filter dropped all returned games (stale/manual slate?) "
+            "-- falling back to unfiltered Odds API response.",
+            file=sys.stderr,
+        )
+        return sorted(
+            games,
+            key=lambda g: parse_utc(g.get("commence_time", "")) or datetime.max.replace(tzinfo=timezone.utc),
+        )
+    return filtered
+
 
 def load_api_key() -> str:
-    """Read ODDS_API_KEY from config/api_keys.env.
-
-    Deliberately not using python-dotenv (not in requirements.txt, and this
-    is a one-line parse) -- consistent with the project's preference for
-    small dependency-light utilities over adding a package for something
-    this simple (same reasoning as nflverse_fetch.py replacing nfl_data_py).
-
-    Reads with encoding="utf-8-sig" (Session 13.5-pause Bug Fix): a bare
-    read on Windows silently glues a UTF-8 BOM onto the first line if the
-    file was ever saved by an editor that adds one (Notepad does, by
-    default) -- "\ufeffODDS_API_KEY" != "ODDS_API_KEY" fails the key-name
-    match with no visible sign anything's wrong, since the key really is
-    sitting right there in the file. utf-8-sig strips a BOM if present and
-    is a no-op if not, so this is safe either way.
-    """
     env_path = CONFIG_DIR / "api_keys.env"
     if not env_path.exists():
         raise FileNotFoundError(
             f"{env_path} not found. Sign up for a free key at "
             f"https://the-odds-api.com (Starter plan), then add a line "
-            f"'ODDS_API_KEY=your_key_here' to {env_path}. "
-            f"See SESSION_LOG.md, Session 2.3, for the full setup steps."
+            f"'ODDS_API_KEY=your_key_here' to {env_path}."
         )
     for line in env_path.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
@@ -168,22 +185,11 @@ def load_api_key() -> str:
             if value:
                 return value
     raise ValueError(
-        f"ODDS_API_KEY not found in {env_path}. Add a line: "
-        f"ODDS_API_KEY=your_key_here"
+        f"ODDS_API_KEY not found in {env_path}. Add a line: ODDS_API_KEY=your_key_here"
     )
 
 
-# ---------------------------------------------------------------------------
-# Step 1: Fetch odds
-# ---------------------------------------------------------------------------
-
 def fetch_nfl_odds(api_key: str) -> list[dict]:
-    """Pull current NFL spreads + totals, US region, all books.
-
-    Costs 2 usage credits per call (2 markets x 1 region). Prints the
-    x-requests-remaining / x-requests-used response headers so actual
-    quota burn is visible every run, not just estimated.
-    """
     url = f"{API_HOST}/v4/sports/{SPORT_KEY}/odds"
     params = {
         "apiKey": api_key,
@@ -197,21 +203,15 @@ def fetch_nfl_odds(api_key: str) -> list[dict]:
     remaining = resp.headers.get("x-requests-remaining", "?")
     used = resp.headers.get("x-requests-used", "?")
     last_cost = resp.headers.get("x-requests-last", "?")
-    print(f"Odds API quota -- used this cycle: {used}, remaining: {remaining}, "
-          f"this call cost: {last_cost}")
+    print(
+        f"Odds API quota -- used this cycle: {used}, remaining: {remaining}, "
+        f"this call cost: {last_cost}"
+    )
 
     return resp.json()
 
 
-# ---------------------------------------------------------------------------
-# Step 2: Consensus spread/total per game, across all US books
-# ---------------------------------------------------------------------------
-
 def consensus_lines(game: dict) -> dict | None:
-    """Average spread (per team) and total across all bookmakers in the
-    response for one game. Returns None if a game has no usable spreads/
-    totals data yet (common for games far out, before books post lines).
-    """
     home_team = game["home_team"]
     away_team = game["away_team"]
 
@@ -226,7 +226,6 @@ def consensus_lines(game: dict) -> dict | None:
                     elif outcome["name"] == away_team:
                         away_spreads.append(outcome["point"])
             elif market["key"] == "totals":
-                # totals outcomes are Over/Under, both carry the same point
                 if market["outcomes"]:
                     totals.append(market["outcomes"][0]["point"])
 
@@ -242,12 +241,6 @@ def consensus_lines(game: dict) -> dict | None:
         "n_books": len(totals),
     }
 
-
-# ---------------------------------------------------------------------------
-# Step 3: Implied totals (now validates inline, per game, and tags each
-# row with opponent + commence_time so duplicate team rows across multiple
-# upcoming games are disambiguated downstream)
-# ---------------------------------------------------------------------------
 
 def build_implied_totals(games_json: list[dict]) -> list[dict]:
     rows = []
@@ -285,10 +278,6 @@ def build_implied_totals(games_json: list[dict]) -> list[dict]:
                 "implied_total": round(implied, 2),
             })
 
-        # Validate THIS game's pair right here, while we still know for
-        # certain which two rows belong together. Doing this later by
-        # re-looking-up rows by team name breaks if a team appears in
-        # more than one upcoming game (it did -- that was the bug).
         pair_sum = game_rows[0]["implied_total"] + game_rows[1]["implied_total"]
         expected = lines["total"]
         if abs(pair_sum - expected) > 0.02:
@@ -299,12 +288,13 @@ def build_implied_totals(games_json: list[dict]) -> list[dict]:
         rows.extend(game_rows)
 
     if skipped:
-        print(f"Skipped {len(skipped)} game(s) with no posted spread/total yet: "
-              f"{', '.join(skipped)}")
+        print(
+            f"Skipped {len(skipped)} game(s) with no posted spread/total yet: "
+            f"{', '.join(skipped)}"
+        )
 
     if mismatches:
-        print(f"WARNING: {len(mismatches)} game(s) failed the implied-total sum check "
-              f"(this now indicates a REAL math problem, not a stale-lookup false positive):")
+        print(f"WARNING: {len(mismatches)} game(s) failed the implied-total sum check:")
         for m in mismatches:
             print(f"  {m}")
     else:
@@ -315,12 +305,28 @@ def build_implied_totals(games_json: list[dict]) -> list[dict]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--slate-id", required=True,
-                         help="Slate identifier, used only in the output filename -- "
-                              "same string passed to ingest_salaries.py/build_projections.py "
-                              "for the slate this pull is for. Does not filter which games "
-                              "are pulled (see module docstring); just names the file so "
-                              "downstream code loads the right snapshot.")
+    parser.add_argument(
+        "--slate-id",
+        required=True,
+        help="Slate identifier for output filename (and window anchor if not active).",
+    )
+    parser.add_argument(
+        "--window-hours-before",
+        type=float,
+        default=DEFAULT_HOURS_BEFORE,
+        help=f"Hours before earliest active lock to include games (default {DEFAULT_HOURS_BEFORE}).",
+    )
+    parser.add_argument(
+        "--window-hours-after",
+        type=float,
+        default=DEFAULT_HOURS_AFTER,
+        help=f"Hours after latest active lock to include games (default {DEFAULT_HOURS_AFTER}).",
+    )
+    parser.add_argument(
+        "--no-window-filter",
+        action="store_true",
+        help="Disable commence_time window filtering (keep all Odds API games).",
+    )
     args = parser.parse_args()
 
     try:
@@ -331,16 +337,22 @@ if __name__ == "__main__":
 
     games = fetch_nfl_odds(api_key)
     if not games:
-        print("No games returned (off-season, or no games in the current window). "
-              "Nothing to write.")
+        print("No games returned (off-season, or no games in the current window). Nothing to write.")
         sys.exit(0)
+
+    if not args.no_window_filter:
+        w_start, w_end, src = resolve_commence_window(
+            args.slate_id,
+            hours_before=args.window_hours_before,
+            hours_after=args.window_hours_after,
+        )
+        games = filter_games_by_window(games, w_start, w_end, src)
 
     rows = build_implied_totals(games)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUTPUT_DIR / f"vegas_implied_totals_{args.slate_id}.csv"
 
-    import csv
     with out_path.open("w", newline="") as f:
         writer = csv.DictWriter(
             f,
