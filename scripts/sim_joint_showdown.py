@@ -72,16 +72,36 @@ def simulate_joint_showdown(fp: pd.DataFrame, variance: dict, params: sj.JointPa
 
     raw, info = sj._joint_run(P, "dk", variance, params, n_sims, seed)
 
-    # --- kickers: independent right-skewed draw (v1, owner decision Q6) ---
+    # --- kickers: offense-coupled right-skewed draw (v2, Phase 4) ---
+    # z = rho * z(own-team QB/RB/WR/TE total) + sqrt(1-rho^2) * Gamma(4,1) residual; the marginal remap
+    # below still forces mean == final_projection and sd == sigma. rho: DFS_SD_K_RHO (0..0.85, default 0.28).
+    import os
+    try:
+        k_rho = float(np.clip(float(os.environ.get("DFS_SD_K_RHO", "0.28")), 0.0, 0.85))
+    except ValueError:
+        k_rho = 0.28
     rng_k = np.random.default_rng([int(seed), 17])
     k_rows = np.where(act & (pos == "K"))[0]
+    team_arr = P["team"].astype(str).to_numpy()
     sigma = pd.to_numeric(P["sigma"], errors="coerce").to_numpy(float)
+    off_pos_mask = act & np.isin(pos, ("QB", "RB", "WR", "TE"))
     for i in k_rows:
         sg = sigma[i]
         if not np.isfinite(sg) or sg <= 0:
             sg = K_SIGMA_FALLBACK
             sigma[i] = sg
-        z = (rng_k.gamma(4.0, 1.0, size=n_sims) - 4.0) / 2.0
+        z_ind = (rng_k.gamma(4.0, 1.0, size=n_sims) - 4.0) / 2.0
+        off_idx = np.where(off_pos_mask & (team_arr == team_arr[i]))[0]
+        if k_rho > 0.0 and len(off_idx):
+            off_tot = raw[off_idx].sum(axis=0).astype(np.float64)
+            sd_off = float(off_tot.std())
+            if sd_off > 1e-9:
+                z_off = (off_tot - float(off_tot.mean())) / sd_off
+                z = k_rho * z_off + np.sqrt(max(0.0, 1.0 - k_rho * k_rho)) * z_ind
+            else:
+                z = z_ind
+        else:
+            z = z_ind
         raw[i] = anchor[i] + sg * z
 
     dud_v = (pd.to_numeric(P["dud_rate"], errors="coerce").to_numpy(float)
@@ -116,7 +136,7 @@ def simulate_joint_showdown(fp: pd.DataFrame, variance: dict, params: sj.JointPa
         "game_key": {str(k): v for k, v in info["game_key"].items()},
         "alloc_qb": {str(k): int(v) for k, v in info["alloc_qb"].items()},
         "td_deficit_teams": sorted(info["td_deficit_teams"]),
-        "k_model": "independent: mean + sigma*(Gamma(4,1)-4)/2, no offense link (v1)",
+        "k_model": f"offense-coupled (rho={k_rho:.2f}) + Gamma(4,1) residual, remapped to exact mean/sigma (v2)",
         "dud_source": "position defaults (no dud features for Showdown)" if dud is None else "provided",
         "params": dict(params.__dict__), "n_sims": int(n_sims), "seed": int(seed),
         "flex_idx": flex_idx, "cpt_idx": cpt_idx,

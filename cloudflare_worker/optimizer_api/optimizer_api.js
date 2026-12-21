@@ -519,7 +519,7 @@ async function handleGetActiveSlate(url, env) {
 
     const shouldFetchCheat = cheatSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
     const shouldFetchPivots = pivotSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
-    const shouldFetchBp = blueprintSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered && slateFormat(targetSlateId) === "classic");
+    const shouldFetchBp = blueprintSet.has(key) || (Boolean(requestedSlateId) && !inDiscovered);
 
     const [csv, updatedAt, cheatSheetCsv, pivotsCsv, bpText, propsStatus] = await Promise.all([
       fetchRepoFile(env, projPath),

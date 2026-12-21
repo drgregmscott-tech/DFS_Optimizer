@@ -44,6 +44,76 @@ ROSTER_SIZE_SD = 6
 PAID_FRAC = ss.PAID_FRAC
 DEFAULT_MAX_SHARED_SD = 5  # player-id overlap cap between picks (6-man lineups): picks must differ by >= 1 player
 
+# Showdown-native SE / 3-max 15%-rake payout curve (sum of width * mult == 0.850; 22.5% paid).
+# Format: (upper_rank_frac, payout_mult, dup_chop_weight)
+SD_GPP_PAYOUT_TIERS = [
+    (0.001, 95.0,   1.00),  # 0.0% - 0.1%   -> 0.095 (full dup chop)
+    (0.005, 28.0,   0.60),  # 0.1% - 0.5%   -> 0.112
+    (0.010, 14.0,   0.30),  # 0.5% - 1.0%   -> 0.070
+    (0.030,  6.0,   0.00),  # 1.0% - 3.0%   -> 0.120
+    (0.070,  3.5,   0.00),  # 3.0% - 7.0%   -> 0.140
+    (0.130,  2.3,   0.00),  # 7.0% - 13.0%  -> 0.138
+    (0.225,  1.842, 0.00),  # 13.0% - 22.5% -> 0.175 (min-cash ~1.84x)
+]
+
+
+def score_showdown_payout_ev(
+    metrics: pd.DataFrame,
+    inc: np.ndarray,
+    F: np.ndarray,
+    pts: np.ndarray,
+    *,
+    chunk: int = 400,
+) -> pd.DataFrame:
+    """Recompute sim_ev, sim_roi, proxy_ev, and cash_pct on `metrics` using Showdown-native
+    SD_GPP_PAYOUT_TIERS (15% rake, 22.5% paid) instead of Classic GPP_PAYOUT_TIERS."""
+    out = metrics.copy()
+    if len(inc) == 0:
+        return out
+    K = inc.shape[0]
+    N, C = F.shape
+    S = pts.shape[1]
+    upper = np.array([t[0] for t in SD_GPP_PAYOUT_TIERS], dtype=np.float64)
+    n_tiers = len(SD_GPP_PAYOUT_TIERS)
+    tier_hits = np.zeros((K, n_tiers), dtype=np.float64)
+    cash_hits = np.zeros(K, dtype=np.float64)
+    inc64 = np.asarray(inc, dtype=np.float64)
+
+    for s0 in range(0, S, chunk):
+        s1 = min(S, s0 + chunk)
+        p = np.asarray(pts[:, s0:s1], dtype=np.float64)
+        fs = p[F[:, 0]].copy()
+        for col in range(1, C):
+            fs += p[F[:, col]]
+        fs.sort(axis=0)
+        cs = inc64 @ p  # [K, bs]
+        # Finish = fraction of the field ranked ahead, ties split at the midpoint. Showdown fields
+        # carry many exact duplicates: counting ties as "ahead" or "behind" biases every lineup's
+        # expected return (field-average 0.90x / 0.82x instead of the curve's 0.85x on NE@KC wk15).
+        frac = np.empty_like(cs)
+        for j in range(s1 - s0):
+            lo = np.searchsorted(fs[:, j], cs[:, j], side="left")
+            hi = np.searchsorted(fs[:, j], cs[:, j], side="right")
+            frac[:, j] = ((N - hi) + 0.5 * (hi - lo)) / N
+        tier_of = np.searchsorted(upper, frac, side="right")  # index of first tier whose upper > frac
+        cash_hits += (tier_of < n_tiers).sum(axis=1)
+        for ti in range(n_tiers):
+            tier_hits[:, ti] += (tier_of == ti).sum(axis=1)
+
+    tier_probs = tier_hits / float(S)
+    dup_exp = pd.to_numeric(out["dup_exp"], errors="coerce").fillna(0.0).to_numpy(float)
+    exp_ret = np.zeros(K, dtype=np.float64)
+    for ti, (_, mult, chop_w) in enumerate(SD_GPP_PAYOUT_TIERS):
+        eff_mult = mult / (1.0 + chop_w * np.maximum(dup_exp, 0.0)) if chop_w > 0 else mult
+        exp_ret += tier_probs[:, ti] * eff_mult
+
+    sim_ev = exp_ret - 1.0
+    out["sim_ev"] = np.round(sim_ev, 4)
+    out["sim_roi"] = np.round(sim_ev * 100.0, 2)
+    out["proxy_ev"] = np.round(exp_ret, 4)
+    out["cash_pct"] = np.round((cash_hits / float(S)) * 100.0, 2)
+    return out
+
 # Known gaps, from B4 (field_vs_real, 22 real DK Showdown fields, 2026-12-10). Shown in the UI like Classic's waived list.
 KNOWN_GAPS_SD = [
     "Field top-lineup share ~0.33x real on 21/22 DK Showdown slates (analysis/sims_showdown/RESULTS.md); duplicates under-counted for chalk lineups. Waived by Greg 2026-12-10.",
@@ -51,8 +121,7 @@ KNOWN_GAPS_SD = [
     "Wk1-2 only.",
     "Our Showdown ownership under-owns the chalk (top-5 CPT -3.4 pp, FLEX -6.1 pp on the logged slates), and the field "
     "inherits it.",
-    "Kickers are drawn independently of their offense (v1); correlation parameters come from Classic and are not "
-    "refit for single games.",
+    "Kickers are coupled to own-team offensive scoring (v2, rho=0.28); correlation parameters still come from Classic and are not refit for single games.",
 ]
 
 ASSUMPTIONS_SD = [
@@ -61,8 +130,8 @@ ASSUMPTIONS_SD = [
     "no resampling with replacement; salary floor $48,500",
     "duplicates scaled to contest_size (default SE 6,000 / 3-max 9,000 unless --contest-size is given); equity split = "
     "1/(1 + expected dups)",
-    "metric = dup-adjusted top-1% equity; no payout data exists, so this is not ROI",
-    "CPT points = exactly 1.5 x the same player's FLEX draw; kickers are independent right-skewed draws",
+    "metric = dup-adjusted top-1% equity; sim_roi/cash_pct use an assumed Showdown 15%-rake curve (22.5% paid), not real payout data",
+    "CPT points = exactly 1.5 x the same player's FLEX draw; kickers are right-skewed draws coupled to own-team offense (rho 0.28)",
     "stacking = the sd-* rules only (no QB+N stack, no bring-back); the rule values used are listed in the meta",
     "sim correlation is the Classic fit, not recalibrated for single games",
     "candidate pool = step-1 sim candidates plus any extra lineups",
@@ -308,6 +377,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None,
     metrics, top1_ind, eq_w = ss.score_candidates(inc, None, pts, contest_size=contest_size, field_n=field_n,
                                                   paid_frac=PAID_FRAC, workers=workers, roster_size=ROSTER_SIZE_SD,
                                                   field_mat=F)
+    metrics = score_showdown_payout_ev(metrics, inc, F, pts)
     scores = pd.concat([cands.reset_index(drop=True), metrics], axis=1)
     timings["scoring"] = time.time() - t0
 
@@ -331,6 +401,7 @@ def run(site, slate_id, candidates, *, contest, contest_size=None, field_n=None,
     if conf_rows:
         mc, _, _ = ss.score_candidates(inc[conf_rows], None, pts_c, contest_size=contest_size, field_n=field_n,
                                        paid_frac=PAID_FRAC, workers=workers, roster_size=ROSTER_SIZE_SD, field_mat=F)
+        mc = score_showdown_payout_ev(mc, inc[conf_rows], F, pts_c)
         ind = mc.attrs["ind"]
         k = len(pick_rows)
         cov = lambda a: float(a.any(axis=0).mean() * 100) if len(a) else None  # noqa: E731

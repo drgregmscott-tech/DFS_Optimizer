@@ -167,7 +167,20 @@ def optimizer_exposure(df: pd.DataFrame, site: str, n_lineups: int = EXPOSURE_LI
         players["sigma"] = 0.0
     players["sigma"] = players["sigma"].fillna(0.0)
     players["final_projection"] = players["final_projection"].fillna(0.0)
+    if "injury_status" in players.columns:
+        bad_inj = {"OUT", "DOUBTFUL", "IR", "INACTIVE", "SUSPENDED"}
+        players = players[~players["injury_status"].astype(str).str.upper().isin(bad_inj)]
     players = players[players["final_projection"] > 0].copy()
+    # FD exports defense as "D"; the roster slot is "DEF" -- canonicalize so the DEF slot isn't empty.
+    canonical_def = next((s for s in cfg["roster_slots"] if s in DEFENSE_LABELS), None)
+    if canonical_def:
+        is_def = players["position"].astype(str).str.upper().isin(DEFENSE_LABELS)
+        players.loc[is_def, "position"] = canonical_def
+    # FD's official rule: max 4 players from any one team.
+    fd_team_caps = (
+        {t: 4 for t in players["team"].dropna().astype(str).unique()}
+        if site == "fd" else None
+    )
 
     eff_stack_frac = _exposure_stack_frac() if stack_frac is None else float(np.clip(stack_frac, 0.0, 1.0))
     n_stacked = int(round(n_lineups * eff_stack_frac))
@@ -212,14 +225,15 @@ def optimizer_exposure(df: pd.DataFrame, site: str, n_lineups: int = EXPOSURE_LI
                     sel = optimizer.solve_lineup(
                         players, cfg["salary_cap"], fixed_counts, flex_count,
                         previous_lineups=previous, uniqueness=1, optimization_projection=opt,
-                        stack_mode="qb", target_team=_FREE_QB_STACK)
+                        stack_mode="qb", target_team=_FREE_QB_STACK,
+                        max_team_players=fd_team_caps)
                 except RuntimeError:
                     sel = None
             if sel is None:
                 sel = optimizer.solve_lineup(
                     players, cfg["salary_cap"], fixed_counts, flex_count,
                     previous_lineups=previous, uniqueness=1, optimization_projection=opt,
-                    stack_mode="none")
+                    stack_mode="none", max_team_players=fd_team_caps)
             ids = set(sel["player_id"])
             previous.append(ids)
             for pid in ids:
@@ -232,28 +246,32 @@ def optimizer_exposure(df: pd.DataFrame, site: str, n_lineups: int = EXPOSURE_LI
     return pd.Series(counts, dtype=float) / made * 100.0
 
 
-def build_features(df: pd.DataFrame, exposure: pd.Series) -> pd.DataFrame:
+def build_features(df: pd.DataFrame, exposure: pd.Series, site: str = "dk") -> pd.DataFrame:
     """Feature frame aligned to df.index. Requires final_projection, salary,
-    position, sigma and the heuristic's estimated_ownership_pct."""
+    position, sigma and the heuristic's estimated_ownership_pct. Normalizes FD ($60k)
+    salaries by 1.2x onto the DK ($50k) feature scale when site == 'fd' (DK unchanged)."""
+    cap_scale = 1.2 if site == "fd" else 1.0
     out = pd.DataFrame(index=df.index)
     est = pd.to_numeric(df["estimated_ownership_pct"], errors="coerce").fillna(0.0)
     exp = df["player_id"].map(exposure).fillna(0.0)
     proj = pd.to_numeric(df["final_projection"], errors="coerce").fillna(0.0)
     sal = pd.to_numeric(df["salary"], errors="coerce").fillna(0.0)
+    sal_eq = sal / cap_scale
     sigma = pd.to_numeric(df["sigma"], errors="coerce").fillna(0.0) if "sigma" in df.columns \
         else pd.Series(0.0, index=df.index)
     pos = df["position"].astype(str)
     out["l_est"] = _logit(est)
     out["l_exp"] = _logit(exp)
-    out["sal"] = sal / 1000.0
+    out["sal"] = sal_eq / 1000.0
     rank = sal.where(proj > 0).groupby(pos).rank(ascending=False, method="min")
     out["top1sal"] = (rank <= 1).astype(float)
     out["cv"] = (sigma / proj.clip(lower=0.5)).clip(upper=5.0)
-    out["dart"] = ((sal <= 4500) & pos.isin(["RB", "WR", "TE"])).astype(float)
-    out["lo_proj"] = ((proj < 8) & pos.isin(["RB", "WR"])).astype(float)
+    out["dart"] = ((sal_eq <= 4500.0) & pos.isin(["RB", "WR", "TE"])).astype(float)
+    lo_cut = 7.5 if site == "fd" else 8.0
+    out["lo_proj"] = ((proj < lo_cut) & pos.isin(["RB", "WR"])).astype(float)
     avg = (pd.to_numeric(df["dk_avg_ppg"], errors="coerce") if "dk_avg_ppg" in df.columns
            else pd.Series(np.nan, index=df.index))
-    out["pub_val"] = (avg / (sal / 1000.0).clip(lower=1.0)).fillna(0.0).clip(upper=15.0)
+    out["pub_val"] = (avg / (sal_eq / 1000.0).clip(lower=1.0)).fillna(0.0).clip(upper=15.0)
     ffc = pd.to_numeric(df["ffc_own_pct"], errors="coerce") if "ffc_own_pct" in df.columns \
         else pd.Series(np.nan, index=df.index)
     out["ffc_listed"] = ffc.notna().astype(float)
@@ -323,41 +341,60 @@ def refine_ownership(scored: pd.DataFrame, site: str, budgets: dict,
     heuristic has produced chalk_score / estimated_ownership_pct on `scored`.
     Returns `scored` with estimated_ownership_pct replaced by the ownership
     model and the heuristic kept as estimated_ownership_pct_heuristic.
-    DK classic only; anything else, a missing artifact, or any error returns
-    the heuristic unchanged."""
-    artifact = load_artifact(site)
-    if artifact is None or site != "dk":
+    DK classic: layered model (+FFC) then ownership v2. FD classic (Phase 4, 2026-12-21): layered
+    model from ownership_model_fd.json, else the DK artifact on cap-scaled features, with FD's
+    300-ILP exposure (max 4/team); returns before the DK-only v2 step. Off: DFS_OWN_FD_LAYERED=0.
+    A missing artifact or any error returns the heuristic unchanged."""
+    if site not in ("dk", "fd"):
         return scored
+    if site == "fd" and os.environ.get("DFS_OWN_FD_LAYERED", "1").strip().lower() in ("0", "false", "off", "no"):
+        return scored
+
+    artifact = load_artifact(site)
+    borrowed_dk = False
+    if artifact is None and site == "fd":
+        artifact = load_artifact("dk")
+        borrowed_dk = artifact is not None
+    if artifact is None:
+        return scored
+
     ffc_used = False
-    matched = pd.to_numeric(scored["ffc_own_pct"], errors="coerce").notna().sum() \
-        if "ffc_own_pct" in scored.columns else 0
-    ffc_eligible = matched >= MIN_FFC_LISTED
-    sticky = ffc_sticky_enabled() and slate_id
-    if ffc_eligible:
-        if sticky:
-            _mark_ffc_locked(site, slate_id, matched)
-    elif sticky and matched > 0 and _is_ffc_locked(site, slate_id):
-        ffc_eligible = True
-        print(f"Ownership: FFC table thin this run ({matched} matched, need {MIN_FFC_LISTED}) "
-              f"but {slate_id} locked into FFC mode earlier this week -- keeping it.")
-    if ffc_eligible:
-        ffc_artifact = load_artifact(site, "_ffc")
-        if ffc_artifact is not None:
-            artifact = ffc_artifact
-            ffc_used = True
-            print("Ownership: using public-ownership (FFC) table.")
+    if site == "dk":
+        matched = pd.to_numeric(scored["ffc_own_pct"], errors="coerce").notna().sum() \
+            if "ffc_own_pct" in scored.columns else 0
+        ffc_eligible = matched >= MIN_FFC_LISTED
+        sticky = ffc_sticky_enabled() and slate_id
+        if ffc_eligible:
+            if sticky:
+                _mark_ffc_locked(site, slate_id, matched)
+        elif sticky and matched > 0 and _is_ffc_locked(site, slate_id):
+            ffc_eligible = True
+            print(f"Ownership: FFC table thin this run ({matched} matched, need {MIN_FFC_LISTED}) "
+                  f"but {slate_id} locked into FFC mode earlier this week -- keeping it.")
+        if ffc_eligible:
+            ffc_artifact = load_artifact(site, "_ffc")
+            if ffc_artifact is not None:
+                artifact = ffc_artifact
+                ffc_used = True
+                print("Ownership: using public-ownership (FFC) table.")
+
     try:
         heuristic = scored["estimated_ownership_pct"].copy()
         exposure = optimizer_exposure(scored, site)
-        feats = build_features(scored, exposure)
+        feats = build_features(scored, exposure, site=site)
         new = predict(scored, feats, artifact, budgets)
         out = scored.copy()
         out["estimated_ownership_pct_heuristic"] = heuristic
         out["estimated_ownership_pct"] = new
+        if site == "fd":
+            src_lbl = "cap-scaled DK layered model + FD 300-ILP exposure" if borrowed_dk else "FD layered model"
+            print(f"Ownership (FD): ON ({src_lbl}; max 4/team enforced). Switch off with DFS_OWN_FD_LAYERED=0.")
+            return out
     except Exception as exc:  # noqa: BLE001 -- ownership must never break a build
         print(f"WARNING: layered ownership model failed ({type(exc).__name__}: {exc}); "
               f"keeping the heuristic estimate.", file=sys.stderr)
         return scored
+
     if not ownership_v2_enabled():
         return out
     if week is None:

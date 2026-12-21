@@ -380,6 +380,16 @@ jobs:
           python3 scripts/projections_matchup_showdown.py --site ${{ matrix.site }} --season ${{ matrix.season }} --week ${{ matrix.week }}
           python3 scripts/cheat_sheet_showdown.py --site ${{ matrix.site }} --season ${{ matrix.season }} --week ${{ matrix.week }} --slate-id ${{ matrix.slate_id }}
 
+      - name: Rebuild Showdown SE GPP field blueprint
+        id: field_blueprint_showdown
+        if: (needs.prepare.outputs.mode == 'full' || needs.prepare.outputs.mode == 'injury_only') && matrix.site == 'dk' && contains(matrix.slate_id, 'showdown')
+        continue-on-error: true
+        run: |
+          python3 scripts/field_blueprint_showdown.py --site dk \
+            --slate-id ${{ matrix.slate_id }} \
+            --field-n 6000 --n-sims 4000 --alt-cash-cpts 2 --workers 4 \
+            --out-json "output/field_blueprint_dk_${{ matrix.slate_id }}.json"
+
       - name: Locate built lineup
         id: lineup
         if: needs.prepare.outputs.mode == 'full' || needs.prepare.outputs.mode == 'injury_only'
@@ -421,6 +431,7 @@ jobs:
 
           is_showdown = 'showdown' in slate_id.lower()
           cs_outcome = outcome('CHEAT_SHEET_SHOWDOWN_OUTCOME') if is_showdown else outcome('CHEAT_SHEET_CLASSIC_OUTCOME')
+          bp_outcome = outcome('BLUEPRINT_SHOWDOWN_OUTCOME') if is_showdown else outcome('BLUEPRINT_OUTCOME')
 
           rows = [
               {'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'build_projections', 'status': outcome('BUILD_OUTCOME')},
@@ -429,7 +440,7 @@ jobs:
           ]
           if mode in ('full', 'injury_only'):
               rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'pivot_finder', 'status': outcome('PIVOT_OUTCOME')})
-              rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'field_blueprint', 'status': outcome('BLUEPRINT_OUTCOME')})
+              rows.append({'timestamp_utc': now, 'trigger_type': trigger_type, 'site': site, 'slate_id': slate_id, 'step': 'field_blueprint', 'status': bp_outcome})
 
           with frag_path.open('w', newline='') as f:
               writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -445,6 +456,7 @@ jobs:
           CHEAT_SHEET_CLASSIC_OUTCOME: ${{ steps.cheat_sheet.outcome }}
           CHEAT_SHEET_SHOWDOWN_OUTCOME: ${{ steps.cheat_sheet_showdown.outcome }}
           BLUEPRINT_OUTCOME: ${{ steps.field_blueprint.outcome }}
+          BLUEPRINT_SHOWDOWN_OUTCOME: ${{ steps.field_blueprint_showdown.outcome }}
 
       - name: Package this leg's changes as an artifact
         if: always()

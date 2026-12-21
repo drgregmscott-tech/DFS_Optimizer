@@ -118,7 +118,11 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     pool["final_projection"] = pool["final_projection"].fillna(0.0)
     pool["player_id"] = pool["player_id"].astype(str)
     pool[optimizer.ROW_KEY_COL] = pool["player_id"] + "::" + pool["roster_role"].astype(str)
-    live = pool[pool["final_projection"] > 0].copy()
+    live_mask = pool["final_projection"] > 0
+    if "injury_status" in pool.columns:  # Phase 4: an un-zeroed OUT/DOUBTFUL row never enters the exposure solves
+        live_mask &= ~pool["injury_status"].astype(str).str.upper().isin(
+            ["OUT", "DOUBTFUL", "IR", "INACTIVE", "SUSPENDED"])
+    live = pool[live_mask].copy()
     exp = sum(_exposure(live, nz) for nz in NOISES).reindex(pool[optimizer.ROW_KEY_COL]).fillna(0.0) / len(NOISES)
     role = pool["roster_role"].map({"CPT": "CPT", "MVP": "CPT", "FLEX": "FLEX"})
     f = pd.DataFrame(index=df.index)
