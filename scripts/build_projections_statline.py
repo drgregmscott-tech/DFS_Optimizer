@@ -758,8 +758,16 @@ def _apply_wrw_rb(df, season, week):
         df = statline_model.apply_rb_replacement(df, season, week, statline_model.load_injury_status(week))
         d = pd.to_numeric(df["wrw_delta_pts"], errors="coerce").fillna(0.0)
         # a zero-sigma row (no simulated distribution) must stay as is: sigma recal fails loud on
-        # "positive projection, sigma 0" (hit on the 2024 wk16 rebuild).
-        d = d.where(pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0) > 0, 0.0)
+        # "positive projection, sigma 0" (hit on the 2024 wk16 rebuild). Promoted next-man-up rows
+        # (role_change_injury_flag) are let through: _sync_sigma_and_stats_post_shift() assigns them
+        # the position-median sigma right after.
+        has_sig = pd.to_numeric(df["statline_sigma"], errors="coerce").fillna(0.0) > 0
+        is_promoted = (
+            df["role_change_injury_flag"].fillna(False).astype(bool)
+            if "role_change_injury_flag" in df.columns
+            else pd.Series(False, index=df.index)
+        )
+        d = d.where(has_sig | is_promoted, 0.0)
         d = d * _wrw_props_scale(df)
         df["wrw_delta_pts"] = d
         m = d > 0
@@ -1163,6 +1171,7 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
                                early_blend_config: str = None,
                                qb_recal: bool = False,
                                qb_recal_config: str = None,
+                               skip_ownership: bool = False,
                                ) -> pd.DataFrame:
     """`vegas_slate_id` (Session 14.0 -- this engine never had Session
     13.5-pause's fix at all): defaults to `slate_id`. See
@@ -1401,8 +1410,15 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
 
     recon_pool = df[~df["no_real_game_this_week"]].copy()
     if not recon_pool.empty and not team_vol.empty:
+        _recon_out_ids = None
+        if not ignore_played_week:
+            _inj = statline_model.load_injury_status(week)
+            if _inj is not None and not _inj.empty:
+                _recon_out_ids = set(
+                    _inj.loc[_inj["status"].astype(str).str.upper().isin(["OUT", "DOUBTFUL"]), "player_id"].astype(str)
+                )
         recon_pool, recon_report = statline_model.reconcile_team_shares(
-            recon_pool, team_vol, reconcile_threshold, full_usage=usage)
+            recon_pool, team_vol, reconcile_threshold, full_usage=usage, out_ids=_recon_out_ids)
         for col in ("recv_mu", "rush_mu", "pass_mu"):
             if col in recon_pool.columns:
                 df.loc[recon_pool.index, col] = recon_pool[col]
@@ -1631,7 +1647,9 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
     dst_out = dst_out[skill_out.columns]
 
     # --- Kicker (Session 13.1) ---------------------------------------------
-    kicker_out = _build_kicker_projections(build_salaries, site, opponent_map)
+    kicker_out = _build_kicker_projections(
+        build_salaries, site, opponent_map, vegas_factors=vegas_factors
+    )
     if len(kicker_out):
         kicker_out = kicker_out.rename(
             columns={"dst_p10": "statline_p10", "dst_p90": "statline_p90"})
@@ -1695,7 +1713,12 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
         captain_out = apply_captain_multiplier(out, captain_salaries, site)
         out = pd.concat([out, captain_out], ignore_index=True)
         out["slate_format"] = "showdown"
-        out = _ownership_on_pre_snap(out, lambda o: add_showdown_ownership_columns(o, site))
+        if skip_ownership:
+            out["chalk_score"] = np.nan
+            out["estimated_ownership_pct"] = np.nan
+            out["ownership_available"] = False
+        else:
+            out = _ownership_on_pre_snap(out, lambda o: add_showdown_ownership_columns(o, site))
     else:
         _avg_col = next((c for c in ("AvgPointsPerGame", "FPPG") if c in build_salaries.columns), None)
         if _avg_col is not None and "player_id" in build_salaries.columns:
@@ -1709,11 +1732,16 @@ def build_statline_projections(site: str, season: int, week: int, slate_id: str,
                 print(f"Public ownership: matched {out['ffc_own_pct'].notna().sum()} players from FFC table.")
         except Exception as _exc:  # noqa: BLE001 -- optional input, never break a build
             print(f"WARNING: public ownership table not used ({type(_exc).__name__}: {_exc}).")
-        out = _ownership_on_pre_snap(out, lambda o: add_ownership_columns(o, site, season=season, week=week,
-                                                                          slate_id=slate_id))
+        if skip_ownership:
+            out["chalk_score"] = np.nan
+            out["estimated_ownership_pct"] = np.nan
+            out["ownership_available"] = False
+        else:
+            out = _ownership_on_pre_snap(out, lambda o: add_ownership_columns(o, site, season=season, week=week,
+                                                                              slate_id=slate_id))
+            out["ownership_available"] = True
         out["roster_role"] = None
         out["slate_format"] = "classic"
-        out["ownership_available"] = True
 
     ppg, league_avg_ppg = load_team_plays_per_game(season, week)
     out["plays_per_game"] = out["team"].map(ppg).fillna(league_avg_ppg).round(1)
@@ -1794,6 +1822,9 @@ if __name__ == "__main__":
     parser.add_argument("--reconcile-threshold", type=float,
                         default=statline_model.RECONCILE_FAIL_THRESHOLD,
                         help="Max proportional share-reconciliation rescale before hard error.")
+    parser.add_argument("--skip-ownership", action="store_true",
+                        help="Skip ownership calculation during build (for workflows that immediately "
+                             "run status_check.py apply, avoiding duplicate ownership ILP runs).")
     args = parser.parse_args()
 
     result = build_statline_projections(
@@ -1820,7 +1851,8 @@ if __name__ == "__main__":
         early_blend=args.early_blend,
         early_blend_config=args.early_blend_config,
         qb_recal=args.qb_recal,
-        qb_recal_config=args.qb_recal_config)
+        qb_recal_config=args.qb_recal_config,
+        skip_ownership=args.skip_ownership)
 
     def _clean_site_id(value):
         if pd.isna(value):

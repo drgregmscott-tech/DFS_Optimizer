@@ -1685,7 +1685,12 @@ def validate_stack(lineup: pd.DataFrame, stack_mode: str,
 # Step 0: Load projections
 # ---------------------------------------------------------------------------
 
-def load_final_projections(site: str, slate_id: str) -> pd.DataFrame:
+INACTIVE_INJURY_STATUSES = {"OUT", "DOUBTFUL", "IR", "INACTIVE", "SUSPENDED"}
+
+
+def load_final_projections(site: str, slate_id: str,
+                           drop_inactive: bool = True,
+                           quiet: bool = False) -> pd.DataFrame:
     path = OUTPUT_DIR / f"final_projections_{site}_{slate_id}.csv"
     if not path.exists():
         raise FileNotFoundError(
@@ -1762,6 +1767,29 @@ def load_final_projections(site: str, slate_id: str) -> pd.DataFrame:
         home = load_home_teams(season, week, site)
         df["is_home"] = df["team"].astype(str).map(
             lambda t: 1 if normalize_team(t, site) in home else 0).astype(int)
+    # Phase 2 audit: drop zero-projection and OUT/DOUBTFUL/IR/INACTIVE/SUSPENDED rows before any ILP
+    # constraint or --randomization-mode sigma noise can touch them.
+    if drop_inactive and not df.empty:
+        proj_num = pd.to_numeric(df["final_projection"], errors="coerce").fillna(0.0)
+        inj_bad = (
+            df["injury_status"].astype(str).str.upper().isin(INACTIVE_INJURY_STATUSES)
+            if "injury_status" in df.columns
+            else pd.Series(False, index=df.index)
+        )
+        zero_proj = proj_num <= 0.0
+        # Guard against an all-zero cold-start fixture (e.g. Week 1 built without --volume-prior)
+        drop_mask = inj_bad | (zero_proj if (proj_num > 0.0).any() else False)
+        n_drop = int(drop_mask.sum())
+        if n_drop:
+            if not quiet:
+                n_inj = int(inj_bad.sum())
+                n_zero = int((zero_proj & ~inj_bad).sum()) if (proj_num > 0.0).any() else 0
+                print(
+                    f"Pool hygiene: dropped {n_drop} inactive row(s) "
+                    f"({n_inj} OUT/DOUBTFUL/IR, {n_zero} zero-projection) from candidate pool.",
+                    file=sys.stderr,
+                )
+            df = df.loc[~drop_mask].copy()
     return df
 
 
@@ -5915,7 +5943,7 @@ def main():
     # final_projections file is cheap and keeps every function's own
     # loading/validation self-contained rather than threading a pre-loaded
     # DataFrame through every call site.
-    _format_probe = load_final_projections(args.site, args.slate_id)
+    _format_probe = load_final_projections(args.site, args.slate_id, quiet=True)
     _detected_showdown = is_showdown_pool(_format_probe)
     if args.format == "classic" and _detected_showdown:
         parser.error(
@@ -6268,7 +6296,7 @@ def main():
         if args.max_game_players else None
     )
     if max_team_players or max_game_players:
-        pool_teams = set(load_final_projections(args.site, args.slate_id)["team"])
+        pool_teams = set(load_final_projections(args.site, args.slate_id, quiet=True)["team"])
         if max_team_players:
             unknown_teams = set(max_team_players) - pool_teams
             if unknown_teams:
@@ -6328,7 +6356,7 @@ def main():
     )
     if min_team_players:
         validate_min_team_players_feasibility(args.site, min_team_players)
-        pool_teams = set(load_final_projections(args.site, args.slate_id)["team"])
+        pool_teams = set(load_final_projections(args.site, args.slate_id, quiet=True)["team"])
         unknown_teams = set(min_team_players) - pool_teams
         if unknown_teams:
             parser.error(
@@ -6519,9 +6547,12 @@ def main():
             slate_path = _multi_lineups_path(args.site, args.slate_id, args.client_id)
             lineups.to_csv(slate_path, index=False)
             out_path = slate_path  # for the "Wrote {out_path}" log line below
+            # The UI polls ui_requests/{request_id}.lint.txt -- lint the request-keyed file, not the slate copy.
+            lint_path = OUTPUT_DIR / "ui_requests" / f"{args.request_id}.csv"
         else:
             out_path = _multi_lineups_path(args.site, args.slate_id, args.client_id)
             lineups.to_csv(out_path, index=False)
+            lint_path = out_path
 
         exposure_cap = max(1, math.floor(args.max_exposure * args.n_lineups))
         override_note = f", {len(player_exposure)} player(s) using a custom cap" if player_exposure else ""
@@ -6553,7 +6584,7 @@ def main():
         print("Per-lineup summary (lineup_id: salary used, total projection, value):")
         print(summary.to_string())
         print(f"Wrote {out_path}")
-        _run_construction_lint(out_path, args.site, args.slate_id, args.preset, args.n_lineups)
+        _run_construction_lint(lint_path, args.site, args.slate_id, args.preset, args.n_lineups)
     else:
         lineup = build_single_lineup(
             args.site, args.slate_id,

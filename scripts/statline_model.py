@@ -1933,25 +1933,31 @@ def apply_confirmed_starter_override(pool: pd.DataFrame, team_vol: pd.DataFrame,
     df.loc[eligible, "participation_effective"] = 1.0
 
     # Ad Hoc Session A4, decision #1 -- the in-week OUT-after-lock case.
+    # Phase 2 Audit Fix: OUT *and* DOUBTFUL #1s count; walk depth_rank >= 2 in order and promote the
+    # FIRST healthy (not OUT/DOUBTFUL) next man up -- covers RB3->RB1 when RB2 is also out. No
+    # established_role gate here: a 0-history backup is promoted too, but his mu is never lowered
+    # below what he already had (np.maximum(cur_mu, raw_mu) below), so he keeps his price_volume.
     injury_eligible = pd.Series(False, index=df.index)
     if injury_status is not None and not injury_status.empty:
-        out_ids = set(
-            injury_status.loc[injury_status["status"] == "OUT", "player_id"])
-        starters_out = (depth_chart["depth_rank"] == 1) & (
-            depth_chart["player_id"].isin(out_ids))
-        out_team_pos = set(
-            zip(depth_chart.loc[starters_out, "team"],
-                depth_chart.loc[starters_out, "position"]))
-        backup = df["depth_rank"] == 2
-        backup_of_out_starter = pd.Series(
-            list(zip(df["team"], df["position"])), index=df.index
-        ).isin(out_team_pos)
-        injury_eligible = (
-            backup & backup_of_out_starter & established_role & ~eligible)
+        _st = injury_status.copy()
+        _st["player_id"] = _st["player_id"].astype(str)
+        out_ids = set(_st.loc[_st["status"].astype(str).str.upper().isin(["OUT", "DOUBTFUL"]), "player_id"])
+        dc = depth_chart.copy()
+        dc["player_id"] = dc["player_id"].astype(str)
+        starters_out = (dc["depth_rank"] == 1) & dc["player_id"].isin(out_ids)
+        out_team_pos = set(zip(dc.loc[starters_out, "team"], dc.loc[starters_out, "position"]))
+        pid_str = df["player_id"].astype(str)
+        rank_num = pd.to_numeric(df["depth_rank"], errors="coerce")
+        for team_, pos_ in out_team_pos:
+            grp = df.index[(df["team"] == team_) & (df["position"] == pos_)
+                           & (rank_num >= 2) & ~pid_str.isin(out_ids) & ~eligible]
+            if len(grp) == 0:
+                continue
+            first = rank_num.loc[grp].sort_values(kind="stable").index[0]
+            injury_eligible.loc[first] = True
 
     df.loc[injury_eligible, "role_change_injury_flag"] = True
     df.loc[injury_eligible, "participation_effective"] = 1.0
-    eligible = eligible | injury_eligible
 
     # Session (this change), decision -- the partial-participation
     # counterpart to the zero-participation case above, deliberately NOT
@@ -2001,13 +2007,20 @@ def apply_confirmed_starter_override(pool: pd.DataFrame, team_vol: pd.DataFrame,
 
     for pos, cs in COMPONENTS.items():
         pos_mask = eligible & (df["position"].astype(str) == pos)
-        if not pos_mask.any():
+        inj_mask = injury_eligible & (df["position"].astype(str) == pos)
+        if not pos_mask.any() and not inj_mask.any():
             continue
         for name, _v, _y, _t in cs:
             raw_col, mu_col = f"{name}_mu_raw", f"{name}_mu"
             if raw_col in df.columns and mu_col in df.columns:
-                df.loc[pos_mask, mu_col] = pd.to_numeric(
-                    df.loc[pos_mask, raw_col], errors="coerce").fillna(0.0)
+                if pos_mask.any():
+                    df.loc[pos_mask, mu_col] = pd.to_numeric(
+                        df.loc[pos_mask, raw_col], errors="coerce").fillna(0.0)
+                if inj_mask.any():
+                    cur_mu = pd.to_numeric(df.loc[inj_mask, mu_col], errors="coerce").fillna(0.0)
+                    raw_mu = pd.to_numeric(df.loc[inj_mask, raw_col], errors="coerce").fillna(0.0)
+                    df.loc[inj_mask, mu_col] = np.maximum(cur_mu, raw_mu)
+    eligible = eligible | injury_eligible
 
     df = _apply_q_return_and_backup_discount(
         df, confirmed_starter, established_role, partial_participation, eligible,
@@ -2327,7 +2340,8 @@ def _pool_share(comp, sub, hist_sub, tv, team, team_hist_col, team_recent_col,
 
 def reconcile_team_shares(pool: pd.DataFrame, team_vol: pd.DataFrame,
                           fail_threshold: float = RECONCILE_FAIL_THRESHOLD,
-                          full_usage: pd.DataFrame | None = None) -> tuple:
+                          full_usage: pd.DataFrame | None = None,
+                          out_ids: set | None = None) -> tuple:
     """Rescale each team's pool volume to match (predicted team volume) x
     (the share of team volume these same players took historically).
 
@@ -2462,9 +2476,16 @@ def reconcile_team_shares(pool: pd.DataFrame, team_vol: pd.DataFrame,
                 # (Cousins 134 pass att / 62 pts, actual 15.8).
                 if "depth_qb1" in sub.columns:
                     attributable = attributable | sub["depth_qb1"].fillna(False).astype(bool)
-                raw_sum = float(sub.loc[attributable, mu_col].fillna(0.0).sum())
             else:
-                raw_sum = float(sub[mu_col].fillna(0.0).sum())
+                attributable = pd.Series(True, index=sub.index)
+            # Phase 2 Audit Fix: exclude OUT/DOUBTFUL QBs from exclusive `pass` raw_sum so an
+            # OUT QB never dilutes the promoted backup's pass attempts (rush/recv stay untouched
+            # here so WRW's 10-season post-stack calibration is never double-counted).
+            if comp in EXCLUSIVE_COMPONENTS and out_ids:
+                not_out = ~sub["player_id"].astype(str).isin(out_ids)
+                if (attributable & not_out).any():
+                    attributable = attributable & not_out
+            raw_sum = float(sub.loc[attributable, mu_col].fillna(0.0).sum())
             if raw_sum <= 1e-9:
                 continue
             hist_idx = hist_groups.get(team, pd.Index([]))
@@ -2754,14 +2775,16 @@ def _wrte_stepup_params(override: dict | None) -> dict | None:
         return None
 
 
-def _rb_decay_addon(df, a, lg, out_ids, pid, real, team, tvr, p, dp) -> list:
-    """2nd+ week of an RB absence (analysis/rb_replacement_decay). Fires only for a team with NO first-week
-    (last_g == lg) qualifying OUT, i.e. exactly where the shipped bump is silent. Vacaters = OUT RBs who did not
-    play the team's previous game but are still in the trailing window (same usage thresholds); k = weeks into the
-    absence (lg + 1 - last_g, so 2 = second week out). Each active RB gets frac[k bucket][rank] x vacated share x
-    team trailing volume x ppo_rb x points_scale, k bucket taken from the biggest carry vacater; fracs fade to 0 by
-    k=5 as the backups' own trailing usage absorbs the role. Adds to wrw_delta_pts (so the caller needs no change)
-    and records the add-on in wrw_decay_pts. Mutates df in place; returns log strings."""
+def _rb_decay_addon(df, a, lg, out_ids, pid, real, team, tvr, p, dp,
+                    already_vacated: dict | None = None,
+                    double_injury_boost: bool = False) -> list:
+    """2nd+ week of an RB absence (analysis/rb_replacement_decay). Runs for OUT/DOUBTFUL RBs
+    who missed the team's previous game (last_g < lg) -- now independent of whether ANOTHER
+    RB on the same team was newly ruled OUT this week (last_g == lg), capping combined
+    vacated share at 1.0 so multi-RB injuries never double-count. k = weeks into the absence
+    (lg + 1 - last_g, so 2 = second week out), k bucket taken from the biggest carry vacater; fracs
+    fade to 0 by k=5. Adds to wrw_delta_pts and records the add-on in wrw_decay_pts. Mutates df in
+    place; returns log strings."""
     a2 = a.copy(); a2.index = a2.index.astype(str)
     o2 = a2[a2.index.isin(out_ids) & (a2["last_g"] < lg) & (a2["pos"] == "RB")
             & ((a2["sh_car"] >= p["min_car_share"]) | (a2["sh_tgt"] >= p["min_tgt_share"]))]
@@ -2771,22 +2794,40 @@ def _rb_decay_addon(df, a, lg, out_ids, pid, real, team, tvr, p, dp) -> list:
     bk = next((b for b in dp["buckets"] if b["k_min"] <= k <= b["k_max"]), None)
     if bk is None:
         return []
+    promoted_mask = (
+        df["role_change_injury_flag"].fillna(False).astype(bool)
+        if "role_change_injury_flag" in df.columns
+        else pd.Series(False, index=df.index)
+    )
     cand = real & (df["team"].astype(str) == team) & (df["position"].astype(str) == "RB") \
-        & ~pid.isin(out_ids) & pid.isin(set(a2.index))
+        & ~pid.isin(out_ids) & (pid.isin(set(a2.index)) | promoted_mask)
     if not cand.any():
         return []
     idx = df.index[cand]
     scale = float(dp.get("points_scale", p.get("points_scale", 1.0)))
+    already_vacated = already_vacated or {}
     for ch, vol_col in (("car", "tcar"), ("tgt", "ttgt")):
-        V = float(o2[f"sh_{ch}"].sum())
+        prev_v = float(already_vacated.get(ch, 0.0))
+        V = min(float(o2[f"sh_{ch}"].sum()), max(0.0, 1.0 - prev_v))
         fr = {int(r): float(v) for r, v in bk[f"{ch}_frac_by_rb_rank"].items()}
         if V <= 0 or not fr:
             continue
-        ranks = pd.Series(a2.loc[pid[cand], f"sh_{ch}"].to_numpy(), index=idx) \
+        sh_vals = np.array([
+            float(a2.at[p_id, f"sh_{ch}"]) if p_id in a2.index else 0.0
+            for p_id in pid[cand]
+        ], dtype=float)
+        # Rank promoted next-man-up ahead of zero-usage bench ties
+        sort_key = sh_vals + np.where(promoted_mask.loc[idx].to_numpy(), 1e-6, 0.0)
+        ranks = pd.Series(sort_key, index=idx) \
             .rank(ascending=False, method="first").clip(upper=3).astype(int)
+        if double_injury_boost and 1 in fr and 2 in fr:
+            fr = dict(fr)
+            fr[1] = min(0.65, fr[1] + fr[2])
         add = ranks.map(fr).fillna(0.0) * V * float(tvr.loc[team, vol_col]) * p["ppo_rb"][ch] * scale
         df.loc[idx, "wrw_decay_pts"] += add
         df.loc[idx, "wrw_delta_pts"] += add
+        if ch == "car":
+            df.loc[idx, "wrw_vacated_car"] = np.minimum(1.0, df.loc[idx, "wrw_vacated_car"] + V)
     if "player_name" not in df.columns:
         return []
     return [f"{team}:{r.player_name}{r.wrw_decay_pts:+.1f}(wk{k} out)"
@@ -2800,14 +2841,16 @@ def apply_rb_replacement(pool: pd.DataFrame, season: int, week: int,
     bias +3.4 -> 0.0, better in 10/10 seasons). Returns the pool with audit columns
     wrw_delta_pts (extra carries/targets x fitted DK points per opportunity) and wrw_vacated_car;
     the CALLER adds wrw_delta_pts to the final projection AFTER the projection stack / blends.
-    (Tested on the carry/target means first: the DK projection stack shrank ~2/3 of it back out
-    and the shared sim RNG moved every other player's projection; see WIRING.md.)
     Off: DFS_WRW_RB=0.
-    Multi-week extension (analysis/rb_replacement_decay, ON by default as of 2026-10-26, DFS_RB_REPLACEMENT_DECAY=0
-    turns it off): the bump above only fires in the first week of an absence (last_g == lg); with the switch on,
-    a team whose RB
-    is in his 2nd-4th week out also gets a fading bump (_rb_decay_addon), audit column wrw_decay_pts. Off ->
-    byte-identical to before (no extra column). `decay_params` overrides the params file (tests/analysis only).
+    Multi-week extension (analysis/rb_replacement_decay, ON by default, DFS_RB_REPLACEMENT_DECAY=0 turns it
+    off): a team whose RB is in his 2nd-4th week out also gets a fading bump (_rb_decay_addon), audit column
+    wrw_decay_pts.
+    Phase 2 audit (2026-12-21): week-1 outs (last_g == lg) and multi-week o2 vacaters (last_g < lg) now both
+    run on the same team (disjoint sets, combined vacated share capped at 1.0); in the gutted-room
+    double-injury case (2+ qualifying RBs out AND the surviving lead's trailing carry share < 0.25) rank-1's
+    capture fraction steps up to min(0.65, frac[1] + frac[2]); role_change_injury_flag RBs are admitted even
+    with 0 trailing touches; the step-up top-up is computed AFTER week-1 + decay WRW (scaled off
+    final_projection + wrw_delta_pts) and also fires when the out RBs' COMBINED carry share >= 0.35.
     Any error or missing status/params -> pool unchanged (loud warning on error only)."""
     import os
     df = pool.copy()
@@ -2829,6 +2872,11 @@ def apply_rb_replacement(pool: pd.DataFrame, season: int, week: int,
         pid_to_team = dict(zip(pid, df["team"].astype(str)))
         real = ~df["no_real_game_this_week"].fillna(False).astype(bool) \
             if "no_real_game_this_week" in df.columns else pd.Series(True, index=df.index)
+        promoted_mask = (
+            df["role_change_injury_flag"].fillna(False).astype(bool)
+            if "role_change_injury_flag" in df.columns
+            else pd.Series(False, index=df.index)
+        )
         teams = sorted(df.loc[real, "team"].dropna().astype(str).unique())
         ag, tvr = _wrw_trailing_usage(season, week, teams, p)
         if ag is None or ag.empty:
@@ -2839,79 +2887,120 @@ def apply_rb_replacement(pool: pd.DataFrame, season: int, week: int,
         if decay_p is not None:
             df["wrw_decay_pts"] = 0.0
         stepup_p = _rb_stepup_params(None)
+        # Step-up population: lead back (>=35% CARRIES) out, recipient NOT already established (<35%).
+        # See analysis/role_step_up_bias + analysis/stepup_exposure_check/RESULTS.md (2026-10-26).
+        STEPUP_LEAD_SHARE = 0.35
         done = []
         for team in teams:
             if team not in ag.index.get_level_values(0) or team not in tvr.index:
                 continue
             a = ag.loc[team]
+            a2 = a.copy(); a2.index = a2.index.astype(str)
             lg = tvr.loc[team, "last_g"]
-            # Scope OUT players to this team -- out_ids is a global OUT list, but a player who changed
-            # teams keeps a stale trailing-usage row under his OLD team (last_g from before the move),
-            # which _rb_decay_addon's last_g < lg check can't distinguish from a real continuing absence.
+            # Scope OUT players to this team -- a player who changed teams keeps a stale trailing-usage
+            # row under his OLD team, which the last_g < lg check can't tell from a real absence.
             team_out_ids = {o for o in out_ids if pid_to_team.get(o) == team}
-            # Step-up top-up: ONLY the analysis's actual population -- the team's LEAD back (>=35% CARRIES,
-            # analysis/role_step_up_bias's "established" cutoff -- carry share specifically, not combined
-            # car+tgt) is OUT, and the recipient himself was NOT already established (<35% carry share
-            # pre-event). First fix shipped this session (commit 5caf712c) wrongly used the broader
-            # next-man-up thresholds (min_car_share~.20) with no check on the recipient -- it fired on
-            # already-lead backs whose OWN backup was out (Bijan, Warren, Hubbard), pushing established
-            # starters to their exposure cap instead of targeting true step-up backups like Allen/Gordon
-            # (confirmed in a real-pool exposure check, 2026-10-26, analysis/stepup_exposure_check/RESULTS.md).
-            # Fixed same day: both gates below are new, and both use carry share alone (a first attempt at
-            # this same fix used combined car+tgt share and wrongly excluded Allen himself: his carry share
-            # was .333, under the line, but his combined share was .397, over it).
-            STEPUP_LEAD_SHARE = 0.35
-            if stepup_p is not None:
-                a_su = a.copy(); a_su.index = a_su.index.astype(str)
-                out_rbs = a_su[a_su.index.isin(team_out_ids) & (a_su["pos"] == "RB")
-                               & (a_su["sh_car"] >= STEPUP_LEAD_SHARE)]
-                if not out_rbs.empty:
-                    su_cand = real & (df["team"].astype(str) == team) & (df["position"].astype(str) == "RB") \
-                        & ~pid.isin(out_ids) & pid.isin(set(a_su.index))
-                    if su_cand.any():
-                        su_idx = df.index[su_cand]
-                        su_sh = a_su.loc[pid[su_cand], "sh_car"].to_numpy()
-                        su_eligible = su_sh < STEPUP_LEAD_SHARE
-                        if su_eligible.any():
-                            su_rank1 = pd.Series(np.where(su_eligible, su_sh, -1.0), index=su_idx) \
-                                .rank(ascending=False, method="first") == 1
-                            top_idx = su_idx[su_eligible & su_rank1.to_numpy()]
-                            bump = pd.to_numeric(df.loc[top_idx, "final_projection"], errors="coerce").fillna(0.0) \
-                                * float(stepup_p["pct"])
-                            df.loc[top_idx, "wrw_stepup_pts"] += bump
-                            df.loc[top_idx, "wrw_delta_pts"] += bump
-            outs = a[a.index.astype(str).isin(team_out_ids) & (a["last_g"] == lg)
-                     & ((a["sh_car"] >= p["min_car_share"]) | (a["sh_tgt"] >= p["min_tgt_share"]))]
-            if decay_p is not None and outs.empty:
+
+            outs = a2[a2.index.isin(team_out_ids) & (a2["last_g"] == lg)
+                      & ((a2["sh_car"] >= p["min_car_share"]) | (a2["sh_tgt"] >= p["min_tgt_share"]))]
+            o2_rbs = a2[a2.index.isin(team_out_ids) & (a2["last_g"] < lg) & (a2["pos"] == "RB")
+                        & ((a2["sh_car"] >= p["min_car_share"]) | (a2["sh_tgt"] >= p["min_tgt_share"]))]
+            outs_rbs = outs[outs["pos"] == "RB"] if not outs.empty else outs.iloc[0:0]
+            n_out_qual_rbs = len(outs_rbs) + len(o2_rbs)
+
+            cand_mask = real & (df["team"].astype(str) == team) & (df["position"].astype(str) == "RB") \
+                & ~pid.isin(out_ids) & (pid.isin(set(a2.index)) | promoted_mask)
+
+            # Detect gutted-room double-injury RB3->RB1: 2+ qualifying RBs OUT/DOUBTFUL
+            # leaving a depth back (trailing carry share < 0.25) as the new lead RB.
+            double_injury_boost = False
+            if n_out_qual_rbs >= 2 and cand_mask.any():
+                top_surv_car = max(
+                    (float(a2.at[p_id, "sh_car"]) if p_id in a2.index else 0.0)
+                    for p_id in pid[cand_mask]
+                )
+                double_injury_boost = top_surv_car < 0.25
+
+            # 1) Week-1 vacated redistribution (last_g == lg)
+            vacated_wk1 = {"car": 0.0, "tgt": 0.0}
+            if not outs.empty and cand_mask.any():
+                idx = df.index[cand_mask]
+                for ch, vol_col in (("car", "tcar"), ("tgt", "ttgt")):
+                    V = min(1.0, float(outs[f"sh_{ch}"].sum()))
+                    if V <= 0 or outs.loc[outs[f"sh_{ch}"].idxmax(), "pos"] != "RB":
+                        continue
+                    vacated_wk1[ch] = V
+                    sh = np.array([
+                        float(a2.at[p_id, f"sh_{ch}"]) if p_id in a2.index else 0.0
+                        for p_id in pid[cand_mask]
+                    ], dtype=float)
+                    sort_key = sh + np.where(promoted_mask.loc[idx].to_numpy(), 1e-6, 0.0)
+                    ranks = pd.Series(sort_key, index=idx) \
+                        .rank(ascending=False, method="first").clip(upper=3).astype(int)
+                    fr = dict(frac[ch])
+                    if double_injury_boost and 1 in fr and 2 in fr:
+                        fr[1] = min(0.65, fr[1] + fr[2])
+                    add = ranks.map(fr).fillna(0.0) * V * float(tvr.loc[team, vol_col])
+                    df.loc[idx, "wrw_delta_pts"] += add * p["ppo_rb"][ch] * float(p.get("points_scale", 1.0))
+                    if ch == "car":
+                        df.loc[idx, "wrw_vacated_car"] = V
+
+            # 2) Multi-week decay add-on (last_g < lg) -- now runs even when outs is non-empty.
+            if decay_p is not None and not o2_rbs.empty:
                 try:
-                    done += _rb_decay_addon(df, a, lg, team_out_ids, pid, real, team, tvr, p, decay_p)
+                    done += _rb_decay_addon(
+                        df, a, lg, team_out_ids, pid, real, team, tvr, p, decay_p,
+                        already_vacated=vacated_wk1,
+                        double_injury_boost=double_injury_boost,
+                    )
                 except Exception as exc:  # noqa: BLE001 -- undo this team's add-on, keep everything else
                     tm = df["team"].astype(str) == team
                     df.loc[tm, "wrw_delta_pts"] -= df.loc[tm, "wrw_decay_pts"]
                     df.loc[tm, "wrw_decay_pts"] = 0.0
                     print(f"WARNING: RB replacement decay skipped for {team} ({type(exc).__name__}: {exc}).",
                           file=sys.stderr)
-            if outs.empty:
-                continue
-            cand_mask = real & (df["team"].astype(str) == team) & (df["position"].astype(str) == "RB") \
-                & ~pid.isin(out_ids) & pid.isin(set(a.index.astype(str)))
-            if not cand_mask.any():
-                continue
-            a2 = a.copy(); a2.index = a2.index.astype(str)
-            for ch, vol_col in (("car", "tcar"), ("tgt", "ttgt")):
-                V = float(outs[f"sh_{ch}"].sum())
-                if V <= 0 or outs.loc[outs[f"sh_{ch}"].idxmax(), "pos"] != "RB":
-                    continue
-                sh = a2.loc[pid[cand_mask], f"sh_{ch}"].to_numpy()
-                idx = df.index[cand_mask]
-                ranks = pd.Series(sh, index=idx).rank(ascending=False, method="first").clip(upper=3).astype(int)
-                add = ranks.map(frac[ch]).fillna(0.0) * V * float(tvr.loc[team, vol_col])
-                df.loc[idx, "wrw_delta_pts"] += add * p["ppo_rb"][ch] * float(p.get("points_scale", 1.0))
-                if ch == "car":
-                    df.loc[idx, "wrw_vacated_car"] = V
-            hit = df.loc[cand_mask & (df["wrw_delta_pts"] > 0.05)]
-            done += [f"{team}:{r.player_name}+{r.wrw_delta_pts:.1f}" for r in hit.itertuples()] \
-                if "player_name" in df.columns else []
+
+            # 3) Step-up top-up -- runs AFTER week-1 + decay WRW, scaled off post-WRW projection
+            #    so an RB3->RB1 isn't scaled off a tiny 2-pt baseline.
+            if stepup_p is not None and cand_mask.any():
+                out_rbs_all = a2[a2.index.isin(team_out_ids) & (a2["pos"] == "RB")]
+                lead_out = (
+                    not out_rbs_all.empty
+                    and (
+                        (out_rbs_all["sh_car"] >= STEPUP_LEAD_SHARE).any()
+                        or float(out_rbs_all["sh_car"].sum()) >= STEPUP_LEAD_SHARE
+                    )
+                )
+                if lead_out:
+                    su_idx = df.index[cand_mask]
+                    su_sh = np.array([
+                        float(a2.at[p_id, "sh_car"]) if p_id in a2.index else 0.0
+                        for p_id in pid[cand_mask]
+                    ], dtype=float)
+                    su_eligible = su_sh < STEPUP_LEAD_SHARE
+                    if su_eligible.any():
+                        sort_key = np.where(
+                            su_eligible,
+                            su_sh + np.where(promoted_mask.loc[su_idx].to_numpy(), 1e-6, 0.0),
+                            -1.0,
+                        )
+                        su_rank1 = pd.Series(sort_key, index=su_idx) \
+                            .rank(ascending=False, method="first") == 1
+                        top_idx = su_idx[su_eligible & su_rank1.to_numpy()]
+                        post_wrw_base = (
+                            pd.to_numeric(df.loc[top_idx, "final_projection"], errors="coerce").fillna(0.0)
+                            + pd.to_numeric(df.loc[top_idx, "wrw_delta_pts"], errors="coerce").fillna(0.0)
+                        )
+                        bump = post_wrw_base * float(stepup_p["pct"])
+                        df.loc[top_idx, "wrw_stepup_pts"] += bump
+                        df.loc[top_idx, "wrw_delta_pts"] += bump
+
+            if not outs.empty and cand_mask.any():
+                hit = df.loc[cand_mask & (df["wrw_delta_pts"] > 0.05)]
+                done += [
+                    f"{team}:{r.player_name}+{r.wrw_delta_pts:.1f}" + ("(2+RB out)" if double_injury_boost else "")
+                    for r in hit.itertuples()
+                ] if "player_name" in df.columns else []
         if done:
             print(f"WRW RB reallocation (week {week}): " + "; ".join(done))
         return df
@@ -2925,6 +3014,7 @@ def apply_rb_replacement(pool: pd.DataFrame, season: int, week: int,
         out = pool.copy()
         out["wrw_delta_pts"] = 0.0
         out["wrw_vacated_car"] = 0.0
+        out["wrw_stepup_pts"] = 0.0
         return out
 
 

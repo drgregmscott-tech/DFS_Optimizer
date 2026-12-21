@@ -500,19 +500,71 @@ def check_staleness(status_path: Path) -> None:
         )
 
 
-def refresh_ownership(df: pd.DataFrame, site: str, week: int | None = None) -> pd.DataFrame:
-    """Recompute chalk_score / estimated_ownership_pct on a final_projections
-    frame whose final_projection values changed after the build (OUT
-    zeroing). Uses the same classic/Showdown functions the build calls, so
-    the numbers are identical to what a fresh build would have produced had
-    the OUT players already been zero. Column order is preserved."""
+_PRE_STATUS_COLS = {
+    "final_projection": "pre_status_projection",
+    "sigma": "pre_status_sigma",
+    "engine_projection": "pre_status_engine_projection",
+    "statline_p10": "pre_status_p10",
+    "statline_p90": "pre_status_p90",
+}
+
+_OWNERSHIP_DROP_COLS = [
+    "chalk_score", "estimated_ownership_pct", "estimated_ownership_pct_heuristic",
+    "est_own_live_old", "est_own_v2_only", "own_vacated", "own_vac_bump",
+    "own_spike_tgt", "own_spike_bump", "own_chalk_ffc_seg", "own_chalk_qb_cut",
+    "own_chalk_rb_cut", "own_tail_floor", "own_rb_vac_trust", "own_ffc_listed_blend",
+]
+
+
+def _infer_slate_context(proj_path: Path, site: str) -> tuple[str | None, int | None]:
+    """Infer (slate_id, season) from final_projections_{site}_{slate_id}.csv + current_slate.json
+    so refresh_ownership() passes real slate_id/season to ownership_model/ownership_v2
+    (fixes FFC sticky-mode guard and avoids relying on infer_season())."""
+    prefix = f"final_projections_{site}_"
+    name = proj_path.name
+    slate_id = name[len(prefix):-4] if (name.startswith(prefix) and name.endswith(".csv")) else None
+    season = None
+
+    cfg_path = DATA_DIR / "current_slate.json"
+    if slate_id and cfg_path.exists():
+        try:
+            import json
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            for s in cfg.get("slates", []):
+                if s.get("slate_id") == slate_id and s.get("season") is not None:
+                    season = int(s["season"])
+                    break
+        except Exception:  # noqa: BLE001
+            pass
+
+    if season is None and slate_id:
+        m = re.search(r"(\d{2})([A-Z][a-z]{2})(\d{4})", slate_id)
+        if m:
+            mon_map = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+                       "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+            mon = mon_map.get(m.group(2), 9)
+            yr = int(m.group(3))
+            season = yr - 1 if mon <= 3 else yr
+
+    return slate_id, season
+
+
+def refresh_ownership(df: pd.DataFrame, site: str, week: int | None = None,
+                      season: int | None = None, slate_id: str | None = None) -> pd.DataFrame:
+    """Recompute chalk_score / estimated_ownership_pct on a post-status final_projections frame,
+    passing season + week + slate_id so ownership_v2 and the FFC sticky-mode guard stay intact.
+    Uses the same classic/Showdown functions the build calls. Column order is preserved."""
     from build_projections import add_ownership_columns, add_showdown_ownership_columns  # noqa: E402
     cols = list(df.columns)
-    base = df.drop(columns=["chalk_score", "estimated_ownership_pct"], errors="ignore")
+    base = df.drop(columns=_OWNERSHIP_DROP_COLS, errors="ignore")
     showdown = "slate_format" in base.columns and (base["slate_format"] == "showdown").any()
-    # week feeds ownership v2 (season is inferred from data/weekly_stats_*.parquet
-    # or env DFS_SEASON); v2 recomputes vacated usage from the post-OUT pool.
-    refreshed = add_showdown_ownership_columns(base, site) if showdown else add_ownership_columns(base, site, week=week)
+    if showdown:
+        refreshed = add_showdown_ownership_columns(base, site)
+    else:
+        refreshed = add_ownership_columns(
+            base, site, season=season, week=week, slate_id=slate_id
+        )
+        refreshed["ownership_available"] = True
     return refreshed[[c for c in cols if c in refreshed.columns]
                      + [c for c in refreshed.columns if c not in cols]]
 
@@ -534,86 +586,81 @@ def run_apply(site: str, week: int, status_file: str, projections_file: str | No
     required_status_cols = {"player_id", "status"}
     missing = required_status_cols - set(status.columns)
 
-    # Decision #6 (added after real testing surfaced this -- see
-    # SESSION_LOG.md, Session 5.1): a status file with more than one row
-    # for the same player_id would otherwise merge silently into a
-    # DUPLICATED row in the output projections file -- confirmed for real
-    # (a manually-edited test file with two rows for one player_id caused
-    # optimizer.py's solver to crash on that duplicated player_id, not a
-    # clean "OUT excluded" result). A normal `pull` output can't produce
-    # this on its own (one row per ESPN roster entry, one team per
-    # player), but a hand-edited or concatenated status file could -- fail
-    # loudly here rather than let a non-unique merge key silently corrupt
-    # final_projections, same "guarantee, not eyeballing" pattern as every
-    # other validation in this project.
+    # Decision #6 (Session 5.1): a non-unique status file would silently duplicate rows in the
+    # output projections file (crashed optimizer.py's solver in real testing) -- fail loudly.
     dupe_ids = status.loc[status["player_id"].duplicated(keep=False), "player_id"].unique()
     if len(dupe_ids):
         raise SystemExit(
             f"{status_path} has {len(dupe_ids)} player_id(s) appearing more than once: "
-            f"{sorted(dupe_ids)[:10]}{'...' if len(dupe_ids) > 10 else ''}. Merging a "
-            f"non-unique status file would silently duplicate rows in the output "
-            f"projections file. Deduplicate the status file (exactly one row per "
-            f"player_id) before re-running apply."
+            f"{sorted(dupe_ids)[:10]}{'...' if len(dupe_ids) > 10 else ''}. Deduplicate first."
         )
-
     if missing:
         raise SystemExit(f"{status_path} is missing expected columns: {sorted(missing)}.")
 
-    # raw_status is carried through (when the status file has it) as
-    # `injury_raw_status` so the front end can show ESPN's own wording --
-    # STATUS_MAP collapses "Probable" into ACTIVE, which would otherwise
-    # make a probable player indistinguishable from a healthy one.
+    # injury_raw_status: drop the pre-existing column before the merge so repeated applies don't
+    # accumulate duplicate same-named columns (Puka Nacua Wk4 stale "Questionable" bug).
     status_cols = ["player_id", "status"] + (["raw_status"] if "raw_status" in status.columns else [])
-    # `apply` can run more than once against the same projections file (every
-    # scheduled "full" refresh re-applies the latest pull). injury_status is
-    # safe across repeated runs because `merged["injury_status"] = ...` below
-    # is a label-based assignment, which overwrites every column sharing that
-    # label in place. injury_raw_status is NOT: renaming the merged
-    # `raw_status` column to `injury_raw_status` just ADDS a same-named
-    # column rather than overwriting the one already in `projections` from a
-    # prior apply run (or from the build step), so repeated applies silently
-    # accumulated duplicate `injury_raw_status` columns -- a real player
-    # (Puka Nacua, Wk4) was found reading a stale duplicate ("Questionable")
-    # while the fresh one correctly said cleared/blank. Drop the pre-existing
-    # column first so the merge produces exactly one.
     projections = projections.drop(columns=["injury_raw_status"], errors="ignore")
     merged = projections.merge(status[status_cols], on="player_id", how="left")
     if "raw_status" in merged.columns:
         merged = merged.rename(columns={"raw_status": "injury_raw_status"})
-    # A player in the current slate but absent from the ESPN pull (e.g. a
-    # team that failed to fetch, decision #4's partial-pull case) is
-    # treated as ACTIVE -- the same "no evidence of a problem" default
-    # used inside parse_roster_injuries() for an empty injuries array,
-    # applied consistently here rather than silently zeroing on an
-    # unrelated fetch failure.
+    # Absent from the ESPN pull -> ACTIVE ("no evidence of a problem", decision #4 partial-pull case).
     merged["injury_status"] = merged["status"].fillna("ACTIVE")
     merged = merged.drop(columns=["status"])
 
     _status_pre_override = merged["injury_status"].copy()
     merged = apply_manual_status_overrides(merged, week)
     _manual_resolved = (merged["injury_status"] != _status_pre_override) & merged["injury_status"].isin(["OUT", "ACTIVE"])
-    merged = promote_backup_kickers(merged)
+
+    # Phase 2 Audit Fix: restore previously zeroed players if they flipped back to ACTIVE/QUESTIONABLE
+    # (late warmup flip or manual ACTIVE override), using saved pre_status_* columns.
+    n_restored = 0
+    if "pre_status_projection" in merged.columns:
+        pre_proj = pd.to_numeric(merged["pre_status_projection"], errors="coerce")
+        restore_mask = (
+            merged["injury_status"].isin(["ACTIVE", "QUESTIONABLE"])
+            & (pd.to_numeric(merged["final_projection"], errors="coerce").fillna(0.0) == 0.0)
+            & pre_proj.notna()
+            & (pre_proj > 0.0)
+        )
+        if restore_mask.any():
+            for col, pre_col in _PRE_STATUS_COLS.items():
+                if col in merged.columns and pre_col in merged.columns:
+                    valid_pre = restore_mask & merged[pre_col].notna()
+                    merged.loc[valid_pre, col] = merged.loc[valid_pre, pre_col]
+            n_restored = int(restore_mask.sum())
+            print(f"  RESTORED: {n_restored} previously-zeroed row(s) restored to pre_status_projection.")
+
+    merged, n_kicker_promoted = promote_backup_kickers(merged)
     # D2 item (d): drop any discount a previous run applied (idempotence); no-op unless qdisc columns exist.
     merged, n_qdisc_restored = qdisc_restore(merged)
 
+    # Save pre_status_* values before zeroing OUT / DOUBTFUL rows. DOUBTFUL is treated as OUT
+    # (2026-09-25, PROPOSALS.md #2); the injury_status label stays DOUBTFUL so the UI shows why.
     out_mask = merged["injury_status"] == "OUT"
-    n_out = out_mask.sum()
-    n_already_zero = (out_mask & (merged["final_projection"] == 0.0)).sum()
-    merged.loc[out_mask, "final_projection"] = 0.0
-    # 2026-09-25: DOUBTFUL players are treated as OUT (they almost never play, and
-    # a projection on one is a trap in cash builds; PROPOSALS.md #2). The
-    # injury_status label stays DOUBTFUL so the UI still shows why. QUESTIONABLE
-    # is deliberately NOT discounted -- no repo evidence for a haircut size.
     doubtful_mask = merged["injury_status"] == "DOUBTFUL"
-    n_doubtful_zeroed = int((doubtful_mask & (merged["final_projection"] > 0.0)).sum())
-    merged.loc[doubtful_mask, "final_projection"] = 0.0
-    for c in ("engine_projection", "statline_p10", "statline_p90"):
-        if c in merged.columns:
-            merged.loc[doubtful_mask, c] = 0.0
+    zero_mask = out_mask | doubtful_mask
 
-    # D2 item (d): pre-inactives Questionable discount, per-game gated. A game is "resolved" (gate closed,
-    # discount off) once its inactives are known to this step: a game-day-inactive row from inactives_pull.py
-    # (raw_status "Inactive (gameday)") or a manual OUT/ACTIVE override for any player in the game.
+    fp_num = pd.to_numeric(merged["final_projection"], errors="coerce").fillna(0.0)
+    n_out = int(out_mask.sum())
+    n_out_newly_zeroed = int((out_mask & (fp_num > 0.0)).sum())
+    n_already_zero = n_out - n_out_newly_zeroed
+    n_doubtful_zeroed = int((doubtful_mask & (fp_num > 0.0)).sum())
+
+    newly_zeroing = zero_mask & (fp_num > 0.0)
+    for col, pre_col in _PRE_STATUS_COLS.items():
+        if col in merged.columns:
+            if pre_col not in merged.columns:
+                merged[pre_col] = np.nan
+            if newly_zeroing.any():
+                merged.loc[newly_zeroing, pre_col] = merged.loc[newly_zeroing, col]
+
+    # Zero final_projection, sigma, engine_projection, p10, p90 for BOTH OUT and DOUBTFUL
+    for col in ("final_projection", "sigma", "engine_projection", "statline_p10", "statline_p90"):
+        if col in merged.columns:
+            merged.loc[zero_mask, col] = 0.0
+
+    # D2 item (d): pre-inactives Questionable discount, per-game gated (off unless DFS_D2_QDISC_MODE=pre).
     n_qdisc = 0
     if qdisc_enabled():
         sched = _qdisc_schedule_map(proj_path, site)
@@ -625,38 +672,47 @@ def run_apply(site: str, week: int, status_file: str, projections_file: str | No
         _r = merged["qdisc_gate_reason"].value_counts().to_dict() if "qdisc_gate_reason" in merged.columns else {}
         print(f"  QDISC(pre): {n_qdisc} QUESTIONABLE row(s) discounted x{QDISC_K_PRE}; gate reasons: {_r}")
 
-    # Week 2 post-mortem finding: ownership is computed inside the projection
-    # build, BEFORE this step zeroes OUT players, so OUT players kept their
-    # estimated_ownership_pct (e.g. Flowers 9.7% and Collins 6.5% on the wk2
-    # main slate, both OUT, real ownership ~0%). That parked 50-80 points of
-    # each slate's 900-point ownership budget on players who cannot play and
-    # deflated every real player's estimate. Recompute ownership from the
-    # post-zeroing projections whenever this apply step changed anything.
-    if (n_out or n_doubtful_zeroed or n_qdisc or n_qdisc_restored) and "estimated_ownership_pct" in merged.columns:
-        merged = refresh_ownership(merged, site, week=week)
+    # Week 2 post-mortem: ownership must reflect post-zeroing projections. Refresh ONLY if ownership
+    # is missing/NaN (e.g. build ran with --skip-ownership) OR a projection actually changed this pass.
+    own_missing = (
+        "estimated_ownership_pct" not in merged.columns
+        or merged["estimated_ownership_pct"].isna().any()
+    )
+    proj_changed = bool(
+        n_out_newly_zeroed or n_doubtful_zeroed or n_restored
+        or n_kicker_promoted or n_qdisc or n_qdisc_restored
+    )
+    if own_missing or proj_changed:
+        slate_id, season = _infer_slate_context(proj_path, site)
+        merged = refresh_ownership(merged, site, week=week, season=season, slate_id=slate_id)
+    else:
+        print("  Ownership: unchanged (no newly zeroed/restored/discounted projections) -- skipped recompute.")
 
-    n_doubtful = (merged["injury_status"] == "DOUBTFUL").sum()
-    n_questionable = (merged["injury_status"] == "QUESTIONABLE").sum()
+    n_doubtful = int(doubtful_mask.sum())
+    n_questionable = int((merged["injury_status"] == "QUESTIONABLE").sum())
 
     out_path = Path(out_file) if out_file else proj_path
     merged.to_csv(out_path, index=False)
 
-    # Structural re-check (this project's "guarantee, not eyeballing"
-    # pattern -- see optimizer.py's validate_lineup()/validate_stack()).
+    # Structural re-check ("guarantee, not eyeballing").
     reloaded = pd.read_csv(out_path, dtype={"player_id": str})
-    still_nonzero_out = reloaded[reloaded["injury_status"].isin(["OUT", "DOUBTFUL"]) & (reloaded["final_projection"] != 0.0)]
-    assert still_nonzero_out.empty, (
-        f"APPLY VALIDATION FAILED: {len(still_nonzero_out)} OUT player(s) still have a nonzero "
-        f"final_projection after writing {out_path} -- {still_nonzero_out['player_name'].tolist()}"
+    bad_proj = reloaded[reloaded["injury_status"].isin(["OUT", "DOUBTFUL"]) & (reloaded["final_projection"] != 0.0)]
+    assert bad_proj.empty, (
+        f"APPLY VALIDATION FAILED: {len(bad_proj)} OUT/DOUBTFUL player(s) still have nonzero "
+        f"final_projection after writing {out_path} -- {bad_proj['player_name'].tolist()}"
     )
+    if "sigma" in reloaded.columns:
+        bad_sig = reloaded[reloaded["injury_status"].isin(["OUT", "DOUBTFUL"]) & (reloaded["sigma"].fillna(0.0) != 0.0)]
+        assert bad_sig.empty, (
+            f"APPLY VALIDATION FAILED: {len(bad_sig)} OUT/DOUBTFUL player(s) still have nonzero "
+            f"sigma after writing {out_path} -- {bad_sig['player_name'].tolist()}"
+        )
 
     print(f"Applied {status_path.name} to {proj_path.name}.")
-    print(f"  OUT: {n_out} player(s) -- final_projection forced to 0.0 "
-          f"({n_already_zero} were already 0.0 from a bye/no-real-game, unaffected).")
-    print(f"  DOUBTFUL: {n_doubtful} ({n_doubtful_zeroed} newly zeroed), QUESTIONABLE: {n_questionable} -- "
-          f"QUESTIONABLE flagged via `injury_status`, final_projection left unchanged.")
+    print(f"  OUT: {n_out} player(s) ({n_out_newly_zeroed} newly zeroed, {n_already_zero} already 0.0).")
+    print(f"  DOUBTFUL: {n_doubtful} ({n_doubtful_zeroed} newly zeroed), QUESTIONABLE: {n_questionable}, RESTORED: {n_restored}.")
     print(f"  Wrote {out_path}" + (" (overwrote the file optimizer.py reads)" if out_path == proj_path else ""))
-    print("  Validation: PASS -- every OUT player's final_projection confirmed 0.0 on reload.")
+    print("  Validation: PASS -- every OUT/DOUBTFUL player confirmed final_projection=0.0 and sigma=0.0 on reload.")
 
 
 # --- D2 item (d): pre-inactives questionable discount (DFS_D2_QDISC_MODE=pre, default OFF) ----------
@@ -800,23 +856,24 @@ def apply_manual_status_overrides(merged: pd.DataFrame, week: int) -> pd.DataFra
     return merged
 
 
-def promote_backup_kickers(merged: pd.DataFrame) -> pd.DataFrame:
-    """If a team's projected kicker is OUT and it lists another, healthy kicker
+def promote_backup_kickers(merged: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """If a team's projected kicker is OUT/DOUBTFUL and it lists another, healthy kicker
     that the build zeroed (the build projects only the highest-avg kicker per
     team -- build_projections._build_kicker_projections), give the backup the
     starter's pre-zero projection. The kicker model is not player-conditioned,
     so the starter's number IS the right number for whoever actually kicks.
     Matches CPT->CPT / FLEX->FLEX rows on Showdown. Must run BEFORE OUT players
-    are zeroed. No-op on slates without kickers."""
+    are zeroed. No-op on slates without kickers. Returns (merged, n_promoted_rows)."""
     if "position" not in merged.columns or not (merged["position"] == "K").any():
-        return merged
+        return merged, 0
     merged = merged.copy()
     copy_cols = [c for c in ("final_projection", "engine_projection", "sigma", "statline_p10", "statline_p90",
                              "season_avg", "recent_form") if c in merged.columns]
     role = merged["roster_role"] if "roster_role" in merged.columns else pd.Series("ALL", index=merged.index)
+    n_promoted = 0
     for team, g in merged[merged["position"] == "K"].groupby("team"):
-        outs = g[(g["injury_status"] == "OUT") & (g["final_projection"] > 0)]
-        backups = g[(g["injury_status"] != "OUT") & (g["final_projection"] == 0)]
+        outs = g[g["injury_status"].isin(["OUT", "DOUBTFUL"]) & (g["final_projection"] > 0)]
+        backups = g[~g["injury_status"].isin(["OUT", "DOUBTFUL"]) & (g["final_projection"] == 0)]
         if outs.empty or backups.empty:
             continue
         for r in role.loc[backups.index].unique():
@@ -825,9 +882,10 @@ def promote_backup_kickers(merged: pd.DataFrame) -> pd.DataFrame:
             if src.empty or len(dst) == 0:
                 continue
             merged.loc[dst, copy_cols] = src.iloc[0][copy_cols].values
-        print(f"KICKER PROMOTION: {team} kicker(s) OUT ({', '.join(outs['player_name'].unique())}) -> "
+            n_promoted += len(dst)
+        print(f"KICKER PROMOTION: {team} kicker(s) OUT/DOUBTFUL ({', '.join(outs['player_name'].unique())}) -> "
               f"projecting backup {', '.join(backups['player_name'].unique())} at the standard kicker value.")
-    return merged
+    return merged, n_promoted
 
 
 # ---------------------------------------------------------------------------

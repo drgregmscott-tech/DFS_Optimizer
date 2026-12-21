@@ -368,7 +368,10 @@ def _build_dst_distributional(salaries, vegas, site, season, week, sims, seed,
     n_bye = int((~dst["has_game"].fillna(False)).sum())
     played = dst["has_game"].fillna(False)
 
-    league_avg = float(vegas["implied_total"].mean())
+    if vegas_factors is not None and not vegas_factors.empty and "implied_total" in vegas_factors.columns:
+        league_avg = float(vegas_factors["implied_total"].mean())
+    else:
+        league_avg = float(vegas["implied_total"].mean())
     dst["vegas_factor"] = np.where(
         played & dst["opp_implied"].notna() & (dst["opp_implied"] > 0),
         league_avg / dst["opp_implied"].replace(0, np.nan), 1.0)
@@ -419,7 +422,7 @@ def _build_dst_distributional(salaries, vegas, site, season, week, sims, seed,
     ]]
 
 
-def _build_kicker_projections(salaries, site, opponent_map):
+def _build_kicker_projections(salaries, site, opponent_map, vegas_factors=None):
     """Session 13.1 -- wires kicker_model.py into the main projections
     output, alongside skill positions and DST.
 
@@ -503,8 +506,15 @@ def _build_kicker_projections(salaries, site, opponent_map):
     k["recent_form"] = k["final_projection"]
     k["matchup_factor"] = 1.0
     k["vegas_factor"] = 1.0
-    k["implied_total"] = 0.0
-    k["over_under"] = 0.0
+    if vegas_factors is not None and not vegas_factors.empty:
+        vf = vegas_factors.drop_duplicates(subset=["team"]).set_index("team")
+        k["implied_total"] = k["team"].map(vf["implied_total"]) if "implied_total" in vf.columns else np.nan
+        k["over_under"] = k["team"].map(vf["over_under"]) if "over_under" in vf.columns else np.nan
+        k["implied_total"] = k["implied_total"].where(played).fillna(0.0)
+        k["over_under"] = k["over_under"].where(played).fillna(0.0)
+    else:
+        k["implied_total"] = 0.0
+        k["over_under"] = 0.0
     k = k.rename(columns={"p10": "dst_p10", "p90": "dst_p90"})  # reuse DST's p10/p90 column names, not position-specific
 
     print(f"Kicker model (Session 13.1): {len(k)} kicker(s) in pool, {n_bye} bye/no-game. "
@@ -610,7 +620,7 @@ def add_ownership_columns(df, site, layered=True, season=None, week=None, slate_
     keep = ["player_id", "chalk_score", "estimated_ownership_pct"]
     for extra in ("estimated_ownership_pct_heuristic", "est_own_live_old", "est_own_v2_only", "own_vacated", "own_vac_bump",
                   "own_spike_tgt", "own_spike_bump", "own_chalk_ffc_seg", "own_chalk_qb_cut", "own_chalk_rb_cut",
-                  "own_tail_floor", "own_rb_vac_trust"):
+                  "own_tail_floor", "own_rb_vac_trust", "own_ffc_listed_blend"):
         if extra in scored.columns:
             keep.append(extra)
     # A re-run on an already-scored frame (status_check apply refresh) must
@@ -770,6 +780,10 @@ def add_showdown_ownership_columns(df, site):
     entirely.
     """
     df = df.copy()
+    df = df.drop(
+        columns=["chalk_score", "estimated_ownership_pct", "estimated_ownership_pct_heuristic"],
+        errors="ignore",
+    )
     df["_showdown_role_group"] = build_showdown_role_group(df)
     budgets = compute_showdown_role_budgets(site)
 
@@ -1000,7 +1014,7 @@ def build_final_projections(site, season, week, slate_id,
         ).astype(int)
     )
 
-    kicker_out = _build_kicker_projections(build_salaries, site, opponent_map)
+    kicker_out = _build_kicker_projections(build_salaries, site, opponent_map, vegas_factors=vegas_factors)
     kicker_out = kicker_out.assign(
         _anchor_games=(kicker_out["season_avg"] > 0).map(
             {True: DST_ASSUMED_GAMES_PLAYED, False: 0}

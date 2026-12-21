@@ -331,12 +331,20 @@ jobs:
         id: build_proj
         continue-on-error: true
         run: |
+          # Skip the build's ownership pass only when Apply status will run AND will succeed on
+          # freshness (it recomputes ownership once, post-OUT-zeroing). A stale status file makes
+          # apply hard-fail, so keep build-time ownership in that case.
+          EXTRA_FLAGS=""
+          STATUS_FILE="${{ steps.status_file.outputs.path }}"
+          if [ -n "$STATUS_FILE" ] && python3 -c "import sys; sys.path.insert(0, 'scripts'); from pathlib import Path; from status_check import check_staleness; check_staleness(Path(sys.argv[1]))" "$STATUS_FILE"; then
+            EXTRA_FLAGS="--skip-ownership"
+          fi
           python3 scripts/build_projections_statline.py --site ${{ matrix.site }} \
             --season ${{ matrix.season }} \
             --week ${{ matrix.week }} \
             --slate-id ${{ matrix.slate_id }} \
             --vegas-slate-id ${{ needs.prepare.outputs.first_slate_id }} \
-            --volume-prior --sigma-recalibration --dst-model distributional
+            --volume-prior --sigma-recalibration --dst-model distributional $EXTRA_FLAGS
 
       - name: Apply status (zero OUT players)
         id: apply_status
