@@ -93,6 +93,7 @@ async function handleDispatch(url, env) {
 
   const passthroughKeys = [
     "mode", "n_lineups", "max_exposure", "uniqueness", "randomization_pct",
+    "randomization_mode", "anchor_first_lineup",
     "seed", "stack_mode", "stack_size", "stack_positions", "bring_back", "bring_back_top_games",
     "stack_team", "stack_game", "game_stack_min_players", "mini_stack_type",
     "stack_candidate_pool", "stack_diversify",
@@ -314,6 +315,14 @@ function parseSlateDateKey(slateId) {
   if (iso) return `${iso[1]}${iso[2]}${iso[3]}`;
   const compact = /(?:^|[_-])(20\d{6})(?=$|[_-])/.exec(slateId);
   if (compact) return compact[1];
+  const dmy = /(\d{2})(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(20\d{2})/i.exec(slateId);
+  if (dmy) {
+    const months = {
+      jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+      jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+    };
+    return `${dmy[3]}${months[dmy[2].toLowerCase()]}${dmy[1]}`;
+  }
   return null;
 }
 
@@ -1017,7 +1026,7 @@ const SD_PATTERNS = {
 async function handleDispatchSimsShowdown(url, env, slateId) {
   const site = url.searchParams.get("site");
   if (site !== "dk") {
-    return json({ error: "Sim builds are DraftKings only; FanDuel has no ownership data." }, 400);
+    return json({ error: "Showdown sims are DraftKings only; FanDuel sims support Classic slates only." }, 400);
   }
   if (!/^dk_showdown_[A-Za-z0-9_-]{1,52}$/.test(slateId)) {
     return json({ error: "slate_id must be a dk_showdown_ id of 1-64 alphanumeric/hyphen/underscore chars." }, 400);
@@ -1154,7 +1163,7 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "nfl-props-v2" });
+    if (action === "ping") return json({ ok: true, build: "nfl-phase3-v1" });
     return json({
       error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'load_field_blueprint', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
     }, 400);
