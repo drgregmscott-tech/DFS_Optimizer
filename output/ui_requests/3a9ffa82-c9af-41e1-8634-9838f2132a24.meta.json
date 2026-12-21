@@ -1,0 +1,369 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "1c2c434e992120993dafa7418e2dabd0bb5ad724",
+  "site": "dk",
+  "slate_id": "dk_showdown_wk15_NE_KC_21Dec2026",
+  "format": "showdown",
+  "roster_size": 6,
+  "contest": "se",
+  "n_pick": 20,
+  "n_pick_source": "cli",
+  "max_shared": 5,
+  "max_exposure": 1.0,
+  "contest_size": 4500,
+  "contest_size_source": "cli",
+  "field_n": 4500,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 347,
+    "baseline": 5
+  },
+  "n_extra_duplicates_dropped": 5,
+  "sd_rules": {
+    "require_cpt_qb": true,
+    "cheap_tier_penalty": 1.0,
+    "cheap_tier_range": [
+      600.0,
+      1000.0
+    ],
+    "stack_cap": 2,
+    "stack_cap_penalty": 0.0,
+    "qb_partner_bonus": 0.75,
+    "exclude_cpt_positions": [
+      "DST"
+    ],
+    "k_cpt_penalty": 1.0,
+    "heavy_side_cpt_penalty": 1.25,
+    "exclude_skill_vs_opp_dst": true,
+    "locked_ids": [],
+    "lock_roles": {},
+    "excluded_ids": [],
+    "excluded_row_roles": {
+      "00-0037816": [
+        "CPT"
+      ],
+      "00-0040563": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040906": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0035676": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040568": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040131": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040298": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0034386": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040646": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0032434": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036945": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040078": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040547": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036187": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038489": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041123": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0037306": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039851": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040081": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040953": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041299": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040954": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040120": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040959": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041318": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039824": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0030615": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040323": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041323": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040955": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038145": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040974": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039757": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038720": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038824": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038564": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038104": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040734": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0033303": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0038997": [
+        "CPT"
+      ],
+      "00-0038476": [
+        "CPT"
+      ],
+      "00-0039067": [
+        "CPT"
+      ],
+      "00-0029597": [
+        "CPT"
+      ],
+      "00-0033555": [
+        "CPT"
+      ],
+      "00-0040200": [
+        "CPT"
+      ],
+      "00-0033090": [
+        "CPT"
+      ],
+      "00-0038621": [
+        "CPT"
+      ],
+      "00-0040890": [
+        "CPT"
+      ],
+      "DST_NE": [
+        "CPT"
+      ],
+      "00-0036637": [
+        "CPT"
+      ],
+      "00-0041395": [
+        "CPT"
+      ],
+      "00-0039894": [
+        "CPT"
+      ],
+      "00-0040556": [
+        "CPT"
+      ],
+      "DST_KC": [
+        "CPT"
+      ]
+    },
+    "stack_mode": "none (Showdown: sd-* rules only)"
+  },
+  "field_summary": {
+    "n_lineups": 4500,
+    "cpt_own_mae": 0.46173155231450413,
+    "cpt_own_max_err_pp": 5.112882634416682,
+    "flex_own_mae": 1.0887880799271925,
+    "flex_own_max_err_pp": 5.353609799801838,
+    "cpt_team_split": {
+      "1": 0.035555555555555556,
+      "2": 0.08822222222222222,
+      "3": 0.1468888888888889,
+      "4": 0.3342222222222222,
+      "5": 0.39511111111111114
+    },
+    "unique_fraction": 0.5015555555555555,
+    "n_unique_lineups": 2257,
+    "top_lineup_share": 0.007555555555555556,
+    "salary_q10": 48600.0,
+    "salary_q50": 49100.0,
+    "salary_q90": 49900.0,
+    "salary_min": 48500.0,
+    "salary_max": 50000.0,
+    "fallback_fired": true,
+    "field_n": 4500
+  },
+  "field_min_salary": 48500,
+  "field_cache": "hit",
+  "field_fallback": {
+    "fired": true,
+    "iteration": 6,
+    "best_iteration": 5,
+    "message": "Field calibration stopped early (iteration 6); the field was built from the best earlier calibration (iteration 5). Field-vs-ownership errors are in the field summary."
+  },
+  "warnings": [
+    "Field calibration stopped early (iteration 6); the field was built from the best earlier calibration (iteration 5). Field-vs-ownership errors are in the field summary."
+  ],
+  "timings_s": {
+    "field": 0.01,
+    "sims": 0.94,
+    "scoring": 1.48,
+    "select": 0.04,
+    "confirm": 2.22,
+    "total": 5.35
+  },
+  "waived_checks": [
+    "Field top-lineup share ~0.33x real on 21/22 DK Showdown slates (analysis/sims_showdown/RESULTS.md); duplicates under-counted for chalk lineups. Waived by Greg 2026-12-10.",
+    "Sim field salary use is about $500 below real fields (median $49,200 vs $49,700); the $48,500 floor was fit on Wk1-2 only.",
+    "Our Showdown ownership under-owns the chalk (top-5 CPT -3.4 pp, FLEX -6.1 pp on the logged slates), and the field inherits it.",
+    "Kickers are drawn independently of their offense (v1); correlation parameters come from Classic and are not refit for single games."
+  ],
+  "assumptions": [
+    "field ownership = estimated_ownership_pct from final_projections (CPT and FLEX rows, v2 model), DK only",
+    "field = Showdown lineups (1 CPT + 5 FLEX, cap $50,000, both teams), ownership-calibrated, accumulated batches, no resampling with replacement; salary floor $48,500",
+    "duplicates scaled to contest_size (default SE 6,000 / 3-max 9,000 unless --contest-size is given); equity split = 1/(1 + expected dups)",
+    "metric = dup-adjusted top-1% equity; no payout data exists, so this is not ROI",
+    "CPT points = exactly 1.5 x the same player's FLEX draw; kickers are independent right-skewed draws",
+    "stacking = the sd-* rules only (no QB+N stack, no bring-back); the rule values used are listed in the meta",
+    "sim correlation is the Classic fit, not recalibrated for single games",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $48,500"
+  ],
+  "sim_audit": {
+    "max_mean_err": 2.8651486405628646e-08,
+    "corr_k_own_qb": -0.0021373186105109855,
+    "corr_qb_wr1": 0.31814922424920195,
+    "k_model": "independent: mean + sigma*(Gamma(4,1)-4)/2, no offense link (v1)"
+  },
+  "pick_cpt_positions": [
+    "QB",
+    "QB",
+    "QB",
+    "RB",
+    "QB",
+    "QB",
+    "QB",
+    "QB",
+    "QB",
+    "QB",
+    "RB",
+    "QB",
+    "QB",
+    "RB",
+    "RB",
+    "QB",
+    "RB",
+    "RB",
+    "QB",
+    "TE"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 26.0,
+    "coverage_top1_baseline_pct": 5.75,
+    "paired_top1_pick1_vs_baseline1_pp": 1.2,
+    "paired_top1_se": 0.17905084730487056
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "3a9ffa82-c9af-41e1-8634-9838f2132a24",
+  "n_lineups": 20,
+  "step1_summary": {
+    "slate_id": "dk_showdown_wk15_NE_KC_21Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 347,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 2,
+    "stack_search": null,
+    "stack_search_effective": null,
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.12,
+      "candidate_solve": 7.96,
+      "total": 17.24
+    },
+    "git_head": "72d51b025f69f1ec68240333790d4bc659844ca8"
+  }
+}
