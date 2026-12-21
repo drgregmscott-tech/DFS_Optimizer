@@ -637,6 +637,7 @@
   .bp-chip.v-leak { color: var(--bad); border-color: var(--bad); background: rgba(239,68,68,0.12); }
   .bp-chip.v-alt { color: var(--amber); border-color: var(--amber); background: var(--amber-dim); }
   .bp-chip.v-news { color: var(--amber); border-color: var(--amber); }
+  .bp-sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
   .bp-chip.tgt { color: var(--good); border-color: var(--good); background: rgba(63,191,127,0.12); }
   .bp-chip.avd { color: var(--bad); border-color: var(--bad); background: rgba(239,68,68,0.12); }
   .bp-alert { color: var(--amber); font-size: 10px; }
@@ -5993,13 +5994,16 @@ in this browser's localStorage.</p>
     if (!bp || typeof bp !== "object") bp = null;
     state.fieldBlueprint[site] = bp;
     if (!bp) { state.blueprintCashQbId[site] = null; return; }
-    var views = bp.views_by_cash_qb || {};
+    // Showdown files key views by Cash CPT, Classic by Cash QB; a different slate
+    // (incl. Classic <-> Showdown) never keeps the old pick.
+    var sd = bpIsSdBlueprint(bp);
+    var views = (sd ? bp.views_by_cash_cpt : bp.views_by_cash_qb) || {};
     var keep = !resetSel && prevSel && prevSlate === bp.slate_id && views[prevSel];
-    state.blueprintCashQbId[site] = keep ? prevSel : (bp.default_cash_qb_id || null);
+    state.blueprintCashQbId[site] = keep ? prevSel : ((sd ? bp.default_cash_cpt_id : bp.default_cash_qb_id) || null);
   }
 
   function loadFieldBlueprintForActive(site, slateId) {
-    if (/showdown/i.test(String(slateId || ""))) { setFieldBlueprint(site, null, true); return; }
+    if (site !== "dk" && /showdown/i.test(String(slateId || ""))) { setFieldBlueprint(site, null, true); return; }
     cloudLoadFieldBlueprintLive(site, slateId, function (bp) {
       if (bp && bp.slate_id && bp.slate_id !== slateId) bp = null;
       setFieldBlueprint(site, bp, false);
@@ -6015,7 +6019,8 @@ in this browser's localStorage.</p>
 
   function renderCheatSubTabs() {
     var el = document.getElementById("cheatSubTabs");
-    var showBp = !bpIsShowdown(state.activeSite);
+    var showBp = !bpIsShowdown(state.activeSite) ||
+      (state.activeSite === "dk" && bpIsSdBlueprint(state.fieldBlueprint.dk));
     if (!showBp) state.cheatSubTab = "rankings";
     el.style.display = showBp ? "" : "none";
     if (!showBp) { el.innerHTML = ""; return; }
@@ -6029,7 +6034,8 @@ in this browser's localStorage.</p>
     var bp = state.fieldBlueprint[site];
     if (!bp) return null;
     var id = state.blueprintCashQbId[site];
-    return (id && bp.views_by_cash_qb && bp.views_by_cash_qb[id]) || bp;
+    var views = bpIsSdBlueprint(bp) ? bp.views_by_cash_cpt : bp.views_by_cash_qb;
+    return (id && views && views[id]) || bp;
   }
 
   function bpNum(v, d) { var n = parseFloat(v); return isFinite(n) ? n.toFixed(d === undefined ? 1 : d) : "--"; }
@@ -6391,10 +6397,378 @@ in this browser's localStorage.</p>
     return h + '</div>';
   }
 
+  // ---------------- Field Blueprint (DK Showdown SE GPP) ----------------
+  // Read-only view of output/field_blueprint_dk_{slate_id}.json written by
+  // scripts/field_blueprint_showdown.py (schema_version "showdown_v1").
+  // Same rule as the Classic view above: its only side effects are the
+  // Showdown row-level state the Player Pool already uses --
+  // state.locked[site][pid] = "CPT"|"FLEX" and state.excluded[site]["pid:ROLE"].
+  var BP_SD_VERDICT_CLASS = {
+    "CASH CPT (FORK)": "v-cash", "GOOD CHALK (KEEP)": "v-good", "BOOM-BUST CHALK (GPP)": "v-boom",
+    "ENABLER (DUP TRAP)": "v-leak", "OVEROWNED LEAK (PIVOT)": "v-leak", "NEUTRAL CHALK": "", "LOW-OWN PIECE": ""
+  };
+
+  function bpIsSdBlueprint(bp) {
+    return !!bp && (bp.schema_version === "showdown_v1" || bp.format === "showdown");
+  }
+
+  // Pool rows keyed "pid:CPT" / "pid:FLEX" (an MVP row counts as the captain row).
+  function bpSdPoolMap(site) {
+    var m = {};
+    var pool = state.pool[site];
+    if (pool && pool.players) pool.players.forEach(function (p) {
+      if (!p.roster_role) return;
+      m[String(p.player_id) + ":" + (isCaptainRole(p.roster_role) ? "CPT" : p.roster_role)] = p;
+    });
+    return m;
+  }
+  // (pid, blueprint role) -> the pool row's real roster_role, or null if not in the pool.
+  function bpSdRole(poolMap, pid, role) {
+    var r = poolMap[String(pid) + ":" + (isCaptainRole(role) ? "CPT" : role)];
+    return r ? r.roster_role : null;
+  }
+  function bpSdIsLocked(site, pid, realRole) { return !!realRole && state.locked[site][pid] === realRole; }
+  function bpSdIsExcl(site, pid, realRole) { return !!realRole && !!state.excluded[site][pid + ":" + realRole]; }
+  function bpSdLock(site, pid, realRole) {
+    state.locked[site][pid] = realRole;
+    delete state.excluded[site][pid + ":" + realRole];
+    delete state.playerExposure[site][pid];
+  }
+  function bpSdExclude(site, pid, realRole) {
+    state.excluded[site][pid + ":" + realRole] = true;
+    if (state.locked[site][pid] === realRole) delete state.locked[site][pid];
+  }
+  function bpSdItem(poolMap, pid, role, name) {
+    var real = bpSdRole(poolMap, pid, role);
+    return real ? { pid: String(pid), role: real, name: String(name || pid) + " (" + (isCaptainRole(real) ? "CPT" : real) + ")" } : null;
+  }
+
+  function bpSdCash(view) {
+    var c = view.selected_cash_cpt || {};
+    return { pid: c.player_id ? String(c.player_id) : null, name: c.player_name || "Cash CPT" };
+  }
+
+  // Every macro is { lock: [...], excl: [...] } of {pid, role, name}; clicking an
+  // already-applied macro undoes exactly what it did (same as the Classic macros).
+  function bpSdMacroPlan(site, view, key, poolMap) {
+    var cash = bpSdCash(view);
+    var cashCpt = cash.pid ? bpSdItem(poolMap, cash.pid, "CPT", cash.name) : null;
+    if (key === "leaks") {
+      var seen = {};
+      var excl = (view.chalk_triage || []).filter(function (r) {
+        return BP_LEAK_VERDICTS.indexOf(r.verdict) >= 0;
+      }).map(function (r) { return bpSdItem(poolMap, r.player_id, r.roster_role, r.player_name); })
+        .filter(function (x) { if (!x || seen[x.pid + ":" + x.role]) return false; seen[x.pid + ":" + x.role] = true; return true; });
+      return { lock: [], excl: excl };
+    }
+    if (key === "fade") return { lock: [], excl: cashCpt ? [cashCpt] : [] };
+    if (key === "keep") return { lock: cashCpt ? [cashCpt] : [], excl: [] };
+    var m = /^target:(\d+)$/.exec(key);
+    if (m) {
+      var fk = (view.pivot_lane_a_cash_cpt_fades || [])[parseInt(m[1], 10)];
+      if (!fk) return { lock: [], excl: [] };
+      var cptRow = (fk.roster || []).filter(function (r) { return isCaptainRole(r.roster_role); })[0];
+      var tgt = cptRow ? bpSdItem(poolMap, cptRow.player_id, "CPT", cptRow.player_name) : null;
+      if (!tgt) return { lock: [], excl: [] };
+      return { lock: [tgt], excl: (cashCpt && cashCpt.pid !== tgt.pid) ? [cashCpt] : [] };
+    }
+    return { lock: [], excl: [] };
+  }
+
+  function bpSdPlanActive(site, plan) {
+    if (!plan.lock.length && !plan.excl.length) return false;
+    return plan.lock.every(function (x) { return bpSdIsLocked(site, x.pid, x.role); }) &&
+           plan.excl.every(function (x) { return bpSdIsExcl(site, x.pid, x.role); });
+  }
+
+  function bpSdApplyMacro(site, key) {
+    var bp = state.fieldBlueprint[site];
+    var view = bpView(site);
+    if (!bpIsSdBlueprint(bp) || !view) return;
+    var poolMap = bpSdPoolMap(site);
+    var plan = bpSdMacroPlan(site, view, key, poolMap);
+    if (!plan.lock.length && !plan.excl.length) return;
+    var msg;
+    if (bpSdPlanActive(site, plan)) {
+      plan.lock.forEach(function (x) { delete state.locked[site][x.pid]; });
+      plan.excl.forEach(function (x) { delete state.excluded[site][x.pid + ":" + x.role]; });
+      msg = "Undone -- " + (plan.lock.length ? "unlocked " + bpNames(plan.lock) : "") +
+            (plan.lock.length && plan.excl.length ? "; " : "") +
+            (plan.excl.length ? "un-excluded " + bpNames(plan.excl) : "") + ".";
+    } else {
+      // One captain per Showdown lineup: locking a CPT drops any OTHER player's CPT lock.
+      var unlocked = [];
+      var lockCpt = plan.lock.filter(function (x) { return isCaptainRole(x.role); })[0];
+      if (lockCpt) {
+        Object.keys(state.locked[site]).forEach(function (pid) {
+          var inExcl = plan.excl.some(function (x) { return x.pid === pid && isCaptainRole(x.role); });
+          if (pid !== lockCpt.pid && !inExcl && isCaptainRole(state.locked[site][pid])) {
+            var row = poolMap[pid + ":CPT"];
+            delete state.locked[site][pid];
+            unlocked.push(row ? row.player_name : pid);
+          }
+        });
+      }
+      plan.excl.forEach(function (x) { bpSdExclude(site, x.pid, x.role); });
+      plan.lock.forEach(function (x) { bpSdLock(site, x.pid, x.role); });
+      msg = (plan.lock.length ? "Locked " + bpNames(plan.lock) : "") +
+            (plan.lock.length && plan.excl.length ? "; " : "") +
+            (plan.excl.length ? "Excluded " + bpNames(plan.excl) : "") +
+            (unlocked.length ? "; unlocked other CPT " + unlocked.join(", ") : "") +
+            ". Click the same button again to undo.";
+    }
+    state.bpLastAction[site] = msg;
+  }
+
+  function bpSdRowBtns(site, pid, role, poolMap) {
+    var real = bpSdRole(poolMap, pid, role);
+    if (!real) return '<span class="bp-na" title="Not in the loaded player pool">--</span>';
+    var lk = bpSdIsLocked(site, pid, real), ex = bpSdIsExcl(site, pid, real);
+    var pa = ' data-pid="' + escapeHtml(String(pid)) + '" data-role="' + escapeHtml(real) + '"';
+    var rl = isCaptainRole(real) ? "CPT" : real;
+    return '<div class="cheat-actions">' +
+      '<button type="button" class="icon-btn lock-btn' + (lk ? " active" : "") + '" data-bp-sdact="lock"' + pa + ' title="' + (lk ? "Unlock" : "Lock as " + rl) + '">' + (lk ? "&#128274;" : "&#128275;") + '</button>' +
+      '<button type="button" class="icon-btn exclude-btn' + (ex ? " active" : "") + '" data-bp-sdact="exclude"' + pa + ' title="' + (ex ? "Un-exclude" : "Exclude as " + rl + " only") + '">&#x2715;</button>' +
+      '</div>';
+  }
+
+  function bpSdRoleBadge(role) {
+    var cpt = isCaptainRole(role);
+    return '<span class="bp-chip' + (cpt ? " v-alt" : "") + '">' + (cpt ? "CPT" : escapeHtml(role || "FLEX")) + '</span>';
+  }
+  function bpSdChip(tag) {
+    return tag ? '<span class="bp-chip ' + (BP_SD_VERDICT_CLASS[tag] || "") + '">' + escapeHtml(tag) + '</span>' : "";
+  }
+  function bpSdCrowdTxt(c) {
+    if (!c) return "";
+    return 'Crowd <b>Fld&ge;5/6 ' + bpPct(c.pct_field_ge5, 2) + '</b> · MaxOv <b>' + bpNum(c.max_overlap, 0) + '/6</b> · AvgSh <b>' + bpNum(c.avg_shared, 2) + '</b>';
+  }
+
+  function bpSdBlockBanner(site, bp, view) {
+    var lr = view.lane_recommendation;
+    var h = "";
+    if (lr) {
+      var cls = lr.recommended_lane === "LANE_A" ? "lane-a" : (lr.recommended_lane === "LANE_B" ? "lane-b" : "lane-split");
+      h += '<div class="bp-banner ' + cls + '">' +
+        '<div class="bp-banner-head">' + escapeHtml(lr.headline || "") + '</div>' +
+        '<div class="bp-banner-line"><b>Why:</b> ' + escapeHtml(lr.reason || "") + '</div>' +
+        '<div class="bp-banner-line"><b>Do:</b> ' + escapeHtml(lr.action_hint || "") + '</div>' +
+        '</div>';
+    } else {
+      h += '<div class="bp-banner lane-split"><div class="bp-banner-line">This blueprint file has no lane recommendation.</div></div>';
+    }
+    var views = bp.views_by_cash_cpt || {};
+    var ids = Object.keys(views);
+    var sel = state.blueprintCashQbId[site];
+    if (ids.length) {
+      var board = {};
+      (bp.cash_cpt_board || []).forEach(function (r) { board[String(r.player_id)] = r; });
+      h += '<div class="bp-pills"><span class="bp-sub">Cash CPT:</span>' + ids.map(function (id) {
+        var q = board[id] || views[id].selected_cash_cpt || {};
+        return '<button type="button" class="bp-pill' + (id === sel ? " active" : "") + '" data-bp-cpt="' + escapeHtml(id) + '">' +
+          escapeHtml(q.player_name || id) + ' (' + escapeHtml(q.position || "") + ' ' + escapeHtml(q.team || "") + ')' +
+          '<span class="mono">CPT ' + bpPct(q.cpt_own_pct) + ' / FLX ' + bpPct(q.flex_own_pct) + '</span></button>';
+      }).join("") + '</div>';
+    }
+    return '<div class="bp-block">' + h + '</div>';
+  }
+
+  function bpSdBlockTriage(site, view, poolMap) {
+    var rows = view.chalk_triage || [];
+    var macro = function (key, cls, label, verb) {
+      var plan = bpSdMacroPlan(site, view, key, poolMap);
+      var list = plan.lock.concat(plan.excl);
+      var active = bpSdPlanActive(site, plan);
+      var title = list.length ? (active ? "Undo -- " : verb + ": ") + bpNames(list) : "No matching rows in the loaded pool";
+      return '<button type="button" class="bp-macro ' + cls + (active ? " active" : "") + '" data-bp-sdmacro="' + key + '" title="' + escapeHtml(title) + '"' + (list.length ? "" : " disabled") + '>' +
+        label + ' (' + list.length + ')</button>';
+    };
+    var h = '<div class="bp-block-title">Chalk Triage -- CPT &amp; FLEX' +
+      '<div class="bp-macros">' +
+      macro("leaks", "excl", "&#x2715; Exclude Leaks", "Excludes") +
+      macro("fade", "excl", "&#x2715; Fade Cash CPT", "Excludes (CPT row only; FLEX stays open)") +
+      macro("keep", "lock", "&#128274; Lock Cash CPT", "Locks at CPT") +
+      '</div></div>';
+    if (state.bpLastAction[site]) h += '<div class="bp-status">' + escapeHtml(state.bpLastAction[site]) + '</div>';
+    if (!rows.length) return '<div class="bp-block">' + h + '<div class="cheat-empty">No triage rows in this blueprint.</div></div>';
+    h += '<div class="bp-table-wrap"><table class="bp-table"><thead><tr>' +
+      '<th class="l">Role</th><th class="l">Verdict</th><th class="l">Player</th><th class="l">Pos</th><th class="l">Tm</th><th>Sal</th><th>Fld%</th><th>WinSh%</th><th>Edge</th><th>T1x</th><th>RS</th><th class="l"></th>' +
+      '</tr></thead><tbody>' + rows.map(function (r) {
+        var pid = String(r.player_id);
+        var real = bpSdRole(poolMap, pid, r.roster_role);
+        var rowCls = bpSdIsExcl(site, pid, real) ? "bp-excluded" : (bpSdIsLocked(site, pid, real) ? "bp-locked" : "");
+        return '<tr class="' + rowCls + '">' +
+          '<td class="l">' + bpSdRoleBadge(r.roster_role) + '</td>' +
+          '<td class="l">' + bpSdChip(r.verdict) + '</td>' +
+          '<td class="l name">' + escapeHtml(r.player_name) + '</td>' +
+          '<td class="l dim">' + escapeHtml(r.position || "") + '</td>' +
+          '<td class="l dim">' + escapeHtml(r.team || "") + '</td>' +
+          '<td>' + bpMoney(r.salary) + '</td>' +
+          '<td>' + bpPct(r.field_own_pct) + '</td>' +
+          '<td>' + bpPct(r.win_share_pct) + '</td>' +
+          '<td class="' + bpSignCls(r.win_edge_pp) + '">' + bpSigned(r.win_edge_pp) + '</td>' +
+          '<td class="' + bpSignCls(parseFloat(r.top1_mult) - 1) + '">' + bpNum(r.top1_mult, 2) + '</td>' +
+          '<td class="dim">' + bpNum(r.role_security, 0) + '</td>' +
+          '<td class="l">' + bpSdRowBtns(site, pid, r.roster_role, poolMap) + '</td>' +
+          '</tr>';
+      }).join("") + '</tbody></table></div>';
+    return '<div class="bp-block">' + h + '</div>';
+  }
+
+  function bpSdRosterTable(roster) {
+    return '<div class="bp-table-wrap"><table class="bp-table"><thead><tr><th class="l">Slot</th><th class="l">Player</th><th class="l">Pos</th><th class="l">Tm</th><th>Sal</th><th>Proj</th><th>Fld%</th><th>WinSh%</th><th>RS</th><th class="l">Tag</th></tr></thead><tbody>' +
+      (roster || []).map(function (r) {
+        return '<tr><td class="l dim">' + escapeHtml(r.roster_slot || "") + '</td><td class="l">' + escapeHtml(r.player_name) + '</td><td class="l dim">' + escapeHtml(r.position || "") + '</td><td class="l dim">' + escapeHtml(r.team || "") + '</td>' +
+          '<td>' + bpMoney(r.salary) + '</td><td>' + bpNum(r.final_projection, 2) + '</td><td>' + bpPct(r.field_own) + '</td><td>' + bpPct(r.win_share) + '</td>' +
+          '<td class="dim">' + bpNum(r.rs, 0) + '</td><td class="l">' + bpSdChip(r.tag) + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+
+  function bpSdSkeletonsHtml(view) {
+    var sks = view.chalk_skeletons || [];
+    if (!sks.length) return '<div class="cheat-empty">No skeletons in this blueprint.</div>';
+    return sks.map(function (sk, k) {
+      var m = sk.sim_metrics || {};
+      var open = !!state.bpOpenSkel[k];
+      var h = '<div class="bp-card"><div class="bp-card-head" data-bp-skel="' + k + '">' +
+        '<span class="bp-chev">' + (open ? "&#9662;" : "&#9656;") + '</span>' +
+        '<span class="bp-card-title">#' + (k + 1) + ' ' + escapeHtml(sk.label || "") + '</span>' +
+        '<span class="bp-chip">' + escapeHtml(sk.team_split || "") + '</span>' +
+        '<span class="bp-card-metrics">OOS ROI <b class="' + bpSignCls(m.sim_roi) + '">' + bpSigned(m.sim_roi) + '%</b> · Top-1% <b>' + bpNum(m.top1_pct, 2) + '%</b> · Cash <b>' + bpNum(m.cash_pct) + '%</b> · Dups <b>' + bpNum(m.dup_exp, 2) + '</b></span>' +
+        '</div>';
+      if (open) {
+        h += '<div class="bp-card-body"><div class="bp-card-metrics" style="margin-bottom:6px;">Sal <b>' + bpMoney(m.salary) + '</b> (<b>' + bpMoney(m.salary_left) + '</b> left) · Proj <b>' + bpNum(m.proj_sum) + '</b> · Own <b>' + bpNum(m.own_sum) + '%</b> · ' + bpSdCrowdTxt(sk.crowd) + '</div>' +
+          bpSdRosterTable(sk.roster) + '</div>';
+      }
+      return h + '</div>';
+    }).join("");
+  }
+
+  function bpSdLaneAHtml(site, view, poolMap) {
+    var forks = view.pivot_lane_a_cash_cpt_fades || [];
+    if (!forks.length) return '<div class="cheat-empty">No Lane A forks in this blueprint.</div>';
+    var cashRoi = view.lane_recommendation ? view.lane_recommendation.cash_oos_roi : null;
+    return forks.map(function (fk, k) {
+      var plan = bpSdMacroPlan(site, view, "target:" + k, poolMap);
+      var active = bpSdPlanActive(site, plan);
+      var roi = parseFloat(fk.sim_roi), cr = parseFloat(cashRoi);
+      var delta = (isFinite(roi) && isFinite(cr)) ? ' <span class="' + bpSignCls(roi - cr) + '">(' + bpSigned(roi - cr) + ' vs Cash)</span>' : "";
+      var btnTitle = plan.lock.length
+        ? (active ? "Undo -- unlock " + bpNames(plan.lock) + (plan.excl.length ? ", un-exclude " + bpNames(plan.excl) : "")
+                  : "Locks " + bpNames(plan.lock) + (plan.excl.length ? "; excludes " + bpNames(plan.excl) : "") + ". FLEX slots stay open for the Sim Engine.")
+        : "Fork captain not in the loaded player pool";
+      var roster = (fk.roster || []).map(function (r) { return escapeHtml(r.roster_slot || "") + " " + escapeHtml(r.player_name); }).join(" · ");
+      return '<div class="bp-card"><div class="bp-card-head static">' +
+        '<span class="bp-card-title">Fork #' + (k + 1) + ': ' + escapeHtml(fk.cpt_name || "") + ' CPT (' + escapeHtml(fk.cpt_pos || "") + ' ' + escapeHtml(fk.cpt_team || "") + ' · ' + bpPct(fk.cpt_own_pct) + ')</span>' +
+        '<span class="bp-chip">' + escapeHtml(fk.team_split || "") + '</span>' +
+        '<span class="bp-chip">' + escapeHtml(fk.recipe || "") + '</span></div>' +
+        '<div class="bp-card-body">' +
+        '<div class="bp-card-metrics">OOS ROI <b class="' + bpSignCls(fk.sim_roi) + '">' + bpSigned(fk.sim_roi) + '%</b>' + delta +
+        ' · Top-1% <b>' + bpNum(fk.top1_pct, 2) + '%</b> · Bust Top-1% <b>' + bpNum(fk.bust_top1_pct, 2) + '%</b> · Dups <b>' + bpNum(fk.dup_exp, 2) + '</b>' +
+        ' · <b>' + bpMoney(fk.salary_left) + '</b> left · ' + bpSdCrowdTxt(fk.crowd) + '</div>' +
+        (roster ? '<div class="bp-roster-line">' + roster + '</div>' : "") +
+        '<button type="button" class="bp-target-btn' + (active ? " active" : "") + '" data-bp-sdmacro="target:' + k + '" title="' + escapeHtml(btnTitle) + '"' + (plan.lock.length ? "" : " disabled") + '>' +
+        (active ? "&#10003; Targeting This CPT (click to undo)" : "&#128274; Target This CPT") + '</button>' +
+        '</div></div>';
+    }).join("");
+  }
+
+  function bpSdLaneBHtml(view) {
+    var blocks = view.pivot_lane_b_two_for_two || [];
+    var cash = bpSdCash(view);
+    var h = '<div class="bp-sub" style="margin-bottom:4px;">Keep ' + escapeHtml(cash.name) + ' at CPT; OOS-verified 2-for-2 FLEX swaps inside Skeleton #1 (up to $3,000 extra left for uniqueness):</div>';
+    if (!blocks.length) return h + '<div class="cheat-empty">No verified swaps.</div>';
+    blocks.forEach(function (blk) {
+      var out = blk.anchor_out || [];
+      h += '<div class="bp-card"><div class="bp-card-head static"><span class="bp-card-title"><span class="out">OUT</span> ' + escapeHtml(out[0] || "") + ' + ' + escapeHtml(out[1] || "") + '</span>' +
+        '<span class="bp-sub">(' + bpPct(blk.out_co_occ_pct) + ' co-own)</span></div><div class="bp-card-body">';
+      (blk.best_swaps || []).forEach(function (sw) {
+        h += '<div class="bp-swap">' +
+          '<div><span class="in">IN</span> ' + escapeHtml(sw.in_c || "") + ' + ' + escapeHtml(sw.in_d || "") + ' <span class="bp-sub">(' + bpPct(sw.in_co_occ_pct) + ' co-own)</span></div>' +
+          '<div class="bp-card-metrics"><b>' + bpMoney(sw.salary_left) + '</b> left · OOS ROI <b class="' + bpSignCls(sw.sim_roi) + '">' + bpSigned(sw.sim_roi) + '%</b> <span class="' + bpSignCls(sw.sim_roi_delta) + '">(' + bpSigned(sw.sim_roi_delta) + ' vs Cash)</span>' +
+          ' · Top-1% <b>' + bpNum(sw.top1_pct, 2) + '%</b> · Dups <b>' + bpNum(sw.dup_exp, 2) + '</b> · Proj &Delta; <b>' + bpSigned(sw.proj_delta) + '</b>' +
+          (sw.crowd ? ' · Fld&ge;5/6 <b>' + bpPct(sw.crowd.pct_field_ge5, 2) + '</b>' : "") + '</div></div>';
+      });
+      h += '</div></div>';
+    });
+    return h;
+  }
+
+  function bpSdBustTable(rows) {
+    return '<div class="bp-table-wrap"><table class="bp-table"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th class="l">Tm</th><th>Sal</th><th>Fld%</th><th>WinSh%</th><th>BustSh%</th><th>Lift</th><th class="l">Angle</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td class="l">' + escapeHtml(r.player_name) + '</td><td class="l dim">' + escapeHtml(r.position || "") + '</td><td class="l dim">' + escapeHtml(r.team || "") + '</td><td>' + bpMoney(r.salary) + '</td>' +
+          '<td>' + bpPct(r.field_own_pct) + '</td><td>' + bpPct(r.win_share_pct) + '</td><td>' + bpPct(r.bust_win_share_pct) + '</td>' +
+          '<td class="' + bpSignCls(r.bust_gain_pp) + '">' + bpSigned(r.bust_gain_pp, 2) + 'pp</td><td class="l dim">' + escapeHtml(r.angle || "") + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+
+  function bpSdLaneCHtml(view) {
+    var b = view.pivot_lane_c_cash_cpt_bust;
+    if (!b) return '<div class="cheat-empty">No bust analysis in this blueprint.</div>';
+    var h = '<div class="bp-sub" style="margin-bottom:4px;">If ' + escapeHtml(b.cash_cpt_name || "the Cash CPT") + ' scores &le; ' + bpNum(b.cash_cpt_bust_cutoff_pts) + ' pts (bottom ' + bpNum(b.bust_pct, 0) + '% of sims; sim mean ' + bpNum(b.cash_cpt_sim_mean) + '):</div>';
+    var cp = b.top_pivot_cpts || [], fx = b.top_flex_beneficiaries || [];
+    h += '<div class="bp-sub" style="margin:6px 0 4px;">Top Pivot Captains:</div>' + (cp.length ? bpSdBustTable(cp) : '<div class="cheat-empty">None.</div>');
+    h += '<div class="bp-sub" style="margin:10px 0 4px;">Top FLEX Beneficiaries:</div>' + (fx.length ? bpSdBustTable(fx) : '<div class="cheat-empty">None.</div>');
+    return h;
+  }
+
+  function bpSdBlockPlaybook(site, view, poolMap) {
+    var tabs = [["skeletons", "Field's " + ((view.chalk_skeletons || []).length || 4) + " Skeletons"], ["laneA", "Lane A: Fade Cash CPT"], ["laneB", "Lane B: Keep Cash CPT"], ["laneC", "Lane C: If Cash CPT Busts"]];
+    var t = state.bpInnerTab;
+    var body = t === "laneA" ? bpSdLaneAHtml(site, view, poolMap)
+      : t === "laneB" ? bpSdLaneBHtml(view)
+      : t === "laneC" ? bpSdLaneCHtml(view)
+      : bpSdSkeletonsHtml(view);
+    return '<div class="bp-block"><div class="bp-block-title">Field Skeletons &amp; Pivot Playbook</div>' +
+      '<div class="bp-inner-tabs">' + tabs.map(function (x) {
+        return '<button type="button" class="tab-btn' + (t === x[0] ? " active" : "") + '" data-bp-inner="' + x[0] + '">' + escapeHtml(x[1]) + '</button>';
+      }).join("") + '</div>' + body + '</div>';
+  }
+
+  function bpSdBlockSweetSpots(bp) {
+    var ss = bp.sweet_spots || {};
+    var col = function (title, rows) {
+      rows = rows || [];
+      if (!rows.length) return "";
+      return '<div><div class="bp-sub" style="margin-bottom:4px;font-weight:600;">' + escapeHtml(title) + '</div>' +
+        '<div class="bp-table-wrap"><table class="bp-table"><thead><tr><th class="l">Bucket</th><th>Fld%</th><th>WinSh%</th><th>Edge</th><th class="l"></th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var sig = r.signal === "UNDEROWNED EDGE" ? '<span class="bp-chip tgt" title="UNDEROWNED EDGE">EDGE</span>' : (r.signal === "OVERCROWDED" ? '<span class="bp-chip avd" title="OVERCROWDED">CROWDED</span>' : "");
+          return '<tr><td class="l">' + escapeHtml(r.bucket || "") + '</td><td>' + bpPct(r.field_share_pct) + '</td><td>' + bpPct(r.win_share_pct) + '</td>' +
+            '<td class="' + bpSignCls(r.edge_pp) + '">' + bpSigned(r.edge_pp) + 'pp</td><td class="l">' + sig + '</td></tr>';
+        }).join("") + '</tbody></table></div></div>';
+    };
+    var body = col("Team Splits", ss.team_splits) + col("Salary Left", ss.salary_left_bands) + col("CPT Position", ss.cpt_positions);
+    if (!body) return "";
+    return '<div class="bp-block"><div class="bp-block-title">Showdown Sweet Spots &amp; Dead Zones <span class="bp-sub">(field share vs. top-1% win share)</span></div>' +
+      '<div class="bp-sd-grid">' + body + '</div></div>';
+  }
+
+  function renderShowdownFieldBlueprint(bp, site) {
+    var el = document.getElementById("fieldBlueprintPanel");
+    var view = bpView(site) || bp;
+    var poolMap = bpSdPoolMap(site);
+    var meta = '<div class="bp-sub" style="margin-bottom:8px;">Read-only Showdown strategy view · ' + escapeHtml(bp.slate_id || "") +
+      (bp.n_sims ? ' · ' + escapeHtml(String(bp.n_sims)) + ' sims/split' : "") +
+      (bp.field_n ? ' · field ' + escapeHtml(String(bp.field_n)) : "") +
+      (bp.eval_mode === "split_sample_oos" ? ' · ROI scored out-of-sample' : "") +
+      ' · Locks/excludes here are the same CPT/FLEX row locks the Player Pool uses.</div>';
+    el.innerHTML = meta +
+      bpSdBlockBanner(site, bp, view) +
+      bpSdBlockTriage(site, view, poolMap) +
+      bpSdBlockPlaybook(site, view, poolMap) +
+      bpSdBlockSweetSpots(bp);
+  }
+
   function renderFieldBlueprint() {
     var site = state.activeSite;
     var el = document.getElementById("fieldBlueprintPanel");
     var bp = state.fieldBlueprint[site];
+    if (bpIsSdBlueprint(bp)) {
+      if (site === "dk" && bpIsShowdown(site)) { renderShowdownFieldBlueprint(bp, site); return; }
+      bp = null; // a Showdown file never renders on FD or on a Classic pool
+    }
     var view = bpView(site);
     if (!bp || !view) {
       el.innerHTML = '<div class="cheat-empty">No field blueprint yet for this slate -- built automatically for Classic main and DK early slates by the refresh pipeline (scripts/field_blueprint.py) on full and injury refreshes.</div>';
@@ -6427,6 +6801,31 @@ in this browser's localStorage.</p>
     if ((t = e.target.closest("[data-bp-qb]"))) {
       state.blueprintCashQbId[site] = t.getAttribute("data-bp-qb");
       state.bpLastAction[site] = "";
+      renderCheatSheet();
+      return;
+    }
+    if ((t = e.target.closest("[data-bp-cpt]"))) {
+      state.blueprintCashQbId[site] = t.getAttribute("data-bp-cpt");
+      state.bpLastAction[site] = "";
+      renderCheatSheet();
+      return;
+    }
+    if ((t = e.target.closest("button[data-bp-sdmacro]"))) {
+      if (t.disabled) return;
+      bpSdApplyMacro(site, t.getAttribute("data-bp-sdmacro"));
+      renderPlayerList();
+      renderCheatSheet();
+      return;
+    }
+    if ((t = e.target.closest("button[data-bp-sdact]"))) {
+      var sdPid = t.getAttribute("data-pid"), sdRole = t.getAttribute("data-role");
+      if (!sdRole || !bpSdRole(bpSdPoolMap(site), sdPid, sdRole)) return;
+      if (t.getAttribute("data-bp-sdact") === "lock") {
+        if (bpSdIsLocked(site, sdPid, sdRole)) delete state.locked[site][sdPid]; else bpSdLock(site, sdPid, sdRole);
+      } else {
+        if (bpSdIsExcl(site, sdPid, sdRole)) delete state.excluded[site][sdPid + ":" + sdRole]; else bpSdExclude(site, sdPid, sdRole);
+      }
+      renderPlayerList();
       renderCheatSheet();
       return;
     }
