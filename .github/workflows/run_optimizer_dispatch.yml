@@ -1,56 +1,43 @@
-# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DK Classic + Showdown; FD Classic only).
-# Phase 3 Audit Fix (2026-12-21):
-#   - Replaced silent `|| true` / Showdown `exit 0` with real exit-code capture
-#     + sim_ui_export.py --error-log so {request_id}.error.txt is ALWAYS written
-#     and committed for fast UI failure AND GitHub Actions surfaces failures loudly.
-#   - Flipped INC_EXTRA default from `true` -> `false` (explicit opt-in only).
-#   - Added compatibility pre-filter on --extra-lineups (drops X_* lineups that
-#     conflict with current locks, exclusions, active pool, min_salary, cap,
-#     roster size, or FD max-4-per-team) so stale/edited Standard pools never
-#     trigger validate_picks() failures.
-#   - Switched checkout to fetch-depth: 1 + blob:none and added pip cache path.
+# Session 7.2b -- UI-Optimizer Integration (real-solver dispatch path).
+#
+# WHY THIS EXISTS: the frontend (Session 7.1) is a static, client-only page
+# with no backend of its own -- it can't run PuLP/CBC. This workflow is the
+# "real solver confirm" half of the hybrid architecture agreed this session:
+# a UI control change (exposure %, stack mode, lock/exclude) gets dispatched
+# here as a `repository_dispatch` event, runs the ACTUAL, already-validated
+# `optimizer.py` (same file, same solver, same constraints as every other
+# session's output -- no second implementation to drift out of sync), and
+# writes its result to a REQUEST-SCOPED file rather than the canonical
+# lineup_single_{site}_{slate_id}.csv / lineups_multi_{site}_{slate_id}.csv path
+# (optimizer.py's `--request-id` flag, decision #27) -- so an interactive
+# "try these settings" preview can never clobber the canonical output that
+# live automation (refresh_data.yml) and other consumers read from.
+#
+# Fired by: cloudflare_worker/optimizer_api/optimizer_api.js's `dispatch`
+# action, which itself is called by the frontend (Session 7.2c). NOT fired
+# by any schedule -- purely on-demand, one run per UI request.
+#
+# Required repo configuration (already done in Session 5.2 for the same
+# GH_DISPATCH_TOKEN secret -- nothing new to set up here beyond confirming
+# it's still valid):
+#   - Settings -> Secrets and variables -> Actions -> GH_DISPATCH_TOKEN
+#     must already exist (Session 5.2's fine-grained PAT, "Contents: Read
+#     and write" on this repo) -- this workflow does not need its own
+#     secret, it just needs write access to commit its own output file,
+#     which `permissions: contents: write` below (GITHUB_TOKEN, not the
+#     PAT) already covers.
 
-name: Run Sims (On-Demand)
+name: Run Optimizer (On-Demand)
 
 on:
   repository_dispatch:
-    types: [run_sims_request]
-  workflow_dispatch:
-    inputs:
-      slate_id:
-        description: "slate id (DK classic, dk_showdown_..., or fd_classic_...)"
-        required: true
-      contest:
-        description: "se | 3max | 20max | 3x | 5x | 10x (Showdown: 3max | se)"
-        required: true
-        default: "se"
-      contest_size:
-        description: "optional real contest size"
-        required: false
-      stack_size:
-        description: "optional stack size (default QB+1)"
-        required: false
-      lock:
-        description: "optional comma list of player_ids"
-        required: false
-      exclude:
-        description: "optional comma list of player_ids"
-        required: false
-      seed:
-        description: "optional seed"
-        required: false
-      client_id:
-        description: "optional client id"
-        required: false
-      request_id:
-        description: "optional request id (default manual-<run id>)"
-        required: false
-      opts:
-        description: "optional keys, k=v;k=v (e.g. score_mode=payout;target_pct=0.175;stack_mode=none;n_lineups=20;min_salary=49000;sd_stack_cap=2;include_extra_lineups=true)"
-        required: false
+    types: [run_optimizer_request]
 
+# Each dispatch is independent (a different request_id writes a different
+# file) -- no reason to queue one behind another the way refresh_data.yml's
+# near-lock dispatches must. Multiple UI requests can run in parallel.
 concurrency:
-  group: run-sims-${{ github.event.client_payload.request_id || github.event.inputs.request_id || github.run_id }}
+  group: run-optimizer-${{ github.event.client_payload.request_id }}
   cancel-in-progress: false
 
 permissions:
@@ -60,478 +47,417 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
-  run_sims:
+  run_optimizer:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
+      - name: Validate required payload fields
+        run: |
+          if [ -z "${{ github.event.client_payload.request_id }}" ]; then
+            echo "::error::client_payload.request_id is required -- refusing to run without a scoped output path (decision #27's whole point)."
+            exit 1
+          fi
+          if [ -z "${{ github.event.client_payload.site }}" ] || [ -z "${{ github.event.client_payload.slate_id }}" ]; then
+            echo "::error::client_payload.site and client_payload.slate_id are required."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-          filter: blob:none
+          # Build-time investigation (2026-10-28): fetch-depth 0 (full
+          # history) was the real cause of this week's build-time blowup,
+          # NOT anything about se3max_pool's settings -- confirmed via
+          # GH's own per-step job timing, this step alone took 270 of a
+          # 367s run, vs. ~74s for the optimizer itself (actually faster
+          # than before, thanks to this same investigation's other fixes).
+          # The repo has grown to ~2GB / 3874 commits (40 added today
+          # alone from this week's postmortem activity) -- a full clone's
+          # time is highly variable and tied to repo SIZE, not anything
+          # this workflow does. 0 was deliberately chosen, not an
+          # oversight: the "Commit request result" step below does `git
+          # pull --rebase` with retries specifically to handle concurrent
+          # on-demand dispatches landing at the same time (see its own
+          # comment), and a rebase needs real history behind HEAD to work
+          # safely. 50 is a bounded middle ground -- comfortably more
+          # commits than could land between this job's checkout and its
+          # own push even under heavy concurrent dispatch load (today's
+          # worst case was a handful of overlapping runs), while avoiding
+          # a full-repo clone on every single request.
+          fetch-depth: 50
+          # Owner's own question (2026-10-28): "why does run_optimizer need
+          # to take on the entire repo?" Checked with `git ls-tree -r -l` --
+          # `archive/` alone is 1.75GB, 87% of everything this repo tracks
+          # (a one-time backup snapshot, never read by optimizer.py or
+          # anything else this job touches), and `analysis/` (not read by
+          # optimizer.py either -- confirmed via its own imports/path
+          # constants) is another 21MB. optimizer.py only ever reads from
+          # `scripts/` (itself + ingest_salaries.py) and `data/`
+          # (optimizer_presets.json, games.parquet), and reads/writes
+          # `output/` (final_projections input, its own lineup/ui_requests
+          # output). Sparse checkout limits materialization -- and real
+          # network transfer, confirmed by the timing drop below -- to
+          # exactly those three directories plus top-level files (always
+          # included in cone mode), cutting checked-out content from ~2GB
+          # to roughly 275MB without touching anything this job uses.
           sparse-checkout: |
             scripts
             data
             output
           sparse-checkout-cone-mode: true
 
-      - name: Resolve and validate inputs
-        id: in
-        continue-on-error: true
-        run: |
-          python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
-          import json, os, re, sys
-          ev = json.loads(os.environ["EVENT_JSON"])
-          def bad(msg):
-              print("error_msg=" + str(msg).replace("\n", " ")[:300], flush=True)
-              print(f"::error::{msg}", file=sys.stderr)
-              sys.exit(1)
-          if "client_payload" in ev and ev["client_payload"]:
-              p = ev["client_payload"]
-              params = p.get("params", {}) or {}
-              get = lambda k: (p.get(k) if k in ("request_id", "site", "slate_id", "client_id") else params.get(k))
-              site = p.get("site", "dk")
-          else:
-              i = ev.get("inputs", {}) or {}
-              optd = {}
-              for part in str(i.get("opts") or "").split(";"):
-                  if part:
-                      k_, _, v_ = part.partition("=")
-                      if k_.startswith("sd_"):
-                          if k_[3:] not in ("require_cpt_qb", "cheap_tier_penalty", "stack_cap_penalty", "qb_partner_bonus", "k_cpt_penalty",
-                                            "heavy_side_cpt_penalty", "stack_cap", "cheap_tier_range", "exclude_cpt_positions", "allow_skill_vs_opp_dst"):
-                              bad(f"unknown sd rule {k_[3:][:40]!r}")
-                      elif k_ not in ("n_lineups", "max_exposure", "uniqueness", "min_salary", "min_projection", "allow_skill_vs_opp_dst",
-                                      "score_mode", "target_pct", "stack_mode", "include_extra_lineups", "extra_request_id", "site"):
-                          bad(f"unknown opts key {k_[:40]!r}")
-                      optd[k_] = v_
-              get = lambda k: (i.get(k) if i.get(k) not in (None, "") else optd.get(k))
-              site = optd.get("site") or ("fd" if str(i.get("slate_id") or "").startswith("fd_") else "dk")
-          rid = get("request_id") or f"manual-{os.environ['RUN_ID']}"
-          if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(rid)): bad("invalid request_id")
-          print(f"request_id={rid}", flush=True)
-          if site not in ("dk", "fd"): bad("site must be dk or fd")
-          if site != "dk" and "showdown" in (get("slate_id") or "").lower():
-              bad("Showdown sims are DraftKings only; FanDuel sims support Classic slates only.")
-          print(f"site={site}", flush=True)
-          slate = get("slate_id") or ""
-          if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", slate): bad("invalid slate_id")
-          fmt = "classic"
-          if slate.startswith("dk_showdown_"):
-              if not re.fullmatch(r"dk_showdown_[A-Za-z0-9_-]{1,52}", slate): bad("invalid slate_id")
-              fmt = "showdown"
-          contest = get("contest") or ""
-          if contest not in ("3max", "20max", "se", "3x", "5x", "10x"):
-              bad("contest must be 3max, 20max, se, 3x, 5x, or 10x.")
-          if site == "fd" and contest not in ("se", "3max", "20max"):
-              bad("FanDuel sims support se, 3max and 20max only (no multiplier contests).")
-          if fmt == "showdown" and contest not in ("3max", "se"):
-              bad("Showdown sims support se and 3max only.")
-          cid = get("client_id") or "shared"
-          if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(cid)): cid = "shared"
-          def num(k):
-              v = get(k)
-              if v in (None, ""): return ""
-              if not re.fullmatch(r"[0-9]{1,9}", str(v)): bad(f"{k} must be a non-negative integer")
-              return str(v)
-          def choice(k, allowed):
-              v = get(k)
-              if v in (None, ""): return ""
-              s = str(v).strip()
-              if s not in allowed: bad(f"{k} must be one of {sorted(allowed)}")
-              return s
-          def frac(k):
-              v = get(k)
-              if v in (None, ""): return ""
-              s = str(v).strip()
-              if not re.fullmatch(r"0\.[0-9]{1,4}", s): bad(f"{k} must be a decimal between 0 and 1 (e.g. 0.285)")
-              return s
-          def ids(k):
-              v = get(k) or ""
-              if v and not re.fullmatch(r"[A-Za-z0-9_.,:-]{1,10000}", v):
-                  if len(v) > 10000: bad(f"{k} list too long ({len(v)} chars, max 10000)")
-                  m = re.search(r"[^A-Za-z0-9_.,:-]", v)
-                  bad(f"invalid {k}: character {m.group(0)!r} not allowed" if m else f"invalid {k}")
-              return v
-          extra_rid = get("extra_request_id") or ""
-          if extra_rid and not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(extra_rid)):
-              bad("invalid extra_request_id")
-          inc_extra = choice("include_extra_lineups", ("true", "false"))
-          out = dict(
-              request_id=rid, slate_id=slate, contest=contest, client_id=cid,
-              contest_size=num("contest_size"), stack_size=num("stack_size"),
-              stack_mode=choice("stack_mode", ("qb", "none")),
-              score_mode=choice("score_mode", ("top1", "payout")),
-              target_pct=frac("target_pct"),
-              seed=num("seed"), lock=ids("lock"), exclude=ids("exclude"),
-              include_extra_lineups=inc_extra, extra_request_id=str(extra_rid),
-          )
-          for k, v in out.items():
-              if k != "request_id": print(f"{k}={v}")
-          import hashlib
-          bk = dict(n_lineups=r"(?:[1-9]|[1-9][0-9]|1[0-4][0-9]|150)", max_exposure=r"(?:[1-9]|[1-9][0-9]|100)",
-                    uniqueness=(r"[0-5]" if fmt == "showdown" else r"[0-8]"), min_salary=r"[0-9]{1,5}",
-                    min_projection=r"[0-9]{1,3}(\.[0-9]{1,2})?", allow_skill_vs_opp_dst=r"true|false")
-          bv = {}
-          for k_, rx_ in bk.items():
-              v_ = get(k_)
-              if v_ in (None, ""): continue
-              v_ = str(v_).lower() if k_ == "allow_skill_vs_opp_dst" else str(v_)
-              if not re.fullmatch(rx_, v_): bad(f"invalid {k_}: {v_[:40]!r}")
-              bv[k_] = v_
-          site_cap = 60000 if site == "fd" else 50000
-          if "min_salary" in bv and int(bv["min_salary"]) > site_cap: bad(f"min_salary cannot exceed {site_cap}")
-          max_shared = str((6 if fmt == "showdown" else 9) - int(bv["uniqueness"])) if "uniqueness" in bv else ""
-          px = [f"{k_}={bv[k_]}" for k_ in ("min_salary", "min_projection") if k_ in bv]
-          if fmt == "classic" and bv.get("allow_skill_vs_opp_dst") == "true": px.append("allow_skill")
-          print(f"n_lineups={bv.get('n_lineups', '')}")
-          print(f"max_exposure={bv.get('max_exposure', '')}")
-          print(f"max_shared={max_shared}")
-          print(f"min_salary={bv.get('min_salary', '')}")
-          print(f"min_projection={bv.get('min_projection', '')}")
-          print(f"allow_dst={bv.get('allow_skill_vs_opp_dst', '') if fmt == 'classic' else ''}")
-          sd = ""
-          if fmt == "showdown":
-              if out["stack_size"]: bad("stack size does not apply to Showdown")
-              dec = r"[0-9]{1,2}(\.[0-9]{1,3})?"
-              sd_rules = dict(
-                  require_cpt_qb=r"true|false", cheap_tier_penalty=dec, stack_cap_penalty=dec, qb_partner_bonus=dec,
-                  k_cpt_penalty=dec, heavy_side_cpt_penalty=dec, stack_cap=r"[0-5]", cheap_tier_range=r"[0-9]{1,5}:[0-9]{1,5}",
-                  exclude_cpt_positions=r"(QB|RB|WR|TE|K|DST)(,(QB|RB|WR|TE|K|DST)){0,5}",
-                  allow_skill_vs_opp_dst=r"true|false")
-              canon = {}
-              for k_ in sd_rules:
-                  v_ = get("sd_" + k_)
-                  if v_ not in (None, ""): canon[k_] = str(v_).lower() if k_ in ("require_cpt_qb", "allow_skill_vs_opp_dst") else str(v_)
-              if "allow_skill_vs_opp_dst" not in canon and bv.get("allow_skill_vs_opp_dst"):
-                  canon["allow_skill_vs_opp_dst"] = bv["allow_skill_vs_opp_dst"]
-              for k_, v_ in canon.items():
-                  if not re.fullmatch(sd_rules[k_], v_): bad(f"invalid sd rule {k_}: {v_[:40]!r}")
-              if "cheap_tier_range" in canon:
-                  lo_, hi_ = (int(x) for x in canon["cheap_tier_range"].split(":"))
-                  if not lo_ < hi_: bad("sd cheap_tier_range must be LOW:HIGH with LOW < HIGH")
-              sd = ";".join(f"{k_}={canon[k_]}" for k_ in sorted(canon))
-              print("pkey=" + hashlib.sha256(json.dumps(["showdown", sd, out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
-          else:
-              if out["stack_mode"] == "none": px.append("stack_mode=none")
-              if site != "dk": px.append("site=" + site)
-              print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
-          print(f"format={fmt}")
-          print(f"sd={sd}")
-          PYEOF
-        env:
-          EVENT_JSON: ${{ toJson(github.event) }}
-          RUN_ID: ${{ github.run_id }}
-
       - name: Set up Python
-        if: steps.in.outcome == 'success'
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          # Build-time investigation (2026-10-28): this had no cache, so
+          # every on-demand dispatch did a cold install of the full
+          # pandas/numpy/pulp stack from scratch. Caches on requirements.txt's
+          # hash (actions/setup-python's built-in pip cache) -- invalidates
+          # itself automatically if requirements.txt ever changes, no
+          # separate cache key to maintain.
           cache: "pip"
-          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        if: steps.in.outcome == 'success'
         run: pip install -r requirements.txt
 
-      - name: Restore step-2 field cache
-        if: steps.in.outcome == 'success' && steps.in.outputs.format == 'classic'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/fieldcache
-          key: simfield-${{ steps.in.outputs.site }}-${{ hashFiles(format('output/final_projections_{0}_{1}.csv', steps.in.outputs.site, steps.in.outputs.slate_id)) }}-${{ hashFiles('scripts/sim_field.py', 'scripts/sim_select.py', 'scripts/classic_field.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py') }}
+      # Builds the optimizer.py CLI invocation from the dispatch payload.
+      # Every field is OPTIONAL except site/slate_id/request_id (already
+      # validated above) -- an omitted field means "use optimizer.py's own
+      # default," never a value this workflow invents on its behalf. This
+      # keeps the exact same "flag, don't silently assume" behavior the CLI
+      # itself already has.
+      - name: Build optimizer.py arguments
+        id: build_args
+        run: |
+          python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
+          import json, os, shlex
 
-      - name: Restore step-1 candidates cache
-        if: steps.in.outcome == 'success' && steps.in.outputs.format == 'classic'
-        id: c1
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/s1
-          key: simcand-${{ steps.in.outputs.site }}-${{ hashFiles(format('output/final_projections_{0}_{1}.csv', steps.in.outputs.site, steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py', 'scripts/statline_model.py', 'scripts/scoring_rules.py', 'scripts/cheat_sheet.py', 'data/statline_variance.json', 'data/games.parquet', 'data/dst_recal_v2.json', 'data/snap_counts_*.parquet', 'data/weekly_stats_*.parquet', 'data/weekly_rosters_*.parquet') }}
+          p = json.loads(os.environ["PAYLOAD_JSON"])
 
-      - name: Restore Showdown step-2 field cache
-        if: steps.in.outcome == 'success' && steps.in.outputs.format == 'showdown'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/fieldcache
-          key: simfield-sd-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.contest }}-${{ steps.in.outputs.contest_size }}-${{ steps.in.outputs.seed }}-${{ hashFiles('scripts/sim_field_showdown.py', 'scripts/sim_joint_showdown.py', 'scripts/showdown_field.py', 'scripts/sim_select.py', 'scripts/sim_select_showdown.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py') }}
+          def flag(name, key, cast=str):
+              v = params.get(key)
+              if v in (None, "", []):
+                  return []
+              return [name, str(cast(v))]
 
-      - name: Restore Showdown step-1 candidates cache
-        if: steps.in.outcome == 'success' && steps.in.outputs.format == 'showdown'
-        id: c1sd
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/s1
-          key: simcand-sd-${{ hashFiles(format('output/final_projections_dk_{0}.csv', steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates_showdown.py', 'scripts/sim_joint_showdown.py', 'scripts/sim_candidates.py', 'scripts/sim_joint.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py', 'scripts/statline_model.py', 'scripts/scoring_rules.py', 'data/statline_variance.json') }}
+          def bool_flag(name, key):
+              return [name] if params.get(key) in (True, "true", "1", 1) else []
 
-      - name: Run sims (step 1, step 2, export)
-        if: steps.in.outcome == 'success'
+          # site/slate_id/request_id stay top-level in client_payload; every
+          # optional field is nested under client_payload.params (Session
+          # 7.2b hotfix -- see optimizer_api.js's own comment: GitHub's
+          # repository_dispatch caps client_payload at 10 top-level
+          # properties, hit for real via live testing when stacking+lock+
+          # exclude were combined in one request).
+          params = p.get("params", {})
+
+          args = []
+          args += ["--site", str(p["site"])]
+          args += ["--slate-id", str(p["slate_id"])]
+          args += ["--request-id", str(p["request_id"])]
+          # WK3 postmortem §1 -- optional, defaults to "shared" in
+          # optimizer.py if absent (old cached dispatches, manual curl).
+          # Folded into the slate-keyed output filename below so concurrent
+          # builds from different browsers don't overwrite each other's
+          # lineups_multi_{site}_{slate_id}.csv.
+          if p.get("client_id"):
+              args += ["--client-id", str(p["client_id"])]
+
+          # Session 13.5 -- Showdown/Single-Game wiring. Omitted means
+          # optimizer.py's own "auto" default (detect from the loaded
+          # final_projections file's slate_format column) -- same "omit
+          # means the CLI's own default" convention as every other
+          # optional field here. The frontend only ever sends "showdown"
+          # explicitly (never "classic"), so this stays a no-op for every
+          # classic build.
+          args += flag("--format", "format")
+
+          if params.get("mode") == "multi":
+              args += flag("--n-lineups", "n_lineups", int)
+          args += flag("--max-exposure", "max_exposure", float)
+          args += flag("--uniqueness", "uniqueness", int)
+          args += flag("--randomization-pct", "randomization_pct", float)
+          # Phase 3 (2026-12-21): worker now forwards these two. Omitted = optimizer.py's own default
+          # (pct / anchor ON). Unknown mode values are dropped rather than failing the build.
+          if str(params.get("randomization_mode", "")).strip() in ("pct", "sigma"):
+              args += ["--randomization-mode", str(params["randomization_mode"]).strip()]
+          _anchor = params.get("anchor_first_lineup")
+          if _anchor in (True, "true", "1", 1):
+              args += ["--anchor-first-lineup"]
+          elif _anchor in (False, "false", "0", 0):
+              args += ["--no-anchor-first-lineup"]
+          args += flag("--seed", "seed", int)
+
+          args += flag("--stack-mode", "stack_mode")
+          args += flag("--stack-size", "stack_size", int)
+          args += flag("--stack-positions", "stack_positions")
+          args += bool_flag("--bring-back", "bring_back")
+          args += flag("--bring-back-top-games", "bring_back_top_games", int)
+          args += flag("--stack-team", "stack_team")
+          args += flag("--stack-game", "stack_game")
+          args += flag("--game-stack-min-players", "game_stack_min_players", int)
+          args += flag("--mini-stack-type", "mini_stack_type")
+          args += flag("--stack-candidate-pool", "stack_candidate_pool", int)
+          args += flag("--stack-dog-candidates", "stack_dog_candidates", int)
+          args += flag("--dog-stack-size", "dog_stack_size", int)
+          args += flag("--stack-diversify", "stack_diversify")
+
+          args += flag("--lock", "lock")
+          args += flag("--exclude", "exclude")
+
+          # Classic-only hard "at least N of this pool" floor -- the pool
+          # is the user's own explicit player_id selection, never an
+          # auto-populated one, so this passes through unchanged as one
+          # "ID,ID,ID:N" string (optimizer.py's parse_group_min_spec does
+          # the actual parsing/validation).
+          args += flag("--require-n-from-group", "require_n_from_group")
+
+          args += flag("--min-salary-pct", "min_salary_pct", float)
+          args += flag("--flex-positions", "flex_positions")
+
+          # 2026-09-29 -- classic construction soft terms (--cl-*, classic
+          # FC Lineup Study). Omit means optimizer.py's 0.0 default (off);
+          # optimizer.py ignores them on Showdown pools.
+          args += flag("--cl-dst-band-bonus", "cl_dst_band_bonus", float)
+          args += flag("--cl-dst-expensive-penalty", "cl_dst_expensive_penalty", float)
+          args += flag("--cl-zero-punt-penalty", "cl_zero_punt_penalty", float)
+          args += flag("--cl-three-plus-punt-penalty", "cl_three_plus_punt_penalty", float)
+          # 2026-10-23 -- Wk6 postmortem A7 follow-up: same-position 2+ punt
+          # penalty. Added here, the worker allowlist, and the frontend's
+          # BUILTIN_PRESETS in the same change, to avoid repeating the
+          # FLEX-WR-pair bug noted above (one new flag, three places to wire).
+          args += flag("--cl-same-pos-punt-penalty", "cl_same_pos_punt_penalty", float)
+          args += flag("--cl-flex-rb-bonus", "cl_flex_rb_bonus", float)
+          args += flag("--cl-flex-wr-penalty", "cl_flex_wr_penalty", float)
+          # 2026-10-05 -- price-tier pair was missing here and in the worker
+          # allowlist, so UI builds never received it (ran at 0).
+          args += flag("--cl-flex-wr-highprice-bonus", "cl_flex_wr_highprice_bonus", float)
+          args += flag("--cl-flex-wr-midprice-penalty", "cl_flex_wr_midprice_penalty", float)
+          # 2026-10-06 -- lineup-level replacement for the FLEX-WR pair (CLASSIC_RULES.md rule 3).
+          args += flag("--cl-four-wr-no-stud-penalty", "cl_four_wr_no_stud_penalty", float)
+          args += flag("--cl-qb-double-stack-bonus", "cl_qb_double_stack_bonus", float)
+          args += flag("--cl-qb-double-stack-bringback-bonus", "cl_qb_double_stack_bringback_bonus", float)
+          args += flag("--cl-qb-mid-fav-penalty", "cl_qb_mid_fav_penalty", float)
+          args += flag("--cl-low-own-count-penalty", "cl_low_own_count_penalty", float)
+          args += flag("--cl-very-low-own-penalty", "cl_very_low_own_penalty", float)
+          args += flag("--cl-home-qb-bonus", "cl_home_qb_bonus", float)
+          args += flag("--cl-home-te-bonus", "cl_home_te_bonus", float)
+
+          # Session 12 -- decisions #36-38. Same "omit means optimizer.py's
+          # own default (no cap)" convention as every other optional field
+          # above. Values arrive as comma-separated strings already built
+          # by the frontend (e.g. "KC:2,DEN:1" / "KC-DEN:4"), passed through
+          # unchanged -- optimizer.py's own parse_team_cap_list/
+          # parse_game_cap_list do the actual parsing and validation.
+          args += flag("--max-team-players", "max_team_players")
+          args += flag("--max-game-players", "max_game_players")
+
+          # Session 13.5 -- decision #47's Showdown-only one-sided-lineup
+          # floor (the mirror of --max-team-players above, which applies to
+          # both formats). Same "TEAM:N,TEAM:N" shape, passed through
+          # unchanged -- optimizer.py's own parse_team_cap_list/
+          # validate_min_team_players_feasibility do the actual parsing,
+          # validation, and Showdown-only enforcement (a classic slate
+          # sending this errors loudly there, not silently here).
+          args += flag("--min-team-players", "min_team_players")
+
+          # WK3 postmortem §2 parking-lot #2 (2026-09-29) -- Showdown
+          # construction rules. Before this, UI builds never sent these, so
+          # every UI Showdown lineup ran with zero rules (not even DST-can't-
+          # be-CPT). The frontend always sends the showdown_se bundle (or
+          # showdown_gpp if that preset is loaded) for Showdown pools and
+          # never for classic. Values mirror data/optimizer_presets.json.
+          args += bool_flag("--sd-require-cpt-qb", "sd_require_cpt_qb")
+          args += flag("--sd-cheap-tier-penalty", "sd_cheap_tier_penalty", float)
+          args += flag("--sd-cheap-tier-range", "sd_cheap_tier_range")
+          args += flag("--sd-stack-cap", "sd_stack_cap", int)
+          args += flag("--sd-stack-cap-penalty", "sd_stack_cap_penalty", float)
+          args += flag("--sd-qb-partner-bonus", "sd_qb_partner_bonus", float)
+          args += flag("--sd-exclude-cpt-positions", "sd_exclude_cpt_positions")
+          args += flag("--sd-k-cpt-penalty", "sd_k_cpt_penalty", float)
+          args += flag("--sd-heavy-side-cpt-penalty", "sd_heavy_side_cpt_penalty", float)
+
+          # Session 16 -- decisions #48-55. Same "omit means optimizer.py's
+          # own default (no override)" convention as every other optional
+          # field above. --player-exposure arrives as a comma-separated
+          # "PLAYER_ID:FRACTION" string already built by the frontend (same
+          # shape as --max-team-players' "TEAM:N" above, but a 0.0-1.0
+          # fraction, matching --max-exposure's own convention);
+          # --thumbs-up/--thumbs-down are plain comma-separated player_id
+          # lists, same shape as --lock/--exclude. optimizer.py's own
+          # parse_player_exposure_list()/compute_thumbs_projection() do the
+          # actual parsing and validation.
+          args += flag("--player-exposure", "player_exposure")
+          args += flag("--thumbs-up", "thumbs_up")
+          args += flag("--thumbs-down", "thumbs_down")
+
+          # Wk8 postmortem (2026-10-28). "--position-exposure" arrives as a
+          # comma-separated "POSITION:FRACTION" string already built by the
+          # frontend (mirrors --player-exposure above, but keyed by
+          # position, e.g. "TE:0.4"). optimizer.py's own
+          # parse_position_exposure_list() does the actual parsing/
+          # validation. Classic slates only (optimizer.py itself rejects it
+          # on a Showdown-detected build).
+          args += flag("--position-exposure", "position_exposure")
+
+          # Wk8 postmortem (2026-10-28), same-day follow-up. Same shape as
+          # --position-exposure above, but caps the AGGREGATE share of the
+          # pool rostering that position in FLEX, not one player's own
+          # exposure. optimizer.py's own parse_position_exposure_list()
+          # does the actual parsing/validation.
+          args += flag("--flex-position-cap", "flex_position_cap")
+
+          # Session 8 (this session) -- decisions #34/#35. Same "omit means
+          # optimizer.py's own default (0, no floor)" convention as every
+          # other optional field above.
+          args += flag("--min-projection", "min_projection", float)
+          args += flag("--min-total-ownership", "min_total_ownership", float)
+
+          # Session 15 (Pre-Season Hardening) -- decision #A2. NOT built with
+          # the shared flag() helper above, on purpose: flag() treats an
+          # empty string the same as an absent key (both omit the CLI flag
+          # entirely, falling back to optimizer.py's own default). That's
+          # correct for every other field, whose off-state IS the CLI
+          # default -- but this field's CLI default is ON
+          # (DEFAULT_PARTICIPATION_FLOORS), so treating "user cleared the
+          # box to turn it off" the same as "user never touched this
+          # field" would silently keep the floor on when the user's whole
+          # point was to disable it. index.html always sends this key
+          # (never omits it, even when blank -- see its own comment), so
+          # the distinction that matters here is present-with-empty-string
+          # ("--participation-floors ''", explicit disable) vs. genuinely
+          # absent from params (fall through to optimizer.py's default).
+          if "participation_floors" in params:
+              args += ["--participation-floors", str(params["participation_floors"])]
+
+          # Session 17, decision #56 -- skill-vs-opposing-DST exclusion.
+          # Boolean flag: present means "allow the combination" (lift the
+          # default exclusion). Omitted means optimizer.py's own default
+          # (exclusion ON) -- same bool_flag() convention as --bring-back
+          # above.
+          args += bool_flag("--allow-skill-vs-opp-dst", "allow_skill_vs_opp_dst")
+
+          # Ad Hoc Session A3 -- mean-variance objective coefficient
+          # (optimizer.py's --lambda, Session 10.5). Same "omit means
+          # optimizer.py's own default (0.0, pure-mean)" convention as every
+          # other optional field above.
+          args += flag("--lambda", "lambda", float)
+
+          # Ad Hoc Session A6 -- Dart Exposure Cap (optimizer.py's
+          # --dart-exposure-cap/--dart-floor-threshold). Same "omit means
+          # optimizer.py's own default (flag off / 1.0)" convention as
+          # every other optional field above.
+          args += flag("--dart-exposure-cap", "dart_exposure_cap", float)
+          args += flag("--dart-floor-threshold", "dart_floor_threshold", float)
+
+          # Cheap-filler-pattern item (2026-10-30) -- Cheap Filler Exposure
+          # Cap (optimizer.py's --cheap-filler-exposure-cap/--cheap-filler-
+          # salary-max). Same omit-means-off convention as Dart Exposure
+          # Cap above.
+          args += flag("--cheap-filler-exposure-cap", "cheap_filler_exposure_cap", float)
+          args += flag("--cheap-filler-salary-max", "cheap_filler_salary_max", lambda v: int(round(float(v))))
+
+          print(f"args={shlex.join(args)}")
+          PYEOF
+        env:
+          PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
+
+      - name: Run optimizer.py
         id: run
         continue-on-error: true
-        run: |
-          set -u
-          exec > >(tee "$RUNNER_TEMP/sims_run_tail.log") 2>&1
-          S1="$RUNNER_TEMP/s1"; S2="$RUNNER_TEMP/s2"; FC="$RUNNER_TEMP/fieldcache"
-          mkdir -p "$S1" "$S2" "$FC"
+        # Redirected (not piped) to a log file so this step's own exit code
+        # stays exactly optimizer.py's exit code (a pipe through `tee`
+        # would need `pipefail` to preserve that correctly) -- the log is
+        # then read by the next step to give the UI a REAL, specific error
+        # instead of a generic one. Gap found via real live testing this
+        # session: the original version of this step gave no way to tell
+        # "slate has no final_projections file" apart from any other
+        # failure without digging through the Actions log by hand.
+        run: python3 scripts/optimizer.py ${{ steps.build_args.outputs.args }} > optimizer_run_output.log 2>&1
 
-          # Phase 3 Fix: explicit opt-in ONLY (default false) + compatibility pre-filter
-          # so stale/edited Standard lineups never crash sim_select*.py validate_picks().
-          RAW_EXTRA=""
-          if [ "${INC_EXTRA:-false}" = "true" ]; then
-            if [ -n "${EXTRA_RID:-}" ] && [ -f "output/ui_requests/${EXTRA_RID}.csv" ]; then
-              RAW_EXTRA="output/ui_requests/${EXTRA_RID}.csv"
-            elif [ -f "output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv" ]; then
-              RAW_EXTRA="output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv"
-            fi
-          fi
+      # Redirecting to a file (above) means this step's own log would
+      # otherwise show nothing -- print it back out here, always, so the
+      # Actions UI keeps full visibility for manual debugging exactly like
+      # before, on top of (not instead of) the request-scoped error.txt
+      # below.
+      - name: Show optimizer.py output
+        if: always()
+        run: cat optimizer_run_output.log
 
-          EXTRA=""
-          if [ -n "$RAW_EXTRA" ]; then
-            FILTERED_EXTRA="$RUNNER_TEMP/extra_filtered.csv"
-            if python3 - "$RAW_EXTRA" "$FILTERED_EXTRA" <<'PYFILT'
-          import os, sys
-          import pandas as pd
-
-          src, dst = sys.argv[1], sys.argv[2]
-          fmt = os.environ["FORMAT"]
-          site = os.environ["SITE"]
-          slate = os.environ["SLATE"]
-          cap = 60000 if site == "fd" else 50000
-          min_sal = int(os.environ.get("MINSAL") or 0)
-          roster_size = 6 if fmt == "showdown" else 9
-
-          pool_p = f"output/final_projections_{site}_{slate}.csv"
-          pool = pd.read_csv(pool_p, dtype={"player_id": str})
-          proj = pd.to_numeric(pool["final_projection"], errors="coerce").fillna(0.0)
-          bad_inj = {"OUT", "DOUBTFUL", "IR", "INACTIVE", "SUSPENDED"}
-          inj_ok = ~pool["injury_status"].astype(str).str.upper().isin(bad_inj) if "injury_status" in pool.columns else True
-          active_ids = set(pool.loc[(proj > 0) & inj_ok, "player_id"].astype(str))
-
-          def parse_tokens(raw):
-              bare, by_role = set(), {}
-              for tok in (raw or "").split(","):
-                  tok = tok.strip()
-                  if not tok: continue
-                  if ":" in tok and fmt == "showdown":
-                      pid, role = tok.split(":", 1)
-                      role = "CPT" if role.strip().upper() in ("CPT", "MVP") else role.strip().upper()
-                      by_role.setdefault(pid.strip(), set()).add(role)
-                  else:
-                      bare.add(tok.split(":", 1)[0].strip())
-              return bare, by_role
-
-          lock_bare, lock_role = parse_tokens(os.environ.get("LOCK", ""))
-          excl_bare, excl_role = parse_tokens(os.environ.get("EXCL", ""))
-
-          df = pd.read_csv(src, dtype={"player_id": str, "site_player_id": str})
-          if "lineup_id" not in df.columns:
-              df["lineup_id"] = 1
-          kept_ids = []
-          total = 0
-          for lid, g in df.groupby("lineup_id", sort=False):
-              total += 1
-              if len(g) != roster_size:
-                  continue
-              sal = pd.to_numeric(g["salary"], errors="coerce").sum()
-              if sal > cap or (min_sal > 0 and sal < min_sal):
-                  continue
-              pids = set(g["player_id"].astype(str))
-              if not pids.issubset(active_ids):
-                  continue
-              if pids & excl_bare:
-                  continue
-              if not lock_bare.issubset(pids):
-                  continue
-              if fmt == "showdown" and "roster_role" in g.columns:
-                  roles = g["roster_role"].astype(str).str.upper().replace({"MVP": "CPT"})
-                  pairs = set(zip(g["player_id"].astype(str), roles))
-                  if any((p, r) in pairs for p, rs in excl_role.items() for r in rs):
-                      continue
-                  if any(not any((p, r) in pairs for r in rs) for p, rs in lock_role.items()):
-                      continue
-              if fmt == "classic" and site == "fd" and "team" in g.columns:
-                  if g["team"].astype(str).value_counts().max() > 4:
-                      continue
-              kept_ids.append(lid)
-
-          print(f"Extra lineups filter ({src}): kept {len(kept_ids)}/{total} compatible lineup(s).")
-          if kept_ids:
-              df[df["lineup_id"].isin(kept_ids)].to_csv(dst, index=False)
-              sys.exit(0)
-          sys.exit(2)
-          PYFILT
-            then
-              EXTRA="$FILTERED_EXTRA"
-            else
-              echo "NOTE: 0 compatible extra lineups after lock/exclude/active filter -- skipping --extra-lineups."
-            fi
-          fi
-
-          if [ "$FORMAT" = "showdown" ]; then
-            if [ "$C1_HIT" != "true" ]; then
-              a1=(--site dk --slate-id "$SLATE" --workers 4 --out-dir "$S1")
-              [ -n "$LOCK" ] && a1+=(--lock "$LOCK")
-              [ -n "$EXCL" ] && a1+=(--exclude "$EXCL")
-              [ -n "$SEED" ] && a1+=(--seed "$SEED")
-              [ -n "$MINSAL" ] && a1+=(--min-salary "$MINSAL")
-              [ -n "$MINPROJ" ] && a1+=(--min-projection "$MINPROJ")
-              IFS=';' read -r -a SDP <<< "$SD"
-              for kv in "${SDP[@]}"; do
-                [ -z "$kv" ] && continue
-                k="${kv%%=*}"; v="${kv#*=}"
-                if [ "$k" = "allow_skill_vs_opp_dst" ]; then
-                  [ "$v" = "true" ] && a1+=(--allow-skill-vs-opp-dst)
-                else
-                  a1+=("--sd-${k//_/-}" "$v")
-                fi
-              done
-              python3 scripts/sim_candidates_showdown.py "${a1[@]}" || exit 1
-            fi
-            CAND="$S1/sim_candidates_dk_${SLATE}.csv"
-            a2=(--site dk --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
-            [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
-            [ -n "$SEED" ] && a2+=(--seed "$SEED")
-            [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
-            [ -n "$MAXEXP" ] && a2+=(--max-exposure "$MAXEXP")
-            [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
-            if [ -n "$EXTRA" ]; then
-              echo "Including extra lineups: $EXTRA"
-              a2+=(--extra-lineups "$EXTRA")
-            fi
-            S2_RC=0
-            python3 scripts/sim_select_showdown.py "${a2[@]}" || S2_RC=$?
-            EXP_RC=0
-            python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" \
-              --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1" \
-              --error-log "$RUNNER_TEMP/sims_run_tail.log" || EXP_RC=$?
-            if [ "$S2_RC" -ne 0 ] || [ "$EXP_RC" -ne 0 ]; then
-              echo "::error::Showdown sims failed (sim_select_showdown rc=$S2_RC, sim_ui_export rc=$EXP_RC)"
-              exit 1
-            fi
-            exit 0
-          fi
-
-          if [ "$C1_HIT" != "true" ]; then
-            a1=(--site "$SITE" --slate-id "$SLATE" --workers 4 --out-dir "$S1")
-            [ -n "$SMODE" ] && a1+=(--stack-mode "$SMODE")
-            [ -n "$STACK" ] && a1+=(--stack-size "$STACK")
-            [ -n "$LOCK" ] && a1+=(--lock-ids "$LOCK")
-            [ -n "$EXCL" ] && a1+=(--exclude-ids "$EXCL")
-            [ -n "$SEED" ] && a1+=(--seed "$SEED")
-            [ -n "$MINSAL" ] && a1+=(--min-salary "$MINSAL")
-            [ -n "$MINPROJ" ] && a1+=(--min-projection "$MINPROJ")
-            [ "$ALLOWDST" = "true" ] && a1+=(--allow-skill-vs-opp-dst)
-            python3 scripts/sim_candidates.py "${a1[@]}" || exit 1
-          fi
-          CAND="$S1/sim_candidates_${SITE}_${SLATE}.csv"
-          a2=(--site "$SITE" --slate-id "$SLATE" --candidates "$CAND" --contest "$CONTEST" --workers 4 --field-cache-dir "$FC" --out-dir "$S2")
-          [ -n "$SCOREMODE" ] && a2+=(--score-mode "$SCOREMODE")
-          [ -n "$TPCT" ] && a2+=(--target-pct "$TPCT")
-          [ -n "$CSIZE" ] && a2+=(--contest-size "$CSIZE")
-          [ -n "$SEED" ] && a2+=(--seed "$SEED")
-          [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
-          [ -n "$MAXEXP" ] && a2+=(--max-exposure "$MAXEXP")
-          [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
-          a2+=(--confirm-sims 2000)
-          if [ -n "$EXTRA" ]; then
-            echo "Including extra lineups: $EXTRA"
-            a2+=(--extra-lineups "$EXTRA")
-          fi
-          S2_RC=0
-          python3 scripts/sim_select.py "${a2[@]}" || S2_RC=$?
-          EXP_RC=0
-          python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "${SITE}_${SLATE}_${CONTEST}" \
-            --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1" \
-            --error-log "$RUNNER_TEMP/sims_run_tail.log" || EXP_RC=$?
-          if [ "$S2_RC" -ne 0 ] || [ "$EXP_RC" -ne 0 ]; then
-            echo "::error::Classic sims failed (sim_select rc=$S2_RC, sim_ui_export rc=$EXP_RC)"
-            exit 1
-          fi
-        env:
-          C1_HIT: ${{ steps.c1.outputs.cache-hit || steps.c1sd.outputs.cache-hit }}
-          FORMAT: ${{ steps.in.outputs.format }}
-          SITE: ${{ steps.in.outputs.site }}
-          SD: ${{ steps.in.outputs.sd }}
-          SLATE: ${{ steps.in.outputs.slate_id }}
-          CONTEST: ${{ steps.in.outputs.contest }}
-          CLIENT: ${{ steps.in.outputs.client_id }}
-          RID: ${{ steps.in.outputs.request_id }}
-          CSIZE: ${{ steps.in.outputs.contest_size }}
-          SMODE: ${{ steps.in.outputs.stack_mode }}
-          STACK: ${{ steps.in.outputs.stack_size }}
-          SCOREMODE: ${{ steps.in.outputs.score_mode }}
-          TPCT: ${{ steps.in.outputs.target_pct }}
-          SEED: ${{ steps.in.outputs.seed }}
-          LOCK: ${{ steps.in.outputs.lock }}
-          EXCL: ${{ steps.in.outputs.exclude }}
-          NLIN: ${{ steps.in.outputs.n_lineups }}
-          MAXEXP: ${{ steps.in.outputs.max_exposure }}
-          MAXSH: ${{ steps.in.outputs.max_shared }}
-          MINSAL: ${{ steps.in.outputs.min_salary }}
-          MINPROJ: ${{ steps.in.outputs.min_projection }}
-          ALLOWDST: ${{ steps.in.outputs.allow_dst }}
-          INC_EXTRA: ${{ steps.in.outputs.include_extra_lineups }}
-          EXTRA_RID: ${{ steps.in.outputs.extra_request_id }}
-
+      # Failure path: optimizer.py raises loudly (bad lock request, infeasible
+      # stack, missing final_projections file, etc.) -- capture ITS ACTUAL
+      # error message (last lines of optimizer_run_output.log, which is
+      # where Python's traceback and this project's own descriptive
+      # exception messages land) into a request-scoped error file, so the
+      # poller (optimizer_api.js) can tell the UI exactly why, instead of a
+      # generic "check your params" message that sends the user hunting
+      # through GitHub Actions logs for the real reason.
       - name: Write error marker on failure
         if: steps.run.outcome == 'failure'
         run: |
           mkdir -p output/ui_requests
-          if [ ! -f "output/ui_requests/${RID}.error.txt" ]; then
-            {
-              echo "Sim build failed. Last lines of the run output:"
-              echo ""
-              tail -n 25 "$RUNNER_TEMP/sims_run_tail.log" 2>/dev/null || true
-            } > "output/ui_requests/${RID}.error.txt"
-          fi
-        env:
-          RID: ${{ steps.in.outputs.request_id }}
+          {
+            echo "optimizer.py failed for this request. Last lines of its output:"
+            echo ""
+            tail -n 15 optimizer_run_output.log
+          } > "output/ui_requests/${{ github.event.client_payload.request_id }}.error.txt"
 
-      - name: Write error marker on validation failure
-        if: steps.in.outcome == 'failure' && steps.in.outputs.request_id != ''
-        run: |
-          mkdir -p output/ui_requests
-          printf 'Sim build rejected: %s\n' "$ERR" > "output/ui_requests/${RID}.error.txt"
-        env:
-          RID: ${{ steps.in.outputs.request_id }}
-          ERR: ${{ steps.in.outputs.error_msg }}
-
+      # Request-scoped files only -- deliberately narrower than
+      # refresh_data.yml's `git add output/` (which is fine there since that
+      # workflow owns the canonical files). This workflow must never commit
+      # anything outside output/ui_requests/, with ONE deliberate,
+      # explicit exception (Session 15, decision #B2): a classic multi-
+      # lineup build also writes a slate-keyed copy,
+      # output/lineups_multi_{site}_{slate_id}.csv (see optimizer.py's own
+      # comment at that write site for why -- refresh_data.yml's pivot
+      # gate and pivot_finder.py both need a deterministic, slate-keyed
+      # filename to find, which the request_id-keyed file can never be).
+      # Added by a per-slate glob, not one exact path, so this stays a
+      # narrow, auditable exception rather than a reopened door -- `|| true`
+      # because a Showdown or single-lineup build never produces this
+      # file, and `git add` on a path that doesn't exist is a normal,
+      # expected outcome here, not an error. WK3 postmortem §1 -- the glob
+      # (not one fixed filename) is required because optimizer.py now
+      # writes output/lineups_multi_{site}_{slate_id}_{client_id}.csv, a
+      # different file per browser, so every dispatch must pick up its own
+      # client's file regardless of client_id.
       - name: Commit request result
         if: always()
         run: |
           git config user.name "dfs-optimizer-bot"
           git config user.email "actions@users.noreply.github.com"
-          git config core.autocrlf false
-          git add -- "output/ui_requests/${RID}".* 2>/dev/null || true
+          git add output/ui_requests/
+          git add output/lineups_multi_"${{ github.event.client_payload.site }}"_"${{ github.event.client_payload.slate_id }}"_*.csv 2>/dev/null || true
           if git diff --cached --quiet; then
-            echo "No output produced -- nothing to commit."
+            echo "No output produced (unexpected if optimizer.py succeeded) -- nothing to commit."
             exit 0
           fi
-          git commit -m "On-demand sims run: ${RID} [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase --autostash origin "$REF_NAME" && \
-              git push origin HEAD:"$REF_NAME" && break
-            if [ "$attempt" -eq 5 ]; then
-              echo "git push failed after 5 attempts -- giving up." >&2
+          git commit -m "On-demand optimizer run: ${{ github.event.client_payload.request_id }} [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          # WK3 postmortem parking-lot fix (2026-09-28): concurrent
+          # on-demand runs (same underlying cause as the lineup-file
+          # overwrite race already fixed in §1) can both reach this step
+          # at the same time -- the pull above picks up whichever commit
+          # landed first, but a third run can still push in the gap
+          # between that pull and this push, so a single unretried push
+          # can fail ("cannot lock ref" / non-fast-forward) even though
+          # optimizer.py already succeeded and the lineup file is sitting
+          # right here uncommitted. Retry pull+push a few times with a
+          # short randomized backoff before actually failing the run.
+          attempt=1
+          max_attempts=5
+          until git push origin HEAD:"${{ github.ref_name }}"; do
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "git push failed after $attempt attempts -- giving up." >&2
               exit 1
             fi
+            attempt=$((attempt + 1))
             sleep "$(( (RANDOM % 5) + 2 ))"
+            git pull --rebase origin "${{ github.ref_name }}" || true
           done
-        env:
-          RID: ${{ steps.in.outputs.request_id }}
-          REF_NAME: ${{ github.ref_name }}
 
-      - name: Fail the run if validation failed
-        if: steps.in.outcome == 'failure'
-        run: |
-          echo "input validation failed -- see output/ui_requests/${RID}.error.txt"
-          exit 1
-        env:
-          RID: ${{ steps.in.outputs.request_id }}
-
-      - name: Fail the run if sims failed
+      - name: Fail the run if optimizer.py failed
         if: steps.run.outcome == 'failure'
         run: |
-          echo "sims run failed -- see the 'Run sims' step log and output/ui_requests/${RID}.error.txt"
+          echo "optimizer.py failed -- see the 'Run optimizer.py' step log above and output/ui_requests/${{ github.event.client_payload.request_id }}.error.txt"
           exit 1

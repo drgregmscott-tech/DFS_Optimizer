@@ -1,22 +1,14 @@
-# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DraftKings Classic + Showdown; FanDuel Classic only).
-#
-# Classic: runs scripts/sim_candidates.py (step 1: sim-draw candidate lineups) then scripts/sim_select.py (step 2: score
-# against a simulated ownership field, greedy pick) then scripts/sim_ui_export.py (front-end adapter), and commits ONLY
-# output/ui_requests/{request_id}.* -- the same request-scoped contract run_optimizer_dispatch.yml uses.
-# Showdown (slate_id starts with dk_showdown_): same three steps with scripts/sim_candidates_showdown.py and
-# scripts/sim_select_showdown.py. SE and 3max only; no stack size (Showdown stacking is the sd-* rules). The sd-* rule
-# values and the Build-panel keys (n_lineups, max_exposure, uniqueness, min_salary, min_projection,
-# allow_skill_vs_opp_dst, include_extra_lineups, extra_request_id) and the classic score_mode / target_pct / stack_mode
-# keys arrive as keys in the repository_dispatch params, or as one `opts` string ("k=v;k=v") on workflow_dispatch.
-# workflow_dispatch is kept at 10 inputs. FanDuel Classic: site=fd (an `opts` key on workflow_dispatch, or the
-# dispatch payload's site); defaults to fd when the slate_id starts with fd_. FD supports se / 3max / 20max only.
-#
-# Fired by the Cloudflare Worker's `dispatch_sims` action (event type run_sims_request), or manually via
-# workflow_dispatch (same inputs) so it can be tested from a branch before merge:
-#   gh workflow run run_sims_dispatch.yml --ref <branch> -f slate_id=dk_classic_wk14_main_13Dec2026 -f contest=se -f opts="score_mode=payout"
-#
-# Results are selection from sim results and are UNPROVEN against real contests. Field and candidate caches live in
-# actions/cache (never in git). The existing run_optimizer_dispatch.yml is untouched.
+# Sim (GPP / Multiplier) build mode: on-demand sims selection layer (DK Classic + Showdown; FD Classic only).
+# Phase 3 Audit Fix (2026-12-21):
+#   - Replaced silent `|| true` / Showdown `exit 0` with real exit-code capture
+#     + sim_ui_export.py --error-log so {request_id}.error.txt is ALWAYS written
+#     and committed for fast UI failure AND GitHub Actions surfaces failures loudly.
+#   - Flipped INC_EXTRA default from `true` -> `false` (explicit opt-in only).
+#   - Added compatibility pre-filter on --extra-lineups (drops X_* lineups that
+#     conflict with current locks, exclusions, active pool, min_salary, cap,
+#     roster size, or FD max-4-per-team) so stale/edited Standard pools never
+#     trigger validate_picks() failures.
+#   - Switched checkout to fetch-depth: 1 + blob:none and added pip cache path.
 
 name: Run Sims (On-Demand)
 
@@ -54,7 +46,7 @@ on:
         description: "optional request id (default manual-<run id>)"
         required: false
       opts:
-        description: "optional keys, k=v;k=v (e.g. score_mode=payout;target_pct=0.175;stack_mode=none;n_lineups=20;min_salary=49000;sd_stack_cap=2;include_extra_lineups=false)"
+        description: "optional keys, k=v;k=v (e.g. score_mode=payout;target_pct=0.175;stack_mode=none;n_lineups=20;min_salary=49000;sd_stack_cap=2;include_extra_lineups=true)"
         required: false
 
 concurrency:
@@ -75,7 +67,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 50
+          fetch-depth: 1
+          filter: blob:none
           sparse-checkout: |
             scripts
             data
@@ -116,7 +109,7 @@ jobs:
               site = optd.get("site") or ("fd" if str(i.get("slate_id") or "").startswith("fd_") else "dk")
           rid = get("request_id") or f"manual-{os.environ['RUN_ID']}"
           if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", str(rid)): bad("invalid request_id")
-          print(f"request_id={rid}", flush=True)  # first, so the error marker can be written for any later failure
+          print(f"request_id={rid}", flush=True)
           if site not in ("dk", "fd"): bad("site must be dk or fd")
           if site != "dk" and "showdown" in (get("slate_id") or "").lower():
               bad("Showdown sims are DraftKings only; FanDuel sims support Classic slates only.")
@@ -189,7 +182,6 @@ jobs:
           site_cap = 60000 if site == "fd" else 50000
           if "min_salary" in bv and int(bv["min_salary"]) > site_cap: bad(f"min_salary cannot exceed {site_cap}")
           max_shared = str((6 if fmt == "showdown" else 9) - int(bv["uniqueness"])) if "uniqueness" in bv else ""
-          # only the keys that change the candidate solves go into pkey, so # Lineups / exposure / uniqueness reuse the cache
           px = [f"{k_}={bv[k_]}" for k_ in ("min_salary", "min_projection") if k_ in bv]
           if fmt == "classic" and bv.get("allow_skill_vs_opp_dst") == "true": px.append("allow_skill")
           print(f"n_lineups={bv.get('n_lineups', '')}")
@@ -221,8 +213,8 @@ jobs:
               sd = ";".join(f"{k_}={canon[k_]}" for k_ in sorted(canon))
               print("pkey=" + hashlib.sha256(json.dumps(["showdown", sd, out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           else:
-              if out["stack_mode"] == "none": px.append("stack_mode=none")  # unstacked candidates; qb/default keeps the old key
-              if site != "dk": px.append("site=" + site)  # DK keys stay backward-compatible; FD gets isolated keys
+              if out["stack_mode"] == "none": px.append("stack_mode=none")
+              if site != "dk": px.append("site=" + site)
               print("pkey=" + hashlib.sha256(json.dumps([out["stack_size"], out["seed"], out["lock"], out["exclude"]] + px).encode()).hexdigest()[:16])
           print(f"format={fmt}")
           print(f"sd={sd}")
@@ -237,13 +229,12 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         if: steps.in.outcome == 'success'
         run: pip install -r requirements.txt
 
-      # Cache keys include the hash of the slate's projections file and the sim scripts, so a projection/ownership
-      # refresh or a code change invalidates them (a stale field would be wrong).
       - name: Restore step-2 field cache
         if: steps.in.outcome == 'success' && steps.in.outputs.format == 'classic'
         uses: actions/cache@v4
@@ -259,7 +250,6 @@ jobs:
           path: ${{ runner.temp }}/s1
           key: simcand-${{ steps.in.outputs.site }}-${{ hashFiles(format('output/final_projections_{0}_{1}.csv', steps.in.outputs.site, steps.in.outputs.slate_id)) }}-${{ steps.in.outputs.pkey }}-${{ hashFiles('scripts/sim_candidates.py', 'scripts/sim_joint.py', 'scripts/optimizer.py', 'scripts/ingest_salaries.py', 'scripts/statline_model.py', 'scripts/scoring_rules.py', 'scripts/cheat_sheet.py', 'data/statline_variance.json', 'data/games.parquet', 'data/dst_recal_v2.json', 'data/snap_counts_*.parquet', 'data/weekly_stats_*.parquet', 'data/weekly_rosters_*.parquet') }}
 
-      # Showdown caches: the field depends on the contest size and seed too, so both are in the key.
       - name: Restore Showdown step-2 field cache
         if: steps.in.outcome == 'success' && steps.in.outputs.format == 'showdown'
         uses: actions/cache@v4
@@ -285,12 +275,96 @@ jobs:
           S1="$RUNNER_TEMP/s1"; S2="$RUNNER_TEMP/s2"; FC="$RUNNER_TEMP/fieldcache"
           mkdir -p "$S1" "$S2" "$FC"
 
-          EXTRA=""
-          if [ "${INC_EXTRA:-true}" != "false" ]; then
+          # Phase 3 Fix: explicit opt-in ONLY (default false) + compatibility pre-filter
+          # so stale/edited Standard lineups never crash sim_select*.py validate_picks().
+          RAW_EXTRA=""
+          if [ "${INC_EXTRA:-false}" = "true" ]; then
             if [ -n "${EXTRA_RID:-}" ] && [ -f "output/ui_requests/${EXTRA_RID}.csv" ]; then
-              EXTRA="output/ui_requests/${EXTRA_RID}.csv"
+              RAW_EXTRA="output/ui_requests/${EXTRA_RID}.csv"
             elif [ -f "output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv" ]; then
-              EXTRA="output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv"
+              RAW_EXTRA="output/lineups_multi_${SITE}_${SLATE}_${CLIENT}.csv"
+            fi
+          fi
+
+          EXTRA=""
+          if [ -n "$RAW_EXTRA" ]; then
+            FILTERED_EXTRA="$RUNNER_TEMP/extra_filtered.csv"
+            if python3 - "$RAW_EXTRA" "$FILTERED_EXTRA" <<'PYFILT'
+          import os, sys
+          import pandas as pd
+
+          src, dst = sys.argv[1], sys.argv[2]
+          fmt = os.environ["FORMAT"]
+          site = os.environ["SITE"]
+          slate = os.environ["SLATE"]
+          cap = 60000 if site == "fd" else 50000
+          min_sal = int(os.environ.get("MINSAL") or 0)
+          roster_size = 6 if fmt == "showdown" else 9
+
+          pool_p = f"output/final_projections_{site}_{slate}.csv"
+          pool = pd.read_csv(pool_p, dtype={"player_id": str})
+          proj = pd.to_numeric(pool["final_projection"], errors="coerce").fillna(0.0)
+          bad_inj = {"OUT", "DOUBTFUL", "IR", "INACTIVE", "SUSPENDED"}
+          inj_ok = ~pool["injury_status"].astype(str).str.upper().isin(bad_inj) if "injury_status" in pool.columns else True
+          active_ids = set(pool.loc[(proj > 0) & inj_ok, "player_id"].astype(str))
+
+          def parse_tokens(raw):
+              bare, by_role = set(), {}
+              for tok in (raw or "").split(","):
+                  tok = tok.strip()
+                  if not tok: continue
+                  if ":" in tok and fmt == "showdown":
+                      pid, role = tok.split(":", 1)
+                      role = "CPT" if role.strip().upper() in ("CPT", "MVP") else role.strip().upper()
+                      by_role.setdefault(pid.strip(), set()).add(role)
+                  else:
+                      bare.add(tok.split(":", 1)[0].strip())
+              return bare, by_role
+
+          lock_bare, lock_role = parse_tokens(os.environ.get("LOCK", ""))
+          excl_bare, excl_role = parse_tokens(os.environ.get("EXCL", ""))
+
+          df = pd.read_csv(src, dtype={"player_id": str, "site_player_id": str})
+          if "lineup_id" not in df.columns:
+              df["lineup_id"] = 1
+          kept_ids = []
+          total = 0
+          for lid, g in df.groupby("lineup_id", sort=False):
+              total += 1
+              if len(g) != roster_size:
+                  continue
+              sal = pd.to_numeric(g["salary"], errors="coerce").sum()
+              if sal > cap or (min_sal > 0 and sal < min_sal):
+                  continue
+              pids = set(g["player_id"].astype(str))
+              if not pids.issubset(active_ids):
+                  continue
+              if pids & excl_bare:
+                  continue
+              if not lock_bare.issubset(pids):
+                  continue
+              if fmt == "showdown" and "roster_role" in g.columns:
+                  roles = g["roster_role"].astype(str).str.upper().replace({"MVP": "CPT"})
+                  pairs = set(zip(g["player_id"].astype(str), roles))
+                  if any((p, r) in pairs for p, rs in excl_role.items() for r in rs):
+                      continue
+                  if any(not any((p, r) in pairs for r in rs) for p, rs in lock_role.items()):
+                      continue
+              if fmt == "classic" and site == "fd" and "team" in g.columns:
+                  if g["team"].astype(str).value_counts().max() > 4:
+                      continue
+              kept_ids.append(lid)
+
+          print(f"Extra lineups filter ({src}): kept {len(kept_ids)}/{total} compatible lineup(s).")
+          if kept_ids:
+              df[df["lineup_id"].isin(kept_ids)].to_csv(dst, index=False)
+              sys.exit(0)
+          sys.exit(2)
+          PYFILT
+            then
+              EXTRA="$FILTERED_EXTRA"
+            else
+              echo "NOTE: 0 compatible extra lineups after lock/exclude/active filter -- skipping --extra-lineups."
             fi
           fi
 
@@ -302,7 +376,6 @@ jobs:
               [ -n "$SEED" ] && a1+=(--seed "$SEED")
               [ -n "$MINSAL" ] && a1+=(--min-salary "$MINSAL")
               [ -n "$MINPROJ" ] && a1+=(--min-projection "$MINPROJ")
-              # sd rules: validated canonical "k=v;k=v" -> explicit CLI flags (never a preset default)
               IFS=';' read -r -a SDP <<< "$SD"
               for kv in "${SDP[@]}"; do
                 [ -z "$kv" ] && continue
@@ -326,10 +399,19 @@ jobs:
               echo "Including extra lineups: $EXTRA"
               a2+=(--extra-lineups "$EXTRA")
             fi
-            python3 scripts/sim_select_showdown.py "${a2[@]}" || true
-            python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
+            S2_RC=0
+            python3 scripts/sim_select_showdown.py "${a2[@]}" || S2_RC=$?
+            EXP_RC=0
+            python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "dk_${SLATE}_${CONTEST}" \
+              --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1" \
+              --error-log "$RUNNER_TEMP/sims_run_tail.log" || EXP_RC=$?
+            if [ "$S2_RC" -ne 0 ] || [ "$EXP_RC" -ne 0 ]; then
+              echo "::error::Showdown sims failed (sim_select_showdown rc=$S2_RC, sim_ui_export rc=$EXP_RC)"
+              exit 1
+            fi
             exit 0
           fi
+
           if [ "$C1_HIT" != "true" ]; then
             a1=(--site "$SITE" --slate-id "$SLATE" --workers 4 --out-dir "$S1")
             [ -n "$SMODE" ] && a1+=(--stack-mode "$SMODE")
@@ -351,14 +433,21 @@ jobs:
           [ -n "$NLIN" ] && a2+=(--n-pick "$NLIN")
           [ -n "$MAXEXP" ] && a2+=(--max-exposure "$MAXEXP")
           [ -n "$MAXSH" ] && a2+=(--max-shared "$MAXSH")
-          # the confirm pass is information only (picks are fixed before it runs): 2,000 sims in UI runs
           a2+=(--confirm-sims 2000)
           if [ -n "$EXTRA" ]; then
             echo "Including extra lineups: $EXTRA"
             a2+=(--extra-lineups "$EXTRA")
           fi
-          python3 scripts/sim_select.py "${a2[@]}" || true
-          python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "${SITE}_${SLATE}_${CONTEST}" --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1"
+          S2_RC=0
+          python3 scripts/sim_select.py "${a2[@]}" || S2_RC=$?
+          EXP_RC=0
+          python3 scripts/sim_ui_export.py --s2-dir "$S2" --tag "${SITE}_${SLATE}_${CONTEST}" \
+            --request-id "$RID" --dest-dir output/ui_requests --s1-dir "$S1" \
+            --error-log "$RUNNER_TEMP/sims_run_tail.log" || EXP_RC=$?
+          if [ "$S2_RC" -ne 0 ] || [ "$EXP_RC" -ne 0 ]; then
+            echo "::error::Classic sims failed (sim_select rc=$S2_RC, sim_ui_export rc=$EXP_RC)"
+            exit 1
+          fi
         env:
           C1_HIT: ${{ steps.c1.outputs.cache-hit || steps.c1sd.outputs.cache-hit }}
           FORMAT: ${{ steps.in.outputs.format }}
@@ -393,7 +482,7 @@ jobs:
             {
               echo "Sim build failed. Last lines of the run output:"
               echo ""
-              tail -n 15 "$RUNNER_TEMP/sims_run_tail.log" 2>/dev/null || true
+              tail -n 25 "$RUNNER_TEMP/sims_run_tail.log" 2>/dev/null || true
             } > "output/ui_requests/${RID}.error.txt"
           fi
         env:
@@ -413,23 +502,21 @@ jobs:
         run: |
           git config user.name "dfs-optimizer-bot"
           git config user.email "actions@users.noreply.github.com"
+          git config core.autocrlf false
           git add -- "output/ui_requests/${RID}".* 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No output produced -- nothing to commit."
             exit 0
           fi
           git commit -m "On-demand sims run: ${RID} [skip ci]"
-          git pull --rebase origin "$REF_NAME" || true
-          attempt=1
-          max_attempts=5
-          until git push origin HEAD:"$REF_NAME"; do
-            if [ "$attempt" -ge "$max_attempts" ]; then
-              echo "git push failed after $attempt attempts -- giving up." >&2
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin "$REF_NAME" && \
+              git push origin HEAD:"$REF_NAME" && break
+            if [ "$attempt" -eq 5 ]; then
+              echo "git push failed after 5 attempts -- giving up." >&2
               exit 1
             fi
-            attempt=$((attempt + 1))
             sleep "$(( (RANDOM % 5) + 2 ))"
-            git pull --rebase origin "$REF_NAME" || true
           done
         env:
           RID: ${{ steps.in.outputs.request_id }}

@@ -206,7 +206,8 @@ checks.append(("showdown run branch calls the showdown scripts", "sim_candidates
 checks.append(("classic cache steps gated on format == classic", src.count("steps.in.outputs.format == 'classic'") == 2
                and src.count("steps.in.outputs.format == 'showdown'") == 2))
 checks.append(("classic run commands still present verbatim", 'python3 scripts/sim_candidates.py "${a1[@]}" || exit 1' in src
-               and 'python3 scripts/sim_select.py "${a2[@]}" || true' in src))
+               # Phase 3 (2026-12-21): step 2's silent `|| true` became real exit-code capture.
+               and 'python3 scripts/sim_select.py "${a2[@]}" || S2_RC=$?' in src))
 _al = shutil.which("actionlint")
 if _al:
     _r = subprocess.run([_al, str(yml)], capture_output=True, text=True)
