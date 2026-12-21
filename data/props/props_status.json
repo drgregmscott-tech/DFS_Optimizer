@@ -1,18 +1,18 @@
 {
-  "updated_at_utc": "2026-12-20T17:02:26Z",
+  "updated_at_utc": "2026-12-21T00:02:33Z",
   "provider_used": "propline",
-  "quota_remaining": null,
+  "quota_remaining": 999.0,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
-      "status": "fresh",
-      "reason": "snapshot is 20 min old",
+      "status": "ok",
+      "reason": "",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T17:02:26Z",
-      "pulled_at_utc": "2026-12-20T16:42:16Z",
+      "quota_remaining": 999.0,
+      "updated_at_utc": "2026-12-21T00:02:33Z",
+      "pulled_at_utc": "2026-12-21T00:02:35Z",
       "n_games": 1,
-      "n_players": 37,
+      "n_players": 35,
       "n_books": 11,
       "books": [
         "betmgm",
@@ -30,11 +30,11 @@
     },
     "dk_showdown_wk15_NE_KC_21Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 32h; pulls start 10h out",
+      "reason": "lock in 25h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T17:02:26Z"
+      "updated_at_utc": "2026-12-21T00:02:33Z"
     },
     "dk_classic_wk15_main_20Dec2026": {
       "status": "fresh",
