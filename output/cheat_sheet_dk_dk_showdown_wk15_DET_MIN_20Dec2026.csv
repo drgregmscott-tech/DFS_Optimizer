@@ -1,139 +1,132 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
-WR,1,1,00-0036322,Justin Jefferson,MIN,DET,10400,25.57489098211326,59.57170583680019,10,1.858,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DET allows 1.24x league-avg (smash spot); teammates at WR2/3: 0.86x (below average)
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
-• History: 16.7 pts/game season avg, 12 games (projection running above average)
-• Usage: 13.6 targets projected (41% of team targets); 15.3 targets/game last 3 (actual), 87% of snaps last 3 games (locked-in role)
-• Value: 2.46 pts/$1K (cheap for this slate)
-• Range: 7.4–51.7 pts (5.0x ceiling; low bust risk; under half his average in 1 of 11 games)
-• Captain: $15,600, 38.4 pts, 20.7% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,100.0,locked-in role,low bust risk,,0.98,15600,38.36233647316989,20.661605960108734,2.46,smash spot,plus,Proj above avg (+8.9),,pos:Smash spot matchup;pos:Plus env (24.7);pos:Locked-in role (100);pos:Low bust risk;pos:2.5 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+8.9),10.0
-QB,1,2,00-0029604,Kirk Cousins,MIN,DET,8800,21.116122823032377,49.87182871087728,10,1.275,"matchup, game environment, history, usage, value, range, captain","• Matchup: DET allows 1.18x league-avg to QBs (smash spot)
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
+QB,1,1,00-0029604,Kirk Cousins,MIN,DET,8800,19.18843474330733,45.231911507482295,10,0.951,"matchup, game environment, history, usage, value, range, captain","• Matchup: DET allows 1.18x league-avg to QBs (smash spot)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
 • History: 18.2 pts/game season avg, 14 games (in line with average)
-• Usage: 35.1 pass att + 3.3 rush att projected; 36.3 pass att/game last 3 (actual), 97% of snaps last 3 games (locked-in role)
-• Value: 2.40 pts/$1K (cheap for this slate)
-• Range: 8.1–36.8 pts (4.2x ceiling; low bust risk; under half his average in 1 of 13 games)
-• Captain: $13,200, 31.7 pts, 24.2% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,96.7,locked-in role,low bust risk,,0.933,13200,31.67418423454857,24.180123691645328,2.4,smash spot,plus,,,pos:Smash spot matchup;pos:Plus env (24.7);pos:Locked-in role (97);pos:Low bust risk;pos:2.4 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
-RB,1,3,00-0039139,Jahmyr Gibbs,DET,MIN,12000,22.501340193499487,48.42748537895906,10,0.784,"matchup, game environment, history, usage, value, range, captain","• Matchup: MIN allows 0.94x league-avg rushing pts (below average), 0.74x receiving pts (tough) to RBs
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
+• Usage: 35.5 pass att + 1.9 rush att projected; 36.3 pass att/game last 3 (actual), 97% of snaps last 3 games (locked-in role)
+• Value: 2.18 pts/$1K (cheap for this slate)
+• Range: 7.0–33.9 pts (3.9x ceiling; low bust risk; under half his average in 1 of 13 games)
+• Captain: $13,200, 28.8 pts, 21.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,98.2,locked-in role,low bust risk,,0.922,13200,28.78265211496099,21.74965359698641,2.18,smash spot,plus,,,pos:Smash spot matchup;pos:Plus env (25.1);pos:Locked-in role (98);pos:Low bust risk;pos:2.2 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
+WR,1,2,00-0036322,Justin Jefferson,MIN,DET,10400,24.09089792154136,47.49695135339461,8,1.666,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DET allows 1.24x league-avg (smash spot); teammates at WR2/3: 0.86x (below average)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 16.7 pts/game season avg, 12 games (projection running above average)
+• Usage: 13.1 targets projected (36% of team targets); 15.3 targets/game last 3 (actual), 87% of snaps last 3 games (locked-in role)
+• Value: 2.32 pts/$1K (cheap for this slate)
+• Range: 6.9–48.6 pts (4.7x ceiling; low bust risk; under half his average in 1 of 11 games)
+• Captain: $15,600, 36.1 pts, 27.6% owned as CPT — most-owned captain tonight; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,100.0,locked-in role,low bust risk,,0.739,15600,36.13634688231204,27.581329593642817,2.32,smash spot,plus,Proj above avg (+7.4),,pos:Smash spot matchup;pos:Plus env (25.1);pos:Locked-in role (100);pos:Low bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+7.4),10.0
+RB,1,3,00-0039139,Jahmyr Gibbs,DET,MIN,12000,21.51454987572024,42.26138603450355,8,0.792,"matchup, game environment, history, usage, value, range, captain","• Matchup: MIN allows 0.94x league-avg rushing pts (below average), 0.74x receiving pts (tough) to RBs
+• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
 • History: 31.1 pts/game season avg, 12 games (projection running below average)
-• Usage: 23.1 touches projected (17.8 carries + 5.3 targets) + injury step-up worth 4.3 pts; inheriting vacated work puts him near 29 touches, with no other startable RB on the team; 25.3 touches/game last 3 (actual), 69% of snaps last 3 games (locked-in role)
-• Value: 1.88 pts/$1K (fair for this slate)
-• Range: 8.5–41.6 pts (3.5x ceiling; low bust risk; under half his average in 1 of 12 games)
-• Captain: $18,000, 33.8 pts, 13.5% owned as CPT; RB captain is fine; the builds don't require a partner",,False,92.7,locked-in role,low bust risk,,0.894,18000,33.75201029024923,13.528158733963632,1.88,below average,middling,Proj below avg (-8.6),,neg:Below average matchup;neu:Middling env (20.4);pos:Locked-in role (93);warn:Step-up role;pos:Low bust risk;neu:1.9 pts/$1K (fair for this slate);pos:Value grade 8/10;neu:Proj below avg (-8.6),8.0
-QB,2,4,00-0033106,Jared Goff,DET,MIN,9600,18.859674311982392,45.24450551957097,9,0.668,"matchup, game environment, history, usage, value, range, captain","• Matchup: MIN allows 0.70x league-avg to QBs (tough)
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
+• Usage: 23.6 touches projected (18.7 carries + 4.9 targets, 89% of RB carries); 25.3 touches/game last 3 (actual), 69% of snaps last 3 games (locked-in role)
+• Value: 1.79 pts/$1K (fair for this slate)
+• Range: 5.8–43.8 pts (3.7x ceiling; low bust risk; under half his average in 1 of 12 games)
+• Captain: $18,000, 32.3 pts, 5.3% owned as CPT; RB captain is fine; the builds don't require a partner",,False,97.2,locked-in role,low bust risk,,0.734,18000,32.271824813580366,5.330099630571396,1.79,below average,middling,Proj below avg (-9.6),,neg:Below average matchup;neu:Middling env (21.3);pos:Locked-in role (97);pos:Low bust risk;neu:1.8 pts/$1K (fair for this slate);pos:Value grade 8/10;neu:Proj below avg (-9.6),8.0
+WR,2,4,00-0036963,Amon-Ra St. Brown,DET,MIN,11400,18.28441095658373,29.410822802281817,8,0.42,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): MIN allows 0.81x league-avg (tough); teammates at WR2/3: 0.93x (below average)
+• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
 • History: 20.5 pts/game season avg, 13 games (in line with average)
-• Usage: 34.1 pass att + 3.5 rush att projected; 32.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
-• Value: 1.96 pts/$1K (cheap for this slate)
-• Range: 7.4–32.9 pts (3.4x ceiling; low bust risk; under half his average in 2 of 12 games)
-• Captain: $14,400, 28.3 pts, 12.8% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,93.1,locked-in role,low bust risk,,0.846,14400,28.28951146797359,12.824192231729112,1.96,tough,middling,,,neg:Tough matchup;neu:Middling env (20.4);pos:Locked-in role (93);pos:Low bust risk;pos:2.0 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
-RB,2,5,00-0037525,Jordan Mason,MIN,DET,5600,9.957939653043422,26.577079475542103,8,0.649,"matchup, game environment, history, usage, value, range, captain","• Matchup: DET allows 0.86x league-avg rushing pts (below average), 1.20x receiving pts (smash spot) to RBs
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
-• History: 8.2 pts/game season avg, 9 games (in line with average)
-• Usage: 13.1 touches projected (11.9 carries + 1.2 targets, 55% of RB carries); 14.0 touches/game last 3 (actual), 47% of snaps last 3 games (partial role)
-• Value: 1.78 pts/$1K (fair for this slate)
-• Range: 1.3–22.7 pts (4.0x ceiling; moderate bust risk; under half his average in 1 of 8 games)
-• Captain: $8,400, 14.9 pts, 3.1% owned as CPT; RB captain is fine; the builds don't require a partner",Solid Value,False,62.4,partial role,moderate bust risk,,0.745,8400,14.936909479565132,3.111261799025021,1.78,below average,plus,,,neg:Below average matchup;pos:Plus env (24.7);warn:Partial role (62);neu:Moderate bust risk;neu:1.8 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
-WR,2,6,00-0036963,Amon-Ra St. Brown,DET,MIN,11400,17.578564633007087,23.293927087087763,8,0.467,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): MIN allows 0.81x league-avg (tough); teammates at WR2/3: 0.93x (below average)
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
-• History: 20.5 pts/game season avg, 13 games (in line with average)
-• Usage: 9.3 targets projected (27% of team targets); 10.7 targets/game last 3 (actual), 84% of snaps last 3 games (locked-in role)
-• Value: 1.54 pts/$1K (fair for this slate)
-• Range: 4.6–36.5 pts (3.2x ceiling; low bust risk; under half his average in 0 of 12 games)
-• Captain: $17,100, 26.4 pts, 5.3% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,99.1,locked-in role,low bust risk,,0.738,17100,26.36784694951063,5.342437228012345,1.54,tough,middling,,,neg:Tough matchup;neu:Middling env (20.4);pos:Locked-in role (99);pos:Low bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-RB,3,7,00-0033293,Aaron Jones Sr.,MIN,DET,6600,11.373477093822968,28.55347008389151,7,0.531,"matchup, game environment, history, usage, value, range, captain","• Matchup: DET allows 0.86x league-avg rushing pts (below average), 1.20x receiving pts (smash spot) to RBs
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
-• History: 11.9 pts/game season avg, 13 games (in line with average)
-• Usage: 12.2 touches projected (9.3 carries + 2.9 targets, 43% of RB carries); 13.3 touches/game last 3 (actual), 41% of snaps last 3 games (partial role)
-• Value: 1.72 pts/$1K (fair for this slate)
-• Range: 2.2–24.7 pts (3.7x ceiling; elevated bust risk; under half his average in 2 of 12 games)
-• Captain: $9,900, 17.1 pts, 0.8% owned as CPT; RB captain is fine; the builds don't require a partner",,False,51.3,partial role,elevated bust risk,,0.683,9900,17.060215640734448,0.7552759848442642,1.72,below average,plus,,,neg:Below average matchup;pos:Plus env (24.7);warn:Partial role (51);warn:Elevated bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-WR,3,8,00-0037240,Jameson Williams,DET,MIN,8400,12.639024858528808,23.293927087087763,6,0.324,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): MIN allows 0.93x league-avg (below average); teammates at WR1: 0.81x (tough)
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
-• History: 14.5 pts/game season avg, 13 games (in line with average)
-• Usage: 6.4 targets projected (19% of team targets); 7.0 targets/game last 3 (actual), 81% of snaps last 3 games (solid role)
-• Value: 1.50 pts/$1K (fair for this slate)
-• Range: 2.7–27.9 pts (3.3x ceiling; moderate bust risk; under half his average in 3 of 12 games)
-• Captain: $12,600, 19.0 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,73.4,solid role,moderate bust risk,,0.607,12600,18.958537287793213,0.7552759848442642,1.5,below average,middling,,,neg:Below average matchup;neu:Middling env (20.4);neu:Solid role (73);neu:Moderate bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
-WR,4,9,00-0040154,Tai Felton,MIN,DET,2800,4.816302827345586,25.366992559661668,6,0.339,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DET allows 0.86x league-avg (below average); teammates at WR1: 1.24x (smash spot)
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
-• History: 2.6 pts/game season avg, 9 games (in line with average)
-• Usage: 2.7 targets projected (8% of team targets); 1.3 targets/game last 3 (actual), 55% of snaps last 3 games (punt-level role; usage trending down)
-• Value: 1.72 pts/$1K (fair for this slate)
-• Range: 0.2–10.9 pts (3.9x ceiling; very high bust risk; under half his average in 6 of 11 games)
-• Captain: $4,200, 7.2 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)","Boom/Bust Dart, Fragile Chalk",False,22.7,punt-level role,very high bust risk,,0.545,4200,7.224454241018379,0.7552759848442642,1.72,below average,plus,,,neg:Below average matchup;pos:Plus env (24.7);neg:Punt-level role (23);neg:Very high bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-K,1,10,00-0039172,Jake Bates,DET,MIN,4600,7.9954,19.52207879915745,5,0.21,"game environment, history, kicker usage, value, range, captain","• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
+• Usage: 10.0 targets projected (30% of team targets); 10.7 targets/game last 3 (actual), 84% of snaps last 3 games (locked-in role)
+• Value: 1.60 pts/$1K (fair for this slate)
+• Range: 5.2–37.3 pts (3.3x ceiling; low bust risk; under half his average in 0 of 12 games)
+• Captain: $17,100, 27.4 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,99.1,locked-in role,low bust risk,,0.727,17100,27.4266164348756,0.7535317825897264,1.6,tough,middling,,,neg:Tough matchup;neu:Middling env (21.3);pos:Locked-in role (99);pos:Low bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
+WR,3,5,00-0038994,Jordan Addison,MIN,DET,4800,9.897857491050251,49.42125038037483,8,0.888,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DET allows 0.86x league-avg (below average); teammates at WR1: 1.24x (smash spot)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 7.8 pts/game season avg, 9 games (in line with average)
+• Usage: 5.1 targets projected (14% of team targets); 4.3 targets/game last 3 (actual), 78% of snaps last 3 games (partial role; missed recent time)
+• Value: 2.06 pts/$1K (cheap for this slate)
+• Range: 1.8–22.1 pts (4.6x ceiling; elevated bust risk; under half his average in 1 of 8 games)
+• Captain: $7,200, 14.8 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",Solid Value,False,46.5,partial role,elevated bust risk,,0.726,7200,14.846786236575376,0.7535317825897264,2.06,below average,plus,,,neg:Below average matchup;pos:Plus env (25.1);warn:Partial role (46);warn:Elevated bust risk;pos:2.1 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
+TE,1,6,00-0035229,T.J. Hockenson,MIN,DET,6800,11.904913227432894,32.33870525491516,7,0.38,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DET allows 1.24x league-avg (smash spot); teammates at TE2/3: 1.54x (smash spot; small numbers, swings a lot)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 11.6 pts/game season avg, 12 games (in line with average)
+• Usage: 5.8 targets projected (16% of team targets); 6.0 targets/game last 3 (actual), 62% of snaps last 3 games (partial role)
+• Value: 1.75 pts/$1K (fair for this slate)
+• Range: 3.1–24.4 pts (3.6x ceiling; moderate bust risk; under half his average in 2 of 11 games)
+• Captain: $10,200, 17.9 pts, 6.7% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,55.9,partial role,moderate bust risk,,0.646,10200,17.857369841149342,6.711478584960065,1.75,smash spot,plus,,,pos:Smash spot matchup;pos:Plus env (25.1);warn:Partial role (56);neu:Moderate bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
+K,1,7,00-0039172,Jake Bates,DET,MIN,4600,7.9954,18.59244489341299,7,0.103,"game environment, history, kicker usage, value, range, captain","• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
 • History: 9.3 pts/game season avg (in line with average)
 • Kicker usage: 2.0 FG attempts + 3.3 extra-point attempts per game, last 3 games; indoors
 • Value: 1.74 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $6,900, 12.0 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.53,6900,11.9931,0.2652499898702465,1.74,,middling,,,neu:Middling env (20.4);neu:1.7 pts/$1K (fair for this slate),
-TE,1,11,00-0035229,T.J. Hockenson,MIN,DET,6800,10.086777913155055,19.76210476895961,5,0.129,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DET allows 1.24x league-avg (smash spot); teammates at TE2/3: 1.54x (smash spot; small numbers, swings a lot)
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
-• History: 11.6 pts/game season avg, 12 games (in line with average)
-• Usage: 4.9 targets projected (15% of team targets); 6.0 targets/game last 3 (actual), 62% of snaps last 3 games (part-time role; missed recent time; questionable)
-• Value: 1.48 pts/$1K (fair for this slate)
-• Range: 2.2–21.3 pts (3.1x ceiling; elevated bust risk; under half his average in 2 of 11 games)
-• Captain: $10,200, 15.1 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,35.8,part-time role,elevated bust risk,,0.452,10200,15.130166869732586,0.7552759848442642,1.48,smash spot,plus,,,pos:Smash spot matchup;pos:Plus env (24.7);warn:Part-time role (36);warn:Elevated bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-K,2,12,00-0039404,Will Reichard,MIN,DET,5000,8.06875,27.65627829880638,5,0.009,"game environment, history, kicker usage, value, range, captain","• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
+• Captain: $6,900, 12.0 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.623,6900,11.9931,0.2646374328187427,1.74,,middling,,,neu:Middling env (21.3);neu:1.7 pts/$1K (fair for this slate),
+QB,2,8,00-0033106,Jared Goff,DET,MIN,9600,17.186034047619323,30.14404072566964,6,0.361,"matchup, game environment, history, usage, value, range, captain","• Matchup: MIN allows 0.70x league-avg to QBs (tough)
+• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
+• History: 20.5 pts/game season avg, 13 games (projection running below average)
+• Usage: 34.3 pass att + 2.3 rush att projected; 32.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
+• Value: 1.79 pts/$1K (fair for this slate)
+• Range: 6.2–30.2 pts (3.1x ceiling; low bust risk; under half his average in 2 of 12 games)
+• Captain: $14,400, 25.8 pts, 8.8% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,93.5,locked-in role,low bust risk,,0.611,14400,25.779051071428984,8.763494711019588,1.79,tough,middling,Proj below avg (-3.3),,neg:Tough matchup;neu:Middling env (21.3);pos:Locked-in role (94);pos:Low bust risk;neu:1.8 pts/$1K (fair for this slate);pos:Value grade 8/10;neu:Proj below avg (-3.3),8.0
+K,2,9,00-0039404,Will Reichard,MIN,DET,5000,8.06875,26.339296932335067,6,-0.125,"game environment, history, kicker usage, value, range, captain","• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
 • History: 10.2 pts/game season avg (in line with average)
 • Kicker usage: 1.7 FG attempts + 2.7 extra-point attempts per game, last 3 games; indoors
 • Value: 1.61 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 12.1 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.45,7500,12.103125,0.2652499898702465,1.61,,plus,,,pos:Plus env (24.7);neu:1.6 pts/$1K (fair for this slate),
-TE,2,13,00-0039065,Sam LaPorta,DET,MIN,6400,8.302977057410622,1.7299425163413802,4,-0.147,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): MIN allows 0.76x league-avg (tough); teammates at TE2/3: 1.09x (favorable; small numbers, swings a lot)
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
+• Captain: $7,500, 12.1 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.546,7500,12.103125,0.2646374328187427,1.61,,plus,,,pos:Plus env (25.1);neu:1.6 pts/$1K (fair for this slate),
+RB,2,10,00-0037525,Jordan Mason,MIN,DET,5600,9.081348933350991,22.98365149171568,5,0.333,"matchup, game environment, history, usage, value, range, captain","• Matchup: DET allows 0.86x league-avg rushing pts (below average), 1.20x receiving pts (smash spot) to RBs
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 8.2 pts/game season avg, 9 games (in line with average)
+• Usage: 13.3 touches projected (12.0 carries + 1.2 targets, 56% of RB carries); 14.0 touches/game last 3 (actual), 47% of snaps last 3 games (partial role)
+• Value: 1.62 pts/$1K (fair for this slate)
+• Range: 1.1–21.3 pts (3.8x ceiling; moderate bust risk; under half his average in 1 of 8 games)
+• Captain: $8,400, 13.6 pts, 6.3% owned as CPT; RB captain is fine; the builds don't require a partner",Solid Value,False,63.3,partial role,moderate bust risk,,0.491,8400,13.622023400026489,6.267884195534481,1.62,below average,plus,,,neg:Below average matchup;pos:Plus env (25.1);warn:Partial role (63);neu:Moderate bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+RB,3,11,00-0033293,Aaron Jones Sr.,MIN,DET,6600,10.600939961100556,27.19376478868539,5,0.21,"matchup, game environment, history, usage, value, range, captain","• Matchup: DET allows 0.86x league-avg rushing pts (below average), 1.20x receiving pts (smash spot) to RBs
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 11.9 pts/game season avg, 13 games (in line with average)
+• Usage: 12.1 touches projected (9.1 carries + 3.0 targets, 43% of RB carries); 13.3 touches/game last 3 (actual), 41% of snaps last 3 games (partial role)
+• Value: 1.61 pts/$1K (fair for this slate)
+• Range: 2.1–22.9 pts (3.5x ceiling; elevated bust risk; under half his average in 2 of 12 games)
+• Captain: $9,900, 15.9 pts, 5.8% owned as CPT; RB captain is fine; the builds don't require a partner",,False,50.8,partial role,elevated bust risk,,0.488,9900,15.901409941650831,5.808496041156426,1.61,below average,plus,,,neg:Below average matchup;pos:Plus env (25.1);warn:Partial role (51);warn:Elevated bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+WR,4,12,00-0037240,Jameson Williams,DET,MIN,8400,12.121238478417814,18.821040918582565,5,0.104,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): MIN allows 0.93x league-avg (below average); teammates at WR1: 0.81x (tough)
+• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
+• History: 14.5 pts/game season avg, 13 games (in line with average)
+• Usage: 6.2 targets projected (19% of team targets); 7.0 targets/game last 3 (actual), 81% of snaps last 3 games (solid role)
+• Value: 1.44 pts/$1K (fair for this slate)
+• Range: 2.6–27.0 pts (3.2x ceiling; moderate bust risk; under half his average in 3 of 12 games)
+• Captain: $12,600, 18.2 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,71.2,solid role,moderate bust risk,,0.468,12600,18.18185771762672,0.7535317825897264,1.44,below average,middling,,,neg:Below average matchup;neu:Middling env (21.3);neu:Solid role (71);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+TE,2,13,00-0039065,Sam LaPorta,DET,MIN,6400,9.023852085535308,17.924622226491305,4,-0.185,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): MIN allows 0.76x league-avg (tough); teammates at TE2/3: 1.09x (favorable; small numbers, swings a lot)
+• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
 • History: 10.0 pts/game season avg, 13 games (in line with average)
-• Usage: 4.9 targets projected (14% of team targets); 5.3 targets/game last 3 (actual), 92% of snaps last 3 games (partial role)
-• Value: 1.30 pts/$1K (fair for this slate)
-• Range: 1.8–17.5 pts (2.7x ceiling; moderate bust risk; under half his average in 2 of 12 games)
-• Captain: $9,600, 12.5 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,62.0,partial role,moderate bust risk,,0.424,9600,12.454465586115932,0.7552759848442642,1.3,tough,middling,,,neg:Tough matchup;neu:Middling env (20.4);warn:Partial role (62);neu:Moderate bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 4/10;pos:GPP leverage (2% own),4.0
-RB,4,14,00-0038896,Jacob Saylors,DET,MIN,2400,3.7010329341133135,16.840212363485072,4,-0.535,"matchup, game environment, history, usage, value, range, captain","• Matchup: MIN allows 0.94x league-avg rushing pts (below average), 0.74x receiving pts (tough) to RBs
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
-• History: 0.2 pts/game season avg, 12 games (projection running above average)
-• Usage: 4.1 touches projected (2.2 carries + 1.9 targets) + injury step-up worth 3.1 pts; inheriting vacated work puts him near 15 touches; 0.7 touches/game last 3 (actual), 5% of snaps last 3 games (partial role)
+• Usage: 5.3 targets projected (16% of team targets); 5.3 targets/game last 3 (actual), 92% of snaps last 3 games (solid role)
+• Value: 1.41 pts/$1K (fair for this slate)
+• Range: 2.2–18.9 pts (2.9x ceiling; moderate bust risk; under half his average in 2 of 12 games)
+• Captain: $9,600, 13.5 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,68.2,solid role,moderate bust risk,,0.435,9600,13.535778128302962,0.7535317825897264,1.41,tough,middling,,,neg:Tough matchup;neu:Middling env (21.3);neu:Solid role (68);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate);neg:Value grade 3/10,3.0
+TE,3,14,00-0040509,Ben Yurosek,MIN,DET,1600,2.249968496363832,10.409915462702225,4,-0.413,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): DET allows 1.54x league-avg (smash spot; small numbers, swings a lot); teammates at TE1: 1.24x (smash spot)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 1.7 pts/game season avg, 6 games (in line with average)
+• Usage: 1.2 targets projected (3% of team targets); 1.7 targets/game last 3 (actual), 45% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
+• Value: 1.41 pts/$1K (pricey for this slate)
+• Range: 0.0–6.9 pts (very high bust risk; under half his average in 4 of 8 games)
+• Captain: $2,400, 3.4 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.435,2400,3.374952744545748,0.7535317825897264,1.41,smash spot,plus,,,pos:Smash spot matchup;pos:Plus env (25.1);neg:Punt-level role (24);neg:Very high bust risk;neg:1.4 pts/$1K (pricey for this slate);neg:Value grade 3/10;pos:GPP leverage (10% own),3.0
+WR,5,15,00-0040154,Tai Felton,MIN,DET,2800,4.305741236990243,19.259510881798008,4,-0.161,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DET allows 0.86x league-avg (below average); teammates at WR1: 1.24x (smash spot)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
+• History: 2.6 pts/game season avg, 9 games (in line with average)
+• Usage: 2.7 targets projected (7% of team targets); 1.3 targets/game last 3 (actual), 55% of snaps last 3 games (punt-level role; usage trending down)
 • Value: 1.54 pts/$1K (fair for this slate)
-• Range: 3.1–5.0 pts (2.1x ceiling; high bust risk; under half his average in 3 of 4 games)
-• Captain: $3,600, 5.6 pts, 0.8% owned as CPT; RB captain is fine; the builds don't require a partner",,False,51.1,partial role,high bust risk,,0.383,3600,5.551549401169972,0.7552759848442642,1.54,below average,middling,Proj above avg (+3.5),,neg:Below average matchup;neu:Middling env (20.4);warn:Partial role (51);warn:Step-up role;neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 6/10;neu:Proj above avg (+3.5),6.0
-WR,5,15,00-0040506,Myles Price,MIN,DET,3000,2.726519100726954,1.7299425163413802,2,-0.703,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DET allows 0.86x league-avg (below average); teammates at WR1: 1.24x (smash spot)
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
+• Range: 0.2–9.2 pts (3.3x ceiling; very high bust risk; under half his average in 6 of 11 games)
+• Captain: $4,200, 6.5 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,22.7,punt-level role,very high bust risk,,0.421,4200,6.458611855485364,0.7535317825897264,1.54,below average,plus,,,neg:Below average matchup;pos:Plus env (25.1);neg:Punt-level role (23);neg:Very high bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
+WR,6,16,00-0040506,Myles Price,MIN,DET,3000,2.572628307595888,1.647563317142101,3,-1.059,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DET allows 0.86x league-avg (below average); teammates at WR1: 1.24x (smash spot)
+• Game environment: MIN implied 25.1 (plus; league average is 22.3), game total 46.4 (average), favored by 3.8
 • History: 3.7 pts/game season avg, 11 games (in line with average)
-• Usage: 1.5 targets projected (4% of team targets); 2.7 targets/game last 3 (actual), 29% of snaps last 3 games (punt-level role; missed recent time; usage dipping)
-• Value: 0.91 pts/$1K (pricey for this slate)
-• Range: 0.0–7.2 pts (2.4x ceiling; very high bust risk; under half his average in 5 of 11 games)
-• Captain: $4,500, 4.1 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,21.0,punt-level role,very high bust risk,,0.262,4500,4.089778651090431,0.7552759848442642,0.91,below average,plus,,,neg:Below average matchup;pos:Plus env (24.7);neg:Punt-level role (21);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-WR,6,16,00-0038994,Jordan Addison,MIN,DET,4800,3.3605294512926296,1.7299425163413802,2,-1.066,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DET allows 0.86x league-avg (below average); teammates at WR1: 1.24x (smash spot)
-• Game environment: MIN implied 24.7 (plus; league average is 22.3), game total 45.1 (average), favored by 4.3
-• History: 7.8 pts/game season avg, 9 games (projection running below average)
-• Usage: 1.8 targets projected (6% of team targets); 4.3 targets/game last 3 (actual), 78% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 0.70 pts/$1K (pricey for this slate)
-• Range: 0.0–8.3 pts (1.7x ceiling; elevated bust risk; under half his average in 1 of 8 games)
-• Captain: $7,200, 5.0 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,36.6,punt-level role,elevated bust risk,,0.213,7200,5.040794176938944,0.7552759848442642,0.7,below average,plus,Proj below avg (-4.4),,neg:Below average matchup;pos:Plus env (24.7);neg:Punt-level role (37);warn:Elevated bust risk;neg:0.7 pts/$1K (pricey for this slate);neg:Value grade 2/10;neu:Proj below avg (-4.4),2.0
-RB,5,17,00-0039652,Jabari Small,DET,MIN,200,2.226655720752255,8.776116599126217,2,-0.932,"matchup, game environment, history, usage, value, range, captain","• Matchup: MIN allows 0.94x league-avg rushing pts (below average), 0.74x receiving pts (tough) to RBs
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
-• History: 0.0 pts/game season avg, 1 game (in line with average)
-• Usage: 2.4 touches projected (1.4 carries + 1.0 targets) + injury step-up worth 1.5 pts; inheriting vacated work puts him near 5 touches; 0.0 touches/game last 1 (actual), 3% of snaps last game (unproven new role; only 1 game this season; missed recent time)
-• Value: 11.13 pts/$1K (pricey for this slate)
-• Range: 1.5–3.4 pts (high bust risk; under half his average in 0 of 1 games)
-• Captain: $300, 3.3 pts, 0.3% owned as CPT; RB captain is fine; the builds don't require a partner",,False,10.0,unproven new role,high bust risk,,0.206,300,3.339983581128382,0.2576558284679041,11.13,below average,middling,,,neg:Below average matchup;neu:Middling env (20.4);warn:Unproven new role (10);warn:Step-up role;neg:High bust risk;neg:11.1 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-WR,7,18,00-0040669,Isaac TeSlaa,DET,MIN,3200,2.1828648755072537,1.7299425163413802,1,-1.12,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): MIN allows 0.93x league-avg (below average); teammates at WR1: 0.81x (tough)
-• Game environment: DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average), underdog by 4.3
+• Usage: 1.4 targets projected (4% of team targets); 2.7 targets/game last 3 (actual), 29% of snaps last 3 games (punt-level role; missed recent time; usage dipping)
+• Value: 0.86 pts/$1K (pricey for this slate)
+• Range: 0.0–6.8 pts (2.3x ceiling; very high bust risk; under half his average in 5 of 11 games)
+• Captain: $4,500, 3.9 pts, 0.8% owned as CPT; fine as captain, but needs Kirk Cousins in the FLEX (the builds enforce it)",,False,21.0,punt-level role,very high bust risk,,0.325,4500,3.858942461393831,0.7535317825897264,0.86,below average,plus,,,neg:Below average matchup;pos:Plus env (25.1);neg:Punt-level role (21);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+WR,7,17,00-0040669,Isaac TeSlaa,DET,MIN,3200,2.7351938648326355,1.647563317142101,1,-1.057,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): MIN allows 0.93x league-avg (below average); teammates at WR1: 0.81x (tough)
+• Game environment: DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average), underdog by 3.8
 • History: 4.1 pts/game season avg, 12 games (in line with average)
-• Usage: 1.5 targets projected (4% of team targets); 1.0 targets/game last 3 (actual), 56% of snaps last 3 games (punt-level role; usage trending down)
-• Value: 0.68 pts/$1K (pricey for this slate)
-• Range: 0.0–5.6 pts (1.7x ceiling; very high bust risk; under half his average in 7 of 12 games)
-• Captain: $4,800, 3.3 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,23.4,punt-level role,very high bust risk,,0.147,4800,3.2742973132608806,0.7552759848442642,0.68,below average,middling,,,neg:Below average matchup;neu:Middling env (20.4);neg:Punt-level role (23);neg:Very high bust risk;neg:0.7 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-DST,1,19,DST_MIN,Vikings,MIN,DET,4000,6.5977224775000005,17.477535957525564,1,-1.329,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.10x vs 0.90x; relative to tonight's other defense only)
-• Game environment: opponent DET implied 20.4 (middling; league average is 22.3), game total 45.1 (average)
+• Usage: 1.9 targets projected (6% of team targets); 1.0 targets/game last 3 (actual), 56% of snaps last 3 games (punt-level role; usage trending down)
+• Value: 0.85 pts/$1K (pricey for this slate)
+• Range: 0.0–7.2 pts (2.2x ceiling; very high bust risk; under half his average in 7 of 12 games)
+• Captain: $4,800, 4.1 pts, 0.8% owned as CPT; fine as captain, but needs Jared Goff in the FLEX (the builds enforce it)",,False,23.4,punt-level role,very high bust risk,,0.159,4800,4.102790797248954,0.7535317825897264,0.85,below average,middling,,,neg:Below average matchup;neu:Middling env (21.3);neg:Punt-level role (23);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,1,18,DST_MIN,Vikings,MIN,DET,4000,6.2274715315,13.006423093834693,1,-1.59,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.07x vs 0.93x; relative to tonight's other defense only)
+• Game environment: opponent DET implied 21.3 (middling; league average is 22.3), game total 46.4 (average)
 • History: 10.5 pts/game season avg (projection running below average)
 • Upside setup: poor — DET QB protects the ball (1.5% INT rate, works against)
-• Value: 1.65 pts/$1K (fair for this slate)
+• Value: 1.56 pts/$1K (fair for this slate)
 • Range: about 2–11 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $6,000, 9.9 pts, 1.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DET skill players, so it rarely makes a build",,False,,,,-1.0,0.123,6000,9.89658371625,1.1721118605002805,1.65,,middling,Proj below avg (-3.9),poor,neu:Middling env (opp 20.4);neg:Setup poor;neu:1.6 pts/$1K (fair for this slate);neu:Proj below avg (-3.9),
-DST,2,20,DST_DET,Lions,DET,MIN,3600,5.409138373,15.27570153130732,1,-1.413,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.90x vs 1.10x; relative to tonight's other defense only)
-• Game environment: opponent MIN implied 24.7 (tough; league average is 22.3), game total 45.1 (average)
+• Captain: $6,000, 9.3 pts, 1.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DET skill players, so it rarely makes a build",,False,,,,-1.0,0.126,6000,9.34120729725,1.1694050351931362,1.56,,middling,Proj below avg (-4.3),poor,neu:Middling env (opp 21.3);neg:Setup poor;neu:1.6 pts/$1K (fair for this slate);neu:Proj below avg (-4.3),
+DST,2,19,DST_DET,Lions,DET,MIN,3600,5.405209981000001,9.330482335708288,1,-1.617,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.93x vs 1.07x; relative to tonight's other defense only)
+• Game environment: opponent MIN implied 25.1 (tough; league average is 22.3), game total 46.4 (average)
 • History: 5.9 pts/game season avg (in line with average)
-• Upside setup: good — MIN QB throws interceptions on 2.5% of attempts; MIN implied 24.7, 2.4 above the league average, works against
+• Upside setup: good — MIN QB throws interceptions on 2.7% of attempts; MIN implied 25.1, 2.8 above the league average, works against
 • Value: 1.50 pts/$1K (fair for this slate)
 • Range: about 1–10 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $5,400, 8.1 pts, 1.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no MIN skill players, so it rarely makes a build",,False,,,,1.0,0.11,5400,8.1137075595,1.1721118605002805,1.5,,tough,,good,neg:Tough env (opp 24.7);pos:Setup good;neu:1.5 pts/$1K (fair for this slate),
+• Captain: $5,400, 8.1 pts, 1.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no MIN skill players, so it rarely makes a build",,False,,,,1.0,0.111,5400,8.107814971500002,1.1694050351931362,1.5,,tough,,good,neg:Tough env (opp 25.1);pos:Setup good;neu:1.5 pts/$1K (fair for this slate),
