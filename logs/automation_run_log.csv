@@ -7261,3 +7261,8 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-22T00:03:30.452886+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,cheat_sheet,success
 2026-12-22T00:03:30.452886+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,pivot_finder,skipped
 2026-12-22T00:03:30.452886+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,field_blueprint,success
+2026-12-22T00:13:25.527845+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,build_projections,success
+2026-12-22T00:13:25.527845+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,status_apply,success
+2026-12-22T00:13:25.527845+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,cheat_sheet,success
+2026-12-22T00:13:25.527845+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,pivot_finder,skipped
+2026-12-22T00:13:25.527845+00:00,full_refresh_dispatch,dk,dk_showdown_wk15_NE_KC_21Dec2026,field_blueprint,success
