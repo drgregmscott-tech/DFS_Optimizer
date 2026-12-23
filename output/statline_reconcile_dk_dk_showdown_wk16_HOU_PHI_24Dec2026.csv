@@ -1,0 +1,7 @@
+team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
+PHI,pass,1.0,exclusive,18.7,30.48,1.6297,11.78
+HOU,recv,0.9948,recent,44.67,33.65,0.7533,11.02
+HOU,pass,1.0,exclusive,43.25,34.94,0.8078,8.31
+PHI,recv,1.0,recent,31.5,29.13,0.9249,2.37
+PHI,rush,1.0,recent,27.44,26.68,0.9721,0.77
+HOU,rush,1.0,recent,28.85,28.42,0.9851,0.43
