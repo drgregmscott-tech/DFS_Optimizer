@@ -1,171 +1,166 @@
 position,rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,price_tier,tier_rank,tier_band,matchup_tier,matchup_factor_display,env_tier,value_per_k,history_trend,setup_tier,tag_bar,matchup_split,matchup_split_tier,matchup_split_factor,matchup_rush_factor,matchup_rec_factor,confidence_abs,pts_vs_price
-QB,1,00-0034857,Josh Allen,BUF,DEN,9300,25.210063983671944,41.966595164245895,10,1.3954147924138147,"matchup, game environment, history, usage, range","• Matchup: DEN allows 1.02x league-avg to QBs (neutral)
+QB,1,00-0034857,Josh Allen,BUF,DEN,9300,28.67680395490302,57.17138800709154,10,1.560724479892879,"matchup, game environment, history, usage, range","• Matchup: DEN allows 1.02x league-avg to QBs (neutral)
 • Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
-• History: 25.0 pts/game season avg, 14 games (in line with average)
-• Usage: 31.4 pass att + 4.9 rush att projected, 100% of snaps last 3 games (solid role)
-• Range: 9.0–43.9 pts (4.7x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,82.8,solid role,low bust risk,,0.899,Premium,1,"$8,400+",neutral,1.02,plus,2.71,,,prem:Premium;neu:Neutral matchup (1.02x);pos:Plus env (27.7);neu:Solid role (83);pos:Low bust risk;pos:2.7 pts/$1K;neu:+0.2 pts vs price,,,,,,10,0.16
-QB,2,00-0039918,Caleb Williams,CHI,GB,8200,21.001784344565685,23.114247946537432,8,0.8562179864530729,"matchup, game environment, history, usage, range","• Matchup: GB allows 0.89x league-avg to QBs (below average)
+• History: 25.0 pts/game season avg, 14 games (projection running above average)
+• Usage: 35.7 pass att + 5.6 rush att projected, 100% of snaps last 3 games (locked-in role)
+• Range: 12.5–47.3 pts (5.1x ceiling; low bust risk; under half his average in 1 of 12 games)",Leverage Pick,False,99.0,locked-in role,low bust risk,,0.918,Premium,1,"$8,400+",neutral,1.02,plus,3.08,Proj above avg (+3.6),,prem:Premium;neu:Neutral matchup (1.02x);pos:Plus env (27.7);pos:Locked-in role (99);pos:Low bust risk;pos:3.1 pts/$1K;neu:+1.0 pts vs price;neu:Proj above avg (+3.6),,,,,,10,0.96
+QB,2,00-0039918,Caleb Williams,CHI,GB,8200,21.839334806787026,18.450101479384244,7,0.5515496440508901,"matchup, game environment, history, usage, range","• Matchup: GB allows 0.89x league-avg to QBs (below average)
 • Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
 • History: 19.9 pts/game season avg, 11 games (in line with average)
 • Usage: 34.3 pass att + 4.0 rush att projected, 100% of snaps last 3 games (locked-in role)
-• Range: 8.4–36.2 pts (4.4x ceiling; low bust risk; under half his average in 1 of 9 games)",Leverage Pick,False,93.7,locked-in role,low bust risk,,0.787,Mid,1,"$7,600-8,300",below average,0.89,plus,2.56,,,mid:Mid;neg:Below average matchup (0.89x);pos:Plus env (25.9);pos:Locked-in role (94);pos:Low bust risk;pos:2.6 pts/$1K;pos:+1.2 pts vs price,,,,,,8,1.25
-QB,3,00-0039732,Bo Nix,DEN,BUF,7200,16.858548628001493,11.50686097643652,6,0.08880997538114274,"matchup, game environment, history, usage, range","• Matchup: BUF allows 1.01x league-avg to QBs (neutral)
+• Range: 9.3–37.0 pts (4.5x ceiling; low bust risk; under half his average in 1 of 9 games)",,False,93.7,locked-in role,low bust risk,,0.747,Mid,1,"$7,600-8,300",below average,0.89,plus,2.66,,,mid:Mid;neg:Below average matchup (0.89x);pos:Plus env (25.9);pos:Locked-in role (94);pos:Low bust risk;pos:2.7 pts/$1K;neu:+0.6 pts vs price,,,,,,7,0.65
+QB,3,00-0039732,Bo Nix,DEN,BUF,7200,17.759797315182222,9.259935265604598,5,-0.13613065673582303,"matchup, game environment, history, usage, range","• Matchup: BUF allows 1.01x league-avg to QBs (neutral)
 • Game environment: DEN implied 24.7 of a 52.4 total, underdog by 3.0 (middling)
 • History: 15.7 pts/game season avg, 14 games (in line with average)
-• Usage: 35.7 pass att + 2.8 rush att projected, 95% of snaps last 3 games (locked-in role)
-• Range: 6.2–28.8 pts (4.0x ceiling; low bust risk; under half his average in 3 of 12 games)",Value Pick,False,98.6,locked-in role,low bust risk,,0.664,Value,1,"under $7,600",neutral,1.01,middling,2.34,,,val:Value;neu:Neutral matchup (1.01x);neu:Middling env (24.7);pos:Locked-in role (99);pos:Low bust risk;neu:2.3 pts/$1K;pos:+1.9 pts vs price,,,,,,6,1.93
-QB,4,00-0036264,Jordan Love,GB,CHI,8100,18.03703059730224,10.364855544133974,4,-0.1858012306668044,"matchup, game environment, history, usage, range","• Matchup: CHI allows 1.07x league-avg to QBs (favorable)
+• Usage: 37.6 pass att + 3.0 rush att projected, 95% of snaps last 3 games (locked-in role)
+• Range: 7.1–29.7 pts (4.1x ceiling; low bust risk; under half his average in 3 of 12 games)",Value Pick,False,99.9,locked-in role,low bust risk,,0.6,Value,1,"under $7,600",neutral,1.01,middling,2.47,,,val:Value;neu:Neutral matchup (1.01x);neu:Middling env (24.7);pos:Locked-in role (100);pos:Low bust risk;neu:2.5 pts/$1K;pos:+2.5 pts vs price,,,,,,5,2.5
+QB,4,00-0036264,Jordan Love,GB,CHI,8100,17.794101999080695,6.330610415694611,3,-0.6990319282926911,"matchup, game environment, history, usage, range","• Matchup: CHI allows 1.07x league-avg to QBs (favorable)
 • Game environment: GB implied 22.4 of a 48.3 total, underdog by 3.5 (middling)
 • History: 22.1 pts/game season avg, 14 games (projection running below average)
 • Usage: 33.6 pass att + 2.5 rush att projected, 98% of snaps last 3 games (locked-in role)
-• Range: 7.2–30.8 pts (3.8x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,91.2,locked-in role,low bust risk,,0.516,Mid,2,"$7,600-8,300",favorable,1.07,middling,2.23,Proj below avg (-4.1),,mid:Mid;pos:Favorable matchup (1.07x);neu:Middling env (22.4);pos:Locked-in role (91);pos:Low bust risk;neu:2.2 pts/$1K;neg:-1.2 pts vs price;neu:Proj below avg (-4.1),,,,,,4,-1.23
-QB,5,00-0034869,Sam Darnold,SEA,LA,7300,15.899359129875291,6.166658587988286,2,-0.4559002909666549,"matchup, game environment, history, usage, range","• Matchup: LA allows 0.94x league-avg to QBs (below average)
+• Range: 6.9–30.6 pts (3.8x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,91.2,locked-in role,low bust risk,,0.422,Mid,2,"$7,600-8,300",favorable,1.07,middling,2.2,Proj below avg (-4.3),,mid:Mid;pos:Favorable matchup (1.07x);neu:Middling env (22.4);pos:Locked-in role (91);pos:Low bust risk;neu:2.2 pts/$1K;neg:-2.8 pts vs price;neu:Proj below avg (-4.3),,,,,,3,-2.81
+QB,5,00-0034869,Sam Darnold,SEA,LA,7300,14.561262915921017,3.247512972498867,1,-1.2771115389152559,"matchup, game environment, history, usage, range","• Matchup: LA allows 0.94x league-avg to QBs (below average)
 • Game environment: SEA implied 22.1 of a 40.6 total, favored by 3.5 (middling)
 • History: 15.8 pts/game season avg, 11 games (in line with average)
-• Usage: 31.0 pass att + 1.5 rush att projected, 100% of snaps last 3 games (solid role)
-• Range: 6.6–26.8 pts (3.7x ceiling; low bust risk; under half his average in 2 of 9 games)",,False,81.4,solid role,low bust risk,,0.363,Value,2,"under $7,600",below average,0.94,middling,2.18,,,val:Value;neg:Below average matchup (0.94x);neu:Middling env (22.1);neu:Solid role (81);pos:Low bust risk;neu:2.2 pts/$1K;neu:+0.5 pts vs price,,,,,,2,0.48
-QB,6,00-0026498,Matthew Stafford,LA,SEA,7400,13.31292690354547,2.438319524001338,1,-1.6987412326145759,"matchup, game environment, history, usage, range","• Matchup: SEA allows 0.78x league-avg to QBs (tough)
-• Game environment: LA implied 18.6 of a 40.6 total, underdog by 3.5 (low-scoring)
-• History: 15.8 pts/game season avg, 14 games (in line with average)
-• Usage: 36.6 pass att + 2.0 rush att projected, 100% of snaps last 3 games (locked-in role)
-• Range: 5.9–21.9 pts (3.0x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,100.0,locked-in role,low bust risk,,0.267,Value,3,"under $7,600",tough,0.78,low-scoring,1.8,,,val:Value;neg:Tough matchup (0.78x);neg:Low-scoring env (18.6);pos:Locked-in role (100);pos:Low bust risk;neu:1.8 pts/$1K;neg:-2.6 pts vs price,,,,,,1,-2.58
-RB,1,00-0037248,James Cook III,BUF,DEN,8700,16.37308934330313,68.23994669185034,10,1.1311736531962924,"matchup, game environment, history, usage, range","• Matchup: DEN allows 0.90x league-avg rushing pts (below average), 1.24x receiving pts (smash spot) to RBs
-• Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
-• History: 19.3 pts/game season avg, 14 games (in line with average)
-• Usage: 17.7 touches projected (15.8 carries + 1.9 targets, 79% of RB carries), 60% of snaps last 3 games (locked-in role)
-• Range: 2.1–35.9 pts (4.1x ceiling; low bust risk; under half his average in 0 of 12 games)",,False,91.9,locked-in role,low bust risk,,0.944,Premium,1,"$8,100+",below average,1.01,plus,1.88,,,"prem:Premium;neg:Below average matchup (rush 0.90x, rec 1.24x);pos:Plus env (27.7);pos:Locked-in role (92);pos:Low bust risk;pos:1.9 pts/$1K;neu:+0.1 pts vs price",RB,below average,,0.9,1.24,10,0.1
-RB,2,00-0036275,D'Andre Swift,CHI,GB,6900,12.454459778633105,40.541150719940894,8,0.965852787457743,"matchup, game environment, history, usage, range","• Matchup: GB allows 1.22x league-avg rushing pts (smash spot), 0.95x receiving pts (neutral) to RBs
+• Usage: 28.4 pass att + 1.4 rush att projected, 100% of snaps last 3 games (solid role)
+• Range: 5.2–25.4 pts (3.5x ceiling; moderate bust risk; under half his average in 2 of 9 games)",,False,71.6,solid role,moderate bust risk,,0.223,Value,2,"under $7,600",below average,0.94,middling,1.99,,,val:Value;neg:Below average matchup (0.94x);neu:Middling env (22.1);neu:Solid role (72);neu:Moderate bust risk;neu:2.0 pts/$1K;neg:-1.3 pts vs price,,,,,,1,-1.29
+RB,1,00-0036275,D'Andre Swift,CHI,GB,6900,13.525702692228192,50.58569681247127,9,1.153846795152762,"matchup, game environment, history, usage, range","• Matchup: GB allows 1.22x league-avg rushing pts (smash spot), 0.95x receiving pts (neutral) to RBs
 • Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
 • History: 15.3 pts/game season avg, 13 games (in line with average)
-• Usage: 13.8 touches projected (10.9 carries + 2.8 targets, 45% of RB carries), 47% of snaps last 3 games (partial role)
-• Range: 1.1–28.5 pts (4.1x ceiling; elevated bust risk; under half his average in 3 of 12 games)","Leverage Pick, Fragile Chalk",False,60.3,partial role,elevated bust risk,,0.801,Mid,1,"$6,800-8,000",smash spot,1.13,plus,1.8,,,"mid:Mid;pos:Smash spot matchup (rush 1.22x, rec 0.95x);pos:Plus env (25.9);warn:Partial role (60);warn:Elevated bust risk;neu:1.8 pts/$1K;pos:+1.4 pts vs price",RB,smash spot,,1.22,0.95,8,1.4
-RB,3,00-0039165,Zach Charbonnet,SEA,LA,6500,12.032117984832574,28.73446561224064,8,0.7563185866492543,"matchup, game environment, history, usage, range","• Matchup: LA allows 0.72x league-avg rushing pts (tough), 1.06x receiving pts (favorable) to RBs
-• Game environment: SEA implied 22.1 of a 40.6 total, favored by 3.5 (middling)
-• History: 11.9 pts/game season avg, 7 games (in line with average)
-• Usage: 19.2 touches projected (16.6 carries + 2.6 targets, 62% of RB carries), 64% of snaps last 3 games (solid role; questionable)
-• Range: 2.8–25.1 pts (3.9x ceiling; low bust risk; under half his average in 1 of 5 games)","Value Pick, Solid Value",False,79.6,solid role,low bust risk,,0.759,Value,1,"under $6,800",tough,0.83,middling,1.85,,,"val:Value;neg:Tough matchup (rush 0.72x, rec 1.06x);neu:Middling env (22.1);neu:Solid role (80);pos:Low bust risk;pos:1.9 pts/$1K;pos:+2.1 pts vs price",RB,tough,,0.72,1.06,8,2.14
-RB,4,00-0041496,Jonah Coleman,DEN,BUF,7400,12.742299462979211,31.700683583890083,6,0.6033569638941391,"matchup, game environment, history, usage, range","• Matchup: BUF allows 0.95x league-avg rushing pts (neutral), 1.13x receiving pts (favorable) to RBs
+• Usage: 14.9 touches projected (11.9 carries + 3.1 targets, 53% of RB carries), 47% of snaps last 3 games (solid role)
+• Range: 2.2–29.6 pts (4.3x ceiling; moderate bust risk; under half his average in 3 of 12 games)","Value Pick, Leverage Pick, Solid Value",False,67.0,solid role,moderate bust risk,,0.89,Mid,1,"$6,800-8,000",smash spot,1.13,plus,1.96,,,"mid:Mid;pos:Smash spot matchup (rush 1.22x, rec 0.95x);pos:Plus env (25.9);neu:Solid role (67);neu:Moderate bust risk;pos:2.0 pts/$1K;pos:+3.1 pts vs price",RB,smash spot,,1.22,0.95,9,3.1
+RB,2,00-0037248,James Cook III,BUF,DEN,8700,16.504546776210578,69.2169362362216,9,1.0767391219391746,"matchup, game environment, history, usage, range","• Matchup: DEN allows 0.90x league-avg rushing pts (below average), 1.24x receiving pts (smash spot) to RBs
+• Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
+• History: 19.3 pts/game season avg, 14 games (in line with average)
+• Usage: 17.7 touches projected (15.8 carries + 1.9 targets, 84% of RB carries), 60% of snaps last 3 games (locked-in role)
+• Range: 2.2–36.1 pts (4.1x ceiling; low bust risk; under half his average in 0 of 12 games)",,False,91.9,locked-in role,low bust risk,,0.85,Premium,1,"$8,100+",below average,1.01,plus,1.9,,,"prem:Premium;neg:Below average matchup (rush 0.90x, rec 1.24x);pos:Plus env (27.7);pos:Locked-in role (92);pos:Low bust risk;pos:1.9 pts/$1K;pos:+1.1 pts vs price",RB,below average,,0.9,1.24,9,1.13
+RB,3,00-0041496,Jonah Coleman,DEN,BUF,7400,13.296259308970855,44.45311409615432,7,0.6812760288513386,"matchup, game environment, history, usage, range","• Matchup: BUF allows 0.95x league-avg rushing pts (neutral), 1.13x receiving pts (favorable) to RBs
 • Game environment: DEN implied 24.7 of a 52.4 total, underdog by 3.0 (middling)
 • History: 14.6 pts/game season avg, 10 games (in line with average)
-• Usage: 15.3 touches projected (12.1 carries + 3.2 targets, 61% of RB carries), 69% of snaps last 3 games (solid role; usage dipping)
-• Range: 1.7–28.2 pts (3.8x ceiling; low bust risk; under half his average in 1 of 8 games)",,False,79.5,solid role,low bust risk,,0.679,Mid,2,"$6,800-8,000",neutral,1.01,middling,1.72,,,"mid:Mid;neu:Neutral matchup (rush 0.95x, rec 1.13x);neu:Middling env (24.7);neu:Solid role (80);pos:Low bust risk;neu:1.7 pts/$1K;neu:+0.2 pts vs price",RB,neutral,,0.95,1.13,6,0.24
-RB,5,00-0039738,Blake Corum,LA,SEA,8100,14.641293422777425,22.062548130974275,6,0.5858942067753892,"matchup, game environment, history, usage, range","• Matchup: SEA allows 0.77x league-avg rushing pts (tough), 0.97x receiving pts (neutral) to RBs
+• Usage: 15.3 touches projected (12.1 carries + 3.2 targets, 67% of RB carries), 69% of snaps last 3 games (solid role; usage dipping)
+• Range: 2.2–28.7 pts (3.9x ceiling; low bust risk; under half his average in 1 of 8 games)",,False,82.1,solid role,low bust risk,,0.742,Mid,2,"$6,800-8,000",neutral,1.01,middling,1.8,,,"mid:Mid;neu:Neutral matchup (rush 0.95x, rec 1.13x);neu:Middling env (24.7);neu:Solid role (82);pos:Low bust risk;pos:1.8 pts/$1K;pos:+1.5 pts vs price",RB,neutral,,0.95,1.13,7,1.49
+RB,4,00-0039165,Zach Charbonnet,SEA,LA,6500,11.255919705373818,26.073480831769203,6,0.46892994326729076,"matchup, game environment, history, usage, range","• Matchup: LA allows 0.72x league-avg rushing pts (tough), 1.06x receiving pts (favorable) to RBs
+• Game environment: SEA implied 22.1 of a 40.6 total, favored by 3.5 (middling)
+• History: 11.9 pts/game season avg, 7 games (in line with average)
+• Usage: 17.5 touches projected (15.2 carries + 2.3 targets, 71% of RB carries), 64% of snaps last 3 games (solid role; questionable)
+• Range: 2.0–24.3 pts (3.7x ceiling; low bust risk; under half his average in 1 of 5 games)",,False,82.2,solid role,low bust risk,,0.653,Value,1,"under $6,800",tough,0.83,middling,1.73,,,"val:Value;neg:Tough matchup (rush 0.72x, rec 1.06x);neu:Middling env (22.1);neu:Solid role (82);pos:Low bust risk;neu:1.7 pts/$1K;pos:+1.9 pts vs price",RB,tough,,0.72,1.06,6,1.93
+RB,5,00-0039738,Blake Corum,LA,SEA,8100,11.706091661392446,9.657341419592877,5,-0.10662437510223208,"matchup, game environment, history, usage, range","• Matchup: SEA allows 0.77x league-avg rushing pts (tough), 0.97x receiving pts (neutral) to RBs
 • Game environment: LA implied 18.6 of a 40.6 total, underdog by 3.5 (low-scoring)
 • History: 13.9 pts/game season avg, 14 games (in line with average)
-• Usage: 22.6 touches projected (20.1 carries + 2.6 targets, 69% of RB carries), 69% of snaps last 3 games (locked-in role)
-• Range: 4.8–29.1 pts (3.6x ceiling; low bust risk; under half his average in 3 of 12 games)",,False,94.3,locked-in role,low bust risk,,0.629,Premium,2,"$8,100+",tough,0.83,low-scoring,1.81,,,"prem:Premium;neg:Tough matchup (rush 0.77x, rec 0.97x);neg:Low-scoring env (18.6);pos:Locked-in role (94);pos:Low bust risk;pos:1.8 pts/$1K;neu:+0.1 pts vs price",RB,tough,,0.77,0.97,6,0.11
-RB,6,00-0035700,Josh Jacobs,GB,CHI,7300,11.712975912848,17.9746372296525,4,0.06202746725939728,"matchup, game environment, history, usage, range","• Matchup: CHI allows 0.96x league-avg rushing pts (neutral), 1.06x receiving pts (favorable) to RBs
+• Usage: 18.1 touches projected (16.0 carries + 2.1 targets, 71% of RB carries), 69% of snaps last 3 games (locked-in role)
+• Range: 1.8–26.1 pts (3.2x ceiling; low bust risk; under half his average in 3 of 12 games)",,False,95.5,locked-in role,low bust risk,,0.591,Premium,2,"$8,100+",tough,0.83,low-scoring,1.45,,,"prem:Premium;neg:Tough matchup (rush 0.77x, rec 0.97x);neg:Low-scoring env (18.6);pos:Locked-in role (95);pos:Low bust risk;neu:1.4 pts/$1K;neg:-2.0 pts vs price",RB,tough,,0.77,0.97,5,-2.02
+RB,6,00-0035700,Josh Jacobs,GB,CHI,7300,10.66916685873394,14.10776966942247,3,-0.14987586995491917,"matchup, game environment, history, usage, range","• Matchup: CHI allows 0.96x league-avg rushing pts (neutral), 1.06x receiving pts (favorable) to RBs
 • Game environment: GB implied 22.4 of a 48.3 total, underdog by 3.5 (middling)
 • History: 11.6 pts/game season avg, 6 games (in line with average)
-• Usage: 20.1 touches projected (17.5 carries + 2.6 targets, 67% of RB carries), 50% of snaps last 3 games (solid role; questionable)
-• Range: 2.7–24.8 pts (3.4x ceiling; moderate bust risk; under half his average in 1 of 4 games)",,False,74.9,solid role,moderate bust risk,,0.51,Mid,3,"$6,800-8,000",neutral,0.99,middling,1.6,,,"mid:Mid;neu:Neutral matchup (rush 0.96x, rec 1.06x);neu:Middling env (22.4);neu:Solid role (75);neu:Moderate bust risk;neu:1.6 pts/$1K;neu:-0.5 pts vs price",RB,neutral,,0.96,1.06,4,-0.5
-RB,7,00-0040236,Kyle Monangai,CHI,GB,6700,9.82405395745672,16.736442917525967,2,-0.3092999839890918,"matchup, game environment, history, usage, range","• Matchup: GB allows 1.22x league-avg rushing pts (smash spot), 0.95x receiving pts (neutral) to RBs
-• Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
-• History: 12.8 pts/game season avg, 9 games (in line with average)
-• Usage: 11.2 touches projected (9.5 carries + 1.6 targets, 40% of RB carries), 37% of snaps last 3 games (fragile role)
-• Range: 2.1–21.8 pts (3.2x ceiling; elevated bust risk; under half his average in 2 of 7 games)","Boom/Bust Dart, Fragile Chalk",False,44.9,fragile role,elevated bust risk,,0.37,Value,2,"under $6,800",smash spot,1.13,plus,1.47,,,"val:Value;pos:Smash spot matchup (rush 1.22x, rec 0.95x);pos:Plus env (25.9);neg:Fragile role (45);warn:Elevated bust risk;neu:1.5 pts/$1K;neu:-0.6 pts vs price",RB,smash spot,,1.22,0.95,2,-0.65
-RB,8,00-0040730,RJ Harvey,DEN,BUF,5900,7.927706146040434,11.012032194675887,1,-0.7175533560241901,"matchup, game environment, history, usage, range","• Matchup: BUF allows 0.95x league-avg rushing pts (neutral), 1.13x receiving pts (favorable) to RBs
+• Usage: 18.3 touches projected (15.9 carries + 2.4 targets, 76% of RB carries), 50% of snaps last 3 games (solid role; questionable)
+• Range: 1.7–23.7 pts (3.2x ceiling; low bust risk; under half his average in 1 of 4 games)",,False,78.7,solid role,low bust risk,,0.468,Mid,3,"$6,800-8,000",neutral,0.99,middling,1.46,,,"mid:Mid;neu:Neutral matchup (rush 0.96x, rec 1.06x);neu:Middling env (22.4);neu:Solid role (79);pos:Low bust risk;neu:1.5 pts/$1K;neu:-0.9 pts vs price",RB,neutral,,0.96,1.06,3,-0.86
+RB,7,00-0040730,RJ Harvey,DEN,BUF,5900,8.467398893954318,17.436378639846193,1,-0.40508620891676467,"matchup, game environment, history, usage, range","• Matchup: BUF allows 0.95x league-avg rushing pts (neutral), 1.13x receiving pts (favorable) to RBs
 • Game environment: DEN implied 24.7 of a 52.4 total, underdog by 3.0 (middling)
 • History: 10.0 pts/game season avg, 9 games (in line with average)
-• Usage: 7.6 touches projected (3.4 carries + 4.2 targets, 17% of RB carries), 30% of snaps last 3 games (fragile role)
-• Range: 1.2–18.0 pts (3.0x ceiling; high bust risk; under half his average in 1 of 7 games)",Boom/Bust Dart,False,30.0,fragile role,high bust risk,,0.26,Value,3,"under $6,800",neutral,1.01,middling,1.34,,,"val:Value;neu:Neutral matchup (rush 0.95x, rec 1.13x);neu:Middling env (24.7);neg:Fragile role (30);neg:High bust risk;neu:1.3 pts/$1K;neu:-0.2 pts vs price",RB,neutral,,0.95,1.13,1,-0.23
-WR,1,00-0034827,DJ Moore,BUF,DEN,6900,11.470763571170544,42.95651096596233,10,1.2405729211889314,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): DEN allows 0.85x league-avg (below average); teammates at WR2/3: 0.85x (below average)
+• Usage: 8.1 touches projected (3.6 carries + 4.5 targets, 20% of RB carries), 30% of snaps last 3 games (fragile role)
+• Range: 1.7–18.5 pts (3.1x ceiling; high bust risk; under half his average in 1 of 7 games)","Boom/Bust Dart, Fragile Chalk",False,30.3,fragile role,high bust risk,,0.283,Value,2,"under $6,800",neutral,1.01,middling,1.44,,,"val:Value;neu:Neutral matchup (rush 0.95x, rec 1.13x);neu:Middling env (24.7);neg:Fragile role (30);neg:High bust risk;neu:1.4 pts/$1K;neu:+0.8 pts vs price",RB,neutral,,0.95,1.13,1,0.79
+RB,8,00-0040236,Kyle Monangai,CHI,GB,6700,8.735223706430206,11.59119594864239,1,-0.49346792949154017,"matchup, game environment, history, usage, range","• Matchup: GB allows 1.22x league-avg rushing pts (smash spot), 0.95x receiving pts (neutral) to RBs
+• Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
+• History: 12.8 pts/game season avg, 9 games (projection running below average)
+• Usage: 9.9 touches projected (8.5 carries + 1.4 targets, 38% of RB carries), 37% of snaps last 3 games (fragile role)
+• Range: 1.0–20.7 pts (3.1x ceiling; high bust risk; under half his average in 2 of 7 games)",Boom/Bust Dart,False,40.3,fragile role,high bust risk,,0.214,Value,3,"under $6,800",smash spot,1.13,plus,1.3,Proj below avg (-4.1),,"val:Value;pos:Smash spot matchup (rush 1.22x, rec 0.95x);pos:Plus env (25.9);neg:Fragile role (40);neg:High bust risk;neu:1.3 pts/$1K;neg:-1.1 pts vs price;neu:Proj below avg (-4.1)",RB,smash spot,,1.22,0.95,1,-1.14
+WR,1,00-0037261,Khalil Shakir,BUF,DEN,6500,14.558044566058973,60.4168033066106,10,1.771992476408975,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): DEN allows 0.85x league-avg (below average); teammates at WR1: 0.85x (below average)
+• Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
+• History: 10.5 pts/game season avg, 14 games (projection running above average)
+• Usage: 7.4 targets projected (21% of team targets), 72% of snaps last 3 games (solid role)
+• Range: 2.5–32.8 pts (5.0x ceiling; low bust risk; under half his average in 1 of 12 games)","Leverage Pick, Solid Value",False,77.1,solid role,low bust risk,,0.926,Value,1,"under $6,700",below average,0.85,plus,2.24,Proj above avg (+4.0),,"val:Value;neg:Below average matchup, WR2/3 (0.85x);pos:Plus env (27.7);neu:Solid role (77);pos:Low bust risk;pos:2.2 pts/$1K;pos:+4.6 pts vs price;neu:Proj above avg (+4.0)",WR2_3,below average,0.85,,,10,4.59
+WR,2,00-0034827,DJ Moore,BUF,DEN,6900,14.92201059223467,62.13787433527343,9,1.533756545529673,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): DEN allows 0.85x league-avg (below average); teammates at WR2/3: 0.85x (below average)
 • Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
 • History: 11.9 pts/game season avg, 12 games (in line with average)
-• Usage: 6.1 targets projected (19% of team targets), 70% of snaps last 3 games (solid role)
-• Range: 0.0–29.7 pts (4.3x ceiling; moderate bust risk; under half his average in 3 of 10 games)",,False,65.1,solid role,moderate bust risk,,0.9,Mid,1,"$6,700-7,800",below average,0.85,plus,1.66,,,"mid:Mid;neg:Below average matchup, WR1 (0.85x);pos:Plus env (27.7);neu:Solid role (65);neu:Moderate bust risk;pos:1.7 pts/$1K;pos:+1.3 pts vs price",WR1,below average,0.85,,,10,1.31
-WR,2,00-0038543,Jaxon Smith-Njigba,SEA,LA,9500,16.53895026927187,44.3228837154676,9,1.0449291530998441,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): LA allows 0.86x league-avg (below average); teammates at WR2/3: 0.88x (below average)
-• Game environment: SEA implied 22.1 of a 40.6 total, favored by 3.5 (middling)
-• History: 23.9 pts/game season avg, 14 games (projection running below average)
-• Usage: 8.9 targets projected (27% of team targets), 79% of snaps last 3 games (locked-in role)
-• Range: 3.9–36.2 pts (3.8x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,95.8,locked-in role,low bust risk,,0.838,Premium,1,"$7,900+",below average,0.88,middling,1.74,Proj below avg (-7.4),,"prem:Premium;neg:Below average matchup, WR1 (0.86x);neu:Middling env (22.1);pos:Locked-in role (96);pos:Low bust risk;pos:1.7 pts/$1K;neu:-0.5 pts vs price;neu:Proj below avg (-7.4)",WR1,below average,0.86,,,9,-0.5
-WR,3,00-0037261,Khalil Shakir,BUF,DEN,6500,9.734869836243291,29.86362074807433,8,1.0581627683024468,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): DEN allows 0.85x league-avg (below average); teammates at WR1: 0.85x (below average)
-• Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
-• History: 10.5 pts/game season avg, 14 games (in line with average)
-• Usage: 4.9 targets projected (16% of team targets), 72% of snaps last 3 games (partial role)
-• Range: 0.0–28.0 pts (4.3x ceiling; moderate bust risk; under half his average in 1 of 12 games)","Leverage Pick, Fragile Chalk",False,52.6,partial role,moderate bust risk,,0.813,Value,1,"under $6,700",below average,0.85,plus,1.5,,,"val:Value;neg:Below average matchup, WR2/3 (0.85x);pos:Plus env (27.7);warn:Partial role (53);neu:Moderate bust risk;neu:1.5 pts/$1K;neu:+0.6 pts vs price",WR2_3,below average,0.85,,,8,0.63
-WR,4,00-0038124,Christian Watson,GB,CHI,8000,12.652144259952449,30.074685681379925,7,0.7242234979707868,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CHI allows 1.09x league-avg (favorable); teammates at WR2/3: 1.00x (neutral)
-• Game environment: GB implied 22.4 of a 48.3 total, underdog by 3.5 (middling)
-• History: 16.7 pts/game season avg, 14 games (projection running below average)
-• Usage: 7.6 targets projected (22% of team targets), 73% of snaps last 3 games (solid role; usage trending up; questionable)
-• Range: 1.1–30.0 pts (3.8x ceiling; moderate bust risk; under half his average in 2 of 12 games)",,False,71.7,solid role,moderate bust risk,,0.728,Premium,2,"$7,900+",favorable,1.05,middling,1.58,Proj below avg (-4.0),,"prem:Premium;pos:Favorable matchup, WR1 (1.09x);neu:Middling env (22.4);neu:Solid role (72);neu:Moderate bust risk;pos:1.6 pts/$1K;neu:-0.4 pts vs price;neu:Proj below avg (-4.0)",WR1,favorable,1.09,,,7,-0.42
-WR,5,00-0040134,Pat Bryant,DEN,BUF,6700,9.601365680896103,23.551281165283218,5,0.5426867744701951,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): BUF allows 0.98x league-avg (neutral); teammates at WR1: 1.11x (favorable)
+• Usage: 8.0 targets projected (23% of team targets), 70% of snaps last 3 games (solid role)
+• Range: 2.6–33.1 pts (4.8x ceiling; moderate bust risk; under half his average in 3 of 10 games)",,False,82.7,solid role,moderate bust risk,,0.88,Mid,1,"$6,700-7,800",below average,0.85,plus,2.16,,,"mid:Mid;neg:Below average matchup, WR1 (0.85x);pos:Plus env (27.7);neu:Solid role (83);neu:Moderate bust risk;pos:2.2 pts/$1K;pos:+4.0 pts vs price",WR1,below average,0.85,,,9,4.0
+WR,3,00-0040134,Pat Bryant,DEN,BUF,6700,12.952649512422967,44.6058575063131,8,1.0081201463693912,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): BUF allows 1.11x league-avg (favorable); teammates at WR2/3: 0.98x (neutral)
 • Game environment: DEN implied 24.7 of a 52.4 total, underdog by 3.0 (middling)
 • History: 11.6 pts/game season avg, 10 games (in line with average)
-• Usage: 5.3 targets projected (15% of team targets), 58% of snaps last 3 games (fragile role)
-• Range: 0.0–25.7 pts (3.8x ceiling; elevated bust risk; under half his average in 1 of 8 games)","Boom/Bust Dart, Fragile Chalk",False,44.7,fragile role,elevated bust risk,,0.612,Mid,2,"$6,700-7,800",neutral,1.04,middling,1.43,,,"mid:Mid;neu:Neutral matchup, WR2/3 (0.98x);neu:Middling env (24.7);neg:Fragile role (45);warn:Elevated bust risk;neu:1.4 pts/$1K;neu:-0.0 pts vs price",WR2_3,neutral,0.98,,,5,-0.03
-WR,6,00-0040735,Luther Burden III,CHI,GB,6600,10.423940630347529,32.99954185238779,5,0.3996685040923737,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): GB allows 0.95x league-avg (neutral); teammates at WR2/3: 1.11x (favorable)
-• Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
-• History: 11.5 pts/game season avg, 14 games (in line with average)
-• Usage: 6.2 targets projected (18% of team targets), 64% of snaps last 3 games (partial role)
-• Range: 1.6–23.7 pts (3.6x ceiling; moderate bust risk; under half his average in 2 of 12 games)","Value Pick, Fragile Chalk",False,59.2,partial role,moderate bust risk,,0.58,Value,2,"under $6,700",neutral,1.02,plus,1.58,,,"val:Value;neu:Neutral matchup, WR1 (0.95x);pos:Plus env (25.9);warn:Partial role (59);neu:Moderate bust risk;pos:1.6 pts/$1K;pos:+1.1 pts vs price",WR1,neutral,0.95,,,5,1.06
-WR,7,00-0039919,Rome Odunze,CHI,GB,6800,10.497596908452994,29.608011143782665,4,0.3666575723593449,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): GB allows 1.11x league-avg (favorable); teammates at WR1: 0.95x (neutral)
+• Usage: 7.2 targets projected (20% of team targets), 58% of snaps last 3 games (solid role)
+• Range: 2.2–29.1 pts (4.3x ceiling; moderate bust risk; under half his average in 1 of 8 games)","Value Pick, Solid Value",False,65.2,solid role,moderate bust risk,,0.787,Mid,2,"$6,700-7,800",favorable,1.04,middling,1.93,,,"mid:Mid;pos:Favorable matchup, WR1 (1.11x);neu:Middling env (24.7);neu:Solid role (65);neu:Moderate bust risk;pos:1.9 pts/$1K;pos:+2.5 pts vs price",WR1,favorable,1.11,,,8,2.5
+WR,4,00-0038124,Christian Watson,GB,CHI,8000,14.007124881739031,28.845772853002096,8,0.6791967513027685,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): CHI allows 1.09x league-avg (favorable); teammates at WR2/3: 1.00x (neutral)
+• Game environment: GB implied 22.4 of a 48.3 total, underdog by 3.5 (middling)
+• History: 16.7 pts/game season avg, 14 games (in line with average)
+• Usage: 8.4 targets projected (28% of team targets), 73% of snaps last 3 games (solid role; usage trending up; questionable)
+• Range: 2.4–31.4 pts (3.9x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,82.3,solid role,low bust risk,,0.765,Premium,1,"$7,900+",favorable,1.05,middling,1.75,,,"prem:Premium;pos:Favorable matchup, WR1 (1.09x);neu:Middling env (22.4);neu:Solid role (82);pos:Low bust risk;pos:1.8 pts/$1K;neu:+0.5 pts vs price",WR1,favorable,1.09,,,8,0.47
+WR,5,00-0038543,Jaxon Smith-Njigba,SEA,LA,9500,15.405863891348844,26.72670830833473,7,0.4899364555128458,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): LA allows 0.86x league-avg (below average); teammates at WR2/3: 0.88x (below average)
+• Game environment: SEA implied 22.1 of a 40.6 total, favored by 3.5 (middling)
+• History: 23.9 pts/game season avg, 14 games (projection running below average)
+• Usage: 8.3 targets projected (31% of team targets), 79% of snaps last 3 games (locked-in role)
+• Range: 2.7–35.0 pts (3.7x ceiling; low bust risk; under half his average in 2 of 12 games)",,False,94.2,locked-in role,low bust risk,,0.731,Premium,2,"$7,900+",below average,0.88,middling,1.62,Proj below avg (-8.5),,"prem:Premium;neg:Below average matchup, WR1 (0.86x);neu:Middling env (22.1);pos:Locked-in role (94);pos:Low bust risk;neu:1.6 pts/$1K;neg:-1.7 pts vs price;neu:Proj below avg (-8.5)",WR1,below average,0.86,,,7,-1.69
+WR,6,00-0039919,Rome Odunze,CHI,GB,6800,11.275407043527416,25.036152790211087,6,0.3069316391003227,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): GB allows 0.95x league-avg (neutral); teammates at WR2/3: 1.11x (favorable)
 • Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
 • History: 11.2 pts/game season avg, 14 games (in line with average)
-• Usage: 5.9 targets projected (18% of team targets), 88% of snaps last 3 games (solid role)
-• Range: 1.1–24.2 pts (3.6x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,71.1,solid role,low bust risk,,0.542,Mid,3,"$6,700-7,800",favorable,1.02,plus,1.54,,,"mid:Mid;pos:Favorable matchup, WR2/3 (1.11x);pos:Plus env (25.9);neu:Solid role (71);pos:Low bust risk;neu:1.5 pts/$1K;neu:+0.6 pts vs price",WR2_3,favorable,1.11,,,4,0.6
-WR,8,00-0040667,Matthew Golden,GB,CHI,7600,11.345028258575594,24.9371858995588,4,-0.221525959103851,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CHI allows 1.00x league-avg (neutral); teammates at WR1: 1.09x (favorable)
-• Game environment: GB implied 22.4 of a 48.3 total, underdog by 3.5 (middling)
-• History: 15.6 pts/game season avg, 14 games (projection running below average)
-• Usage: 7.5 targets projected (22% of team targets), 80% of snaps last 3 games (solid role; usage dipping)
-• Range: 3.6–22.7 pts (3.0x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,81.9,solid role,low bust risk,,0.502,Mid,4,"$6,700-7,800",neutral,1.05,middling,1.49,Proj below avg (-4.3),,"mid:Mid;neu:Neutral matchup, WR2/3 (1.00x);neu:Middling env (22.4);neu:Solid role (82);pos:Low bust risk;neu:1.5 pts/$1K;neu:-0.7 pts vs price;neu:Proj below avg (-4.3)",WR2_3,neutral,1.0,,,4,-0.67
-WR,9,00-0036613,Jaylen Waddle,DEN,BUF,5800,8.098514727171056,22.028141918648732,2,-0.3407705165901106,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): BUF allows 1.11x league-avg (favorable); teammates at WR2/3: 0.98x (neutral)
+• Usage: 6.4 targets projected (21% of team targets), 88% of snaps last 3 games (solid role)
+• Range: 1.9–25.0 pts (3.7x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,78.3,solid role,low bust risk,,0.642,Mid,3,"$6,700-7,800",neutral,1.02,plus,1.66,,,"mid:Mid;neu:Neutral matchup, WR1 (0.95x);pos:Plus env (25.9);neu:Solid role (78);pos:Low bust risk;neu:1.7 pts/$1K;neu:+0.6 pts vs price",WR1,neutral,0.95,,,6,0.59
+WR,7,00-0040735,Luther Burden III,CHI,GB,6600,10.567047860731083,24.021001108219565,5,0.18719488059517678,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): GB allows 1.11x league-avg (favorable); teammates at WR1: 0.95x (neutral)
+• Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
+• History: 11.5 pts/game season avg, 14 games (in line with average)
+• Usage: 6.2 targets projected (20% of team targets), 64% of snaps last 3 games (partial role)
+• Range: 1.8–23.8 pts (3.6x ceiling; moderate bust risk; under half his average in 2 of 12 games)",Fragile Chalk,False,61.5,partial role,moderate bust risk,,0.552,Value,2,"under $6,700",favorable,1.02,plus,1.6,,,"val:Value;pos:Favorable matchup, WR2/3 (1.11x);pos:Plus env (25.9);warn:Partial role (61);neu:Moderate bust risk;neu:1.6 pts/$1K;neu:+0.4 pts vs price",WR2_3,favorable,1.11,,,5,0.36
+WR,8,00-0032464,Kalif Raymond,CHI,GB,5300,7.43495284612237,11.143804302425378,3,-0.2662890529060404,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): GB allows 1.11x league-avg (favorable); teammates at WR1: 0.95x (neutral)
+• Game environment: CHI implied 25.9 of a 48.3 total, favored by 3.5 (plus)
+• History: 5.8 pts/game season avg, 14 games (in line with average)
+• Usage: 5.2 targets projected (17% of team targets), 57% of snaps last 3 games (partial role; usage trending up)
+• Range: 1.2–17.5 pts (3.3x ceiling; high bust risk; under half his average in 4 of 12 games)",Boom/Bust Dart,False,46.1,partial role,high bust risk,,0.464,Value,3,"under $6,700",favorable,1.02,plus,1.4,,,"val:Value;pos:Favorable matchup, WR2/3 (1.11x);pos:Plus env (25.9);warn:Partial role (46);neg:High bust risk;neu:1.4 pts/$1K;neu:+0.3 pts vs price",WR2_3,favorable,1.11,,,3,0.31
+WR,9,00-0036613,Jaylen Waddle,DEN,BUF,5800,8.352057955160962,14.047631891221286,3,-0.3435877095405536,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): BUF allows 0.98x league-avg (neutral); teammates at WR1: 1.11x (favorable)
 • Game environment: DEN implied 24.7 of a 52.4 total, underdog by 3.0 (middling)
 • History: 7.9 pts/game season avg, 14 games (in line with average)
 • Usage: 6.0 targets projected (17% of team targets), 54% of snaps last 3 games (partial role)
-• Range: 1.3–18.0 pts (3.1x ceiling; elevated bust risk; under half his average in 2 of 12 games)",Fragile Chalk,False,49.7,partial role,elevated bust risk,,0.376,Value,3,"under $6,700",favorable,1.04,middling,1.4,,,"val:Value;pos:Favorable matchup, WR1 (1.11x);neu:Middling env (24.7);warn:Partial role (50);warn:Elevated bust risk;neu:1.4 pts/$1K;neu:+0.8 pts vs price",WR1,favorable,1.11,,,2,0.85
-WR,10,00-0040590,Konata Mumpfield,LA,SEA,6000,7.812550371340602,9.357230023740671,2,-0.7758652629908632,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): SEA allows 0.83x league-avg (tough); teammates at WR2/3: 0.73x (tough)
+• Range: 1.5–18.3 pts (3.2x ceiling; elevated bust risk; under half his average in 2 of 12 games)",,False,50.4,partial role,elevated bust risk,,0.415,Value,4,"under $6,700",neutral,1.04,middling,1.44,,,"val:Value;neu:Neutral matchup, WR2/3 (0.98x);neu:Middling env (24.7);warn:Partial role (50);warn:Elevated bust risk;neu:1.4 pts/$1K;neu:+0.0 pts vs price",WR2_3,neutral,0.98,,,3,0.04
+WR,10,00-0040667,Matthew Golden,GB,CHI,7600,9.22383935129954,6.170051601082982,2,-0.7601053255581649,"matchup, game environment, history, usage, range","• Matchup (WR2/3 = other WRs this slate): CHI allows 1.00x league-avg (neutral); teammates at WR1: 1.09x (favorable)
+• Game environment: GB implied 22.4 of a 48.3 total, underdog by 3.5 (middling)
+• History: 15.6 pts/game season avg, 14 games (projection running below average)
+• Usage: 6.1 targets projected (21% of team targets), 80% of snaps last 3 games (solid role; usage dipping)
+• Range: 1.5–20.6 pts (2.7x ceiling; low bust risk; under half his average in 1 of 12 games)",,False,70.3,solid role,low bust risk,,0.398,Mid,4,"$6,700-7,800",neutral,1.05,middling,1.21,Proj below avg (-6.4),,"mid:Mid;neu:Neutral matchup, WR2/3 (1.00x);neu:Middling env (22.4);neu:Solid role (70);pos:Low bust risk;neu:1.2 pts/$1K;neg:-3.4 pts vs price;neu:Proj below avg (-6.4)",WR2_3,neutral,1.0,,,2,-3.36
+WR,11,00-0040590,Konata Mumpfield,LA,SEA,6000,6.911942578919927,3.596740144282625,2,-1.0100388025355562,"matchup, game environment, history, usage, range","• Matchup (WR1 = top target earner this slate): SEA allows 0.83x league-avg (tough); teammates at WR2/3: 0.73x (tough)
 • Game environment: LA implied 18.6 of a 40.6 total, underdog by 3.5 (low-scoring)
 • History: 5.5 pts/game season avg, 13 games (in line with average)
-• Usage: 6.5 targets projected (19% of team targets), 82% of snaps last 3 games (solid role; usage trending up)
-• Range: 2.1–16.3 pts (2.7x ceiling; elevated bust risk; under half his average in 6 of 12 games)",,False,74.3,solid role,elevated bust risk,,0.364,Value,4,"under $6,700",tough,0.78,low-scoring,1.3,,,"val:Value;neg:Tough matchup, WR1 (0.83x);neg:Low-scoring env (18.6);neu:Solid role (74);warn:Elevated bust risk;neu:1.3 pts/$1K;neu:+0.0 pts vs price",WR1,tough,0.83,,,2,0.03
-TE,1,00-0038933,Dalton Kincaid,BUF,DEN,5700,7.762194139132738,37.79564374846191,8,1.620707220241636,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): DEN allows 1.17x league-avg (smash spot); teammates at TE2/3: 1.28x (smash spot; small numbers, swings a lot)
+• Usage: 5.7 targets projected (21% of team targets), 82% of snaps last 3 games (solid role; usage trending up)
+• Range: 1.2–15.4 pts (2.6x ceiling; elevated bust risk; under half his average in 6 of 12 games)",,False,71.6,solid role,elevated bust risk,,0.343,Value,5,"under $6,700",tough,0.78,low-scoring,1.15,,,"val:Value;neg:Tough matchup, WR1 (0.83x);neg:Low-scoring env (18.6);neu:Solid role (72);warn:Elevated bust risk;neu:1.2 pts/$1K;neg:-1.9 pts vs price",WR1,tough,0.83,,,2,-1.87
+TE,1,00-0038933,Dalton Kincaid,BUF,DEN,5700,8.400057240279919,48.82533649717276,7,1.2919292507807796,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): DEN allows 1.17x league-avg (smash spot); teammates at TE2/3: 1.28x (smash spot; small numbers, swings a lot)
 • Game environment: BUF implied 27.7 of a 52.4 total, favored by 3.0 (plus)
 • History: 7.8 pts/game season avg, 13 games (in line with average)
-• Usage: 4.3 targets projected (13% of team targets), 48% of snaps last 3 games (fragile role)
-• Range: 0.7–18.3 pts (3.2x ceiling; high bust risk; under half his average in 4 of 11 games)","Leverage Pick, Boom/Bust Dart, Fragile Chalk",False,35.8,fragile role,high bust risk,,0.805,Mid,1,"$5,300-6,600",smash spot,1.19,plus,1.36,,,"mid:Mid;pos:Smash spot matchup, TE1 (1.17x);pos:Plus env (27.7);neg:Fragile role (36);neg:High bust risk;pos:1.4 pts/$1K;neu:+0.9 pts vs price",TE1,smash spot,1.17,,,8,0.9
-TE,2,00-0036244,Colby Parkinson,LA,SEA,5300,6.709307603325334,11.219284911920454,7,0.5383475082951076,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): SEA allows 0.94x league-avg (below average); teammates at TE2/3: 0.79x (tough; small numbers, swings a lot)
+• Usage: 4.6 targets projected (13% of team targets), 48% of snaps last 3 games (fragile role)
+• Range: 1.3–18.9 pts (3.3x ceiling; high bust risk; under half his average in 4 of 11 games)","Leverage Pick, Boom/Bust Dart, Fragile Chalk",False,38.2,fragile role,high bust risk,,0.743,Mid,1,"$5,300-6,600",smash spot,1.19,plus,1.47,,,"mid:Mid;pos:Smash spot matchup, TE1 (1.17x);pos:Plus env (27.7);neg:Fragile role (38);neg:High bust risk;pos:1.5 pts/$1K",TE1,smash spot,1.17,,,7,
+TE,2,00-0036244,Colby Parkinson,LA,SEA,5300,6.071619176659617,13.200870562722391,4,-0.16386712887542124,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): SEA allows 0.94x league-avg (below average); teammates at TE2/3: 0.79x (tough; small numbers, swings a lot)
 • Game environment: LA implied 18.6 of a 40.6 total, underdog by 3.5 (low-scoring)
 • History: 4.3 pts/game season avg, 12 games (in line with average)
-• Usage: 6.1 targets projected (18% of team targets), 79% of snaps last 3 games (solid role; usage trending up)
-• Range: 1.9–13.3 pts (2.5x ceiling; elevated bust risk; under half his average in 4 of 10 games)",Value Pick,False,73.6,solid role,elevated bust risk,,0.747,Mid,2,"$5,300-6,600",below average,0.88,low-scoring,1.27,,,"mid:Mid;neg:Below average matchup, TE1 (0.94x);neg:Low-scoring env (18.6);neu:Solid role (74);warn:Elevated bust risk;pos:1.3 pts/$1K;neu:+0.7 pts vs price;pos:GPP leverage (11% own)",TE1,below average,0.94,,,7,0.66
-TE,3,00-0039793,AJ Barner,SEA,LA,5200,6.332768894161809,14.718631643705002,5,0.15658524002839902,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): LA allows 0.75x league-avg (tough); teammates at TE2/3: 0.83x (tough; small numbers, swings a lot)
+• Usage: 5.6 targets projected (20% of team targets), 79% of snaps last 3 games (solid role; usage trending up)
+• Range: 1.3–12.7 pts (2.4x ceiling; elevated bust risk; under half his average in 4 of 10 games)",Value Pick,False,72.5,solid role,elevated bust risk,,0.545,Mid,2,"$5,300-6,600",below average,0.88,low-scoring,1.15,,,"mid:Mid;neg:Below average matchup, TE1 (0.94x);neg:Low-scoring env (18.6);neu:Solid role (72);warn:Elevated bust risk;neu:1.1 pts/$1K",TE1,below average,0.94,,,4,
+TE,3,00-0039793,AJ Barner,SEA,LA,5200,4.226587055310469,7.026299303805933,1,-1.1280621219053584,"matchup, game environment, history, usage, range","• Matchup (TE1 = top target earner this slate): LA allows 0.75x league-avg (tough); teammates at TE2/3: 0.83x (tough; small numbers, swings a lot)
 • Game environment: SEA implied 22.1 of a 40.6 total, favored by 3.5 (middling)
 • History: 5.9 pts/game season avg, 14 games (in line with average)
-• Usage: 5.2 targets projected (16% of team targets), 91% of snaps last 3 games (partial role; usage dipping)
-• Range: 2.7–12.2 pts (2.3x ceiling; moderate bust risk; under half his average in 2 of 12 games)",,False,64.7,partial role,moderate bust risk,,0.596,Value,1,"under $5,300",tough,0.77,middling,1.22,,,"val:Value;neg:Tough matchup, TE1 (0.75x);neu:Middling env (22.1);warn:Partial role (65);neu:Moderate bust risk;neu:1.2 pts/$1K;neu:+0.5 pts vs price",TE1,tough,0.75,,,5,0.48
-TE,4,00-0033110,Tyler Higbee,LA,SEA,4800,5.602270457938526,11.524227840464428,3,-0.10778133808450366,"matchup, game environment, history, usage, range","• Matchup (TE2/3 = other TEs this slate): SEA allows 0.79x league-avg (tough; small numbers, swings a lot); teammates at TE1: 0.94x (below average)
-• Game environment: LA implied 18.6 of a 40.6 total, underdog by 3.5 (low-scoring)
-• History: 5.1 pts/game season avg, 13 games (in line with average)
-• Usage: 5.0 targets projected (15% of team targets), 68% of snaps last 3 games (partial role)
-• Range: 2.4–10.8 pts (2.2x ceiling; high bust risk; under half his average in 5 of 12 games)",Boom/Bust Dart,False,51.6,partial role,high bust risk,,0.437,Value,2,"under $5,300",tough,0.88,low-scoring,1.17,,,"val:Value;neg:Tough matchup, TE2/3 (0.79x);neg:Low-scoring env (18.6);warn:Partial role (52);neg:High bust risk;neu:1.2 pts/$1K;neu:+0.6 pts vs price",TE2_3,tough,0.79,,,3,0.55
-DST,1,DST_SEA,Seattle Seahawks,SEA,LA,4300,7.122981224499999,32.29308442905009,8,1.2010539230746924,"matchup, game environment, history, upside setup, range","• Matchup: 1.26x matchup factor (favorable)
+• Usage: 3.5 targets projected (13% of team targets), 91% of snaps last 3 games (partial role; usage dipping)
+• Range: 0.6–10.1 pts (1.9x ceiling; elevated bust risk; under half his average in 2 of 12 games)",,False,49.1,partial role,elevated bust risk,,0.232,Value,1,"under $5,300",tough,0.77,middling,0.81,,,"val:Value;neg:Tough matchup, TE1 (0.75x);neu:Middling env (22.1);warn:Partial role (49);warn:Elevated bust risk;neu:0.8 pts/$1K",TE1,tough,0.75,,,1,
+DST,1,DST_SEA,Seattle Seahawks,SEA,LA,4300,7.122981224499999,37.50473251883143,8,1.2026404886449322,"matchup, game environment, history, upside setup, range","• Matchup: 1.26x matchup factor (favorable)
 • Game environment: opponent LA implied 18.6 of a 40.6 total (plus)
 • History: 8.4 pts/game season avg (in line with average)
 • Upside setup: neutral, #2 of 6 on the slate: LA implied only 18.6, 5.0 below the slate average; low game total 40.6; LA without Puka Nacua since wk 9; LA rarely sacked (5.1% of dropbacks, works against)
 • Range: about 3–11 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,0.0,0.8,Value,1,"under $4,500",favorable,1.26,plus,1.66,,neutral,val:Value;pos:Favorable matchup (1.26x);pos:Plus env (opp 18.6);neu:Setup neutral (#2/6);pos:1.7 pts/$1K;pos:+1.4 pts vs price,,,,,,8,1.35
-DST,2,DST_LA,Los Angeles Rams,LA,SEA,4500,6.511379695,16.086086860306583,8,0.5187270635734481,"matchup, game environment, history, upside setup, range","• Matchup: 1.15x matchup factor (favorable)
+DST,2,DST_LA,Los Angeles Rams,LA,SEA,4500,6.511379695,17.49048595946127,8,0.5079575890092931,"matchup, game environment, history, upside setup, range","• Matchup: 1.15x matchup factor (favorable)
 • Game environment: opponent SEA implied 22.1 of a 40.6 total (middling)
 • History: 6.2 pts/game season avg (in line with average)
 • Upside setup: strong, #1 of 6 on the slate: low game total 40.6; SEA allows sacks on 7.4% of dropbacks; SEA QB throws interceptions on 3.1% of attempts
 • Range: about 2–11 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,3.0,0.767,Premium,1,"$4,500+",favorable,1.15,middling,1.45,,strong,prem:Premium;pos:Favorable matchup (1.15x);neu:Middling env (opp 22.1);pos:Setup strong (#1/6);neu:1.4 pts/$1K;neu:+0.6 pts vs price,,,,,,8,0.57
-DST,3,DST_CHI,Chicago Bears,CHI,GB,3900,6.021230951500001,27.284998160016933,4,0.4078406165769778,"matchup, game environment, history, upside setup, range","• Matchup: 1.07x matchup factor (neutral)
+DST,3,DST_CHI,Chicago Bears,CHI,GB,3900,6.021230951500001,31.117878426425115,4,0.406964943500931,"matchup, game environment, history, upside setup, range","• Matchup: 1.07x matchup factor (neutral)
 • Game environment: opponent GB implied 22.4 of a 48.3 total (middling)
 • History: 7.7 pts/game season avg (in line with average)
 • Upside setup: poor, #4 of 6 on the slate: GB QB protects the ball (1.8% INT rate, works against)
 • Range: about 2–10 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Value Pick,False,,,,-1.0,0.5,Value,2,"under $4,500",neutral,1.07,middling,1.54,,poor,val:Value;neu:Neutral matchup (1.07x);neu:Middling env (opp 22.4);neg:Setup poor (#4/6);pos:1.5 pts/$1K;neu:+0.6 pts vs price,,,,,,4,0.59
-DST,4,DST_GB,Green Bay Packers,GB,CHI,3700,5.058283862499999,11.105093692588769,2,-0.3191086085261032,"matchup, game environment, history, upside setup, range","• Matchup: 0.90x matchup factor (neutral)
+DST,4,DST_GB,Green Bay Packers,GB,CHI,3700,5.058283862499999,8.553601112128515,2,-0.3150042831347016,"matchup, game environment, history, upside setup, range","• Matchup: 0.90x matchup factor (neutral)
 • Game environment: opponent CHI implied 25.9 of a 48.3 total (tough)
 • History: 6.7 pts/game season avg (in line with average)
 • Upside setup: poor, #4 of 6 on the slate: CHI implied 25.9, 2.3 above the slate average, works against; CHI QB protects the ball (1.7% INT rate, works against)
 • Range: about 1–9 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,-1.0,0.367,Value,3,"under $4,500",neutral,0.9,tough,1.37,,poor,val:Value;neu:Neutral matchup (0.90x);neg:Tough env (opp 25.9);neg:Setup poor (#4/6);neu:1.4 pts/$1K;neu:-0.2 pts vs price,,,,,,2,-0.2
-DST,5,DST_BUF,Buffalo Bills,BUF,DEN,4100,4.836657080499999,9.498679855695409,1,-0.5602347868854003,"matchup, game environment, history, upside setup, range","• Matchup: 0.86x matchup factor (below average)
+DST,5,DST_BUF,Buffalo Bills,BUF,DEN,4100,4.836657080499999,3.7385410338099736,1,-0.5383790288115852,"matchup, game environment, history, upside setup, range","• Matchup: 0.86x matchup factor (below average)
 • Game environment: opponent DEN implied 24.7 of a 52.4 total (middling)
 • History: 5.8 pts/game season avg (in line with average)
 • Upside setup: poor, #6 of 6 on the slate: shootout-level game total 52.4, works against; DEN rarely sacked (4.7% of dropbacks, works against)
-• Range: about 1–9 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,-2.0,0.2,Value,4,"under $4,500",below average,0.86,middling,1.18,,poor,val:Value;neg:Below average matchup (0.86x);neu:Middling env (opp 24.7);neg:Setup poor (#6/6);neu:1.2 pts/$1K;neu:-0.8 pts vs price,,,,,,1,-0.77
-DST,6,DST_DEN,Denver Broncos,DEN,BUF,4400,4.316226982000001,3.73205700234222,1,-1.2482782078136148,"matchup, game environment, history, upside setup, range","• Matchup: 0.76x matchup factor (below average)
+• Range: about 1–9 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",,False,,,,-2.0,0.2,Value,4,"under $4,500",below average,0.86,middling,1.18,,poor,val:Value;neg:Below average matchup (0.86x);neu:Middling env (opp 24.7);neg:Setup poor (#6/6);neu:1.2 pts/$1K;neu:-0.8 pts vs price;pos:GPP leverage (4% own),,,,,,1,-0.77
+DST,6,DST_DEN,Denver Broncos,DEN,BUF,4400,4.316226982000001,1.5947609493436956,1,-1.2641797092088694,"matchup, game environment, history, upside setup, range","• Matchup: 0.76x matchup factor (below average)
 • Game environment: opponent BUF implied 27.7 of a 52.4 total (tough)
 • History: 7.0 pts/game season avg (in line with average)
 • Upside setup: neutral, #2 of 6 on the slate: BUF QB throws interceptions on 2.7% of attempts; BUF implied 27.7, 4.2 above the slate average, works against; shootout-level game total 52.4, works against
-• Range: about 0–9 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Leverage Pick,False,,,,0.0,0.133,Value,5,"under $4,500",below average,0.76,tough,0.98,,neutral,val:Value;neg:Below average matchup (0.76x);neg:Tough env (opp 27.7);neu:Setup neutral (#2/6);neu:1.0 pts/$1K;neg:-1.5 pts vs price;pos:GPP leverage (4% own),,,,,,1,-1.54
+• Range: about 0–9 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Leverage Pick,False,,,,0.0,0.133,Value,5,"under $4,500",below average,0.76,tough,0.98,,neutral,val:Value;neg:Below average matchup (0.76x);neg:Tough env (opp 27.7);neu:Setup neutral (#2/6);neu:1.0 pts/$1K;neg:-1.5 pts vs price;pos:GPP leverage (2% own),,,,,,1,-1.54
