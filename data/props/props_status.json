@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-22T00:11:57Z",
+  "updated_at_utc": "2026-12-23T11:53:30Z",
   "provider_used": "propline",
   "quota_remaining": null,
   "slates": {
@@ -127,6 +127,62 @@
         "pinnacle",
         "thescorebet"
       ]
+    },
+    "dk_showdown_wk16_HOU_PHI_24Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 37h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
+    },
+    "dk_classic_wk16_main_25Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 54h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
+    },
+    "fd_classic_wk16_main_25Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 54h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
+    },
+    "dk_showdown_wk16_LAR_SEA_25Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 61h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
+    },
+    "dk_classic_wk16_main_27Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 102h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
+    },
+    "fd_classic_wk16_main_27Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 102h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
+    },
+    "dk_classic_wk16_early_27Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 102h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-23T11:53:30Z"
     }
   }
 }
