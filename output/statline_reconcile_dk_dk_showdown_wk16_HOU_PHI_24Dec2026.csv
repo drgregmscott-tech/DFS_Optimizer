@@ -1,7 +1,7 @@
 team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
-PHI,pass,1.0,exclusive,18.7,30.19,1.6144,11.49
-HOU,recv,0.9948,recent,44.63,33.38,0.7479,11.25
-HOU,pass,1.0,exclusive,43.25,34.65,0.8012,8.6
-PHI,recv,1.0,recent,31.47,28.87,0.9174,2.6
-PHI,rush,1.0,recent,27.46,26.91,0.9801,0.55
-HOU,rush,1.0,recent,28.86,28.47,0.9865,0.39
+PHI,pass,1.0,exclusive,18.7,30.24,1.6169,11.54
+HOU,recv,0.9948,recent,44.64,33.42,0.7487,11.22
+HOU,pass,1.0,exclusive,43.25,34.7,0.8023,8.55
+PHI,recv,1.0,recent,31.43,28.91,0.92,2.51
+PHI,rush,1.0,recent,28.62,26.89,0.9393,1.74
+HOU,rush,1.0,recent,28.86,28.45,0.9859,0.41
