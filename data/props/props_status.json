@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-23T11:53:30Z",
+  "updated_at_utc": "2026-12-24T22:09:23Z",
   "provider_used": "propline",
-  "quota_remaining": null,
+  "quota_remaining": 999.0,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
       "status": "fresh",
@@ -129,60 +129,77 @@
       ]
     },
     "dk_showdown_wk16_HOU_PHI_24Dec2026": {
-      "status": "skipped_not_due",
-      "reason": "lock in 37h; pulls start 10h out",
-      "provider": null,
+      "status": "ok",
+      "reason": "",
+      "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "quota_remaining": 999.0,
+      "updated_at_utc": "2026-12-24T22:09:23Z",
+      "pulled_at_utc": "2026-12-24T22:09:26Z",
+      "n_games": 1,
+      "n_players": 38,
+      "n_books": 11,
+      "books": [
+        "betmgm",
+        "betonlineag",
+        "betrivers",
+        "betway",
+        "bovada",
+        "draftkings",
+        "fanatics",
+        "fanduel",
+        "hardrock",
+        "pinnacle",
+        "thescorebet"
+      ]
     },
     "dk_classic_wk16_main_25Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 54h; pulls start 10h out",
+      "reason": "lock in 20h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "updated_at_utc": "2026-12-24T22:09:23Z"
     },
     "fd_classic_wk16_main_25Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 54h; pulls start 10h out",
+      "reason": "lock in 20h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "updated_at_utc": "2026-12-24T22:09:23Z"
     },
     "dk_showdown_wk16_LAR_SEA_25Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 61h; pulls start 10h out",
+      "reason": "lock in 27h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "updated_at_utc": "2026-12-24T22:09:23Z"
     },
     "dk_classic_wk16_main_27Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 102h; pulls start 10h out",
+      "reason": "lock in 68h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "updated_at_utc": "2026-12-24T22:09:23Z"
     },
     "fd_classic_wk16_main_27Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 102h; pulls start 10h out",
+      "reason": "lock in 68h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "updated_at_utc": "2026-12-24T22:09:23Z"
     },
     "dk_classic_wk16_early_27Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 102h; pulls start 10h out",
+      "reason": "lock in 68h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-23T11:53:30Z"
+      "updated_at_utc": "2026-12-24T22:09:23Z"
     }
   }
 }
