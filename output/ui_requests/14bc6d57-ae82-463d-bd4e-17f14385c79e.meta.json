@@ -1,0 +1,196 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "018ce5e471b3d750943765d2195a879aabcb3ec7",
+  "site": "dk",
+  "slate_id": "dk_classic_wk16_main_25Dec2026",
+  "contest": "se",
+  "score_mode": "payout",
+  "target_pct": null,
+  "n_pick": 50,
+  "max_shared": 8,
+  "n_pick_source": "cli",
+  "confirm_sims": 2000,
+  "max_exposure": 1.0,
+  "salary_cap": 50000,
+  "contest_size": 4500,
+  "contest_size_source": "cli",
+  "field_n": 20000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 453,
+    "baseline": 69
+  },
+  "n_extra_duplicates_dropped": 31,
+  "field_summary": {
+    "own_mae": 0.53283462794082,
+    "own_max_err_pp": 8.297686610310514,
+    "stack_k_max_err_pp": 0.4986999999999998,
+    "bring_back_pct": 87.58,
+    "dst_vs_skill_pct": 24.97,
+    "unweighted_own_mae": 0.53283462794082,
+    "unweighted_own_max_err_pp": 8.297686610310514,
+    "unweighted_stack_k_max_err_pp": 0.4986999999999998,
+    "mean_salary": 49843.88,
+    "n_unique_lineups": 15771,
+    "field_n": 20000,
+    "unique_frac": 0.78855,
+    "fallback_fired": false
+  },
+  "field_calibration": {
+    "accepted": [
+      4619,
+      4319,
+      3798,
+      3240,
+      2774,
+      4950,
+      4156
+    ],
+    "batches": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "fallback_iteration": null,
+    "top5_player_errors_weighted_pp": [
+      {
+        "name": "Jaxon Smith-Njigba",
+        "target": 28.77731338968949,
+        "field": 37.075,
+        "err": 8.297686610310514
+      },
+      {
+        "name": "James Cook III",
+        "target": 33.12877926774467,
+        "field": 38.435,
+        "err": 5.306220732255333
+      },
+      {
+        "name": "Matthew Golden",
+        "target": 36.19622922602469,
+        "field": 40.510000000000005,
+        "err": 4.313770773975314
+      },
+      {
+        "name": "Christian Watson",
+        "target": 37.60849305758234,
+        "field": 41.589999999999996,
+        "err": 3.981506942417653
+      },
+      {
+        "name": "Colby Parkinson",
+        "target": 41.22382740771352,
+        "field": 37.275000000000006,
+        "err": 3.948827407713516
+      }
+    ],
+    "top5_player_errors_unweighted_pp": [
+      {
+        "name": "Jaxon Smith-Njigba",
+        "target": 28.77731338968949,
+        "field": 37.075,
+        "err": 8.297686610310514
+      },
+      {
+        "name": "James Cook III",
+        "target": 33.12877926774467,
+        "field": 38.435,
+        "err": 5.306220732255333
+      },
+      {
+        "name": "Matthew Golden",
+        "target": 36.19622922602469,
+        "field": 40.510000000000005,
+        "err": 4.313770773975314
+      },
+      {
+        "name": "Christian Watson",
+        "target": 37.60849305758234,
+        "field": 41.589999999999996,
+        "err": 3.981506942417653
+      },
+      {
+        "name": "Colby Parkinson",
+        "target": 41.22382740771352,
+        "field": 37.275000000000006,
+        "err": 3.948827407713516
+      }
+    ]
+  },
+  "field_weights": {},
+  "field_min_salary": 49700,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": false,
+    "iteration": null,
+    "best_iteration": 6,
+    "accepted_at_stop": null,
+    "message": null
+  },
+  "warnings": [],
+  "timings_s": {
+    "field": 17.71,
+    "sims": 2.41,
+    "scoring": 7.38,
+    "select": 0.61,
+    "confirm": 1.86,
+    "total": 32.22
+  },
+  "waived_checks": [
+    "S5 max player ownership error 5.77 pp vs 2.0 bar (Gibbs 28.1% target, ~22% field), waived by the owner on 2026-12-09. Cause: the real salary window cannot reach the top chalk players' ownership; the bound is unchanged.",
+    "S8 cold run 10.5 min vs 10 min bar: minor miss, noted."
+  ],
+  "weighted_field": false,
+  "assumptions": [
+    "site = DK classic (cap $50,000)",
+    "field ownership = estimated_ownership_pct from final_projections (v2 model)",
+    "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no resampling with replacement",
+    "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = 1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function cash probability (3x/5x/10x multipliers)",
+    "sim correlation is not recalibrated (step 3)",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $49,700 (default is the real-contest fit)"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 35.75,
+    "coverage_top1_baseline_pct": 30.9,
+    "pick1_proxy_ev": 2.2003500000000003,
+    "pick1_target_hit_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": 0.7000000000000001,
+    "paired_top1_se": 0.5048588329628494
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "14bc6d57-ae82-463d-bd4e-17f14385c79e",
+  "n_lineups": 50,
+  "step1_summary": {
+    "slate_id": "dk_classic_wk16_main_25Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 453,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 6,
+    "stack_search": "any",
+    "stack_search_effective": "any",
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.19,
+      "candidate_solve": 8.82,
+      "total": 17.5
+    },
+    "git_head": "018ce5e471b3d750943765d2195a879aabcb3ec7"
+  }
+}
