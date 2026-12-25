@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-25T00:02:13Z",
+  "updated_at_utc": "2026-12-25T00:12:19Z",
   "provider_used": "propline",
-  "quota_remaining": 999.0,
+  "quota_remaining": null,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
       "status": "fresh",
@@ -129,12 +129,12 @@
       ]
     },
     "dk_showdown_wk16_HOU_PHI_24Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 10 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 999.0,
-      "updated_at_utc": "2026-12-25T00:02:13Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-25T00:12:19Z",
       "pulled_at_utc": "2026-12-25T00:02:16Z",
       "n_games": 1,
       "n_players": 38,
@@ -159,7 +159,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-25T00:02:13Z"
+      "updated_at_utc": "2026-12-25T00:12:19Z"
     },
     "fd_classic_wk16_main_25Dec2026": {
       "status": "skipped_not_due",
@@ -167,7 +167,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-25T00:02:13Z"
+      "updated_at_utc": "2026-12-25T00:12:19Z"
     },
     "dk_showdown_wk16_LAR_SEA_25Dec2026": {
       "status": "skipped_not_due",
@@ -175,7 +175,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-25T00:02:13Z"
+      "updated_at_utc": "2026-12-25T00:12:19Z"
     },
     "dk_classic_wk16_main_27Dec2026": {
       "status": "skipped_not_due",
@@ -183,7 +183,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-25T00:02:13Z"
+      "updated_at_utc": "2026-12-25T00:12:19Z"
     },
     "fd_classic_wk16_main_27Dec2026": {
       "status": "skipped_not_due",
@@ -191,7 +191,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-25T00:02:13Z"
+      "updated_at_utc": "2026-12-25T00:12:19Z"
     },
     "dk_classic_wk16_early_27Dec2026": {
       "status": "skipped_not_due",
@@ -199,7 +199,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-25T00:02:13Z"
+      "updated_at_utc": "2026-12-25T00:12:19Z"
     }
   }
 }
