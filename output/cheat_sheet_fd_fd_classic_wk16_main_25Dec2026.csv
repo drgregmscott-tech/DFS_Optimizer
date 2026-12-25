@@ -39,7 +39,7 @@ RB,3,00-0041496,Jonah Coleman,DEN,BUF,7400,13.342337144236804,43.29030018356136,
 • History: 14.6 pts/game season avg, 10 games (in line with average)
 • Usage: 15.4 touches projected (12.2 carries + 3.2 targets, 67% of RB carries), 69% of snaps last 3 games (solid role; usage dipping)
 • Range: 2.3–28.8 pts (3.9x ceiling; low bust risk; under half his average in 1 of 8 games)",,False,82.6,solid role,low bust risk,,0.611,Mid,2,"$6,800-8,000",neutral,1.01,middling,1.8,,,"mid:Mid;neu:Neutral matchup (rush 0.95x, rec 1.13x);neu:Middling env (24.8);neu:Solid role (83);pos:Low bust risk;neu:1.8 pts/$1K;pos:+1.7 pts vs price",RB,neutral,,0.95,1.13,5,1.66
-RB,4,00-0035700,Josh Jacobs,GB,CHI,7300,10.70728508294046,14.335368507755629,5,-0.0893621178941918,"matchup, game environment, history, usage, range","• Matchup: CHI allows 0.96x league-avg rushing pts (neutral), 1.06x receiving pts (favorable) to RBs
+RB,4,00-0035700,Josh Jacobs,GB,CHI,7300,10.70728508294046,14.33536850775563,5,-0.0893621178941918,"matchup, game environment, history, usage, range","• Matchup: CHI allows 0.96x league-avg rushing pts (neutral), 1.06x receiving pts (favorable) to RBs
 • Game environment: GB implied 22.3 of a 48.1 total, underdog by 3.4 (middling)
 • History: 11.6 pts/game season avg, 6 games (in line with average)
 • Usage: 18.3 touches projected (16.0 carries + 2.4 targets, 77% of RB carries), 50% of snaps last 3 games (locked-in role)
@@ -124,7 +124,7 @@ TE,2,00-0036244,Colby Parkinson,LA,SEA,5300,5.91857890893177,10.94766392260676,6
 • History: 4.3 pts/game season avg, 12 games (in line with average)
 • Usage: 5.5 targets projected (20% of team targets), 79% of snaps last 3 games (solid role; usage trending up)
 • Range: 1.2–12.9 pts (2.4x ceiling; elevated bust risk; under half his average in 4 of 10 games)",Value Pick,False,72.0,solid role,elevated bust risk,,0.684,Mid,2,"$5,300-6,600",below average,0.88,bottom-tier,1.12,,,"mid:Mid;neg:Below average matchup, TE1 (0.94x);neg:Bottom-tier env (17.8);neu:Solid role (72);warn:Elevated bust risk;neu:1.1 pts/$1K",TE1,below average,0.94,,,6,
-DST,1,DST_SEA,Seattle Seahawks,SEA,LA,4300,7.4207206015,43.417074488303925,8,1.2149417137987215,"matchup, game environment, history, upside setup, range","• Matchup: 1.29x matchup factor (favorable)
+DST,1,DST_SEA,Seattle Seahawks,SEA,LA,4300,7.4207206015,43.417074488303925,8,1.2149417137987213,"matchup, game environment, history, upside setup, range","• Matchup: 1.29x matchup factor (favorable)
 • Game environment: opponent LA implied 17.8 of a 39.0 total (elite)
 • History: 8.4 pts/game season avg (in line with average)
 • Upside setup: neutral, #2 of 6 on the slate: LA implied only 17.8, 5.5 below the slate average; low game total 39.0; LA without Puka Nacua since wk 9; LA rarely sacked (5.1% of dropbacks, works against)
@@ -139,7 +139,7 @@ DST,3,DST_CHI,Chicago Bears,CHI,GB,3900,6.048647854,24.25511842365697,4,0.349347
 • History: 7.7 pts/game season avg (in line with average)
 • Upside setup: poor, #4 of 6 on the slate: GB QB protects the ball (1.8% INT rate, works against)
 • Range: about 2–10 pts in a typical game (DST projections miss by 4.3 pts on average, 2021-25); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled",Value Pick,False,,,,-1.0,0.5,Value,2,"under $4,500",neutral,1.05,middling,1.55,,poor,val:Value;neu:Neutral matchup (1.05x);neu:Middling env (opp 22.3);neg:Setup poor (#4/6);pos:1.6 pts/$1K;neu:+0.6 pts vs price,,,,,,4,0.57
-DST,4,DST_BUF,Buffalo Bills,BUF,DEN,4100,4.8549895765,4.462553684609295,3,-0.5732342482891494,"matchup, game environment, history, upside setup, range","• Matchup: 0.84x matchup factor (below average)
+DST,4,DST_BUF,Buffalo Bills,BUF,DEN,4100,4.8549895765,4.462553684609294,3,-0.5732342482891494,"matchup, game environment, history, upside setup, range","• Matchup: 0.84x matchup factor (below average)
 • Game environment: opponent DEN implied 24.8 of a 52.5 total (middling)
 • History: 5.8 pts/game season avg (in line with average)
 • Upside setup: poor, #6 of 6 on the slate: shootout-level game total 52.5, works against; DEN rarely sacked (4.7% of dropbacks, works against)
