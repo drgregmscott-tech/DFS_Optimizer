@@ -1,7 +1,7 @@
 team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
-SEA,rush,0.9747,recent,38.57,28.39,0.7361,10.18
-LA,rush,1.0,recent,37.58,28.66,0.7627,8.92
-SEA,pass,1.0,exclusive,22.91,27.89,1.2174,4.98
+SEA,rush,0.9747,recent,38.57,28.41,0.7366,10.16
+LA,rush,1.0,recent,37.58,28.69,0.7632,8.9
+SEA,pass,1.0,exclusive,22.91,27.83,1.2151,4.93
 BUF,rush,1.0,recent,33.3,26.88,0.8071,6.42
 DEN,rush,0.9577,recent,29.43,23.78,0.8081,5.65
 BUF,pass,1.0,exclusive,30.63,36.0,1.1754,5.37
@@ -9,11 +9,11 @@ CHI,recv,0.9933,recent,38.6,32.62,0.8452,5.98
 DEN,recv,0.9942,recent,41.8,35.43,0.8476,6.37
 GB,rush,1.0,recent,30.53,26.59,0.871,3.94
 GB,recv,1.0,recent,37.74,32.92,0.8724,4.82
-LA,recv,1.0,recent,31.34,28.04,0.8949,3.29
+LA,recv,1.0,recent,31.33,28.0,0.8935,3.34
 GB,pass,1.0,exclusive,31.51,34.08,1.0816,2.57
 CHI,rush,1.0,recent,29.61,27.61,0.9324,2.0
 CHI,pass,1.0,exclusive,32.76,34.61,1.0565,1.85
-LA,pass,1.0,exclusive,27.53,29.0,1.0533,1.47
+LA,pass,1.0,exclusive,27.53,28.95,1.0514,1.41
 BUF,recv,1.0,recent,33.11,34.62,1.0456,1.51
-SEA,recv,1.0,recent,27.21,26.84,0.9863,0.37
+SEA,recv,1.0,recent,27.2,26.79,0.9849,0.41
 DEN,pass,1.0,exclusive,37.0,37.47,1.0127,0.47

@@ -1,6 +1,6 @@
 team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
 PIT,pass,1.0,exclusive,14.74,32.32,2.1922,17.57
-ARI,pass,1.0,exclusive,24.2,32.04,1.324,7.84
+ARI,pass,1.0,exclusive,24.2,32.06,1.3248,7.86
 LV,pass,1.0,exclusive,26.71,35.31,1.3221,8.6
 TEN,rush,1.0,recent,35.32,26.02,0.7366,9.3
 CLE,pass,1.0,exclusive,24.39,30.28,1.2414,5.89
@@ -11,9 +11,9 @@ SF,rush,0.9932,recent,35.77,28.59,0.7993,7.18
 MIA,pass,1.0,exclusive,25.51,30.42,1.1923,4.91
 NYJ,rush,0.9748,recent,35.83,29.43,0.8213,6.4
 CLE,rush,0.9929,recent,34.16,28.25,0.8268,5.92
-ARI,rush,0.9922,recent,32.92,27.28,0.8287,5.64
+ARI,rush,0.9922,recent,32.92,27.27,0.8285,5.65
 MIA,recv,1.0,recent,34.4,28.72,0.8348,5.68
-NO,pass,1.0,exclusive,28.82,33.53,1.1635,4.71
+NO,pass,1.0,exclusive,28.82,33.56,1.1644,4.74
 ATL,recv,1.0,recent,38.44,32.16,0.8366,6.28
 NE,recv,1.0,recent,35.32,29.6,0.8382,5.72
 ATL,rush,0.9918,recent,31.05,26.14,0.8419,4.91
@@ -22,7 +22,7 @@ SF,recv,0.9481,recent,36.81,31.15,0.8462,5.66
 CAR,recv,1.0,recent,36.5,31.07,0.8513,5.43
 LAC,recv,1.0,recent,36.27,30.93,0.8528,5.34
 NYJ,pass,1.0,exclusive,26.56,30.4,1.1444,3.84
-NO,recv,0.994,recent,37.52,32.2,0.8582,5.32
+NO,recv,0.994,recent,37.52,32.22,0.8588,5.3
 TB,recv,1.0,recent,37.18,31.94,0.8591,5.24
 BAL,recv,1.0,recent,35.31,30.76,0.871,4.56
 TB,rush,1.0,recent,32.65,28.46,0.8716,4.19
@@ -33,8 +33,8 @@ PIT,rush,0.9701,recent,29.21,25.77,0.8823,3.44
 SF,pass,1.0,exclusive,30.66,33.89,1.1053,3.23
 TB,pass,1.0,exclusive,37.0,33.44,0.9038,3.56
 LV,recv,0.958,recent,35.23,32.25,0.9155,2.97
-ARI,recv,0.9712,recent,32.6,30.04,0.9214,2.56
-NO,rush,1.0,recent,31.37,29.1,0.9276,2.27
+ARI,recv,0.9712,recent,32.61,30.06,0.9218,2.55
+NO,rush,1.0,recent,31.37,29.09,0.9273,2.28
 BAL,rush,1.0,recent,29.02,27.28,0.9401,1.74
 NYJ,recv,1.0,recent,31.18,29.41,0.9432,1.77
 TEN,pass,1.0,exclusive,34.45,36.36,1.0554,1.91

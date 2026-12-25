@@ -1,146 +1,146 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
-K,1,1,00-0033787,Jake Elliott,PHI,HOU,5000,7.784113359999999,20.31255832348238,8,0.685,"game environment, history, kicker usage, value, range, captain","• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+WR,1,1,00-0038618,Xavier Hutchinson,HOU,PHI,5800,8.844082827804732,37.44403528379155,9,0.872,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PHI allows 1.27x league-avg (smash spot); teammates at WR1: 1.06x (favorable)
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
+• History: 8.8 pts/game season avg, 14 games (in line with average)
+• Usage: 5.6 targets projected (18% of team targets); 7.7 targets/game last 3 (actual), 80% of snaps last 3 games (solid role; usage trending up)
+• Value: 1.52 pts/$1K (cheap for this slate)
+• Range: 1.9–18.8 pts (3.2x ceiling; moderate bust risk; under half his average in 3 of 12 games)
+• Captain: $8,700, 13.3 pts, 10.4% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",Solid Value,False,66.4,solid role,moderate bust risk,,0.8,8700,13.266124241707097,10.358538313981215,1.52,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (21.0);neu:Solid role (66);neu:Moderate bust risk;pos:1.5 pts/$1K (cheap for this slate);pos:Value grade 8/10,8.0
+K,1,2,00-0033787,Jake Elliott,PHI,HOU,5000,7.810848969999999,20.43383976827592,8,0.704,"game environment, history, kicker usage, value, range, captain","• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 6.3 pts/game season avg (in line with average)
-• Kicker usage: 0.7 FG attempts + 2.3 extra-point attempts per game, last 3 games; wind 11 mph, weather could cut into kicks
+• Kicker usage: 0.7 FG attempts + 2.3 extra-point attempts per game, last 3 games; wind 10 mph, weather could cut into kicks
 • Value: 1.56 pts/$1K (cheap for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 11.7 pts, 2.0% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.782,7500,11.67617004,1.9962866699018107,1.56,,bottom-tier,,,neg:Bottom-tier env (14.5);pos:1.6 pts/$1K (cheap for this slate),
-QB,1,2,00-0039163,C.J. Stroud,HOU,PHI,10400,16.461893901039478,57.23128588920389,8,0.993,"matchup, game environment, history, usage, value, range, captain","• Matchup: PHI allows 1.14x league-avg to QBs (favorable)
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
+• Captain: $7,500, 11.7 pts, 3.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.782,7500,11.716273454999998,3.151576556093997,1.56,,bottom-tier,,,neg:Bottom-tier env (14.5);pos:1.6 pts/$1K (cheap for this slate),
+QB,1,3,00-0039163,C.J. Stroud,HOU,PHI,10400,16.43745959439458,59.52228150858266,8,1.002,"matchup, game environment, history, usage, value, range, captain","• Matchup: PHI allows 1.14x league-avg to QBs (favorable)
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
 • History: 20.7 pts/game season avg, 14 games (projection running below average)
-• Usage: 34.6 pass att + 3.3 rush att projected; 44.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
+• Usage: 34.5 pass att + 3.3 rush att projected; 44.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
 • Value: 1.58 pts/$1K (cheap for this slate)
-• Range: 6.2–29.0 pts (2.8x ceiling; low bust risk; under half his average in 0 of 12 games)
-• Captain: $15,600, 24.7 pts, 20.5% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,94.9,locked-in role,low bust risk,,0.772,15600,24.69284085155921,20.494821092952183,1.58,favorable,middling,Proj below avg (-4.2),,pos:Favorable matchup;neu:Middling env (21.0);pos:Locked-in role (95);pos:Low bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj below avg (-4.2),9.0
-TE,1,3,00-0034383,Dalton Schultz,HOU,PHI,4200,6.883873342568901,35.6672162013356,8,0.905,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): PHI allows 0.95x league-avg (neutral); teammates at TE2/3: 0.57x (tough; small numbers, swings a lot)
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
+• Range: 6.3–29.0 pts (2.8x ceiling; low bust risk; under half his average in 0 of 12 games)
+• Captain: $15,600, 24.7 pts, 18.0% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,94.5,locked-in role,low bust risk,,0.771,15600,24.656189391591862,17.997082217485822,1.58,favorable,middling,Proj below avg (-4.3),,pos:Favorable matchup;neu:Middling env (21.0);pos:Locked-in role (94);pos:Low bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj below avg (-4.3),9.0
+TE,1,4,00-0034383,Dalton Schultz,HOU,PHI,4200,6.902648028938942,27.28364557541028,8,0.9,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): PHI allows 0.95x league-avg (neutral); teammates at TE2/3: 0.57x (tough; small numbers, swings a lot)
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
 • History: 8.0 pts/game season avg, 14 games (in line with average)
 • Usage: 4.4 targets projected (14% of team targets); 5.7 targets/game last 3 (actual), 60% of snaps last 3 games (part-time role; usage trending up)
 • Value: 1.64 pts/$1K (cheap for this slate)
-• Range: 1.4–14.4 pts (3.4x ceiling; high bust risk; under half his average in 3 of 12 games)
-• Captain: $6,300, 10.3 pts, 6.0% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",Fragile Chalk,False,40.3,part-time role,high bust risk,,0.753,6300,10.325810013853353,6.010610165394917,1.64,neutral,middling,,,neu:Neutral matchup;neu:Middling env (21.0);warn:Part-time role (40);neg:High bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
-WR,1,4,00-0038618,Xavier Hutchinson,HOU,PHI,5800,8.074147654098601,32.58494799614999,8,0.59,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PHI allows 1.27x league-avg (smash spot); teammates at WR1: 1.06x (favorable)
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
-• History: 8.8 pts/game season avg, 14 games (in line with average)
-• Usage: 5.5 targets projected (17% of team targets); 7.7 targets/game last 3 (actual), 80% of snaps last 3 games (partial role; usage trending up)
-• Value: 1.39 pts/$1K (fair for this slate)
-• Range: 1.6–17.5 pts (3.0x ceiling; moderate bust risk; under half his average in 3 of 12 games)
-• Captain: $8,700, 12.1 pts, 4.3% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",Solid Value,False,64.2,partial role,moderate bust risk,,0.719,8700,12.1112214811479,4.3269366538900265,1.39,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (21.0);warn:Partial role (64);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
-WR,2,5,00-0038977,Tank Dell,HOU,PHI,5200,7.587770689435581,24.258407731783144,8,0.746,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PHI allows 1.27x league-avg (smash spot); teammates at WR1: 1.06x (favorable)
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
-• History: 9.3 pts/game season avg, 8 games (in line with average)
-• Usage: 4.2 targets projected (13% of team targets); 5.0 targets/game last 3 (actual), 43% of snaps last 3 games (punt-level role; questionable)
-• Value: 1.46 pts/$1K (cheap for this slate)
-• Range: 1.3–16.7 pts (3.2x ceiling; high bust risk; under half his average in 0 of 6 games)
-• Captain: $7,800, 11.4 pts, 4.3% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",Boom/Bust Dart,False,23.6,punt-level role,high bust risk,,0.714,7800,11.381656034153371,4.3269366538900265,1.46,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (21.0);neg:Punt-level role (24);neg:High bust risk;pos:1.5 pts/$1K (cheap for this slate);pos:Value grade 8/10,8.0
-RB,1,6,00-0040583,Woody Marks,HOU,PHI,8200,10.67921292383756,39.59084385295007,7,0.546,"matchup, game environment, history, usage, value, range, captain","• Matchup: PHI allows 1.07x league-avg rushing pts (favorable), 0.81x receiving pts (tough) to RBs
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
+• Range: 1.4–14.1 pts (3.3x ceiling; high bust risk; under half his average in 3 of 12 games)
+• Captain: $6,300, 10.4 pts, 5.5% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",Fragile Chalk,False,41.3,part-time role,high bust risk,,0.755,6300,10.353972043408412,5.470626820694359,1.64,neutral,middling,,,neu:Neutral matchup;neu:Middling env (21.0);warn:Part-time role (41);neg:High bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
+RB,1,5,00-0040583,Woody Marks,HOU,PHI,8200,10.684914249026187,46.151817414392745,8,0.56,"matchup, game environment, history, usage, value, range, captain","• Matchup: PHI allows 1.07x league-avg rushing pts (favorable), 0.81x receiving pts (tough) to RBs
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
 • History: 8.3 pts/game season avg, 13 games (in line with average)
-• Usage: 16.3 touches projected (13.0 carries + 3.4 targets, 71% of RB carries); 13.3 touches/game last 3 (actual), 47% of snaps last 3 games (solid role)
+• Usage: 16.4 touches projected (13.1 carries + 3.3 targets, 71% of RB carries); 13.3 touches/game last 3 (actual), 47% of snaps last 3 games (solid role)
 • Value: 1.30 pts/$1K (fair for this slate)
-• Range: 2.5–22.7 pts (2.8x ceiling; low bust risk; under half his average in 0 of 11 games)
-• Captain: $12,300, 16.0 pts, 5.2% owned as CPT; RB captain is fine; the builds don't require a partner",,False,79.2,solid role,low bust risk,,0.699,12300,16.018819385756338,5.2033643881828535,1.3,neutral,middling,,,neu:Neutral matchup;neu:Middling env (21.0);neu:Solid role (79);pos:Low bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-K,2,7,00-0032726,Ka'imi Fairbairn,HOU,PHI,5400,7.868375519999999,28.77612429160004,7,0.461,"game environment, history, kicker usage, value, range, captain","• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
+• Range: 2.4–22.8 pts (2.8x ceiling; low bust risk; under half his average in 0 of 11 games)
+• Captain: $12,300, 16.0 pts, 9.3% owned as CPT; RB captain is fine; the builds don't require a partner",,False,79.6,solid role,low bust risk,,0.724,12300,16.02737137353928,9.321924454810304,1.3,neutral,middling,,,neu:Neutral matchup;neu:Middling env (21.0);neu:Solid role (80);pos:Low bust risk;neu:1.3 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+K,2,6,00-0032726,Ka'imi Fairbairn,HOU,PHI,5400,7.895400539999999,28.94793967172422,8,0.482,"game environment, history, kicker usage, value, range, captain","• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
 • History: 10.6 pts/game season avg (in line with average)
-• Kicker usage: 2.3 FG attempts + 1.0 extra-point attempts per game, last 3 games; wind 11 mph, weather could cut into kicks
+• Kicker usage: 2.3 FG attempts + 1.0 extra-point attempts per game, last 3 games; wind 10 mph, weather could cut into kicks
 • Value: 1.46 pts/$1K (cheap for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $8,100, 11.8 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.691,8100,11.802563279999998,0.3043903317282698,1.46,,middling,,,neu:Middling env (21.0);pos:1.5 pts/$1K (cheap for this slate),
-RB,2,8,00-0038555,Tank Bigsby,PHI,HOU,7600,11.946648401882578,52.11380249650685,7,1.127,"matchup, game environment, history, usage, value, range, captain","• Matchup: HOU allows 1.00x league-avg rushing pts (neutral), 0.92x receiving pts (below average) to RBs
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
-• History: 3.3 pts/game season avg, 6 games (projection running above average)
-• Usage: 28.0 touches projected (25.2 carries + 2.8 targets, 77% of RB carries); 7.3 touches/game last 3 (actual), 29% of snaps last 3 games (solid role; usage trending down)
-• Value: 1.57 pts/$1K (cheap for this slate)
-• Range: 3.1–25.3 pts (3.3x ceiling; moderate bust risk; under half his average in 2 of 4 games)
-• Captain: $11,400, 17.9 pts, 12.4% owned as CPT; RB captain is fine; the builds don't require a partner",,False,72.5,solid role,moderate bust risk,,0.686,11400,17.91997260282387,12.386732445096738,1.57,neutral,bottom-tier,Proj above avg (+8.6),,neu:Neutral matchup;neg:Bottom-tier env (14.5);neu:Solid role (72);neu:Moderate bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj above avg (+8.6),9.0
-WR,3,9,00-0036554,Nico Collins,HOU,PHI,9800,11.252580528917566,36.44263922978421,7,0.305,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): PHI allows 1.06x league-avg (favorable); teammates at WR2/3: 1.27x (smash spot)
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
+• Captain: $8,100, 11.8 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.716,8100,11.84310081,0.3200248509396164,1.46,,middling,,,neu:Middling env (21.0);pos:1.5 pts/$1K (cheap for this slate),
+WR,2,7,00-0036554,Nico Collins,HOU,PHI,9800,11.454320346525163,35.49127540185576,7,0.41,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): PHI allows 1.06x league-avg (favorable); teammates at WR2/3: 1.27x (smash spot)
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
 • History: 15.1 pts/game season avg, 12 games (projection running below average)
-• Usage: 6.3 targets projected (20% of team targets); 7.7 targets/game last 3 (actual), 88% of snaps last 3 games (solid role)
-• Value: 1.15 pts/$1K (fair for this slate)
-• Range: 2.6–24.0 pts (2.5x ceiling; low bust risk; under half his average in 2 of 10 games)
-• Captain: $14,700, 16.9 pts, 4.3% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",,False,77.0,solid role,low bust risk,,0.669,14700,16.87887079337635,4.3269366538900265,1.15,favorable,middling,Proj below avg (-3.8),,pos:Favorable matchup;neu:Middling env (21.0);neu:Solid role (77);pos:Low bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 6/10;neu:Proj below avg (-3.8),6.0
-WR,4,10,00-0036912,DeVonta Smith,PHI,HOU,10000,11.923892546661513,38.794950805273466,7,0.419,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): HOU allows 0.92x league-avg (below average); teammates at WR2/3: 0.99x (neutral)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Usage: 6.4 targets projected (21% of team targets); 7.7 targets/game last 3 (actual), 88% of snaps last 3 games (solid role)
+• Value: 1.17 pts/$1K (fair for this slate)
+• Range: 2.7–24.9 pts (2.5x ceiling; low bust risk; under half his average in 2 of 10 games)
+• Captain: $14,700, 17.2 pts, 0.7% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",,False,78.5,solid role,low bust risk,,0.697,14700,17.181480519787748,0.7128791608494299,1.17,favorable,middling,Proj below avg (-3.6),,pos:Favorable matchup;neu:Middling env (21.0);neu:Solid role (79);pos:Low bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 6/10;neu:Proj below avg (-3.6),6.0
+RB,2,8,00-0038555,Tank Bigsby,PHI,HOU,7600,11.816439813488095,41.86426042901877,7,1.156,"matchup, game environment, history, usage, value, range, captain","• Matchup: HOU allows 1.00x league-avg rushing pts (neutral), 0.92x receiving pts (below average) to RBs
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
+• History: 3.3 pts/game season avg, 6 games (projection running above average)
+• Usage: 28.1 touches projected (25.3 carries + 2.8 targets, 77% of RB carries); 7.3 touches/game last 3 (actual), 29% of snaps last 3 games (solid role; usage trending down)
+• Value: 1.55 pts/$1K (cheap for this slate)
+• Range: 3.1–25.3 pts (3.3x ceiling; moderate bust risk; under half his average in 2 of 4 games)
+• Captain: $11,400, 17.7 pts, 17.0% owned as CPT; RB captain is fine; the builds don't require a partner",,False,72.5,solid role,moderate bust risk,,0.686,11400,17.724659720232147,16.98179370263137,1.55,neutral,bottom-tier,Proj above avg (+8.5),,neu:Neutral matchup;neg:Bottom-tier env (14.5);neu:Solid role (72);neu:Moderate bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj above avg (+8.5),9.0
+WR,3,9,00-0036912,DeVonta Smith,PHI,HOU,10000,12.11022472654546,43.53942886018213,7,0.422,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): HOU allows 0.92x league-avg (below average); teammates at WR2/3: 0.99x (neutral)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 18.1 pts/game season avg, 9 games (projection running below average)
-• Usage: 8.2 targets projected (30% of team targets); 6.3 targets/game last 3 (actual), 80% of snaps last 3 games (locked-in role; usage trending down)
-• Value: 1.19 pts/$1K (fair for this slate)
-• Range: 3.2–25.3 pts (2.5x ceiling; low bust risk; under half his average in 2 of 7 games)
-• Captain: $15,000, 17.9 pts, 11.4% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,87.3,locked-in role,low bust risk,,0.632,15000,17.885838819992266,11.446565860248189,1.19,below average,bottom-tier,Proj below avg (-6.2),,neg:Below average matchup;neg:Bottom-tier env (14.5);pos:Locked-in role (87);pos:Low bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 6/10;neu:Proj below avg (-6.2),6.0
-RB,3,11,00-0039405,Jawhar Jordan,HOU,PHI,2400,3.015109123315608,1.9051068611633548,6,0.188,"matchup, game environment, history, usage, value, range, captain","• Matchup: PHI allows 1.07x league-avg rushing pts (favorable), 0.81x receiving pts (tough) to RBs
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
+• Usage: 8.3 targets projected (30% of team targets); 6.3 targets/game last 3 (actual), 80% of snaps last 3 games (locked-in role; usage trending down)
+• Value: 1.21 pts/$1K (fair for this slate)
+• Range: 3.2–25.1 pts (2.5x ceiling; low bust risk; under half his average in 2 of 7 games)
+• Captain: $15,000, 18.2 pts, 8.2% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,88.0,locked-in role,low bust risk,,0.658,15000,18.165337089818188,8.247529204340678,1.21,below average,bottom-tier,Proj below avg (-6.0),,neg:Below average matchup;neg:Bottom-tier env (14.5);pos:Locked-in role (88);pos:Low bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 7/10;neu:Proj below avg (-6.0),7.0
+RB,3,10,00-0039405,Jawhar Jordan,HOU,PHI,2400,2.948885868887208,6.151746614027472,6,0.105,"matchup, game environment, history, usage, value, range, captain","• Matchup: PHI allows 1.07x league-avg rushing pts (favorable), 0.81x receiving pts (tough) to RBs
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
 • History: 6.9 pts/game season avg, 3 games (projection running below average)
-• Usage: 4.5 touches projected (3.8 carries + 0.6 targets) + injury step-up worth 0.7 pts; inheriting vacated work puts him near 6 touches; 9.3 touches/game last 3 (actual), 22% of snaps last game (punt-level role; only 3 games this season; missed recent time)
-• Value: 1.26 pts/$1K (fair for this slate)
-• Range: 0.8–7.2 pts (3.0x ceiling; high bust risk; under half his average in 0 of 1 games)
-• Captain: $3,600, 4.5 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",Boom/Bust Dart,False,20.5,punt-level role,high bust risk,,0.59,3600,4.522663684973412,0.6780521063161804,1.26,neutral,middling,Proj below avg (-3.9),,neu:Neutral matchup;neu:Middling env (21.0);neg:Punt-level role (20);warn:Step-up role;neg:High bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 7/10;pos:GPP leverage (2% own);neu:Proj below avg (-3.9),7.0
-QB,2,12,00-0038400,Tanner McKee,PHI,HOU,8400,8.74223181459161,23.836873351539367,5,-0.304,"matchup, game environment, history, usage, value, range, captain","• Matchup: HOU allows 0.94x league-avg to QBs (below average)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Usage: 4.5 touches projected (3.8 carries + 0.7 targets) + injury step-up worth 0.7 pts; inheriting vacated work puts him near 6 touches; 9.3 touches/game last 3 (actual), 22% of snaps last game (punt-level role; only 3 games this season; missed recent time)
+• Value: 1.23 pts/$1K (fair for this slate)
+• Range: 0.8–7.0 pts (2.9x ceiling; high bust risk; under half his average in 0 of 1 games)
+• Captain: $3,600, 4.4 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",Boom/Bust Dart,False,20.5,punt-level role,high bust risk,,0.615,3600,4.423328803330811,0.7128791608494299,1.23,neutral,middling,Proj below avg (-4.0),,neu:Neutral matchup;neu:Middling env (21.0);neg:Punt-level role (20);warn:Step-up role;neg:High bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 7/10;pos:GPP leverage (6% own);neu:Proj below avg (-4.0),7.0
+WR,4,11,00-0039849,Marvin Harrison Jr.,HOU,PHI,7800,7.589780145148359,20.885339683423503,5,-0.251,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PHI allows 1.27x league-avg (smash spot); teammates at WR1: 1.06x (favorable)
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
+• History: 7.9 pts/game season avg, 11 games (in line with average)
+• Usage: 4.4 targets projected (14% of team targets); 6.3 targets/game last 3 (actual), 55% of snaps last 3 games (part-time role; missed recent time)
+• Value: 0.97 pts/$1K (pricey for this slate)
+• Range: 1.5–16.3 pts (2.1x ceiling; elevated bust risk; under half his average in 1 of 9 games)
+• Captain: $11,700, 11.4 pts, 2.9% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",,False,33.5,part-time role,elevated bust risk,,0.475,11700,11.38467021772254,2.927315832875216,0.97,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (21.0);warn:Part-time role (33);warn:Elevated bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
+QB,2,12,00-0038400,Tanner McKee,PHI,HOU,8400,8.723937253032437,20.8853396834235,5,-0.297,"matchup, game environment, history, usage, value, range, captain","• Matchup: HOU allows 0.94x league-avg to QBs (below average)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 7.4 pts/game season avg, 5 games (in line with average)
-• Usage: 30.0 pass att + 2.3 rush att projected; 16.0 pass att/game last 3 (actual), 100% of snaps last 3 games (solid role; usage trending down)
+• Usage: 29.9 pass att + 2.3 rush att projected; 16.0 pass att/game last 3 (actual), 100% of snaps last 3 games (solid role; usage trending down)
 • Value: 1.04 pts/$1K (fair for this slate)
-• Range: 2.8–16.0 pts (1.9x ceiling; low bust risk; under half his average in 0 of 3 games)
-• Captain: $12,600, 13.1 pts, 0.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,70.1,solid role,low bust risk,,0.491,12600,13.113347721887417,0.6780521063161804,1.04,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (14.5);neu:Solid role (70);pos:Low bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-TE,2,13,00-0041483,Eli Stowers,PHI,HOU,2800,3.026440617904362,1.9051068611633548,4,-0.187,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): HOU allows 0.85x league-avg (below average; small numbers, swings a lot); teammates at TE1: 0.84x (tough)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Range: 2.7–15.9 pts (1.9x ceiling; low bust risk; under half his average in 0 of 3 games)
+• Captain: $12,600, 13.1 pts, 0.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,69.8,solid role,low bust risk,,0.465,12600,13.085905879548656,0.7128791608494299,1.04,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (14.5);neu:Solid role (70);pos:Low bust risk;neu:1.0 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+WR,5,13,00-0038608,Kayshon Boutte,HOU,PHI,3400,3.998866683625242,1.916481800200003,4,0.095,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PHI allows 1.27x league-avg (smash spot); teammates at WR1: 1.06x (favorable)
+• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low), favored by 6.5
+• History: 7.8 pts/game season avg, 10 games (projection running below average)
+• Usage: 2.2 targets projected (7% of team targets); 2.7 targets/game last 3 (actual), 52% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.18 pts/$1K (fair for this slate)
+• Range: 0.3–9.5 pts (2.8x ceiling; very high bust risk; under half his average in 4 of 10 games)
+• Captain: $5,100, 6.0 pts, 0.7% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",,False,10.5,punt-level role,very high bust risk,,0.421,5100,5.998300025437864,0.7128791608494299,1.18,smash spot,middling,Proj below avg (-3.8),,pos:Smash spot matchup;neu:Middling env (21.0);neg:Punt-level role (10);neg:Very high bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 6/10;pos:GPP leverage (2% own);neu:Proj below avg (-3.8),6.0
+TE,2,14,00-0041483,Eli Stowers,PHI,HOU,2800,3.067110790189217,1.916481800200003,4,-0.139,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): HOU allows 0.85x league-avg (below average; small numbers, swings a lot); teammates at TE1: 0.84x (tough)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 2.6 pts/game season avg, 6 games (in line with average)
 • Usage: 2.2 targets projected (8% of team targets); 3.7 targets/game last 3 (actual), 23% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 1.08 pts/$1K (fair for this slate)
-• Range: 0.0–7.2 pts (2.6x ceiling; very high bust risk; under half his average in 3 of 5 games)
-• Captain: $4,200, 4.5 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.399,4200,4.539660926856543,0.6780521063161804,1.08,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (24);neg:Very high bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (2% own),5.0
-WR,5,14,00-0039849,Marvin Harrison Jr.,HOU,PHI,7800,6.856633642129739,15.76346594864352,4,-0.395,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): PHI allows 1.27x league-avg (smash spot); teammates at WR1: 1.06x (favorable)
-• Game environment: HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low), favored by 6.5
-• History: 7.9 pts/game season avg, 11 games (in line with average)
-• Usage: 4.1 targets projected (13% of team targets); 6.3 targets/game last 3 (actual), 55% of snaps last 3 games (part-time role; missed recent time)
-• Value: 0.88 pts/$1K (pricey for this slate)
-• Range: 1.2–15.7 pts (2.0x ceiling; high bust risk; under half his average in 1 of 9 games)
-• Captain: $11,700, 10.3 pts, 0.7% owned as CPT; fine as captain, but needs C.J. Stroud in the FLEX (the builds enforce it)",,False,29.6,part-time role,high bust risk,,0.393,11700,10.284950463194608,0.6780521063161804,0.88,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (21.0);warn:Part-time role (30);neg:High bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-WR,6,15,00-0040867,Makai Lemon,PHI,HOU,7000,6.827642492804563,15.201120906418076,4,-0.344,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): HOU allows 0.99x league-avg (neutral); teammates at WR1: 0.92x (below average)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Value: 1.10 pts/$1K (fair for this slate)
+• Range: 0.0–7.4 pts (2.6x ceiling; very high bust risk; under half his average in 3 of 5 games)
+• Captain: $4,200, 4.6 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.399,4200,4.600666185283826,0.7128791608494299,1.1,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (24);neg:Very high bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (2% own),5.0
+WR,6,15,00-0040867,Makai Lemon,PHI,HOU,7000,6.975035130252781,19.47183876502441,3,-0.313,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): HOU allows 0.99x league-avg (neutral); teammates at WR1: 0.92x (below average)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 8.2 pts/game season avg, 14 games (in line with average)
-• Usage: 4.9 targets projected (18% of team targets); 4.7 targets/game last 3 (actual), 88% of snaps last 3 games (partial role)
-• Value: 0.98 pts/$1K (pricey for this slate)
-• Range: 1.5–14.2 pts (2.0x ceiling; moderate bust risk; under half his average in 3 of 12 games)
-• Captain: $10,500, 10.2 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,64.2,partial role,moderate bust risk,,0.372,10500,10.241463739206845,0.6780521063161804,0.98,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (14.5);warn:Partial role (64);neu:Moderate bust risk;neg:1.0 pts/$1K (pricey for this slate);neu:Value grade 4/10,4.0
-WR,7,16,00-0036980,Elijah Moore,PHI,HOU,2000,2.168713679149162,1.9051068611633548,3,-0.237,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): HOU allows 0.99x league-avg (neutral); teammates at WR1: 0.92x (below average)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
-• History: 1.6 pts/game season avg, 6 games (in line with average)
-• Usage: 1.5 targets projected (6% of team targets); 2.3 targets/game last 3 (actual), 21% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 1.08 pts/$1K (fair for this slate)
-• Range: 0.0–5.2 pts (2.6x ceiling; very high bust risk; under half his average in 7 of 10 games)
-• Captain: $3,000, 3.3 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,16.5,punt-level role,very high bust risk,,0.309,3000,3.253070518723743,0.6780521063161804,1.08,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (16);neg:Very high bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (2% own),5.0
-TE,3,17,00-0034351,Dallas Goedert,PHI,HOU,6200,5.920580661266806,10.67457277300134,3,-0.463,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): HOU allows 0.84x league-avg (tough); teammates at TE2/3: 0.85x (below average; small numbers, swings a lot)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Usage: 5.0 targets projected (18% of team targets); 4.7 targets/game last 3 (actual), 88% of snaps last 3 games (solid role)
+• Value: 1.00 pts/$1K (pricey for this slate)
+• Range: 1.5–14.3 pts (2.0x ceiling; moderate bust risk; under half his average in 3 of 12 games)
+• Captain: $10,500, 10.5 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,65.2,solid role,moderate bust risk,,0.349,10500,10.462552695379172,0.7128791608494299,1.0,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (14.5);neu:Solid role (65);neu:Moderate bust risk;neg:1.0 pts/$1K (pricey for this slate);neu:Value grade 4/10,4.0
+TE,3,16,00-0034351,Dallas Goedert,PHI,HOU,6200,5.854934507918002,7.251036122370663,3,-0.455,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): HOU allows 0.84x league-avg (tough); teammates at TE2/3: 0.85x (below average; small numbers, swings a lot)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 9.0 pts/game season avg, 9 games (projection running below average)
-• Usage: 3.7 targets projected (14% of team targets); 3.0 targets/game last 3 (actual), 62% of snaps last 3 games (part-time role; usage trending down)
-• Value: 0.95 pts/$1K (pricey for this slate)
-• Range: 1.2–12.1 pts (1.9x ceiling; high bust risk; under half his average in 2 of 9 games)
-• Captain: $9,300, 8.9 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,29.5,part-time role,high bust risk,,0.302,9300,8.88087099190021,0.6780521063161804,0.95,tough,bottom-tier,Proj below avg (-3.1),,neg:Tough matchup;neg:Bottom-tier env (14.5);warn:Part-time role (29);neg:High bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 3/10;neu:Proj below avg (-3.1),3.0
-DST,1,18,DST_HOU,Texans,HOU,PHI,6400,10.118625649000002,33.800248078806355,1,-1.279,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.25x vs 0.75x; relative to tonight's other defense only)
-• Game environment: opponent PHI implied 14.5 (elite; league average is 22.3), game total 35.6 (very low)
+• Usage: 3.7 targets projected (13% of team targets); 3.0 targets/game last 3 (actual), 62% of snaps last 3 games (part-time role; usage trending down)
+• Value: 0.94 pts/$1K (pricey for this slate)
+• Range: 1.3–12.1 pts (2.0x ceiling; high bust risk; under half his average in 2 of 9 games)
+• Captain: $9,300, 8.8 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,29.3,part-time role,high bust risk,,0.302,9300,8.782401761877002,0.7128791608494299,0.94,tough,bottom-tier,Proj below avg (-3.1),,neg:Tough matchup;neg:Bottom-tier env (14.5);warn:Part-time role (29);neg:High bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 3/10;neu:Proj below avg (-3.1),3.0
+WR,7,17,00-0036980,Elijah Moore,PHI,HOU,2000,2.1812954338288466,1.916481800200003,3,-0.257,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): HOU allows 0.99x league-avg (neutral); teammates at WR1: 0.92x (below average)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
+• History: 1.6 pts/game season avg, 6 games (in line with average)
+• Usage: 1.6 targets projected (6% of team targets); 2.3 targets/game last 3 (actual), 21% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.09 pts/$1K (fair for this slate)
+• Range: 0.0–5.1 pts (2.5x ceiling; very high bust risk; under half his average in 7 of 10 games)
+• Captain: $3,000, 3.3 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,16.5,punt-level role,very high bust risk,,0.285,3000,3.2719431507432697,0.7128791608494299,1.09,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (16);neg:Very high bust risk;neu:1.1 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (2% own),5.0
+DST,1,18,DST_HOU,Texans,HOU,PHI,6400,10.1259095425,47.01735690112251,1,-1.28,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.25x vs 0.75x; relative to tonight's other defense only)
+• Game environment: opponent PHI implied 14.5 (elite; league average is 22.3), game total 35.5 (very low)
 • History: 6.3 pts/game season avg (projection running above average)
-• Upside setup: strong — PHI implied only 14.5, 7.8 below the league average; favored by 6.5; low game total 35.6; PHI allows sacks on 8.3% of dropbacks; PHI QB throws interceptions on 2.9% of attempts; weather: rain 2.3 mm/hr
+• Upside setup: strong — PHI implied only 14.5, 7.8 below the league average; favored by 6.5; low game total 35.5; PHI allows sacks on 8.3% of dropbacks; PHI QB throws interceptions on 2.9% of attempts; weather: rain 2.1 mm/hr
 • Value: 1.58 pts/$1K (cheap for this slate)
 • Range: about 6–14 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $9,600, 15.2 pts, 15.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no PHI skill players, so it rarely makes a build",,False,,,,5.0,0.187,9600,15.177938473500005,15.238995371022083,1.58,,elite,Proj above avg (+3.8),strong,pos:Elite env (opp 14.5);pos:Setup strong;pos:1.6 pts/$1K (cheap for this slate);neu:Proj above avg (+3.8),
-RB,4,19,00-0036265,AJ Dillon,PHI,HOU,4600,2.92399411955752,1.9051068611633548,1,-1.135,"matchup, game environment, history, usage, value, range, captain","• Matchup: HOU allows 1.00x league-avg rushing pts (neutral), 0.92x receiving pts (below average) to RBs
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Captain: $9,600, 15.2 pts, 10.8% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no PHI skill players, so it rarely makes a build",,False,,,,5.0,0.187,9600,15.18886431375,10.81190789947475,1.58,,elite,Proj above avg (+3.8),strong,pos:Elite env (opp 14.5);pos:Setup strong;pos:1.6 pts/$1K (cheap for this slate);neu:Proj above avg (+3.8),
+RB,4,19,00-0036265,AJ Dillon,PHI,HOU,4600,2.943097991019659,1.916481800200003,1,-1.076,"matchup, game environment, history, usage, value, range, captain","• Matchup: HOU allows 1.00x league-avg rushing pts (neutral), 0.92x receiving pts (below average) to RBs
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 1.8 pts/game season avg, 5 games (in line with average)
-• Usage: 7.7 touches projected (7.1 carries + 0.6 targets) + injury step-up worth 0.3 pts; inheriting vacated work puts him near 9 touches; 4.3 touches/game last 3 (actual), 15% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Usage: 7.8 touches projected (7.1 carries + 0.6 targets) + injury step-up worth 0.3 pts; inheriting vacated work puts him near 9 touches; 4.3 touches/game last 3 (actual), 15% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
 • Value: 0.64 pts/$1K (pricey for this slate)
-• Range: 0.5–6.9 pts (1.5x ceiling; high bust risk; under half his average in 1 of 5 games)
-• Captain: $6,900, 4.4 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,24.1,punt-level role,high bust risk,,0.16,6900,4.38599117933628,0.6780521063161804,0.64,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (24);warn:Step-up role;neg:High bust risk;neg:0.6 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-TE,4,20,00-0030061,Zach Ertz,PHI,HOU,3200,2.057489146526437,1.9051068611633548,1,-1.209,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): HOU allows 0.85x league-avg (below average; small numbers, swings a lot); teammates at TE1: 0.84x (tough)
-• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.6 (very low), underdog by 6.5
+• Range: 0.5–7.3 pts (1.6x ceiling; high bust risk; under half his average in 1 of 5 games)
+• Captain: $6,900, 4.4 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,24.1,punt-level role,high bust risk,,0.16,6900,4.414646986529489,0.7128791608494299,0.64,neutral,bottom-tier,,,neu:Neutral matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (24);warn:Step-up role;neg:High bust risk;neg:0.6 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+TE,4,20,00-0030061,Zach Ertz,PHI,HOU,3200,2.021485388261022,1.916481800200003,1,-1.251,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): HOU allows 0.85x league-avg (below average; small numbers, swings a lot); teammates at TE1: 0.84x (tough)
+• Game environment: PHI implied 14.5 (bottom-tier; league average is 22.3), game total 35.5 (very low), underdog by 6.5
 • History: 2.1 pts/game season avg, 6 games (in line with average)
 • Usage: 1.7 targets projected (6% of team targets); 2.7 targets/game last 3 (actual), 25% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
-• Value: 0.64 pts/$1K (pricey for this slate)
-• Range: 0.0–4.7 pts (1.5x ceiling; very high bust risk; under half his average in 4 of 6 games)
-• Captain: $4,800, 3.1 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.159,4800,3.0862337197896554,0.6780521063161804,0.64,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (24);neg:Very high bust risk;neg:0.6 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-DST,2,21,DST_PHI,Eagles,PHI,HOU,4400,6.064034056,11.339742819138156,1,-1.41,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.75x vs 1.25x; relative to tonight's other defense only)
-• Game environment: opponent HOU implied 21.0 (middling; league average is 22.3), game total 35.6 (very low)
+• Value: 0.63 pts/$1K (pricey for this slate)
+• Range: 0.0–4.6 pts (1.4x ceiling; very high bust risk; under half his average in 4 of 6 games)
+• Captain: $4,800, 3.0 pts, 0.7% owned as CPT; fine as captain, but needs Tanner McKee in the FLEX (the builds enforce it)",,False,24.0,punt-level role,very high bust risk,,0.159,4800,3.032228082391533,0.7128791608494299,0.63,below average,bottom-tier,,,neg:Below average matchup;neg:Bottom-tier env (14.5);neg:Punt-level role (24);neg:Very high bust risk;neg:0.6 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,2,21,DST_PHI,Eagles,PHI,HOU,4400,6.1263154375000015,16.150792408266344,1,-1.39,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.75x vs 1.25x; relative to tonight's other defense only)
+• Game environment: opponent HOU implied 21.0 (middling; league average is 22.3), game total 35.5 (very low)
 • History: 4.3 pts/game season avg (in line with average)
-• Upside setup: neutral — low game total 35.6; high dropback volume for HOU (39.1 per game); HOU without Jaylin Noel since wk 7; weather: rain 2.3 mm/hr; underdog by 6.5, works against; HOU QB protects the ball (1.8% INT rate, works against)
-• Value: 1.38 pts/$1K (fair for this slate)
+• Upside setup: neutral — low game total 35.5; high dropback volume for HOU (39.1 per game); HOU without Jaylin Noel since wk 7; weather: rain 2.1 mm/hr; underdog by 6.5, works against; HOU QB protects the ball (1.8% INT rate, works against)
+• Value: 1.39 pts/$1K (fair for this slate)
 • Range: about 2–10 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $6,600, 9.1 pts, 1.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no HOU skill players, so it rarely makes a build",,False,,,,0.0,0.096,6600,9.096051084,1.2273133271070782,1.38,,middling,,neutral,neu:Middling env (opp 21.0);neu:Setup neutral;neu:1.4 pts/$1K (fair for this slate),
+• Captain: $6,600, 9.2 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no HOU skill players, so it rarely makes a build",,False,,,,0.0,0.096,6600,9.189473156250004,1.290352299738203,1.39,,middling,,neutral,neu:Middling env (opp 21.0);neu:Setup neutral;neu:1.4 pts/$1K (fair for this slate),
