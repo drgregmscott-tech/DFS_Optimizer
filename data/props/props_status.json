@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-26T00:11:58Z",
+  "updated_at_utc": "2026-12-26T20:12:29Z",
   "provider_used": "propline",
   "quota_remaining": null,
   "slates": {
@@ -230,27 +230,27 @@
     },
     "dk_classic_wk16_main_27Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 42h; pulls start 10h out",
+      "reason": "lock in 22h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-26T00:11:58Z"
+      "updated_at_utc": "2026-12-26T20:12:29Z"
     },
     "fd_classic_wk16_main_27Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 42h; pulls start 10h out",
+      "reason": "lock in 22h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-26T00:11:58Z"
+      "updated_at_utc": "2026-12-26T20:12:29Z"
     },
     "dk_classic_wk16_early_27Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 42h; pulls start 10h out",
+      "reason": "lock in 22h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-26T00:11:58Z"
+      "updated_at_utc": "2026-12-26T20:12:29Z"
     }
   }
 }
