@@ -552,7 +552,7 @@
           "field_own": 25.624999999999996,
           "ffc_own": 26.0,
           "win_share": 24.230625,
-          "rs": 51.5,
+          "rs": 78.79633216138679,
           "tag": "NEUTRAL CHALK"
         },
         {
@@ -746,7 +746,7 @@
           "field_own": 25.624999999999996,
           "ffc_own": 26.0,
           "win_share": 24.230625,
-          "rs": 51.5,
+          "rs": 78.79633216138679,
           "tag": "NEUTRAL CHALK"
         },
         {
@@ -926,7 +926,7 @@
           "field_own": 25.624999999999996,
           "ffc_own": 26.0,
           "win_share": 24.230625,
-          "rs": 51.5,
+          "rs": 78.79633216138679,
           "tag": "NEUTRAL CHALK"
         },
         {
@@ -1538,7 +1538,7 @@
       "win_edge_pp": -1.3943749999999966,
       "top1_mult": 0.95,
       "cond_with_cash_qb_pct": 29.2,
-      "role_security": 51.5,
+      "role_security": 78.8,
       "in_skeletons": 3,
       "verdict": "NEUTRAL CHALK"
     },
@@ -3090,7 +3090,7 @@
               "field_own": 25.624999999999996,
               "ffc_own": 26.0,
               "win_share": 24.230625,
-              "rs": 51.5,
+              "rs": 78.79633216138679,
               "tag": "NEUTRAL CHALK"
             },
             {
@@ -3284,7 +3284,7 @@
               "field_own": 25.624999999999996,
               "ffc_own": 26.0,
               "win_share": 24.230625,
-              "rs": 51.5,
+              "rs": 78.79633216138679,
               "tag": "NEUTRAL CHALK"
             },
             {
@@ -3464,7 +3464,7 @@
               "field_own": 25.624999999999996,
               "ffc_own": 26.0,
               "win_share": 24.230625,
-              "rs": 51.5,
+              "rs": 78.79633216138679,
               "tag": "NEUTRAL CHALK"
             },
             {
@@ -4076,7 +4076,7 @@
           "win_edge_pp": -1.3943749999999966,
           "top1_mult": 0.95,
           "cond_with_cash_qb_pct": 29.2,
-          "role_security": 51.5,
+          "role_security": 78.8,
           "in_skeletons": 3,
           "verdict": "NEUTRAL CHALK"
         },
@@ -5500,7 +5500,7 @@
               "field_own": 25.624999999999996,
               "ffc_own": 26.0,
               "win_share": 24.230625,
-              "rs": 51.5,
+              "rs": 78.79633216138679,
               "tag": "NEUTRAL CHALK"
             },
             {
@@ -5694,7 +5694,7 @@
               "field_own": 25.624999999999996,
               "ffc_own": 26.0,
               "win_share": 24.230625,
-              "rs": 51.5,
+              "rs": 78.79633216138679,
               "tag": "NEUTRAL CHALK"
             },
             {
@@ -5874,7 +5874,7 @@
               "field_own": 25.624999999999996,
               "ffc_own": 26.0,
               "win_share": 24.230625,
-              "rs": 51.5,
+              "rs": 78.79633216138679,
               "tag": "NEUTRAL CHALK"
             },
             {
@@ -6507,7 +6507,7 @@
           "win_edge_pp": -1.3943749999999966,
           "top1_mult": 0.95,
           "cond_with_cash_qb_pct": 20.2,
-          "role_security": 51.5,
+          "role_security": 78.8,
           "in_skeletons": 3,
           "verdict": "NEUTRAL CHALK"
         },
@@ -7532,10 +7532,10 @@
     }
   },
   "timings_s": {
-    "field": 98.76,
-    "sims_2x": 6.16,
-    "xray_base": 0.47,
-    "views": 13.44,
-    "total": 118.89
+    "field": 113.3,
+    "sims_2x": 7.28,
+    "xray_base": 0.66,
+    "views": 16.8,
+    "total": 138.1
   }
 }
