@@ -1,0 +1,192 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "87a99038458674f44a21ed552c7f3d525c122ef4",
+  "site": "dk",
+  "slate_id": "dk_classic_wk16_early_27Dec2026",
+  "contest": "se",
+  "score_mode": "payout",
+  "target_pct": null,
+  "n_pick": 5,
+  "max_shared": 8,
+  "n_pick_source": "cli",
+  "confirm_sims": 2000,
+  "max_exposure": 1.0,
+  "salary_cap": 50000,
+  "contest_size": 10000,
+  "contest_size_source": "default",
+  "field_n": 20000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 601,
+    "baseline": 98
+  },
+  "n_extra_duplicates_dropped": 2,
+  "field_summary": {
+    "own_mae": 0.7386070874484194,
+    "own_max_err_pp": 20.040525254658355,
+    "stack_k_max_err_pp": 0.15569999999999998,
+    "bring_back_pct": 57.23,
+    "dst_vs_skill_pct": 6.91,
+    "unweighted_own_mae": 0.7386070874484194,
+    "unweighted_own_max_err_pp": 20.040525254658355,
+    "unweighted_stack_k_max_err_pp": 0.15569999999999998,
+    "mean_salary": 49841.635,
+    "n_unique_lineups": 19364,
+    "field_n": 20000,
+    "unique_frac": 0.9682,
+    "fallback_fired": true
+  },
+  "field_calibration": {
+    "accepted": [
+      2946,
+      3520,
+      2788,
+      1767
+    ],
+    "batches": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "fallback_iteration": 3,
+    "top5_player_errors_weighted_pp": [
+      {
+        "name": "Chuba Hubbard",
+        "target": 46.30447474534164,
+        "field": 66.345,
+        "err": 20.040525254658355
+      },
+      {
+        "name": "Chris Olave",
+        "target": 47.85288188118238,
+        "field": 63.165000000000006,
+        "err": 15.31211811881763
+      },
+      {
+        "name": "Trey McBride",
+        "target": 31.750637066360103,
+        "field": 45.495000000000005,
+        "err": 13.744362933639902
+      },
+      {
+        "name": "Tetairoa McMillan",
+        "target": 35.34563484905902,
+        "field": 47.089999999999996,
+        "err": 11.744365150940979
+      },
+      {
+        "name": "Zay Flowers",
+        "target": 26.98832513426165,
+        "field": 35.85,
+        "err": 8.861674865738351
+      }
+    ],
+    "top5_player_errors_unweighted_pp": [
+      {
+        "name": "Chuba Hubbard",
+        "target": 46.30447474534164,
+        "field": 66.345,
+        "err": 20.040525254658355
+      },
+      {
+        "name": "Chris Olave",
+        "target": 47.85288188118238,
+        "field": 63.165000000000006,
+        "err": 15.31211811881763
+      },
+      {
+        "name": "Trey McBride",
+        "target": 31.750637066360103,
+        "field": 45.495000000000005,
+        "err": 13.744362933639902
+      },
+      {
+        "name": "Tetairoa McMillan",
+        "target": 35.34563484905902,
+        "field": 47.089999999999996,
+        "err": 11.744365150940979
+      },
+      {
+        "name": "Zay Flowers",
+        "target": 26.98832513426165,
+        "field": 35.85,
+        "err": 8.861674865738351
+      }
+    ]
+  },
+  "field_weights": {},
+  "field_min_salary": 49700,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": true,
+    "iteration": 3,
+    "best_iteration": 2,
+    "accepted_at_stop": 1767,
+    "message": "Field calibration stopped early (iteration 3, only 1767 lineups passed the salary window). The field was built from the best earlier calibration (iteration 2). Field-vs-ownership errors are in the field summary."
+  },
+  "warnings": [
+    "Field calibration stopped early (iteration 3, only 1767 lineups passed the salary window). The field was built from the best earlier calibration (iteration 2). Field-vs-ownership errors are in the field summary."
+  ],
+  "timings_s": {
+    "field": 93.81,
+    "sims": 7.36,
+    "scoring": 10.18,
+    "select": 0.11,
+    "confirm": 3.32,
+    "total": 115.4
+  },
+  "waived_checks": [
+    "S5 max player ownership error 5.77 pp vs 2.0 bar (Gibbs 28.1% target, ~22% field), waived by the owner on 2026-12-09. Cause: the real salary window cannot reach the top chalk players' ownership; the bound is unchanged.",
+    "S8 cold run 10.5 min vs 10 min bar: minor miss, noted."
+  ],
+  "weighted_field": false,
+  "assumptions": [
+    "site = DK classic (cap $50,000)",
+    "field ownership = estimated_ownership_pct from final_projections (v2 model)",
+    "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no resampling with replacement",
+    "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = 1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function cash probability (3x/5x/10x multipliers)",
+    "sim correlation is not recalibrated (step 3)",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $49,700 (default is the real-contest fit)"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 15.1,
+    "coverage_top1_baseline_pct": 10.7,
+    "pick1_proxy_ev": 2.6774999999999993,
+    "pick1_target_hit_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": 0.0,
+    "paired_top1_se": 0.0
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "ec357d0f-1f64-4ccc-af00-5f9befc915b5",
+  "n_lineups": 5,
+  "step1_summary": {
+    "slate_id": "dk_classic_wk16_early_27Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 601,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 12,
+    "stack_search": "any",
+    "stack_search_effective": "any",
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.65,
+      "candidate_solve": 20.11,
+      "total": 48.41
+    },
+    "git_head": "87a99038458674f44a21ed552c7f3d525c122ef4"
+  }
+}
