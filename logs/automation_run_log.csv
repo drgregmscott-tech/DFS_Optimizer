@@ -7726,3 +7726,12 @@ timestamp_utc,trigger_type,site,step,status
 2026-12-26T16:05:42.135575+00:00,injury_refresh_scheduled,fd,fd_classic_wk16_main_27Dec2026,cheat_sheet,success
 2026-12-26T16:05:42.135575+00:00,injury_refresh_scheduled,fd,fd_classic_wk16_main_27Dec2026,pivot_finder,success
 2026-12-26T16:05:42.135575+00:00,injury_refresh_scheduled,fd,fd_classic_wk16_main_27Dec2026,field_blueprint,success
+2026-12-26T16:13:49.712197+00:00,light_vegas_refresh,dk,dk_classic_wk16_early_27Dec2026,build_projections,success
+2026-12-26T16:13:49.712197+00:00,light_vegas_refresh,dk,dk_classic_wk16_early_27Dec2026,status_apply,success
+2026-12-26T16:13:49.712197+00:00,light_vegas_refresh,dk,dk_classic_wk16_early_27Dec2026,cheat_sheet,success
+2026-12-26T16:14:05.451587+00:00,light_vegas_refresh,dk,dk_classic_wk16_main_27Dec2026,build_projections,success
+2026-12-26T16:14:05.451587+00:00,light_vegas_refresh,dk,dk_classic_wk16_main_27Dec2026,status_apply,success
+2026-12-26T16:14:05.451587+00:00,light_vegas_refresh,dk,dk_classic_wk16_main_27Dec2026,cheat_sheet,success
+2026-12-26T16:13:49.574472+00:00,light_vegas_refresh,fd,fd_classic_wk16_main_27Dec2026,build_projections,success
+2026-12-26T16:13:49.574472+00:00,light_vegas_refresh,fd,fd_classic_wk16_main_27Dec2026,status_apply,success
+2026-12-26T16:13:49.574472+00:00,light_vegas_refresh,fd,fd_classic_wk16_main_27Dec2026,cheat_sheet,success
