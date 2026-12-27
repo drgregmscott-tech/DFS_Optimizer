@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-27T10:35:41Z",
+  "updated_at_utc": "2026-12-27T12:46:18Z",
   "provider_used": "propline",
-  "quota_remaining": 999.0,
+  "quota_remaining": 989.0,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
       "status": "fresh",
@@ -233,9 +233,9 @@
       "reason": "",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 999.0,
-      "updated_at_utc": "2026-12-27T10:35:41Z",
-      "pulled_at_utc": "2026-12-27T10:35:43Z",
+      "quota_remaining": 989.0,
+      "updated_at_utc": "2026-12-27T12:46:18Z",
+      "pulled_at_utc": "2026-12-27T12:46:21Z",
       "n_games": 8,
       "n_players": 295,
       "n_books": 11,
@@ -258,9 +258,9 @@
       "reason": "",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 999.0,
-      "updated_at_utc": "2026-12-27T10:35:41Z",
-      "pulled_at_utc": "2026-12-27T10:35:43Z",
+      "quota_remaining": 989.0,
+      "updated_at_utc": "2026-12-27T12:46:18Z",
+      "pulled_at_utc": "2026-12-27T12:46:21Z",
       "n_games": 8,
       "n_players": 295,
       "n_books": 11,
@@ -283,14 +283,15 @@
       "reason": "",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 999.0,
-      "updated_at_utc": "2026-12-27T10:35:41Z",
-      "pulled_at_utc": "2026-12-27T10:35:43Z",
+      "quota_remaining": 989.0,
+      "updated_at_utc": "2026-12-27T12:46:18Z",
+      "pulled_at_utc": "2026-12-27T12:46:21Z",
       "n_games": 6,
       "n_players": 226,
-      "n_books": 10,
+      "n_books": 11,
       "books": [
         "betmgm",
+        "betonlineag",
         "betrivers",
         "betway",
         "bovada",
@@ -301,6 +302,22 @@
         "pinnacle",
         "thescorebet"
       ]
+    },
+    "dk_showdown_wk16_JAX_DAL_27Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 13h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-27T12:46:18Z"
+    },
+    "dk_showdown_wk16_NYG_DET_28Dec2026": {
+      "status": "skipped_not_due",
+      "reason": "lock in 36h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-27T12:46:18Z"
     }
   }
 }
