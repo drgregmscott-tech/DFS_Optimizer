@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-27T16:42:13Z",
+  "updated_at_utc": "2026-12-27T17:02:19Z",
   "provider_used": "propline",
-  "quota_remaining": 988.0,
+  "quota_remaining": null,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
       "status": "fresh",
@@ -229,12 +229,12 @@
       ]
     },
     "dk_classic_wk16_main_27Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 988.0,
-      "updated_at_utc": "2026-12-27T16:42:13Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-27T17:02:19Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 8,
       "n_players": 291,
@@ -254,12 +254,12 @@
       ]
     },
     "fd_classic_wk16_main_27Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 988.0,
-      "updated_at_utc": "2026-12-27T16:42:13Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-27T17:02:19Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 8,
       "n_players": 291,
@@ -279,12 +279,12 @@
       ]
     },
     "dk_classic_wk16_early_27Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 988.0,
-      "updated_at_utc": "2026-12-27T16:42:13Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-27T17:02:19Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 6,
       "n_players": 221,
@@ -304,12 +304,12 @@
       ]
     },
     "dk_showdown_wk16_JAX_DAL_27Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 988.0,
-      "updated_at_utc": "2026-12-27T16:42:13Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-27T17:02:19Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 1,
       "n_players": 39,
@@ -330,11 +330,11 @@
     },
     "dk_showdown_wk16_NYG_DET_28Dec2026": {
       "status": "skipped_not_due",
-      "reason": "lock in 33h; pulls start 10h out",
+      "reason": "lock in 32h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-27T16:42:13Z"
+      "updated_at_utc": "2026-12-27T17:02:19Z"
     }
   }
 }
