@@ -1,5 +1,5 @@
 {
-  "_comment": "Week 16 (Christmas week: HOU@PHI Thu 12/24, 3-game main 12/25, Sunday main/early 12/27). Week 15 entries pruned 2026-12-23; workflow auto-skips locked entries past lock_time_utc + 5m.",
+  "_comment": "Week 16 (Christmas week: HOU@PHI Thu 12/24, 3-game main 12/25, Sunday main/early 12/27, JAX@DAL SNF 12/27, NYG@DET MNF 12/28). Week 15 entries pruned 2026-12-23; workflow auto-skips locked entries past lock_time_utc + 5m.",
   "_field_notes": {
     "slate_id": "Unique slate key (e.g. dk_classic_wk15_main_20Dec2026, dk_showdown_wk15_NE_KC_21Dec2026).",
     "site": "'dk' or 'fd'.",
@@ -64,6 +64,22 @@
       "season": 2026,
       "week": 16,
       "lock_time_utc": "2026-12-27T18:00:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk16_JAX_DAL_27Dec2026",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 16,
+      "lock_time_utc": "2026-12-28T01:20:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk16_NYG_DET_28Dec2026",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 16,
+      "lock_time_utc": "2026-12-29T01:15:00Z"
     }
   ]
 }
