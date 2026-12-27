@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-27T17:02:19Z",
+  "updated_at_utc": "2026-12-27T17:10:39Z",
   "provider_used": "propline",
   "quota_remaining": null,
   "slates": {
@@ -230,11 +230,11 @@
     },
     "dk_classic_wk16_main_27Dec2026": {
       "status": "fresh",
-      "reason": "snapshot is 20 min old",
+      "reason": "snapshot is 28 min old",
       "provider": "propline",
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-27T17:02:19Z",
+      "updated_at_utc": "2026-12-27T17:10:39Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 8,
       "n_players": 291,
@@ -255,11 +255,11 @@
     },
     "fd_classic_wk16_main_27Dec2026": {
       "status": "fresh",
-      "reason": "snapshot is 20 min old",
+      "reason": "snapshot is 28 min old",
       "provider": "propline",
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-27T17:02:19Z",
+      "updated_at_utc": "2026-12-27T17:10:39Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 8,
       "n_players": 291,
@@ -280,11 +280,11 @@
     },
     "dk_classic_wk16_early_27Dec2026": {
       "status": "fresh",
-      "reason": "snapshot is 20 min old",
+      "reason": "snapshot is 28 min old",
       "provider": "propline",
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-27T17:02:19Z",
+      "updated_at_utc": "2026-12-27T17:10:39Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 6,
       "n_players": 221,
@@ -305,11 +305,11 @@
     },
     "dk_showdown_wk16_JAX_DAL_27Dec2026": {
       "status": "fresh",
-      "reason": "snapshot is 20 min old",
+      "reason": "snapshot is 28 min old",
       "provider": "propline",
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-27T17:02:19Z",
+      "updated_at_utc": "2026-12-27T17:10:39Z",
       "pulled_at_utc": "2026-12-27T16:42:17Z",
       "n_games": 1,
       "n_players": 39,
@@ -334,7 +334,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-27T17:02:19Z"
+      "updated_at_utc": "2026-12-27T17:10:39Z"
     }
   }
 }
