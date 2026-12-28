@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2026-12-28T00:01:51Z",
+  "updated_at_utc": "2026-12-28T00:22:09Z",
   "provider_used": "propline",
-  "quota_remaining": 999.0,
+  "quota_remaining": null,
   "slates": {
     "dk_showdown_wk15_DET_MIN_20Dec2026": {
       "status": "fresh",
@@ -304,12 +304,12 @@
       ]
     },
     "dk_showdown_wk16_JAX_DAL_27Dec2026": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 999.0,
-      "updated_at_utc": "2026-12-28T00:01:51Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2026-12-28T00:22:09Z",
       "pulled_at_utc": "2026-12-28T00:01:52Z",
       "n_games": 1,
       "n_players": 37,
@@ -334,7 +334,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2026-12-28T00:01:51Z"
+      "updated_at_utc": "2026-12-28T00:22:09Z"
     }
   }
 }
