@@ -1,160 +1,160 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
-QB,1,1,00-0036971,Trevor Lawrence,JAX,DAL,9800,24.92192433694242,52.59086709259199,10,1.322,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.16x league-avg to QBs (smash spot)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+QB,1,1,00-0036971,Trevor Lawrence,JAX,DAL,9800,26.94805274666139,41.54694296955975,10,1.466,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.16x league-avg to QBs (smash spot)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 18.9 pts/game season avg, 13 games (projection running above average)
-• Usage: 36.0 pass att + 2.8 rush att projected; 32.3 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
-• Value: 2.54 pts/$1K (cheap for this slate)
-• Range: 10.0–42.5 pts (4.3x ceiling; low bust risk; under half his average in 1 of 12 games)
-• Captain: $14,700, 37.4 pts, 17.0% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,99.9,locked-in role,low bust risk,,0.982,14700,37.38288650541363,16.967686638022798,2.54,smash spot,elite,Proj above avg (+6.0),,pos:Smash spot matchup;pos:Elite env (29.8);pos:Locked-in role (100);pos:Low bust risk;pos:2.5 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+6.0),10.0
-WR,1,2,00-0038606,Parker Washington,JAX,DAL,8800,18.482350259175643,35.669693485129265,10,1.105,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DAL allows 1.08x league-avg (favorable); teammates at WR2/3: 1.08x (favorable)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
-• History: 15.8 pts/game season avg, 11 games (in line with average)
-• Usage: 8.7 targets projected (26% of team targets); 11.3 targets/game last 3 (actual), 76% of snaps last 3 games (locked-in role; usage trending up)
-• Value: 2.10 pts/$1K (cheap for this slate)
-• Range: 4.2–39.6 pts (4.5x ceiling; low bust risk; under half his average in 2 of 10 games)
-• Captain: $13,200, 27.7 pts, 11.9% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,93.5,locked-in role,low bust risk,,0.935,13200,27.723525388763463,11.9284233743505,2.1,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.8);pos:Locked-in role (94);pos:Low bust risk;pos:2.1 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
-WR,2,3,00-0034960,Jakobi Meyers,JAX,DAL,7400,15.873898640735566,36.77633243343659,10,1.095,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.08x league-avg (favorable); teammates at WR1: 1.08x (favorable)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Usage: 36.1 pass att + 2.7 rush att projected; 32.3 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
+• Value: 2.75 pts/$1K (cheap for this slate)
+• Range: 11.2–45.6 pts (4.7x ceiling; low bust risk; under half his average in 1 of 12 games)
+• Captain: $14,700, 40.4 pts, 24.2% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,100.0,locked-in role,low bust risk,,0.983,14700,40.42207911999208,24.20534258518037,2.75,smash spot,elite,Proj above avg (+8.0),,pos:Smash spot matchup;pos:Elite env (29.8);pos:Locked-in role (100);pos:Low bust risk;pos:2.7 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+8.0),10.0
+WR,1,2,00-0038606,Parker Washington,JAX,DAL,8800,19.745197187081025,44.90546331187917,10,1.145,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DAL allows 1.08x league-avg (favorable); teammates at WR2/3: 1.08x (favorable)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
+• History: 15.8 pts/game season avg, 11 games (projection running above average)
+• Usage: 8.8 targets projected (26% of team targets); 11.3 targets/game last 3 (actual), 76% of snaps last 3 games (locked-in role; usage trending up)
+• Value: 2.24 pts/$1K (cheap for this slate)
+• Range: 4.2–42.2 pts (4.8x ceiling; low bust risk; under half his average in 2 of 10 games)
+• Captain: $13,200, 29.6 pts, 13.2% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,93.8,locked-in role,low bust risk,,0.935,13200,29.61779578062153,13.212163189224258,2.24,favorable,elite,Proj above avg (+3.9),,pos:Favorable matchup;pos:Elite env (29.8);pos:Locked-in role (94);pos:Low bust risk;pos:2.2 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj above avg (+3.9),9.0
+WR,2,3,00-0034960,Jakobi Meyers,JAX,DAL,7400,16.39622607287084,34.752923842111734,10,1.047,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.08x league-avg (favorable); teammates at WR1: 1.08x (favorable)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 10.5 pts/game season avg, 14 games (projection running above average)
-• Usage: 8.0 targets projected (24% of team targets); 10.7 targets/game last 3 (actual), 88% of snaps last 3 games (locked-in role; usage dipping)
-• Value: 2.15 pts/$1K (cheap for this slate)
-• Range: 3.4–34.5 pts (4.7x ceiling; low bust risk; under half his average in 2 of 12 games)
-• Captain: $11,100, 23.8 pts, 11.9% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,90.3,locked-in role,low bust risk,,0.894,11100,23.81084796110335,11.9284233743505,2.15,favorable,elite,Proj above avg (+5.4),,pos:Favorable matchup;pos:Elite env (29.8);pos:Locked-in role (90);pos:Low bust risk;pos:2.1 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj above avg (+5.4),9.0
-WR,3,4,00-0037247,George Pickens,DAL,JAX,9600,19.49725195759694,41.79832591778596,9,1.007,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.14x league-avg (favorable); teammates at WR1: 0.99x (neutral)
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Usage: 7.8 targets projected (23% of team targets); 10.7 targets/game last 3 (actual), 88% of snaps last 3 games (locked-in role; usage dipping)
+• Value: 2.22 pts/$1K (cheap for this slate)
+• Range: 3.5–35.6 pts (4.8x ceiling; low bust risk; under half his average in 2 of 12 games)
+• Captain: $11,100, 24.6 pts, 9.1% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,88.7,locked-in role,low bust risk,,0.89,11100,24.59433910930625,9.099036316091327,2.22,favorable,elite,Proj above avg (+5.9),,pos:Favorable matchup;pos:Elite env (29.8);pos:Locked-in role (89);pos:Low bust risk;pos:2.2 pts/$1K (cheap for this slate);pos:Value grade 9/10;neu:Proj above avg (+5.9),9.0
+WR,3,4,00-0037247,George Pickens,DAL,JAX,9600,20.11285416421373,37.67965415557971,9,0.97,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.14x league-avg (favorable); teammates at WR1: 0.99x (neutral)
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 16.3 pts/game season avg, 13 games (projection running above average)
-• Usage: 9.9 targets projected (27% of team targets); 8.3 targets/game last 3 (actual), 75% of snaps last 3 games (locked-in role; usage dipping)
-• Value: 2.03 pts/$1K (cheap for this slate)
-• Range: 4.9–41.5 pts (4.3x ceiling; low bust risk; under half his average in 3 of 12 games)
-• Captain: $14,400, 29.2 pts, 9.9% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,90.3,locked-in role,low bust risk,,0.859,14400,29.24587793639541,9.857336975623678,2.03,favorable,plus,Proj above avg (+3.2),,pos:Favorable matchup;pos:Plus env (26.7);pos:Locked-in role (90);pos:Low bust risk;pos:2.0 pts/$1K (cheap for this slate);pos:Value grade 8/10;neu:Proj above avg (+3.2),8.0
-QB,2,5,00-0033077,Dak Prescott,DAL,JAX,10400,23.860612948871832,54.34760844841146,9,0.977,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.90x league-avg to QBs (below average)
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Usage: 9.8 targets projected (27% of team targets); 8.3 targets/game last 3 (actual), 75% of snaps last 3 games (locked-in role; usage dipping)
+• Value: 2.10 pts/$1K (cheap for this slate)
+• Range: 4.9–42.8 pts (4.5x ceiling; low bust risk; under half his average in 3 of 12 games)
+• Captain: $14,400, 30.2 pts, 9.1% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,90.3,locked-in role,low bust risk,,0.859,14400,30.169281246320587,9.099036316091327,2.1,favorable,plus,Proj above avg (+3.8),,pos:Favorable matchup;pos:Plus env (26.8);pos:Locked-in role (90);pos:Low bust risk;pos:2.1 pts/$1K (cheap for this slate);pos:Value grade 8/10;neu:Proj above avg (+3.8),8.0
+QB,2,5,00-0033077,Dak Prescott,DAL,JAX,10400,25.490259447393573,49.12627991105191,9,0.963,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.90x league-avg to QBs (below average)
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 23.3 pts/game season avg, 14 games (in line with average)
-• Usage: 35.9 pass att + 3.2 rush att projected; 25.7 pass att/game last 3 (actual), 95% of snaps last 3 games (locked-in role; usage dipping)
-• Value: 2.29 pts/$1K (cheap for this slate)
-• Range: 9.7–41.0 pts (3.9x ceiling; low bust risk; under half his average in 1 of 13 games)
-• Captain: $15,600, 35.8 pts, 16.3% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,96.6,locked-in role,low bust risk,,0.837,15600,35.79091942330775,16.289295118366613,2.29,below average,plus,,,neg:Below average matchup;pos:Plus env (26.7);pos:Locked-in role (97);pos:Low bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
-WR,4,6,00-0036358,CeeDee Lamb,DAL,JAX,10600,20.32396049754077,36.77633243343661,9,0.77,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): JAX allows 0.99x league-avg (neutral); teammates at WR2/3: 1.14x (favorable)
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Usage: 36.0 pass att + 3.1 rush att projected; 25.7 pass att/game last 3 (actual), 95% of snaps last 3 games (locked-in role; usage dipping)
+• Value: 2.45 pts/$1K (cheap for this slate)
+• Range: 10.5–42.0 pts (4.0x ceiling; low bust risk; under half his average in 1 of 13 games)
+• Captain: $15,600, 38.2 pts, 14.9% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,96.9,locked-in role,low bust risk,,0.837,15600,38.23538917109036,14.875616432098132,2.45,below average,plus,,,neg:Below average matchup;pos:Plus env (26.8);pos:Locked-in role (97);pos:Low bust risk;pos:2.5 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
+WR,4,6,00-0036358,CeeDee Lamb,DAL,JAX,10600,21.14186546186105,34.03621010898998,9,0.821,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): JAX allows 0.99x league-avg (neutral); teammates at WR2/3: 1.14x (favorable)
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 22.6 pts/game season avg, 14 games (in line with average)
 • Usage: 10.1 targets projected (28% of team targets); 7.7 targets/game last 3 (actual), 84% of snaps last 3 games (locked-in role; usage trending down)
-• Value: 1.92 pts/$1K (fair for this slate)
-• Range: 5.2–41.0 pts (3.9x ceiling; low bust risk; under half his average in 1 of 13 games)
-• Captain: $15,900, 30.5 pts, 5.1% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,91.6,locked-in role,low bust risk,,0.792,15900,30.485940746311165,5.117670535703401,1.92,neutral,plus,,,neu:Neutral matchup;pos:Plus env (26.7);pos:Locked-in role (92);pos:Low bust risk;neu:1.9 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-RB,1,7,00-0036997,Javonte Williams,DAL,JAX,8600,15.562074571708608,29.19476792647561,8,0.579,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.67x league-avg rushing pts (tough), 0.98x receiving pts (neutral) to RBs
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Value: 1.99 pts/$1K (fair for this slate)
+• Range: 5.4–43.8 pts (4.1x ceiling; low bust risk; under half his average in 1 of 13 games)
+• Captain: $15,900, 31.7 pts, 6.8% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,91.6,locked-in role,low bust risk,,0.792,15900,31.712798192791578,6.821375916780956,1.99,neutral,plus,,,neu:Neutral matchup;pos:Plus env (26.8);pos:Locked-in role (92);pos:Low bust risk;neu:2.0 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+RB,1,7,00-0036997,Javonte Williams,DAL,JAX,8600,16.29468000295061,26.608654432358552,8,0.691,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.67x league-avg rushing pts (tough), 0.98x receiving pts (neutral) to RBs
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 17.9 pts/game season avg, 14 games (in line with average)
-• Usage: 16.0 touches projected (13.0 carries + 3.0 targets, 73% of RB carries); 22.0 touches/game last 3 (actual), 70% of snaps last 3 games (locked-in role; usage dipping)
-• Value: 1.81 pts/$1K (fair for this slate)
-• Range: 3.0–33.4 pts (3.9x ceiling; low bust risk; under half his average in 4 of 13 games)
-• Captain: $12,900, 23.3 pts, 5.1% owned as CPT; RB captain is fine; the builds don't require a partner",,False,88.0,locked-in role,low bust risk,,0.75,12900,23.34311185756291,5.117670535703401,1.81,tough,plus,,,neg:Tough matchup;pos:Plus env (26.7);pos:Locked-in role (88);pos:Low bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-RB,2,8,00-0040719,Bhayshul Tuten,JAX,DAL,9000,15.18733575069071,18.856858345169545,7,0.494,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Usage: 15.4 touches projected (12.4 carries + 2.9 targets, 72% of RB carries); 22.0 touches/game last 3 (actual), 70% of snaps last 3 games (locked-in role; usage dipping)
+• Value: 1.89 pts/$1K (fair for this slate)
+• Range: 3.0–36.4 pts (4.2x ceiling; low bust risk; under half his average in 4 of 13 games)
+• Captain: $12,900, 24.4 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,85.6,locked-in role,low bust risk,,0.745,12900,24.44202000442592,0.723236343333857,1.89,tough,plus,,,neg:Tough matchup;pos:Plus env (26.8);pos:Locked-in role (86);pos:Low bust risk;neu:1.9 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
+RB,2,8,00-0040719,Bhayshul Tuten,JAX,DAL,9000,15.936621367528948,23.693551004477715,7,0.477,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 15.6 pts/game season avg, 12 games (in line with average)
-• Usage: 15.1 touches projected (13.0 carries + 2.1 targets, 53% of RB carries); 19.0 touches/game last 3 (actual), 50% of snaps last 3 games (solid role)
-• Value: 1.69 pts/$1K (fair for this slate)
-• Range: 2.4–33.8 pts (3.8x ceiling; low bust risk; under half his average in 0 of 10 games)
-• Captain: $13,500, 22.8 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,68.8,solid role,low bust risk,,0.642,13500,22.781003626036068,0.7266174882736127,1.69,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.8);neu:Solid role (69);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-WR,5,9,00-0039410,Ryan Flournoy,DAL,JAX,4400,8.468850302155264,27.03041185278397,6,0.537,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.14x league-avg (favorable); teammates at WR1: 0.99x (neutral)
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Usage: 14.9 touches projected (12.8 carries + 2.1 targets, 53% of RB carries); 19.0 touches/game last 3 (actual), 50% of snaps last 3 games (solid role)
+• Value: 1.77 pts/$1K (fair for this slate)
+• Range: 2.7–35.1 pts (3.9x ceiling; low bust risk; under half his average in 0 of 10 games)
+• Captain: $13,500, 23.9 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,68.1,solid role,low bust risk,,0.675,13500,23.90493205129342,0.723236343333857,1.77,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.8);neu:Solid role (68);pos:Low bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+WR,5,9,00-0039410,Ryan Flournoy,DAL,JAX,4400,8.669240948041965,34.752923842111734,6,0.444,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.14x league-avg (favorable); teammates at WR1: 0.99x (neutral)
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 8.6 pts/game season avg, 13 games (in line with average)
 • Usage: 4.4 targets projected (12% of team targets); 4.0 targets/game last 3 (actual), 68% of snaps last 3 games (part-time role; missed recent time; usage trending up)
-• Value: 1.92 pts/$1K (fair for this slate)
-• Range: 1.5–18.9 pts (4.3x ceiling; high bust risk; under half his average in 4 of 13 games)
-• Captain: $6,600, 12.7 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",Fragile Chalk,False,39.0,part-time role,high bust risk,,0.617,6600,12.703275453232896,0.7266174882736127,1.92,favorable,plus,,,pos:Favorable matchup;pos:Plus env (26.7);warn:Part-time role (39);neg:High bust risk;neu:1.9 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
-TE,1,10,00-0039530,Brevyn Spann-Ford,DAL,JAX,2800,5.050734072217875,22.92212001037156,6,0.227,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): JAX allows 0.79x league-avg (tough); teammates at TE2/3: 0.77x (tough; small numbers, swings a lot)
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Value: 1.97 pts/$1K (fair for this slate)
+• Range: 1.6–19.3 pts (4.4x ceiling; high bust risk; under half his average in 4 of 13 games)
+• Captain: $6,600, 13.0 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",Fragile Chalk,False,38.8,part-time role,high bust risk,,0.582,6600,13.003861422062949,0.723236343333857,1.97,favorable,plus,,,pos:Favorable matchup;pos:Plus env (26.8);warn:Part-time role (39);neg:High bust risk;neu:2.0 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
+TE,1,10,00-0039530,Brevyn Spann-Ford,DAL,JAX,2800,5.251401800913228,24.064757775097743,6,0.195,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): JAX allows 0.79x league-avg (tough); teammates at TE2/3: 0.77x (tough; small numbers, swings a lot)
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 3.6 pts/game season avg, 14 games (in line with average)
 • Usage: 2.9 targets projected (8% of team targets); 2.0 targets/game last 3 (actual), 73% of snaps last 3 games (part-time role)
-• Value: 1.80 pts/$1K (fair for this slate)
-• Range: 0.4–11.3 pts (4.0x ceiling; elevated bust risk; under half his average in 3 of 13 games)
-• Captain: $4,200, 7.6 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",Solid Value,False,42.0,part-time role,elevated bust risk,,0.554,4200,7.576101108326812,0.7266174882736127,1.8,tough,plus,,,neg:Tough matchup;pos:Plus env (26.7);warn:Part-time role (42);warn:Elevated bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-RB,3,11,00-0032104,Ameer Abdullah,JAX,DAL,1400,3.156903758188573,18.856858345169535,5,0.041,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Value: 1.88 pts/$1K (fair for this slate)
+• Range: 0.5–11.6 pts (4.1x ceiling; elevated bust risk; under half his average in 3 of 13 games)
+• Captain: $4,200, 7.9 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",Solid Value,False,42.0,part-time role,elevated bust risk,,0.554,4200,7.877102701369841,0.723236343333857,1.88,tough,plus,,,neg:Tough matchup;pos:Plus env (26.8);warn:Part-time role (42);warn:Elevated bust risk;neu:1.9 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+RB,3,11,00-0032104,Ameer Abdullah,JAX,DAL,1400,3.2573837530436256,22.182280854868875,5,-0.073,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 2.0 pts/game season avg, 12 games (in line with average)
-• Usage: 3.4 touches projected (2.8 carries + 0.7 targets, 11% of RB carries); 8.0 touches/game last 3 (actual), 31% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 2.25 pts/$1K (fair for this slate)
-• Range: 0.1–8.1 pts (very high bust risk; under half his average in 4 of 9 games)
-• Captain: $2,100, 4.7 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,very high bust risk,,0.489,2100,4.7353556372828605,0.7266174882736127,2.25,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.8);neg:Punt-level role (27);neg:Very high bust risk;neu:2.3 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (19% own),5.0
-K,1,12,00-0037692,Brandon Aubrey,DAL,JAX,5000,8.3518,18.86853940907588,5,-0.178,"game environment, history, kicker usage, value, range, captain","• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Usage: 3.4 touches projected (2.7 carries + 0.7 targets, 11% of RB carries); 8.0 touches/game last 3 (actual), 31% of snaps last 3 games (punt-level role; missed recent time)
+• Value: 2.33 pts/$1K (fair for this slate)
+• Range: 0.2–8.0 pts (very high bust risk; under half his average in 4 of 9 games)
+• Captain: $2,100, 4.9 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,very high bust risk,,0.489,2100,4.886075629565438,0.723236343333857,2.33,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.8);neg:Punt-level role (27);neg:Very high bust risk;neu:2.3 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
+K,1,12,00-0037692,Brandon Aubrey,DAL,JAX,5000,8.3518,18.574132259391718,4,-0.273,"game environment, history, kicker usage, value, range, captain","• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 9.0 pts/game season avg (in line with average)
 • Kicker usage: 1.3 FG attempts + 3.0 extra-point attempts per game, last 3 games; indoors
 • Value: 1.67 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 12.5 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.475,7500,12.5277,0.3261922442757394,1.67,,plus,,,pos:Plus env (26.7);neu:1.7 pts/$1K (fair for this slate),
-TE,2,13,00-0041503,Nate Boerkircher,JAX,DAL,1600,2.886506363821012,15.648124443045887,4,-0.055,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): DAL allows 0.79x league-avg (tough; small numbers, swings a lot); teammates at TE1: 1.00x (neutral)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Captain: $7,500, 12.5 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.44,7500,12.5277,0.3246743847775585,1.67,,plus,,,pos:Plus env (26.8);neu:1.7 pts/$1K (fair for this slate),
+TE,2,13,00-0041503,Nate Boerkircher,JAX,DAL,1600,2.869083291862499,12.825556913272314,4,-0.101,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): DAL allows 0.79x league-avg (tough; small numbers, swings a lot); teammates at TE1: 1.00x (neutral)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 3.2 pts/game season avg, 12 games (in line with average)
-• Usage: 1.4 targets projected (4% of team targets); 1.7 targets/game last 3 (actual), 56% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 1.80 pts/$1K (fair for this slate)
-• Range: 0.0–8.0 pts (very high bust risk; under half his average in 4 of 12 games)
-• Captain: $2,400, 4.3 pts, 3.0% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,19.9,punt-level role,very high bust risk,,0.44,2400,4.329759545731518,2.983729914804774,1.8,tough,elite,,,neg:Tough matchup;pos:Elite env (29.8);neg:Punt-level role (20);neg:Very high bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (16% own),5.0
-WR,6,14,00-0039893,Brian Thomas Jr.,JAX,DAL,3400,4.621412759637354,10.595676403767971,4,-0.295,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.08x league-avg (favorable); teammates at WR1: 1.08x (favorable)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
-• History: 3.7 pts/game season avg, 13 games (in line with average)
-• Usage: 2.7 targets projected (8% of team targets); 3.0 targets/game last 3 (actual), 59% of snaps last 3 games (punt-level role)
-• Value: 1.36 pts/$1K (fair for this slate)
-• Range: 0.0–11.3 pts (3.3x ceiling; very high bust risk; under half his average in 6 of 12 games)
-• Captain: $5,100, 6.9 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,32.4,punt-level role,very high bust risk,,0.395,5100,6.932119139456031,0.7266174882736127,1.36,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.8);neg:Punt-level role (32);neg:Very high bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-WR,7,15,00-0037801,KaVontae Turpin,DAL,JAX,2000,2.6140531476493605,1.7696728947631115,3,-0.324,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.14x league-avg (favorable); teammates at WR1: 0.99x (neutral)
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Usage: 1.3 targets projected (4% of team targets); 1.7 targets/game last 3 (actual), 56% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.79 pts/$1K (fair for this slate)
+• Range: 0.0–8.2 pts (very high bust risk; under half his average in 4 of 12 games)
+• Captain: $2,400, 4.3 pts, 3.0% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,19.9,punt-level role,very high bust risk,,0.44,2400,4.3036249377937486,2.969845823841028,1.79,tough,elite,,,neg:Tough matchup;pos:Elite env (29.8);neg:Punt-level role (20);neg:Very high bust risk;neu:1.8 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (13% own),5.0
+WR,6,14,00-0037801,KaVontae Turpin,DAL,JAX,2000,2.797604926458783,9.761002200742832,4,-0.241,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): JAX allows 1.14x league-avg (favorable); teammates at WR1: 0.99x (neutral)
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 3.8 pts/game season avg, 10 games (in line with average)
-• Usage: 1.4 targets projected (4% of team targets); 1.3 targets/game last 3 (actual), 15% of snaps last 3 games (punt-level role; missed recent time)
-• Value: 1.31 pts/$1K (fair for this slate)
-• Range: 0.0–7.0 pts (3.5x ceiling; very high bust risk; under half his average in 3 of 8 games)
-• Captain: $3,000, 3.9 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,27.0,punt-level role,very high bust risk,,0.35,3000,3.9210797214740407,0.7266174882736127,1.31,favorable,plus,,,pos:Favorable matchup;pos:Plus env (26.7);neg:Punt-level role (27);neg:Very high bust risk;neu:1.3 pts/$1K (fair for this slate);neg:Value grade 3/10;pos:GPP leverage (2% own),3.0
-WR,8,16,00-0041100,Josh Cameron,JAX,DAL,5800,7.48230639108225,1.7696728947631115,3,-0.333,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.08x league-avg (favorable); teammates at WR1: 1.08x (favorable)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Usage: 1.3 targets projected (4% of team targets); 1.3 targets/game last 3 (actual), 15% of snaps last 3 games (punt-level role; missed recent time)
+• Value: 1.40 pts/$1K (fair for this slate)
+• Range: 0.0–7.6 pts (3.8x ceiling; very high bust risk; under half his average in 3 of 8 games)
+• Captain: $3,000, 4.2 pts, 0.7% owned as CPT; fine as captain, but needs Dak Prescott in the FLEX (the builds enforce it)",,False,27.0,punt-level role,very high bust risk,,0.419,3000,4.196407389688174,0.723236343333857,1.4,favorable,plus,,,pos:Favorable matchup;pos:Plus env (26.8);neg:Punt-level role (27);neg:Very high bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 4/10;pos:GPP leverage (10% own),4.0
+WR,7,15,00-0041100,Josh Cameron,JAX,DAL,5800,7.808963809380191,1.7420605639130662,3,-0.287,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.08x league-avg (favorable); teammates at WR1: 1.08x (favorable)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 6.1 pts/game season avg, 14 games (in line with average)
 • Usage: 3.6 targets projected (11% of team targets); 4.7 targets/game last 3 (actual), 67% of snaps last 3 games (part-time role; usage trending down)
-• Value: 1.29 pts/$1K (fair for this slate)
-• Range: 1.1–17.2 pts (3.0x ceiling; high bust risk; under half his average in 4 of 12 games)
-• Captain: $8,700, 11.2 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,30.5,part-time role,high bust risk,,0.322,8700,11.223459586623374,0.7266174882736127,1.29,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.8);warn:Part-time role (30);neg:High bust risk;neu:1.3 pts/$1K (fair for this slate);neg:Value grade 3/10,3.0
-K,2,17,00-0039409,Cam Little,JAX,DAL,5400,8.06875,26.73043082952416,3,-0.402,"game environment, history, kicker usage, value, range, captain","• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Value: 1.35 pts/$1K (fair for this slate)
+• Range: 1.1–18.2 pts (3.1x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $8,700, 11.7 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,30.5,part-time role,high bust risk,,0.357,8700,11.713445714070286,0.723236343333857,1.35,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.8);warn:Part-time role (30);neg:High bust risk;neu:1.3 pts/$1K (fair for this slate);neg:Value grade 3/10,3.0
+WR,8,16,00-0039893,Brian Thomas Jr.,JAX,DAL,3400,4.864631778736417,12.825556913272308,3,-0.327,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DAL allows 1.08x league-avg (favorable); teammates at WR1: 1.08x (favorable)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
+• History: 3.7 pts/game season avg, 13 games (in line with average)
+• Usage: 2.7 targets projected (8% of team targets); 3.0 targets/game last 3 (actual), 59% of snaps last 3 games (punt-level role)
+• Value: 1.43 pts/$1K (fair for this slate)
+• Range: 0.1–11.4 pts (3.4x ceiling; very high bust risk; under half his average in 6 of 12 games)
+• Captain: $5,100, 7.3 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,32.4,punt-level role,very high bust risk,,0.326,5100,7.296947668104625,0.723236343333857,1.43,favorable,elite,,,pos:Favorable matchup;pos:Elite env (29.8);neg:Punt-level role (32);neg:Very high bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+RB,4,17,00-0036158,J.K. Dobbins,JAX,DAL,4000,5.188874095761786,1.7420605639130662,3,-0.344,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
+• History: 6.7 pts/game season avg, 12 games (in line with average)
+• Usage: 6.2 touches projected (5.8 carries + 0.4 targets, 24% of RB carries); 8.3 touches/game last 3 (actual), 12% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
+• Value: 1.30 pts/$1K (pricey for this slate)
+• Range: 0.3–13.2 pts (3.3x ceiling; high bust risk; under half his average in 2 of 10 games)
+• Captain: $6,000, 7.8 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,high bust risk,,0.28,6000,7.783311143642679,0.723236343333857,1.3,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.8);neg:Punt-level role (27);neg:High bust risk;neg:1.3 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+K,2,18,00-0039409,Cam Little,JAX,DAL,5400,8.06875,26.31335403413826,2,-0.49,"game environment, history, kicker usage, value, range, captain","• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 10.8 pts/game season avg (in line with average)
 • Kicker usage: 2.0 FG attempts + 1.7 extra-point attempts per game, last 3 games; indoors
 • Value: 1.49 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $8,100, 12.1 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.301,8100,12.103125,0.3261922442757394,1.49,,elite,,,pos:Elite env (29.8);neu:1.5 pts/$1K (fair for this slate),
-TE,3,18,00-0038935,Brenton Strange,JAX,DAL,4800,6.465947554982248,6.695582542640605,3,-0.359,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DAL allows 1.00x league-avg (neutral); teammates at TE2/3: 0.79x (tough; small numbers, swings a lot)
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Captain: $8,100, 12.1 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.267,8100,12.103125,0.3246743847775585,1.49,,elite,,,pos:Elite env (29.8);neu:1.5 pts/$1K (fair for this slate),
+TE,3,19,00-0038935,Brenton Strange,JAX,DAL,4800,6.549333415290117,1.7420605639130662,2,-0.382,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DAL allows 1.00x league-avg (neutral); teammates at TE2/3: 0.79x (tough; small numbers, swings a lot)
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 7.7 pts/game season avg, 13 games (in line with average)
 • Usage: 3.0 targets projected (9% of team targets); 2.7 targets/game last 3 (actual), 73% of snaps last 3 games (part-time role; usage trending down)
-• Value: 1.35 pts/$1K (fair for this slate)
-• Range: 1.0–14.3 pts (3.0x ceiling; high bust risk; under half his average in 2 of 11 games)
-• Captain: $7,200, 9.7 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,34.3,part-time role,high bust risk,,0.295,7200,9.698921332473372,0.7266174882736127,1.35,neutral,elite,,,neu:Neutral matchup;pos:Elite env (29.8);warn:Part-time role (34);neg:High bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-RB,4,19,00-0036158,J.K. Dobbins,JAX,DAL,4000,4.801072061078557,1.7696728947631115,2,-0.461,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
-• History: 6.7 pts/game season avg, 12 games (in line with average)
-• Usage: 6.4 touches projected (6.1 carries + 0.4 targets, 24% of RB carries); 8.3 touches/game last 3 (actual), 12% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
-• Value: 1.20 pts/$1K (pricey for this slate)
-• Range: 0.3–12.1 pts (3.0x ceiling; high bust risk; under half his average in 2 of 10 games)
-• Captain: $6,000, 7.2 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,27.0,punt-level role,high bust risk,,0.211,6000,7.201608091617835,0.7266174882736127,1.2,smash spot,elite,,,pos:Smash spot matchup;pos:Elite env (29.8);neg:Punt-level role (27);neg:High bust risk;neg:1.2 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-RB,5,20,00-0038611,Chris Rodriguez Jr.,JAX,DAL,3200,3.2538501389210714,1.7696728947631115,1,-0.741,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
-• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.4 (shootout-level), favored by 3.1
+• Value: 1.36 pts/$1K (fair for this slate)
+• Range: 1.1–14.6 pts (3.0x ceiling; high bust risk; under half his average in 2 of 11 games)
+• Captain: $7,200, 9.8 pts, 0.7% owned as CPT; fine as captain, but needs Trevor Lawrence in the FLEX (the builds enforce it)",,False,34.3,part-time role,high bust risk,,0.26,7200,9.824000122935177,0.723236343333857,1.36,neutral,elite,,,neu:Neutral matchup;pos:Elite env (29.8);warn:Part-time role (34);neg:High bust risk;neu:1.4 pts/$1K (fair for this slate);neg:Value grade 3/10,3.0
+RB,5,20,00-0038611,Chris Rodriguez Jr.,JAX,DAL,3200,3.5313916195803623,9.05291141474904,1,-0.744,"matchup, game environment, history, usage, value, range, captain","• Matchup: DAL allows 1.24x league-avg rushing pts (smash spot), 1.13x receiving pts (favorable) to RBs
+• Game environment: JAX implied 29.8 (elite; league average is 22.3), game total 56.6 (shootout-level), favored by 3.0
 • History: 6.7 pts/game season avg, 13 games (projection running below average)
-• Usage: 3.1 touches projected (2.7 carries + 0.4 targets, 11% of RB carries); 8.3 touches/game last 3 (actual), 36% of snaps last 3 games (punt-level role; missed recent time; usage dipping)
-• Value: 1.02 pts/$1K (pricey for this slate)
-• Range: 0.1–8.9 pts (2.8x ceiling; very high bust risk; under half his average in 5 of 12 games)
-• Captain: $4,800, 4.9 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,24.7,punt-level role,very high bust risk,,0.171,4800,4.880775208381607,0.7266174882736127,1.02,smash spot,elite,Proj below avg (-3.4),,pos:Smash spot matchup;pos:Elite env (29.8);neg:Punt-level role (25);neg:Very high bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 2/10;neu:Proj below avg (-3.4),2.0
-DST,1,21,DST_DAL,Cowboys,DAL,JAX,3600,3.807336535,1.0766129911928193,1,-1.965,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.97x vs 1.03x; relative to tonight's other defense only)
-• Game environment: opponent JAX implied 29.8 (brutal; league average is 22.3), game total 56.4 (shootout-level)
+• Usage: 3.1 touches projected (2.6 carries + 0.4 targets, 11% of RB carries); 8.3 touches/game last 3 (actual), 36% of snaps last 3 games (punt-level role; missed recent time; usage dipping)
+• Value: 1.10 pts/$1K (pricey for this slate)
+• Range: 0.1–9.1 pts (2.8x ceiling; very high bust risk; under half his average in 5 of 12 games)
+• Captain: $4,800, 5.3 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,24.7,punt-level role,very high bust risk,,0.171,4800,5.297087429370544,0.723236343333857,1.1,smash spot,elite,Proj below avg (-3.2),,pos:Smash spot matchup;pos:Elite env (29.8);neg:Punt-level role (25);neg:Very high bust risk;neg:1.1 pts/$1K (pricey for this slate);neg:Value grade 2/10;neu:Proj below avg (-3.2),2.0
+DST,1,21,DST_DAL,Cowboys,DAL,JAX,3600,3.643817218,1.0598145228440947,1,-1.999,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.95x vs 1.05x; relative to tonight's other defense only)
+• Game environment: opponent JAX implied 29.8 (brutal; league average is 22.3), game total 56.6 (shootout-level)
 • History: 2.6 pts/game season avg (in line with average)
-• Upside setup: poor — JAX QB throws interceptions on 2.4% of attempts; JAX implied 29.8, 7.5 above the league average, works against; shootout-level game total 56.4, works against; JAX rarely sacked (5.2% of dropbacks, works against)
-• Value: 1.06 pts/$1K (pricey for this slate)
+• Upside setup: poor — JAX QB throws interceptions on 2.4% of attempts; JAX implied 29.8, 7.5 above the league average, works against; shootout-level game total 56.6, works against; JAX rarely sacked (5.2% of dropbacks, works against)
+• Value: 1.01 pts/$1K (pricey for this slate)
 • Range: about 0–8 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $5,400, 5.7 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no JAX skill players, so it rarely makes a build",,False,,,,-1.0,0.116,5400,5.7110048025,1.31521946287035,1.06,,brutal,,poor,neg:Brutal env (opp 29.8);neg:Setup poor;neg:1.1 pts/$1K (pricey for this slate),
-RB,6,22,00-0038551,Kendre Miller,DAL,JAX,3000,2.628536386548024,1.7696728947631115,1,-1.004,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.67x league-avg rushing pts (tough), 0.98x receiving pts (neutral) to RBs
-• Game environment: DAL implied 26.7 (plus; league average is 22.3), game total 56.4 (shootout-level), underdog by 3.1
+• Captain: $5,400, 5.5 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no JAX skill players, so it rarely makes a build",,False,,,,-1.0,0.116,5400,5.465725827,1.3090993959805233,1.01,,brutal,,poor,neg:Brutal env (opp 29.8);neg:Setup poor;neg:1.0 pts/$1K (pricey for this slate),
+RB,6,22,00-0038551,Kendre Miller,DAL,JAX,3000,2.7901568963724888,1.7420605639130662,1,-0.933,"matchup, game environment, history, usage, value, range, captain","• Matchup: JAX allows 0.67x league-avg rushing pts (tough), 0.98x receiving pts (neutral) to RBs
+• Game environment: DAL implied 26.8 (plus; league average is 22.3), game total 56.6 (shootout-level), underdog by 3.0
 • History: 5.9 pts/game season avg, 7 games (projection running below average)
 • Usage: 3.2 touches projected (2.5 carries + 0.7 targets, 14% of RB carries); 14.0 touches/game last 3 (actual), 35% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 0.88 pts/$1K (pricey for this slate)
-• Range: 0.1–7.2 pts (2.4x ceiling; very high bust risk; under half his average in 2 of 7 games)
-• Captain: $4,500, 3.9 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,12.8,punt-level role,very high bust risk,,0.112,4500,3.942804579822036,0.7266174882736127,0.88,tough,plus,Proj below avg (-3.3),,neg:Tough matchup;pos:Plus env (26.7);neg:Punt-level role (13);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 1/10;neu:Proj below avg (-3.3),1.0
-DST,2,23,DST_JAX,Jaguars,JAX,DAL,4200,4.031418562,4.170953754669509,1,-2.037,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.03x vs 0.97x; relative to tonight's other defense only)
-• Game environment: opponent DAL implied 26.7 (tough; league average is 22.3), game total 56.4 (shootout-level)
+• Value: 0.93 pts/$1K (pricey for this slate)
+• Range: 0.1–7.8 pts (2.6x ceiling; very high bust risk; under half his average in 2 of 7 games)
+• Captain: $4,500, 4.2 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,12.8,punt-level role,very high bust risk,,0.112,4500,4.185235344558733,0.723236343333857,0.93,tough,plus,Proj below avg (-3.1),,neg:Tough matchup;pos:Plus env (26.8);neg:Punt-level role (13);neg:Very high bust risk;neg:0.9 pts/$1K (pricey for this slate);neg:Value grade 1/10;neu:Proj below avg (-3.1),1.0
+DST,2,23,DST_JAX,Jaguars,JAX,DAL,4200,4.067265139000001,1.0598145228440947,1,-2.025,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.05x vs 0.95x; relative to tonight's other defense only)
+• Game environment: opponent DAL implied 26.8 (tough; league average is 22.3), game total 56.6 (shootout-level)
 • History: 7.5 pts/game season avg (projection running below average)
-• Upside setup: poor — DAL implied 26.7, 4.4 above the league average, works against; shootout-level game total 56.4, works against; DAL rarely sacked (5.0% of dropbacks, works against); DAL QB protects the ball (1.8% INT rate, works against)
-• Value: 0.96 pts/$1K (pricey for this slate)
+• Upside setup: poor — DAL implied 26.8, 4.5 above the league average, works against; shootout-level game total 56.6, works against; DAL rarely sacked (5.0% of dropbacks, works against); DAL QB protects the ball (1.8% INT rate, works against)
+• Value: 0.97 pts/$1K (pricey for this slate)
 • Range: about 0–8 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $6,300, 6.0 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DAL skill players, so it rarely makes a build",,False,,,,-3.0,0.067,6300,6.047127843,1.31521946287035,0.96,,tough,Proj below avg (-3.5),poor,neg:Tough env (opp 26.7);neg:Setup poor;neg:1.0 pts/$1K (pricey for this slate);neu:Proj below avg (-3.5),
+• Captain: $6,300, 6.1 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DAL skill players, so it rarely makes a build",,False,,,,-3.0,0.067,6300,6.100897708500002,1.3090993959805233,0.97,,tough,Proj below avg (-3.4),poor,neg:Tough env (opp 26.8);neg:Setup poor;neg:1.0 pts/$1K (pricey for this slate);neu:Proj below avg (-3.4),
