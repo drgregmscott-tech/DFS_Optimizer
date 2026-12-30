@@ -1,0 +1,118 @@
+# Weekly NFL accuracy scorecard and report-only walk-forward sensitivity audit.
+# Anti-overfitting governance: structural projection, ownership, and DST
+# configs are NEVER auto-mutated -- only reported for human postmortem review.
+
+name: Weekly Model Audit
+
+on:
+  schedule:
+    # Tuesday 13:30 UTC (7:30 AM CST / 8:30 AM CDT) -- right after Tuesday's NFL Results Log
+    - cron: '30 13 * * 2'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Optional NFL season override (e.g. 2026); blank uses latest in log"
+        required: false
+        default: ""
+      rolling_weeks:
+        description: "Rolling window size in weeks"
+        required: false
+        default: "4"
+
+concurrency:
+  group: weekly-model-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  SPARSE_CHECKOUT_PATTERNS: |
+    /*
+    !/archive/
+
+jobs:
+  weekly_audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Gate: skip scheduled runs during off-season (Mar-Jul)"
+        id: gate
+        run: |
+          MONTH=$(date -u +%m)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "Manual workflow_dispatch -- proceeding."
+          elif [ "$MONTH" = "03" ] || [ "$MONTH" = "04" ] || [ "$MONTH" = "05" ] || [ "$MONTH" = "06" ] || [ "$MONTH" = "07" ]; then
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "GATED: off-season month ($MONTH). Skipping scheduled run."
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "In-season month ($MONTH) -- proceeding."
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+        with:
+          # Full commit timestamps preserve grade_accuracy_week.py's current_era window
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: ${{ env.SPARSE_CHECKOUT_PATTERNS }}
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        if: steps.gate.outputs.should_run == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Run weekly NFL accuracy audit (report-only)
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          ROLLING_WEEKS="${{ inputs.rolling_weeks }}"
+          if [ -z "$ROLLING_WEEKS" ]; then
+            ROLLING_WEEKS="4"
+          fi
+          ARGS="--rolling-weeks $ROLLING_WEEKS"
+          if [ -n "${{ inputs.season }}" ]; then
+            ARGS="$ARGS --season ${{ inputs.season }}"
+          fi
+          python3 scripts/weekly_model_audit.py $ARGS
+
+      - name: Publish summary to GitHub Step Summary
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          if [ -f output/weekly_accuracy_report.md ]; then
+            cat output/weekly_accuracy_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit weekly accuracy report
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          git config user.name "dfs-optimizer-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git config core.autocrlf false
+          [ -f output/weekly_accuracy_report.md ] && git add output/weekly_accuracy_report.md
+          [ -f output/weekly_accuracy_summary.json ] && git add output/weekly_accuracy_summary.json
+          if git diff --cached --quiet; then
+            echo "No weekly audit changes to commit."
+            exit 0
+          fi
+          git commit -m "Weekly NFL model audit [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+              git push origin HEAD:"${{ github.ref_name }}" && break
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::weekly_model_audit git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "Push attempt $attempt failed, retrying in 5s..."
+            sleep 5
+          done

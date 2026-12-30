@@ -1,0 +1,113 @@
+# Automated NFL box-score pull & projection accuracy logger.
+# Uses ONLY free nflverse parquet releases (0 API keys / 0 Odds API credits).
+# Actual DK ownership % still requires optional manual contest CSVs via log_ownership.py.
+
+name: NFL Results Log
+
+on:
+  schedule:
+    # Tuesday 13:00 UTC (7:00 AM CST / 8:00 AM CDT) -- after MNF + nflverse publish
+    - cron: '0 13 * * 2'
+    # Friday 13:00 UTC (7:00 AM CST / 8:00 AM CDT) -- after TNF Showdown slate
+    - cron: '0 13 * * 5'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Optional NFL season override (e.g. 2026); blank auto-detects from data/current_slate.json"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run (do not modify data/projection_error_log.csv)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: nfl-results-log
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  SPARSE_CHECKOUT_PATTERNS: |
+    /*
+    !/archive/
+
+jobs:
+  log_results:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Gate: skip scheduled runs during off-season (Mar-Jul)"
+        id: gate
+        run: |
+          MONTH=$(date -u +%m)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "Manual workflow_dispatch -- proceeding."
+          elif [ "$MONTH" = "03" ] || [ "$MONTH" = "04" ] || [ "$MONTH" = "05" ] || [ "$MONTH" = "06" ] || [ "$MONTH" = "07" ]; then
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "GATED: off-season month ($MONTH). Skipping scheduled run."
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "In-season month ($MONTH) -- proceeding."
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: ${{ env.SPARSE_CHECKOUT_PATTERNS }}
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        if: steps.gate.outputs.should_run == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Fetch nflverse stats and auto-log completed slates
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          ARGS="--auto --fetch"
+          if [ -n "${{ inputs.season }}" ]; then
+            ARGS="$ARGS --season ${{ inputs.season }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python3 scripts/log_results.py $ARGS
+
+      - name: Commit updated stats parquets and projection error log
+        if: steps.gate.outputs.should_run == 'true' && inputs.dry_run != true
+        run: |
+          git config user.name "dfs-optimizer-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git config core.autocrlf false
+          git add data/weekly_stats_*.parquet data/team_stats_*.parquet data/schedules_*.parquet data/weekly_rosters_*.parquet 2>/dev/null || true
+          [ -f data/games.parquet ] && git add data/games.parquet
+          [ -f data/projection_error_log.csv ] && git add data/projection_error_log.csv
+          if git diff --cached --quiet; then
+            echo "No new results to commit."
+            exit 0
+          fi
+          git commit -m "NFL results log [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+              git push origin HEAD:"${{ github.ref_name }}" && break
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::results_log_nfl git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "Push attempt $attempt failed, retrying in 5s..."
+            sleep 5
+          done

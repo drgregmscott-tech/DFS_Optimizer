@@ -35,9 +35,15 @@ Numbered decisions:
   1. TABLES ARE THE PUBLISHED SITE RULES, not a derived approximation.
      Sourced from DraftKings' and FanDuel's own published NFL Classic
      scoring and cross-checked across three independent write-ups
-     (2026-07-26). DK and FD agree on every per-yard and per-TD value; they
-     differ only in reception value (1.0 vs 0.5), fumble-lost value
-     (-1 vs -2), and bonuses (three vs none).
+     (2026-07-26), then updated 2026-12-30 for FanDuel's 2024+ rule
+     change: FanDuel added the same three +3 yardage bonuses as DraftKings
+     (300+ passing / 100+ rushing / 100+ receiving yards) starting in the
+     2024 NFL season. Verified 145/145 = 100.0% exact across all 11 real
+     2026 FD contest exports (Weeks 1-11; 0/145 without bonuses) and
+     validated on 2021-2025 history (86 slates, improving RMSE across all
+     active, top-K, and $7k+ stud populations). DK and FD agree on every
+     per-yard, per-TD, and bonus value; they differ only in reception
+     value (1.0 vs 0.5) and fumble-lost value (-1 vs -2).
 
   2. `build_projections.py` IS DELIBERATELY NOT FIXED. It is the frozen
      measurement baseline every Phase 10 comparison keys to (median-pctile
@@ -170,14 +176,20 @@ SCORING = {
         ],
     },
     "fd": {
-        "label": "FanDuel Classic (half PPR)",
+        "label": "FanDuel Classic (half PPR, 2024+ yardage bonuses)",
         "per_stat": {
             "pass_yd": 0.04, "pass_td": 4.0, "pass_int": -1.0, "pass_2pt": 2.0,
             "rush_yd": 0.10, "rush_td": 6.0, "rush_2pt": 2.0,
             "rec": 0.5, "rec_yd": 0.10, "rec_td": 6.0, "rec_2pt": 2.0,
             "fumbles_lost": -2.0, "st_td": 6.0, "fum_rec_td": 6.0,
         },
-        "bonuses": [],
+        # FanDuel added the three +3 yardage bonuses ahead of the 2024 season
+        # (verified 145/145 exact on 2026 Wk1-11 FD contest exports, 2026-12-30).
+        "bonuses": [
+            ("pass_yd", 300.0, 3.0),
+            ("rush_yd", 100.0, 3.0),
+            ("rec_yd", 100.0, 3.0),
+        ],
     },
     # Not a real site. The exact constants nflverse's own `fantasy_points_ppr`
     # uses, kept ONLY so verify_against_nflverse() can prove this converter's
@@ -669,6 +681,7 @@ if __name__ == "__main__":
               f"this site on {r['share_rows_differing']*100:.1f}% of rows, "
               f"mean {r['mean_gap_vs_legacy']:+.3f} pts, max {r['max_gap']:+.2f}.")
     print("\nDK's gap = the three yardage bonuses + the INT value + the fumble "
-          "value.\nFD's gap = the INT value alone (FD's -2 fumble and absent "
-          "bonuses were already right).\nbuild_projections.py keeps the old "
-          "behaviour on purpose -- it is the frozen baseline (decision #2).")
+          "value.\nFD's gap = the three yardage bonuses (added by FD in 2024) "
+          "+ the INT value (FD's -2 fumble value was already right).\n"
+          "build_projections.py keeps the old behaviour on purpose -- it is "
+          "the frozen baseline (decision #2).")

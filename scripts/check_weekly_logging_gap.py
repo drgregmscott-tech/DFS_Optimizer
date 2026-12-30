@@ -41,6 +41,14 @@ MONTHS = {m: i for i, m in enumerate(
 # slate_id — strip it before comparing, or every one of these looks like a fake gap.
 CONTEST_VARIANT_SUFFIXES = ("_mme", "_se3max")
 
+# Confirmed 2026 contest-results filename mismatches -> canonical slate_id
+SLATE_ID_ALIASES = {
+    "dk_classic_wk11_main_22Nov2026": "dk_classic_wk11_main_17Nov2026",
+    "fd_classic_wk11_main_22Nov2026": "fd_classic_wk11_main_17Nov2026",
+    "dk_showdown_wk9_CHI_TB_08Nov2026": "dk_showdown_wk9_TB_CHI_08Nov2026",
+    "dk_showdown_wkl11_MIN_SF_22Nov2026": "dk_showdown_wk11_MIN_SF_22Nov2026",
+}
+
 
 def _slate_date(slate_id: str) -> dt.date | None:
     m = DATE_RE.search(slate_id)
@@ -56,8 +64,9 @@ def _slate_date(slate_id: str) -> dt.date | None:
 def _canonical_slate_id(stem: str) -> str:
     for suffix in CONTEST_VARIANT_SUFFIXES:
         if stem.endswith(suffix):
-            return stem[: -len(suffix)]
-    return stem
+            stem = stem[: -len(suffix)]
+            break
+    return SLATE_ID_ALIASES.get(stem, stem)
 
 
 def find_contest_result_slates() -> list[str]:

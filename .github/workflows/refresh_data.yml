@@ -356,6 +356,34 @@ jobs:
             --status-file "${{ steps.status_file.outputs.path }}" \
             --projections-file "output/final_projections_${{ matrix.site }}_${{ matrix.slate_id }}.csv"
 
+      - name: Archive pre-lock projections
+        id: archive_proj
+        continue-on-error: true
+        run: |
+          python3 -c "
+          import shutil
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          lock_raw = '${{ matrix.lock_time_utc }}'.strip()
+          now = datetime.now(timezone.utc)
+          if lock_raw:
+              lock_dt = datetime.fromisoformat(lock_raw.replace('Z', '+00:00'))
+              if now >= lock_dt:
+                  print(f'Slate ${{ matrix.slate_id }} already locked ({lock_raw}) -- skipping pre-lock archive.')
+                  raise SystemExit(0)
+
+          src = Path('output/final_projections_${{ matrix.site }}_${{ matrix.slate_id }}.csv')
+          if not src.exists():
+              print(f'Source projections not found: {src}')
+              raise SystemExit(0)
+          dst_dir = Path('data/final_projections_archive')
+          dst_dir.mkdir(parents=True, exist_ok=True)
+          dst = dst_dir / '${{ matrix.site }}_${{ matrix.slate_id }}.csv'
+          shutil.copy2(src, dst)
+          print(f'Archived pre-lock projections -> {dst}')
+          "
+
       - name: Rebuild cheat sheet
         id: cheat_sheet
         if: (contains(matrix.slate_id, '_main_') || (matrix.site == 'dk' && contains(matrix.slate_id, '_early_'))) && !contains(matrix.slate_id, 'showdown')
@@ -461,8 +489,8 @@ jobs:
       - name: Package this leg's changes as an artifact
         if: always()
         run: |
-          mkdir -p data/ecr_archive
-          git add output/ data/ownership_public/ data/projections_public/ data/ecr_archive/
+          mkdir -p data/ecr_archive data/final_projections_archive
+          git add output/ data/ownership_public/ data/projections_public/ data/ecr_archive/ data/final_projections_archive/
           git add "data/props/audit_${{ matrix.slate_id }}.csv" 2>/dev/null || true
           mkdir -p /tmp/payload
           cp run_log_fragment.csv /tmp/payload/run_log_fragment.csv
@@ -543,7 +571,7 @@ jobs:
           git config user.name "dfs-optimizer-bot"
           git config user.email "actions@users.noreply.github.com"
           git config core.autocrlf false
-          git add output/ logs/automation_run_log.csv data/ownership_public/ data/projections_public/ data/ecr_archive/ data/props/
+          git add output/ logs/automation_run_log.csv data/ownership_public/ data/projections_public/ data/ecr_archive/ data/props/ data/final_projections_archive/
           if git diff --cached --quiet; then
             echo "No changes to commit for this run."
             exit 0

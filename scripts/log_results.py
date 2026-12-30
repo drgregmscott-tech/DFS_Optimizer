@@ -158,6 +158,9 @@ DECISIONS
 """
 
 import argparse
+import json
+import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -166,23 +169,44 @@ import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
+ARCHIVE_DIR = DATA_DIR / "final_projections_archive"
 OUTPUT_DIR = REPO_ROOT / "output"
+CONTEST_RESULTS_DIR = DATA_DIR / "contest_results"
 SCRIPTS_DIR = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(SCRIPTS_DIR))
 from ingest_salaries import normalize_name, SITE_CONFIGS  # noqa: E402
 from log_ownership import _match_dst  # noqa: E402
+import nfl_actual_scoring as scoring_mod  # noqa: E402
 
 LOG_PATH = DATA_DIR / "projection_error_log.csv"
+CURRENT_SLATE_PATH = DATA_DIR / "current_slate.json"
 
-LOG_COLUMNS = [
+CORE_LOG_COLUMNS = [
     "site", "season", "week", "slate_id", "slate_type", "player_id",
     "player_name", "position", "roster_role", "slate_format",
     "final_projection", "actual_fpts", "error",
     "abs_error", "source", "logged_at",
 ]
 
+# Added 2026-12-30 (automated nflverse box-score logging). Appended AFTER the
+# original 16 columns so existing row positions never shift; older rows stay blank.
+EXTRA_LOG_COLUMNS = [
+    "salary", "team", "opponent", "played", "engine_projection",
+    "implied_total", "over_under", "projection_source", "injury_status",
+]
+
+LOG_COLUMNS = CORE_LOG_COLUMNS + EXTRA_LOG_COLUMNS
+
 VALID_SLATE_TYPES = {"regular_season", "preseason", "madden_sim"}
+DEFAULT_MIN_TEAM_COVERAGE = 0.85
+
+ARCHIVE_SLATE_RE = re.compile(
+    r"^(dk|fd)_((?:dk|fd)_(classic|showdown)_wk(\d+)_(.+?)_\d{2}[A-Za-z]{3}(\d{4}))\.csv$"
+)
+OUTPUT_SLATE_RE = re.compile(
+    r"^final_projections_(dk|fd)_((?:dk|fd)_(classic|showdown)_wk(\d+)_(.+?)_\d{2}[A-Za-z]{3}(\d{4}))\.csv$"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -193,14 +217,38 @@ def load_log() -> pd.DataFrame:
     """Load existing log, or return an empty DataFrame with the right schema."""
     if not LOG_PATH.exists():
         return pd.DataFrame(columns=LOG_COLUMNS)
-    df = pd.read_csv(LOG_PATH, dtype={"season": int, "week": int, "player_id": str})
-    missing = set(LOG_COLUMNS) - set(df.columns)
+    df = pd.read_csv(LOG_PATH, dtype={"season": int, "week": int, "player_id": str}, low_memory=False)
+    missing = set(CORE_LOG_COLUMNS) - set(df.columns)
     if missing:
         raise SystemExit(
             f"{LOG_PATH} is missing expected columns: {sorted(missing)}. "
-            f"Has the schema changed? Expected: {LOG_COLUMNS}."
+            f"Has the schema changed? Expected core columns: {CORE_LOG_COLUMNS}."
         )
-    return df
+    extra_existing = [c for c in df.columns if c not in LOG_COLUMNS]
+    target_cols = LOG_COLUMNS + extra_existing
+    return df.reindex(columns=target_cols)
+
+
+def resolve_projection_path(site: str, slate_id: str, source: str = "auto") -> tuple[Path, str]:
+    """Locate final_projections for (site, slate_id), preferring pre-lock archive."""
+    arch_path = ARCHIVE_DIR / f"{site}_{slate_id}.csv"
+    out_path = OUTPUT_DIR / f"final_projections_{site}_{slate_id}.csv"
+    if source == "archive":
+        if not arch_path.exists():
+            raise FileNotFoundError(f"No archived projection file found at {arch_path}.")
+        return arch_path, "archive"
+    if source == "output":
+        if not out_path.exists():
+            raise FileNotFoundError(f"No projection file found at {out_path}.")
+        return out_path, "output"
+    if arch_path.exists():
+        return arch_path, "archive"
+    if out_path.exists():
+        return out_path, "output"
+    raise FileNotFoundError(
+        f"No projection file found at {arch_path} or {out_path}. Run "
+        f"build_projections_statline.py for this site/slate before logging results."
+    )
 
 
 def check_duplicate(existing: pd.DataFrame, site: str, season: int, week: int,
@@ -314,14 +362,7 @@ def build_reference(site: str, slate_id: str) -> pd.DataFrame:
     original drop_duplicates safety net (roster_role is "" for every row
     there, so it's a no-op unless something is genuinely duplicated).
     """
-    proj_path = OUTPUT_DIR / f"final_projections_{site}_{slate_id}.csv"
-    if not proj_path.exists():
-        raise SystemExit(
-            f"No projection file found at {proj_path}. Run "
-            f"build_projections_statline.py for this site/slate before "
-            f"logging results -- double check --slate-id matches the slate "
-            f"you're logging."
-        )
+    proj_path, _ = resolve_projection_path(site, slate_id, source="auto")
 
     ref = pd.read_csv(proj_path, dtype={"player_id": str, "site_player_id": str})
     print(f"Loaded {len(ref)} player reference rows from {proj_path.name}.")
@@ -507,10 +548,15 @@ def log_results(
             "logged_at": logged_at,
         })
 
-    new_df = pd.DataFrame(new_rows, columns=LOG_COLUMNS)
+    new_df = pd.DataFrame(new_rows).reindex(columns=LOG_COLUMNS)
 
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    combined = pd.concat([existing, new_df], ignore_index=True)
+    extra_existing = [c for c in existing.columns if c not in LOG_COLUMNS]
+    target_cols = LOG_COLUMNS + extra_existing
+    combined = pd.concat(
+        [existing.reindex(columns=target_cols), new_df.reindex(columns=target_cols)],
+        ignore_index=True,
+    )
     combined.to_csv(LOG_PATH, index=False)
 
     print(f"\nLogged {len(new_rows)} rows to {LOG_PATH}.")
@@ -592,91 +638,385 @@ def print_summary(site: str | None = None) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Automated multi-slate logging (--auto / --fetch)
+# ---------------------------------------------------------------------------
+
+def infer_fetch_season(explicit_season: int | None) -> int:
+    if explicit_season is not None:
+        return int(explicit_season)
+    if CURRENT_SLATE_PATH.exists():
+        try:
+            cfg = json.loads(CURRENT_SLATE_PATH.read_text(encoding="utf-8"))
+            seasons = [int(s["season"]) for s in cfg.get("slates", []) if s.get("season")]
+            if seasons:
+                return max(seasons)
+        except Exception:
+            pass
+    now = datetime.now(timezone.utc)
+    return now.year if now.month >= 8 else now.year - 1
+
+
+def fetch_nflverse_stats(season: int) -> None:
+    cmd = [
+        sys.executable,
+        str(SCRIPTS_DIR / "ingest_historical.py"),
+        "--season",
+        str(season),
+    ]
+    print(f"[fetch] running: {' '.join(cmd)}")
+    subprocess.run(cmd, check=True)
+
+
+def discover_slates(
+    sites: list[str],
+    season_filter: int | None = None,
+    source: str = "auto",
+) -> dict[tuple[str, int, int, str], str]:
+    """Discover regular-season (site, season, week, slate_id) -> slate_format."""
+    found: dict[tuple[str, int, int, str], str] = {}
+    site_set = {s.lower() for s in sites}
+
+    def _scan(directory: Path, pattern: re.Pattern[str]) -> None:
+        if not directory.exists():
+            return
+        for p in sorted(directory.glob("*.csv")):
+            m = pattern.match(p.name)
+            if not m:
+                continue
+            site, slate_id, slate_format, wk_s, _label, yr_s = m.groups()
+            site = site.lower()
+            if site not in site_set:
+                continue
+            season = int(yr_s)
+            week = int(wk_s)
+            if season_filter is not None and season != int(season_filter):
+                continue
+            found[(site, season, week, slate_id)] = slate_format.lower()
+
+    if source in ("auto", "archive"):
+        _scan(ARCHIVE_DIR, ARCHIVE_SLATE_RE)
+    if source in ("auto", "output"):
+        _scan(OUTPUT_DIR, OUTPUT_SLATE_RE)
+
+    # Cross-check contest_results so any played slate lacking a projection file is visible
+    if CONTEST_RESULTS_DIR.exists():
+        known_sids = {k[3] for k in found}
+        for f in sorted(CONTEST_RESULTS_DIR.rglob("*_full.csv")):
+            m = scoring_mod.CONTEST_FILE_RE.match(f.name)
+            if not m:
+                continue
+            site, _fmt, _wk_s, _label, dt_s, _var = m.groups()
+            if site.lower() not in site_set:
+                continue
+            if season_filter is not None and not dt_s.endswith(str(season_filter)):
+                continue
+            raw_stem = f.name[: -len("_full.csv")]
+            canon_sid = scoring_mod._canonical_contest_sid(raw_stem)
+            if canon_sid not in known_sids:
+                print(f"[warn] contest export {f.name} (canonical {canon_sid}) has no matching projection file.")
+
+    return found
+
+
+def _opt_col(df: pd.DataFrame, col: str) -> pd.Series:
+    if col in df.columns:
+        return df[col]
+    return pd.Series([pd.NA] * len(df), index=df.index)
+
+
+def _normalize_pos_for_log(pos_series: pd.Series) -> pd.Series:
+    p = pos_series.fillna("").astype(str).str.strip().str.upper()
+    return p.replace({"D": "DST", "DEF": "DST"})
+
+
+def run_auto_log(
+    sites: list[str],
+    season_filter: int | None = None,
+    source: str = "auto",
+    min_team_coverage: float = DEFAULT_MIN_TEAM_COVERAGE,
+    dry_run: bool = False,
+) -> None:
+    existing = load_log()
+    logged_keys: set[tuple[str, int, int, str]] = set()
+    if not existing.empty:
+        for s, se, wk, sid in zip(
+            existing["site"].astype(str).str.lower(),
+            existing["season"].astype(int),
+            existing["week"].astype(int),
+            existing["slate_id"].astype(str),
+        ):
+            logged_keys.add((s, se, wk, sid))
+
+    discovered = discover_slates(sites=sites, season_filter=season_filter, source=source)
+    already_logged = 0
+    to_process: list[tuple[str, int, int, str, str]] = []
+    for key in sorted(discovered.keys(), key=lambda k: (k[1], k[2], k[0], k[3])):
+        if key in logged_keys:
+            already_logged += 1
+        else:
+            to_process.append((*key, discovered[key]))
+
+    print(
+        f"[auto] {len(to_process)} unlogged slate(s) discovered "
+        f"({already_logged} already logged)."
+    )
+    if not to_process:
+        print(
+            f"[summary] logged=0 skipped_incomplete=0 already_logged={already_logged} "
+            f"total_rows={len(existing)}"
+        )
+        return
+
+    stats_cache: dict[int, dict[str, pd.DataFrame] | None] = {}
+    new_frames: list[pd.DataFrame] = []
+    n_skipped = 0
+    logged_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    for site, season, week, slate_id, slate_format in to_process:
+        if season not in stats_cache:
+            try:
+                stats_cache[season] = scoring_mod.load_season_tables(season)
+            except FileNotFoundError as exc:
+                print(f"[warn] skipping season {season}: {exc}", file=sys.stderr)
+                stats_cache[season] = None
+        if stats_cache[season] is None:
+            n_skipped += 1
+            continue
+
+        try:
+            proj_path, proj_source = resolve_projection_path(site, slate_id, source=source)
+        except FileNotFoundError as exc:
+            print(f"[skip] {site} wk{week} {slate_id}: {exc}")
+            n_skipped += 1
+            continue
+
+        proj = pd.read_csv(proj_path, dtype={"player_id": str, "site_player_id": str}, low_memory=False)
+        required = {"player_id", "player_name", "position", "team", "final_projection"}
+        missing = required - set(proj.columns)
+        if missing:
+            print(f"[skip] {site} wk{week} {slate_id}: projection file missing columns {sorted(missing)}")
+            n_skipped += 1
+            continue
+
+        ok, cov, matched_t, total_t, detail = scoring_mod.check_slate_completeness(
+            proj, season, week, stats_cache=stats_cache, min_team_coverage=min_team_coverage
+        )
+        if not ok:
+            print(f"[skip] {site} wk{week} {slate_id}: incomplete ({detail})")
+            n_skipped += 1
+            continue
+
+        proj = proj.dropna(subset=["player_id"]).copy()
+        proj["final_projection"] = pd.to_numeric(proj["final_projection"], errors="coerce")
+        proj = proj.dropna(subset=["final_projection"])
+        if "roster_role" in proj.columns:
+            proj["roster_role"] = proj["roster_role"].fillna("").astype(str).str.strip()
+        else:
+            proj["roster_role"] = ""
+        proj["slate_format"] = (
+            proj["slate_format"].fillna(slate_format).astype(str).str.strip().str.lower()
+            if "slate_format" in proj.columns
+            else slate_format
+        )
+        # Guarantee unique (player_id, roster_role) inside each slate
+        proj = proj.drop_duplicates(subset=["player_id", "roster_role"], keep="first")
+
+        scored = scoring_mod.score_slate_projections(
+            proj, season, week, site, stats_cache=stats_cache
+        )
+        # Keep played players AND projected-positive DNPs; drop pure 0/0 inactive benchwarmers
+        keep_mask = scored["played"].astype(bool) | (scored["final_projection"] > 0)
+        scored = scored.loc[keep_mask].copy()
+        if scored.empty:
+            print(f"[skip] {site} wk{week} {slate_id}: 0 active rows after scoring")
+            n_skipped += 1
+            continue
+
+        err = scored["actual_fpts"] - scored["final_projection"]
+        frame = pd.DataFrame({
+            "site": site,
+            "season": season,
+            "week": week,
+            "slate_id": slate_id,
+            "slate_type": "regular_season",
+            "player_id": scored["player_id"].astype(str),
+            "player_name": scored["player_name"].astype(str),
+            "position": _normalize_pos_for_log(scored["position"]),
+            "roster_role": scored["roster_role"].fillna("").astype(str),
+            "slate_format": scored["slate_format"].fillna(slate_format).astype(str),
+            "final_projection": scored["final_projection"].astype(float),
+            "actual_fpts": scored["actual_fpts"].astype(float),
+            "error": err.astype(float),
+            "abs_error": err.abs().astype(float),
+            "source": f"Automated nflverse box-score scoring (nfl_actual_scoring.py, {proj_source})",
+            "logged_at": logged_at,
+            "salary": pd.to_numeric(_opt_col(scored, "salary"), errors="coerce"),
+            "team": _opt_col(scored, "team"),
+            "opponent": _opt_col(scored, "opponent"),
+            "played": scored["played"].astype(bool),
+            "engine_projection": pd.to_numeric(_opt_col(scored, "engine_projection"), errors="coerce"),
+            "implied_total": pd.to_numeric(_opt_col(scored, "implied_total"), errors="coerce"),
+            "over_under": pd.to_numeric(_opt_col(scored, "over_under"), errors="coerce"),
+            "projection_source": proj_source,
+            "injury_status": _opt_col(scored, "injury_status"),
+        })
+        new_frames.append(frame.reindex(columns=LOG_COLUMNS))
+        n_played = int(scored["played"].sum())
+        print(
+            f"[ok] {site} wk{week:2d} {slate_format:8s} {slate_id} ({proj_source}): "
+            f"{len(frame):3d} rows ({n_played} played, {matched_t}/{total_t} teams = {cov:.0%}, "
+            f"bias={err.mean():+.2f}, MAE={err.abs().mean():.2f})"
+        )
+
+    if dry_run:
+        total_new = sum(len(f) for f in new_frames)
+        print(
+            f"\n[dry-run] would log {len(new_frames)} slate(s) ({total_new} rows); "
+            f"skipped_incomplete={n_skipped}; already_logged={already_logged}"
+        )
+        return
+
+    if not new_frames:
+        print(
+            f"\n[summary] logged=0 skipped_incomplete={n_skipped} "
+            f"already_logged={already_logged} total_rows={len(existing)}"
+        )
+        return
+
+    batch = pd.concat(new_frames, ignore_index=True)
+    # Guard against duplicate (site, season, week, slate_id, player_id, roster_role) inside batch
+    dup_key = ["site", "season", "week", "slate_id", "player_id", "roster_role"]
+    dups = batch.duplicated(subset=dup_key)
+    if dups.any():
+        raise SystemExit(f"Internal error: {int(dups.sum())} duplicate key rows generated in batch.")
+
+    extra_existing = [c for c in existing.columns if c not in LOG_COLUMNS]
+    target_cols = LOG_COLUMNS + extra_existing
+    combined = pd.concat(
+        [existing.reindex(columns=target_cols), batch.reindex(columns=target_cols)],
+        ignore_index=True,
+    )
+    # Final safety check across the combined log on the primary key
+    comb_role = combined["roster_role"].fillna("").astype(str)
+    comb_dups = combined.assign(_rr=comb_role).duplicated(
+        subset=["site", "season", "week", "slate_id", "player_id", "_rr"]
+    )
+    if comb_dups.any():
+        raise SystemExit(
+            f"Refusing to write log: {int(comb_dups.sum())} duplicate "
+            f"(site, season, week, slate_id, player_id, roster_role) rows detected."
+        )
+
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    combined.to_csv(LOG_PATH, index=False)
+    print(
+        f"\nWrote {len(batch)} row(s) across {len(new_frames)} slate(s) to {LOG_PATH} "
+        f"({len(combined)} total rows)."
+    )
+    print(
+        f"[summary] logged={len(new_frames)} skipped_incomplete={n_skipped} "
+        f"already_logged={already_logged} total_rows={len(combined)}"
+    )
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Log real post-game actual fantasy points alongside pipeline "
-            "projections. Appends to data/projection_error_log.csv."
-        )
-    )
-    subparsers = parser.add_subparsers(dest="command", required=True)
-
-    log_parser = subparsers.add_parser(
-        "log",
-        help="Append result rows for a specific slate.",
-    )
-    log_parser.add_argument("--site", choices=["dk", "fd"], required=True)
-    log_parser.add_argument(
-        "--season", type=int, required=True,
-        help="Real NFL season year (e.g. 2026).",
-    )
-    log_parser.add_argument(
-        "--week", type=int, required=True,
-        help="Real NFL week number (1-18 for regular season).",
-    )
-    log_parser.add_argument(
-        "--slate-id", required=True,
-        help=(
-            "The slate_id used when final_projections_{site}_{slate_id}.csv "
-            "was built for this slate. NOT the week number."
-        ),
-    )
-    log_parser.add_argument(
-        "--slate-type",
-        choices=sorted(VALID_SLATE_TYPES),
-        required=True,
-        help=(
-            "regular_season: counts toward Session 9.2's data gate. "
-            "preseason/madden_sim: pipeline validation only, excluded."
-        ),
-    )
-    log_parser.add_argument(
-        "--input", type=Path, required=True,
-        help=(
-            "Path to the raw results CSV. Classic: player_name, "
-            "actual_fpts. Showdown: player_name, roster_role, actual_fpts."
-        ),
-    )
-    log_parser.add_argument(
-        "--source", required=True,
-        help=(
-            "Human-readable description of where actual_fpts came from "
-            "(e.g. 'DK contest results export 2026-09-14')."
-        ),
-    )
-
-    summary_parser = subparsers.add_parser(
-        "summary",
-        help="Print a summary of what has been logged so far.",
-    )
-    summary_parser.add_argument(
-        "--site", choices=["dk", "fd"], default=None,
-        help="Filter summary to one site.",
-    )
-
-    args = parser.parse_args()
-
-    if args.command == "log":
-        if not args.input.exists():
-            raise SystemExit(
-                f"Input file not found: {args.input}. Create the raw "
-                f"results CSV before running (see --input's help for the "
-                f"expected columns)."
+    # Support top-level --auto / --fetch mode alongside legacy `log` / `summary` subcommands.
+    argv = sys.argv[1:]
+    if argv and argv[0] in ("log", "summary"):
+        parser = argparse.ArgumentParser(
+            description=(
+                "Log real post-game actual fantasy points alongside pipeline "
+                "projections. Appends to data/projection_error_log.csv."
             )
-        log_results(
-            site=args.site,
-            season=args.season,
-            week=args.week,
-            slate_id=args.slate_id,
-            slate_type=args.slate_type,
-            raw_path=args.input,
-            source=args.source,
         )
-    elif args.command == "summary":
-        print_summary(site=args.site)
+        subparsers = parser.add_subparsers(dest="command", required=True)
+
+        log_parser = subparsers.add_parser(
+            "log",
+            help="Append result rows for a specific slate.",
+        )
+        log_parser.add_argument("--site", choices=["dk", "fd"], required=True)
+        log_parser.add_argument("--season", type=int, required=True, help="Real NFL season year (e.g. 2026).")
+        log_parser.add_argument("--week", type=int, required=True, help="Real NFL week number (1-18 for regular season).")
+        log_parser.add_argument(
+            "--slate-id", required=True,
+            help="The slate_id used when final_projections_{site}_{slate_id}.csv was built. NOT the week number.",
+        )
+        log_parser.add_argument(
+            "--slate-type", choices=sorted(VALID_SLATE_TYPES), required=True,
+            help="regular_season: counts toward Session 9.2's data gate. preseason/madden_sim: validation only.",
+        )
+        log_parser.add_argument(
+            "--input", type=Path, required=True,
+            help="Path to raw results CSV. Classic: player_name, actual_fpts. Showdown: player_name, roster_role, actual_fpts.",
+        )
+        log_parser.add_argument(
+            "--source", required=True,
+            help="Human-readable description of where actual_fpts came from.",
+        )
+
+        summary_parser = subparsers.add_parser(
+            "summary",
+            help="Print a summary of what has been logged so far.",
+        )
+        summary_parser.add_argument("--site", choices=["dk", "fd"], default=None, help="Filter summary to one site.")
+
+        args = parser.parse_args(argv)
+        if args.command == "log":
+            if not args.input.exists():
+                raise SystemExit(f"Input file not found: {args.input}.")
+            log_results(
+                site=args.site,
+                season=args.season,
+                week=args.week,
+                slate_id=args.slate_id,
+                slate_type=args.slate_type,
+                raw_path=args.input,
+                source=args.source,
+            )
+        elif args.command == "summary":
+            print_summary(site=args.site)
+        return
+
+    auto_parser = argparse.ArgumentParser(
+        description=(
+            "Automated NFL fantasy-point results logger (nflverse box scores). "
+            "Use `log` or `summary` subcommands for legacy manual mode."
+        )
+    )
+    auto_parser.add_argument("--auto", action="store_true", help="Discover and log all unlogged completed slates.")
+    auto_parser.add_argument("--fetch", action="store_true", help="Run ingest_historical.py --season <season> first.")
+    auto_parser.add_argument("--site", choices=["dk", "fd", "both"], default="both")
+    auto_parser.add_argument("--season", type=int, default=None, help="Optional season filter (e.g. 2026).")
+    auto_parser.add_argument("--source", choices=["auto", "archive", "output"], default="auto")
+    auto_parser.add_argument(
+        "--min-team-coverage", type=float, default=DEFAULT_MIN_TEAM_COVERAGE,
+        help=f"Minimum fraction of slate teams complete in nflverse before logging (default {DEFAULT_MIN_TEAM_COVERAGE}).",
+    )
+    auto_parser.add_argument("--dry-run", action="store_true", help="Evaluate slates without modifying the log.")
+    args = auto_parser.parse_args(argv)
+
+    if not args.auto and not args.fetch:
+        auto_parser.print_help()
+        return
+
+    if args.fetch:
+        fetch_season = infer_fetch_season(args.season)
+        fetch_nflverse_stats(fetch_season)
+
+    if args.auto:
+        sites = ["dk", "fd"] if args.site == "both" else [args.site]
+        run_auto_log(
+            sites=sites,
+            season_filter=args.season,
+            source=args.source,
+            min_team_coverage=args.min_team_coverage,
+            dry_run=args.dry_run,
+        )
 
 
 if __name__ == "__main__":
