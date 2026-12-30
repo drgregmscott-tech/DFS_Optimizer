@@ -1,0 +1,160 @@
+position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
+QB,1,1,00-0036442,Joe Burrow,CIN,BAL,10800,31.66568959039767,50.72224703446851,10,2.058,"matchup, game environment, history, usage, value, range, captain","• Matchup: BAL allows 1.10x league-avg to QBs (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 23.9 pts/game season avg, 15 games (projection running above average)
+• Usage: 35.4 pass att + 2.4 rush att projected; 30.3 pass att/game last 3 (actual), 97% of snaps last 3 games (locked-in role)
+• Value: 2.93 pts/$1K (cheap for this slate)
+• Range: 13.7–52.4 pts (4.8x ceiling; low bust risk; under half his average in 1 of 12 games)
+• Captain: $16,200, 47.5 pts, 29.3% owned as CPT — most-owned captain tonight; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,97.6,locked-in role,low bust risk,,0.978,16200,47.4985343855965,29.27457908461385,2.93,favorable,elite,Proj above avg (+7.8),,pos:Favorable matchup;pos:Elite env (31.2);pos:Locked-in role (98);pos:Low bust risk;pos:2.9 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+7.8),10.0
+WR,1,2,00-0036900,Ja'Marr Chase,CIN,BAL,11200,25.792781810440363,41.98587997669145,10,1.681,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): BAL allows 1.05x league-avg (favorable); teammates at WR2/3: 1.05x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 20.3 pts/game season avg, 15 games (projection running above average)
+• Usage: 10.8 targets projected (32% of team targets); 9.7 targets/game last 3 (actual), 89% of snaps last 3 games (locked-in role)
+• Value: 2.30 pts/$1K (cheap for this slate)
+• Range: 6.3–53.9 pts (4.8x ceiling; low bust risk; under half his average in 4 of 12 games)
+• Captain: $16,800, 38.7 pts, 24.4% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",,False,100.0,locked-in role,low bust risk,,0.948,16800,38.68917271566055,24.366945538760405,2.3,favorable,elite,Proj above avg (+5.5),,pos:Favorable matchup;pos:Elite env (31.2);pos:Locked-in role (100);pos:Low bust risk;pos:2.3 pts/$1K (cheap for this slate);pos:Value grade 10/10;neu:Proj above avg (+5.5),10.0
+WR,2,3,00-0039064,Zay Flowers,BAL,CIN,9800,18.32600254067752,46.2881105952456,10,0.685,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): CIN allows 0.99x league-avg (neutral); teammates at WR2/3: 1.00x (neutral)
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 16.7 pts/game season avg, 14 games (in line with average)
+• Usage: 9.8 targets projected (32% of team targets); 9.7 targets/game last 3 (actual), 87% of snaps last 3 games (locked-in role)
+• Value: 1.87 pts/$1K (fair for this slate)
+• Range: 5.2–37.8 pts (3.9x ceiling; low bust risk; under half his average in 2 of 11 games)
+• Captain: $14,700, 27.5 pts, 7.8% owned as CPT; fine as captain, but needs Jacoby Brissett in the FLEX (the builds enforce it)",,False,100.0,locked-in role,low bust risk,,0.913,14700,27.489003811016275,7.791299708438783,1.87,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.5);pos:Locked-in role (100);pos:Low bust risk;neu:1.9 pts/$1K (fair for this slate);pos:Value grade 9/10,9.0
+RB,1,4,00-0038597,Chase Brown,CIN,BAL,9000,14.942710400550776,36.232188650125885,8,0.316,"matchup, game environment, history, usage, value, range, captain","• Matchup: BAL allows 0.96x league-avg rushing pts (neutral), 0.81x receiving pts (tough) to RBs
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 13.3 pts/game season avg, 14 games (in line with average)
+• Usage: 14.3 touches projected (10.4 carries + 3.9 targets, 48% of RB carries); 15.7 touches/game last 3 (actual), 61% of snaps last 3 games (solid role; usage trending up)
+• Value: 1.66 pts/$1K (fair for this slate)
+• Range: 3.6–31.4 pts (3.5x ceiling; low bust risk; under half his average in 1 of 12 games)
+• Captain: $13,500, 22.4 pts, 3.6% owned as CPT; RB captain is fine; the builds don't require a partner",,False,69.6,solid role,low bust risk,,0.748,13500,22.414065600826163,3.649396615542325,1.66,below average,elite,,,neg:Below average matchup;pos:Elite env (31.2);neu:Solid role (70);pos:Low bust risk;neu:1.7 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+TE,1,5,00-0040879,Matt Hibner,BAL,CIN,2800,5.535314790080355,29.46833940213307,8,0.459,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): CIN allows 0.89x league-avg (below average; small numbers, swings a lot); teammates at TE1: 1.24x (smash spot)
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 3.1 pts/game season avg, 11 games (in line with average)
+• Usage: 3.1 targets projected (10% of team targets); 3.0 targets/game last 3 (actual), 53% of snaps last 3 games (part-time role)
+• Value: 1.98 pts/$1K (cheap for this slate)
+• Range: 1.0–12.0 pts (4.3x ceiling; very high bust risk; under half his average in 5 of 11 games)
+• Captain: $4,200, 8.3 pts, 5.2% owned as CPT; fine as captain, but needs Jacoby Brissett in the FLEX (the builds enforce it)","Boom/Bust Dart, Fragile Chalk",False,30.0,part-time role,very high bust risk,,0.738,4200,8.302972185120533,5.214719046591357,1.98,below average,middling,,,neg:Below average matchup;neu:Middling env (20.5);warn:Part-time role (30);neg:Very high bust risk;pos:2.0 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
+TE,2,6,00-0041116,Jack Endries,CIN,BAL,1200,3.7070649405162266,32.995863634806305,7,0.456,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): BAL allows 1.14x league-avg (favorable; small numbers, swings a lot); teammates at TE1: 1.09x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 2.7 pts/game season avg, 9 games (in line with average)
+• Usage: 1.7 targets projected (5% of team targets); 1.7 targets/game last 3 (actual), 35% of snaps last 3 games (punt-level role)
+• Value: 3.09 pts/$1K (fair for this slate)
+• Range: 0.0–9.3 pts (very high bust risk; under half his average in 5 of 8 games)
+• Captain: $1,800, 5.6 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)","Boom/Bust Dart, Fragile Chalk",False,30.0,punt-level role,very high bust risk,,0.703,1800,5.56059741077434,0.7403966373474226,3.09,favorable,elite,,,pos:Favorable matchup;pos:Elite env (31.2);neg:Punt-level role (30);neg:Very high bust risk;neu:3.1 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+TE,3,7,00-0035631,Drew Sample,CIN,BAL,2400,3.9234417356864912,8.304407703395082,7,0.203,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): BAL allows 1.14x league-avg (favorable; small numbers, swings a lot); teammates at TE1: 1.09x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 2.7 pts/game season avg, 10 games (in line with average)
+• Usage: 1.8 targets projected (5% of team targets); 2.7 targets/game last 3 (actual), 51% of snaps last 3 games (punt-level role; missed recent time)
+• Value: 1.63 pts/$1K (fair for this slate)
+• Range: 0.0–9.9 pts (4.1x ceiling; very high bust risk; under half his average in 6 of 12 games)
+• Captain: $3,600, 5.9 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",Boom/Bust Dart,False,27.0,punt-level role,very high bust risk,,0.628,3600,5.885162603529737,0.7403966373474226,1.63,favorable,elite,,,pos:Favorable matchup;pos:Elite env (31.2);neg:Punt-level role (27);neg:Very high bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 7/10;pos:GPP leverage (8% own),7.0
+WR,3,8,00-0041069,Colbie Young,CIN,BAL,2000,3.0145388529655626,10.438902439003597,6,0.153,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): BAL allows 1.05x league-avg (favorable); teammates at WR1: 1.05x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 2.1 pts/game season avg, 7 games (in line with average)
+• Usage: 1.2 targets projected (4% of team targets); 1.7 targets/game last 3 (actual), 48% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.51 pts/$1K (fair for this slate)
+• Range: 0.0–8.6 pts (4.3x ceiling; very high bust risk; under half his average in 5 of 10 games)
+• Captain: $3,000, 4.5 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",,False,19.5,punt-level role,very high bust risk,,0.578,3000,4.521808279448344,0.7403966373474226,1.51,favorable,elite,,,pos:Favorable matchup;pos:Elite env (31.2);neg:Punt-level role (20);neg:Very high bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 5/10;pos:GPP leverage (10% own),5.0
+WR,4,9,00-0040785,Dohnte Meyers,CIN,BAL,2200,3.5250372811565804,11.076276384722313,6,0.133,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): BAL allows 1.05x league-avg (favorable); teammates at WR1: 1.05x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 4.3 pts/game season avg, 15 games (in line with average)
+• Usage: 1.2 targets projected (4% of team targets); 1.0 targets/game last 3 (actual), 33% of snaps last 3 games (punt-level role; usage trending up)
+• Value: 1.60 pts/$1K (fair for this slate)
+• Range: 0.0–8.9 pts (4.1x ceiling; very high bust risk; under half his average in 5 of 12 games)
+• Captain: $3,300, 5.3 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",Boom/Bust Dart,False,30.0,punt-level role,very high bust risk,,0.564,3300,5.287555921734871,0.7403966373474226,1.6,favorable,elite,,,pos:Favorable matchup;pos:Elite env (31.2);neg:Punt-level role (30);neg:Very high bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 7/10;pos:GPP leverage (11% own),7.0
+RB,2,10,00-0033526,Samaje Perine,CIN,BAL,8000,12.033752615010153,23.339012573356943,6,0.126,"matchup, game environment, history, usage, value, range, captain","• Matchup: BAL allows 0.96x league-avg rushing pts (neutral), 0.81x receiving pts (tough) to RBs
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 8.5 pts/game season avg, 15 games (projection running above average)
+• Usage: 10.6 touches projected (8.8 carries + 1.9 targets, 40% of RB carries); 12.0 touches/game last 3 (actual), 45% of snaps last 3 games (part-time role; usage trending up; questionable)
+• Value: 1.50 pts/$1K (fair for this slate)
+• Range: 1.7–27.0 pts (3.4x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $12,000, 18.1 pts, 5.2% owned as CPT; RB captain is fine; the builds don't require a partner",,False,38.3,part-time role,high bust risk,,0.546,12000,18.050628922515227,5.214719046591357,1.5,below average,elite,Proj above avg (+3.5),,neg:Below average matchup;pos:Elite env (31.2);warn:Part-time role (38);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 5/10;neu:Proj above avg (+3.5),5.0
+RB,3,11,00-0034975,Justice Hill,BAL,CIN,7400,11.654002123457168,29.11576532394759,6,0.098,"matchup, game environment, history, usage, value, range, captain","• Matchup: CIN allows 0.99x league-avg rushing pts (neutral), 0.87x receiving pts (below average) to RBs
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 9.9 pts/game season avg, 15 games (in line with average)
+• Usage: 11.3 touches projected (7.4 carries + 4.0 targets, 38% of RB carries); 13.0 touches/game last 3 (actual), 49% of snaps last 3 games (partial role; usage trending up)
+• Value: 1.57 pts/$1K (fair for this slate)
+• Range: 2.7–24.8 pts (3.3x ceiling; elevated bust risk; under half his average in 4 of 12 games)
+• Captain: $11,100, 17.5 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,50.7,partial role,elevated bust risk,,0.536,11100,17.481003185185752,0.7403966373474226,1.57,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.5);warn:Partial role (51);warn:Elevated bust risk;neu:1.6 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+K,1,12,00-0040074,Tyler Loop,BAL,CIN,4600,7.9954,18.58935990040178,5,0.019,"game environment, history, kicker usage, value, range, captain","• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 9.2 pts/game season avg (in line with average)
+• Kicker usage: 2.3 FG attempts + 1.3 extra-point attempts per game, last 3 games; wind 3 mph
+• Value: 1.74 pts/$1K (fair for this slate)
+• Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
+• Captain: $6,900, 12.0 pts, 2.4% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.51,6900,11.9931,2.414104707977283,1.74,,middling,,,neu:Middling env (20.5);neu:1.7 pts/$1K (fair for this slate),
+QB,2,13,00-0033119,Jacoby Brissett,BAL,CIN,9200,13.798941487990929,27.70045294874121,5,-0.181,"matchup, game environment, history, usage, value, range, captain","• Matchup: CIN allows 1.08x league-avg to QBs (favorable)
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 14.9 pts/game season avg, 14 games (in line with average)
+• Usage: 35.6 pass att + 2.8 rush att projected; 32.7 pass att/game last 3 (actual), 100% of snaps last 3 games (locked-in role)
+• Value: 1.50 pts/$1K (fair for this slate)
+• Range: 4.8–25.0 pts (2.7x ceiling; low bust risk; under half his average in 2 of 11 games)
+• Captain: $13,800, 20.7 pts, 0.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,98.6,locked-in role,low bust risk,,0.493,13800,20.69841223198639,0.7403966373474226,1.5,favorable,middling,,,pos:Favorable matchup;neu:Middling env (20.5);pos:Locked-in role (99);pos:Low bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+RB,4,14,00-0032764,Derrick Henry,BAL,CIN,7200,9.818062747233265,19.41658018426828,5,-0.178,"matchup, game environment, history, usage, value, range, captain","• Matchup: CIN allows 0.99x league-avg rushing pts (neutral), 0.87x receiving pts (below average) to RBs
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 14.8 pts/game season avg, 15 games (projection running below average)
+• Usage: 13.5 touches projected (11.5 carries + 2.1 targets, 59% of RB carries); 15.7 touches/game last 3 (actual), 53% of snaps last 3 games (solid role)
+• Value: 1.36 pts/$1K (fair for this slate)
+• Range: 1.6–21.9 pts (3.0x ceiling; moderate bust risk; under half his average in 3 of 12 games)
+• Captain: $10,800, 14.7 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,68.8,solid role,moderate bust risk,,0.468,10800,14.727094120849896,0.7403966373474226,1.36,neutral,middling,Proj below avg (-5.0),,neu:Neutral matchup;neu:Middling env (20.5);neu:Solid role (69);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate);neg:Value grade 3/10;neu:Proj below avg (-5.0),3.0
+TE,4,15,00-0034829,Mike Gesicki,CIN,BAL,4400,6.775103303032365,16.821497294390788,4,0.019,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): BAL allows 1.09x league-avg (favorable); teammates at TE2/3: 1.14x (favorable; small numbers, swings a lot)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 7.5 pts/game season avg, 14 games (in line with average)
+• Usage: 2.7 targets projected (8% of team targets); 3.0 targets/game last 3 (actual), 34% of snaps last 3 games (punt-level role)
+• Value: 1.54 pts/$1K (fair for this slate)
+• Range: 0.5–15.7 pts (3.6x ceiling; very high bust risk; under half his average in 5 of 12 games)
+• Captain: $6,600, 10.2 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",,False,30.0,punt-level role,very high bust risk,,0.425,6600,10.162654954548549,0.7403966373474226,1.54,favorable,elite,,,pos:Favorable matchup;pos:Elite env (31.2);neg:Punt-level role (30);neg:Very high bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+K,2,16,00-0036854,Evan McPherson,CIN,BAL,5000,8.1437,26.33492652556919,4,-0.182,"game environment, history, kicker usage, value, range, captain","• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 9.8 pts/game season avg (in line with average)
+• Kicker usage: 2.3 FG attempts + 3.3 extra-point attempts per game, last 3 games; wind 3 mph
+• Value: 1.63 pts/$1K (fair for this slate)
+• Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
+• Captain: $7,500, 12.2 pts, 0.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.371,7500,12.21555,0.3323779632174552,1.63,,elite,,,pos:Elite env (31.2);neu:1.6 pts/$1K (fair for this slate),
+WR,5,17,00-0038619,Andrei Iosivas,CIN,BAL,3000,4.212002069893068,13.382078784918937,3,-0.214,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): BAL allows 1.05x league-avg (favorable); teammates at WR1: 1.05x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 3.1 pts/game season avg, 5 games (in line with average)
+• Usage: 1.9 targets projected (6% of team targets); 3.7 targets/game last 3 (actual), 67% of snaps last 3 games (punt-level role; missed recent time; usage trending up)
+• Value: 1.40 pts/$1K (fair for this slate)
+• Range: 0.0–10.3 pts (3.4x ceiling; high bust risk; under half his average in 1 of 4 games)
+• Captain: $4,500, 6.3 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",,False,32.2,punt-level role,high bust risk,,0.291,4500,6.318003104839603,0.7403966373474226,1.4,favorable,elite,,,pos:Favorable matchup;pos:Elite env (31.2);neg:Punt-level role (32);neg:High bust risk;neu:1.4 pts/$1K (fair for this slate);neg:Value grade 3/10,3.0
+TE,5,18,00-0034753,Mark Andrews,BAL,CIN,4800,6.891436926654641,21.03234103318856,2,-0.31,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): CIN allows 1.24x league-avg (smash spot); teammates at TE2/3: 0.89x (below average; small numbers, swings a lot)
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 6.7 pts/game season avg, 15 games (in line with average)
+• Usage: 4.3 targets projected (14% of team targets); 4.0 targets/game last 3 (actual), 57% of snaps last 3 games (part-time role; usage trending up)
+• Value: 1.44 pts/$1K (fair for this slate)
+• Range: 1.4–14.3 pts (3.0x ceiling; elevated bust risk; under half his average in 2 of 12 games)
+• Captain: $7,200, 10.3 pts, 0.7% owned as CPT; fine as captain, but needs Jacoby Brissett in the FLEX (the builds enforce it)",,False,38.5,part-time role,elevated bust risk,,0.268,7200,10.33715538998196,0.7403966373474226,1.44,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.5);warn:Part-time role (38);warn:Elevated bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
+WR,6,19,00-0036410,Tee Higgins,CIN,BAL,9600,10.428570457791306,1.7434887583780672,2,-0.42,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): BAL allows 1.05x league-avg (favorable); teammates at WR1: 1.05x (favorable)
+• Game environment: CIN implied 31.2 (elite; league average is 22.3), game total 51.7 (shootout-level), favored by 10.7
+• History: 17.6 pts/game season avg, 13 games (projection running below average)
+• Usage: 3.7 targets projected (11% of team targets); 5.3 targets/game last 3 (actual), 81% of snaps last 3 games (part-time role; missed recent time)
+• Value: 1.09 pts/$1K (pricey for this slate)
+• Range: 1.4–24.8 pts (2.6x ceiling; elevated bust risk; under half his average in 2 of 10 games)
+• Captain: $14,400, 15.6 pts, 0.7% owned as CPT; fine as captain, but needs Joe Burrow in the FLEX (the builds enforce it)",,False,43.6,part-time role,elevated bust risk,,0.244,14400,15.64285568668696,0.7403966373474226,1.09,favorable,elite,Proj below avg (-7.2),,pos:Favorable matchup;pos:Elite env (31.2);warn:Part-time role (44);warn:Elevated bust risk;neg:1.1 pts/$1K (pricey for this slate);neg:Value grade 1/10;neu:Proj below avg (-7.2),1.0
+TE,6,20,00-0040887,Josh Cuevas,BAL,CIN,1600,2.216954045639856,1.7434887583780672,1,-0.527,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): CIN allows 0.89x league-avg (below average; small numbers, swings a lot); teammates at TE1: 1.24x (smash spot)
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 3.8 pts/game season avg, 12 games (in line with average)
+• Usage: 1.2 targets projected (4% of team targets); 1.3 targets/game last 3 (actual), 21% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.39 pts/$1K (pricey for this slate)
+• Range: 0.0–6.5 pts (very high bust risk; under half his average in 5 of 12 games)
+• Captain: $2,400, 3.3 pts, 0.7% owned as CPT; fine as captain, but needs Jacoby Brissett in the FLEX (the builds enforce it)",,False,19.5,punt-level role,very high bust risk,,0.161,2400,3.3254310684597828,0.7403966373474226,1.39,below average,middling,,,neg:Below average matchup;neu:Middling env (20.5);neg:Punt-level role (20);neg:Very high bust risk;neg:1.4 pts/$1K (pricey for this slate);neg:Value grade 2/10;pos:GPP leverage (2% own),2.0
+DST,1,21,DST_CIN,Bengals,CIN,BAL,5400,7.304996720499999,8.250203405082894,1,-1.733,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.36x vs 0.64x; relative to tonight's other defense only)
+• Game environment: opponent BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level)
+• History: 6.9 pts/game season avg (in line with average)
+• Upside setup: good — favored by 10.7; BAL allows sacks on 7.1% of dropbacks; shootout-level game total 51.7, works against
+• Value: 1.35 pts/$1K (fair for this slate)
+• Range: about 3–12 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
+• Captain: $8,100, 11.0 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no BAL skill players, so it rarely makes a build",,False,,,,1.0,0.142,8100,10.957495080749998,1.3401605155371723,1.35,,middling,,good,neu:Middling env (opp 20.5);pos:Setup good;neu:1.4 pts/$1K (fair for this slate),
+WR,7,22,00-0040870,Ja'Kobi Lane,BAL,CIN,5800,6.463194801468182,1.7434887583780672,1,-0.685,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): CIN allows 1.00x league-avg (neutral); teammates at WR1: 0.99x (neutral)
+• Game environment: BAL implied 20.5 (middling; league average is 22.3), game total 51.7 (shootout-level), underdog by 10.7
+• History: 5.6 pts/game season avg, 9 games (in line with average)
+• Usage: 4.0 targets projected (13% of team targets); 6.0 targets/game last 3 (actual), 49% of snaps last 3 games (part-time role; missed recent time)
+• Value: 1.11 pts/$1K (pricey for this slate)
+• Range: 1.1–14.0 pts (2.4x ceiling; very high bust risk; under half his average in 3 of 8 games)
+• Captain: $8,700, 9.7 pts, 0.7% owned as CPT; fine as captain, but needs Jacoby Brissett in the FLEX (the builds enforce it)",,False,25.1,part-time role,very high bust risk,,0.137,8700,9.694792202202272,0.7403966373474226,1.11,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.5);warn:Part-time role (25);neg:Very high bust risk;neg:1.1 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,2,23,DST_BAL,Ravens,BAL,CIN,3600,3.4329116725000004,1.0606833911640652,1,-1.977,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.64x vs 1.36x; relative to tonight's other defense only)
+• Game environment: opponent CIN implied 31.2 (brutal; league average is 22.3), game total 51.7 (shootout-level)
+• History: 5.4 pts/game season avg (in line with average)
+• Upside setup: poor — CIN implied 31.2, 8.9 above the league average, works against; underdog by 10.7, works against; shootout-level game total 51.7, works against; CIN QB protects the ball (1.8% INT rate, works against)
+• Value: 0.95 pts/$1K (pricey for this slate)
+• Range: about 0–8 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
+• Captain: $5,400, 5.1 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no CIN skill players, so it rarely makes a build",,False,,,,-3.0,0.067,5400,5.14936750875,1.3401605155371723,0.95,,brutal,,poor,neg:Brutal env (opp 31.2);neg:Setup poor;neg:1.0 pts/$1K (pricey for this slate),

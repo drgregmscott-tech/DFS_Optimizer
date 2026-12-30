@@ -1,5 +1,5 @@
 {
-  "_comment": "Week 16 (Christmas week: HOU@PHI Thu 12/24, 3-game main 12/25, Sunday main/early 12/27, JAX@DAL SNF 12/27, NYG@DET MNF 12/28). Week 15 entries pruned 2026-12-23; workflow auto-skips locked entries past lock_time_utc + 5m.",
+  "_comment": "Week 17 (BAL@CIN Thu 12/31, KC@LAC Sat 1/2, Sunday main/early 1/3). SNF DEN@NE 1/3 and MNF HOU@GB 1/4 showdowns not added yet. Week 16 entries pruned 2026-12-30; workflow auto-skips locked entries past lock_time_utc + 5m.",
   "_field_notes": {
     "slate_id": "Unique slate key (e.g. dk_classic_wk15_main_20Dec2026, dk_showdown_wk15_NE_KC_21Dec2026).",
     "site": "'dk' or 'fd'.",
@@ -10,76 +10,44 @@
   },
   "slates": [
     {
-      "slate_id": "dk_showdown_wk16_HOU_PHI_24Dec2026",
+      "slate_id": "dk_showdown_wk17_BAL_CIN_31Dec2026",
       "site": "dk",
       "format": "showdown",
       "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-25T01:15:00Z"
+      "week": 17,
+      "lock_time_utc": "2027-01-01T01:15:00Z"
     },
     {
-      "slate_id": "dk_classic_wk16_main_25Dec2026",
+      "slate_id": "dk_showdown_wk17_KC_LAC_02Jan2027",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 17,
+      "lock_time_utc": "2027-01-03T01:00:00Z"
+    },
+    {
+      "slate_id": "dk_classic_wk17_main_03Jan2027",
       "site": "dk",
       "format": "classic",
       "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-25T18:00:00Z"
+      "week": 17,
+      "lock_time_utc": "2027-01-03T18:00:00Z"
     },
     {
-      "slate_id": "fd_classic_wk16_main_25Dec2026",
+      "slate_id": "fd_classic_wk17_main_03Jan2027",
       "site": "fd",
       "format": "classic",
       "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-25T18:00:00Z"
+      "week": 17,
+      "lock_time_utc": "2027-01-03T18:00:00Z"
     },
     {
-      "slate_id": "dk_showdown_wk16_LAR_SEA_25Dec2026",
-      "site": "dk",
-      "format": "showdown",
-      "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-26T01:15:00Z"
-    },
-    {
-      "slate_id": "dk_classic_wk16_main_27Dec2026",
+      "slate_id": "dk_classic_wk17_early_03Jan2027",
       "site": "dk",
       "format": "classic",
       "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-27T18:00:00Z"
-    },
-    {
-      "slate_id": "fd_classic_wk16_main_27Dec2026",
-      "site": "fd",
-      "format": "classic",
-      "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-27T18:00:00Z"
-    },
-    {
-      "slate_id": "dk_classic_wk16_early_27Dec2026",
-      "site": "dk",
-      "format": "classic",
-      "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-27T18:00:00Z"
-    },
-    {
-      "slate_id": "dk_showdown_wk16_JAX_DAL_27Dec2026",
-      "site": "dk",
-      "format": "showdown",
-      "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-28T01:20:00Z"
-    },
-    {
-      "slate_id": "dk_showdown_wk16_NYG_DET_28Dec2026",
-      "site": "dk",
-      "format": "showdown",
-      "season": 2026,
-      "week": 16,
-      "lock_time_utc": "2026-12-29T01:15:00Z"
+      "week": 17,
+      "lock_time_utc": "2027-01-03T18:00:00Z"
     }
   ]
 }

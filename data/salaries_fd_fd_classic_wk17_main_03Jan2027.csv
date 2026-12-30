@@ -1,0 +1,574 @@
+Id,Position,First Name,Nickname,Last Name,FPPG,Played,Salary,Game,Team,Opponent,Injury Indicator,Injury Details,Tier,Unnamed: 14,Unnamed: 15,Roster Position,name,site,salary,normalized_name,normalized_team,position_upper,slate_format,player_id,match_method,match_confidence
+138635-129368,RB,Jahmyr,Jahmyr Gibbs,Gibbs,28.392857142857142,14,11600,DET@CHI,DET,CHI,Q,Hip,,,,RB/FLEX,Jahmyr Gibbs,fd,11600,jahmyr gibbs,DET,RB,classic,00-0039139,auto_exact,high
+138635-129458,WR,Jaxon,Jaxon Smith-Njigba,Smith-Njigba,24.03066609700521,15,9900,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Jaxon Smith-Njigba,fd,9900,jaxon smith njigba,SEA,WR,classic,00-0038543,auto_exact,high
+138635-55050,RB,Christian,Christian McCaffrey,McCaffrey,19.673333740234376,15,9200,PHI@SF,SF,PHI,,,,,,RB/FLEX,Christian McCaffrey,fd,9200,christian mccaffrey,SF,RB,classic,00-0033280,auto_exact,high
+138635-62239,QB,Josh,Josh Allen,Allen,25.11466674804688,15,9200,BUF@MIA,BUF,MIA,,,,,,QB,Josh Allen,fd,9200,josh allen,BUF,QB,classic,00-0034857,auto_exact,high
+138635-87467,RB,Chuba,Chuba Hubbard,Hubbard,23.013334147135417,15,8900,SEA@CAR,CAR,SEA,,,,,,RB/FLEX,Chuba Hubbard,fd,8900,chuba hubbard,CAR,RB,classic,00-0036555,auto_exact,high
+138635-86631,WR,CeeDee,CeeDee Lamb,Lamb,18.25333251953125,15,8900,NYG@DAL,DAL,NYG,Q,Concussion,,,,WR/FLEX,CeeDee Lamb,fd,8900,ceedee lamb,DAL,WR,classic,00-0036358,auto_exact,high
+138635-91626,RB,James,James Cook III,Cook III,18.79333292643229,15,8700,BUF@MIA,BUF,MIA,,,,,,RB/FLEX,James Cook III,fd,8700,james cook,BUF,RB,classic,00-0037248,auto_exact,high
+138635-86997,WR,Amon-Ra,Amon-Ra St. Brown,St. Brown,16.020000203450522,15,8700,DET@CHI,DET,CHI,,,,,,WR/FLEX,Amon-Ra St. Brown,fd,8700,amon ra st brown,DET,WR,classic,00-0036963,auto_exact,high
+138635-85607,QB,Brock,Brock Purdy,Purdy,22.584285191127236,14,8500,PHI@SF,SF,PHI,,,,,,QB,Brock Purdy,fd,8500,brock purdy,SF,QB,classic,00-0037834,auto_exact,high
+138635-85671,WR,Justin,Justin Jefferson,Jefferson,13.335714067731583,14,8500,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Justin Jefferson,fd,8500,justin jefferson,MIN,WR,classic,00-0036322,auto_exact,high
+138635-136855,RB,Bijan,Bijan Robinson,Robinson,18.042857578822545,14,8400,NO@ATL,ATL,NO,Q,Knee,,,,RB/FLEX,Bijan Robinson,fd,8400,bijan robinson,ATL,RB,classic,00-0038542,auto_exact,high
+138635-31716,QB,Dak,Dak Prescott,Prescott,23.00266723632813,15,8200,NYG@DAL,DAL,NYG,,,,,,QB,Dak Prescott,fd,8200,dak prescott,DAL,QB,classic,00-0033077,auto_exact,high
+138635-89675,RB,Jonathan,Jonathan Taylor,Taylor,15.706667073567708,15,8000,IND@CLE,IND,CLE,,,,,,RB/FLEX,Jonathan Taylor,fd,8000,jonathan taylor,IND,RB,classic,00-0036223,auto_exact,high
+138635-87770,WR,Chris,Chris Olave,Olave,15.253333536783854,15,8000,NO@ATL,NO,ATL,,,,,,WR/FLEX,Chris Olave,fd,8000,chris olave,NO,WR,classic,00-0037239,auto_exact,high
+138635-152113,QB,Caleb,Caleb Williams,Williams,18.95846205491286,13,7900,DET@CHI,CHI,DET,,,,,,QB,Caleb Williams,fd,7900,caleb williams,CHI,QB,classic,00-0039918,auto_exact,high
+138635-137967,RB,Blake,Blake Corum,Corum,13.9,15,7900,LAR@TB,LAR,TB,,,,,,RB/FLEX,Blake Corum,fd,7900,blake corum,LA,RB,classic,00-0039738,auto_exact,high
+138635-93541,RB,Javonte,Javonte Williams,Williams,15.9,15,7800,NYG@DAL,DAL,NYG,,,,,,RB/FLEX,Javonte Williams,fd,7800,javonte williams,DAL,RB,classic,00-0036997,auto_exact,high
+138635-167620,WR,Tetairoa,Tetairoa McMillan,McMillan,15.273333740234374,15,7800,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,Tetairoa McMillan,fd,7800,tetairoa mcmillan,CAR,WR,classic,00-0040124,auto_exact,high
+138635-119606,QB,Bryce,Bryce Young,Young,20.33066609700521,15,7700,SEA@CAR,CAR,SEA,,,,,,QB,Bryce Young,fd,7700,bryce young,CAR,QB,classic,00-0039150,auto_exact,high
+138635-63759,RB,Tony,Tony Pollard,Pollard,15.693332926432292,15,7600,PIT@TEN,TEN,PIT,,,,,,RB/FLEX,Tony Pollard,fd,7600,tony pollard,TEN,RB,classic,00-0035261,auto_exact,high
+138635-38435,QB,Jared,Jared Goff,Goff,18.98000081380208,15,7600,DET@CHI,DET,CHI,,,,,,QB,Jared Goff,fd,7600,jared goff,DET,QB,classic,00-0033106,auto_exact,high
+138635-22038,QB,Kirk,Kirk Cousins,Cousins,18.04125022888184,16,7500,MIN@NYJ,MIN,NYJ,,,,,,QB,Kirk Cousins,fd,7500,kirk cousins,MIN,QB,classic,00-0029604,auto_exact,high
+138635-45889,WR,Davante,Davante Adams,Adams,15.5,6,7500,LAR@TB,LAR,TB,IR,Hamstring,,,,WR/FLEX,Davante Adams,fd,7500,davante adams,LA,WR,classic,00-0031381,auto_exact,high
+138635-112745,WR,Drake,Drake London,London,13.12142835344587,14,7400,NO@ATL,ATL,NO,Q,Concussion,,,,WR/FLEX,Drake London,fd,7400,drake london,ATL,WR,classic,00-0037238,auto_exact,high
+138635-88431,QB,Tyler,Tyler Shough,Shough,17.738181374289773,11,7400,NO@ATL,NO,ATL,O,Shoulder - ac joint,,,,QB,Tyler Shough,fd,7400,tyler shough,NO,QB,classic,00-0040743,auto_exact,high
+138635-111557,QB,Spencer,Spencer Rattler,Rattler,14.800000508626304,6,7400,NO@ATL,NO,ATL,,,,,,QB,Spencer Rattler,fd,7400,spencer rattler,NO,QB,classic,00-0039376,auto_exact,high
+138635-91598,RB,D'Andre,D'Andre Swift,Swift,15.74285670689174,14,7300,DET@CHI,CHI,DET,,,,,,RB/FLEX,D'Andre Swift,fd,7300,dandre swift,CHI,RB,classic,00-0036275,auto_exact,high
+138635-41535,QB,Baker,Baker Mayfield,Mayfield,13.786666870117188,12,7300,LAR@TB,TB,LAR,,,,,,QB,Baker Mayfield,fd,7300,baker mayfield,TB,QB,classic,00-0034855,auto_exact,high
+138635-110246,WR,George,George Pickens,Pickens,14.49285670689174,14,7300,NYG@DAL,DAL,NYG,,,,,,WR/FLEX,George Pickens,fd,7300,george pickens,DAL,WR,classic,00-0037247,auto_exact,high
+138635-111631,WR,Jameson,Jameson Williams,Williams,12.546666463216146,15,7200,DET@CHI,DET,CHI,,,,,,WR/FLEX,Jameson Williams,fd,7200,jameson williams,DET,WR,classic,00-0037240,auto_exact,high
+138635-167031,RB,Ashton,Ashton Jeanty,Jeanty,14.940000406901042,15,7200,LV@ARI,LV,ARI,,,,,,RB/FLEX,Ashton Jeanty,fd,7200,ashton jeanty,LV,RB,classic,00-0040122,auto_exact,high
+138635-168356,QB,Cam,Cam Ward,Ward,16.746666463216147,15,7200,PIT@TEN,TEN,PIT,,,,,,QB,Cam Ward,fd,7200,cam ward,TEN,QB,classic,00-0040676,auto_exact,high
+138635-103564,WR,Garrett,Garrett Wilson,Wilson,12.571428571428571,14,7100,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Garrett Wilson,fd,7100,garrett wilson,NYJ,WR,classic,00-0037740,auto_exact,high
+138635-6654,QB,Matthew,Matthew Stafford,Stafford,15.142666625976563,15,7100,LAR@TB,LAR,TB,,,,,,QB,Matthew Stafford,fd,7100,matthew stafford,LA,QB,classic,00-0026498,auto_exact,high
+138635-151761,WR,Malik,Malik Nabers,Nabers,12.146666463216146,15,7000,NYG@DAL,NYG,DAL,,,,,,WR/FLEX,Malik Nabers,fd,7000,malik nabers,NYG,WR,classic,00-0039337,auto_exact,high
+138635-151794,TE,Brock,Brock Bowers,Bowers,15.80000027743253,11,7000,LV@ARI,LV,ARI,,,,,,TE/FLEX,Brock Bowers,fd,7000,brock bowers,LV,TE,classic,00-0039338,auto_exact,high
+138635-129315,QB,Anthony,Anthony Richardson Sr.,Richardson Sr.,11.73714338030134,7,7000,IND@CLE,IND,CLE,,,,,,QB,Anthony Richardson Sr.,fd,7000,anthony richardson,IND,QB,classic,00-0039164,auto_exact,high
+138635-183756,WR,Carnell,Carnell Tate,Tate,12.891666412353516,12,7000,PIT@TEN,TEN,PIT,Q,Ankle,,,,WR/FLEX,Carnell Tate,fd,7000,carnell tate,TEN,WR,classic,00-0041438,auto_exact,high
+138635-137059,RB,Sean,Sean Tucker,Tucker,6.227272727272728,11,7000,LAR@TB,TB,LAR,,,,,,RB/FLEX,Sean Tucker,fd,7000,sean tucker,TB,RB,classic,00-0038951,auto_exact,high
+138635-26483,QB,Geno,Geno Smith,Smith,13.83866678873698,15,7000,MIN@NYJ,NYJ,MIN,Q,Knee - mcl,,,,QB,Geno Smith,fd,7000,geno smith,NYJ,QB,classic,00-0030565,auto_exact,high
+138635-63589,QB,Sam,Sam Darnold,Darnold,15.413333892822266,12,6900,SEA@CAR,SEA,CAR,,,,,,QB,Sam Darnold,fd,6900,sam darnold,SEA,QB,classic,00-0034869,auto_exact,high
+138635-86518,WR,Khalil,Khalil Shakir,Shakir,11.35999959309896,15,6900,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Khalil Shakir,fd,6900,khalil shakir,BUF,WR,classic,00-0037261,auto_exact,high
+138635-152575,QB,J.J.,J.J. McCarthy,McCarthy,10.866666158040363,12,6900,NYG@DAL,NYG,DAL,O,Thumb,,,,QB,J.J. McCarthy,fd,6900,jj mccarthy,NYG,QB,classic,00-0039923,auto_exact,high
+138635-175137,QB,Fernando,Fernando Mendoza,Mendoza,12.8149995803833,8,6800,LV@ARI,LV,ARI,,,,,,QB,Fernando Mendoza,fd,6800,fernando mendoza,LV,QB,classic,00-0041562,auto_exact,high
+138635-112057,RB,Jaylen,Jaylen Warren,Warren,12.1,15,6800,PIT@TEN,PIT,TEN,,,,,,RB/FLEX,Jaylen Warren,fd,6800,jaylen warren,PIT,RB,classic,00-0037228,auto_exact,high
+138635-32384,WR,Mike,Mike Evans,Evans,12.009091463955968,11,6800,PHI@SF,SF,PHI,Q,Achilles,,,,WR/FLEX,Mike Evans,fd,6800,mike evans,SF,WR,classic,00-0031408,auto_exact,high
+138635-184183,QB,Shedeur,Shedeur Sanders,Sanders,10.1899995803833,8,6800,IND@CLE,CLE,IND,,,,,,QB,Shedeur Sanders,fd,6800,shedeur sanders,CLE,QB,classic,00-0040668,auto_exact,high
+138635-166314,QB,Cade,Cade Klubnik,Klubnik,7.965000152587891,4,6700,MIN@NYJ,NYJ,MIN,,,,,,QB,Cade Klubnik,fd,6700,cade klubnik,NYJ,QB,classic,00-0041056,auto_exact,high
+138635-90576,WR,DeVonta,DeVonta Smith,Smith,14.389999389648438,10,6700,PHI@SF,PHI,SF,,,,,,WR/FLEX,DeVonta Smith,fd,6700,devonta smith,PHI,WR,classic,00-0036912,auto_exact,high
+138635-87691,QB,Malik,Malik Willis,Willis,13.055999755859377,10,6700,BUF@MIA,MIA,BUF,IR,Abdomen,,,,QB,Malik Willis,fd,6700,malik willis,MIA,QB,classic,00-0038128,auto_exact,high
+138635-120033,WR,Rome,Rome Odunze,Odunze,11.066666666666666,15,6600,DET@CHI,CHI,DET,,,,,,WR/FLEX,Rome Odunze,fd,6600,rome odunze,CHI,WR,classic,00-0039919,auto_exact,high
+138635-89607,QB,Tanner,Tanner McKee,McKee,5.86000006539481,7,6600,PHI@SF,PHI,SF,,,,,,QB,Tanner McKee,fd,6600,tanner mckee,PHI,QB,classic,00-0038400,auto_exact,high
+138635-158412,RB,Braelon,Braelon Allen,Allen,11.72000020345052,15,6600,MIN@NYJ,NYJ,MIN,,,,,,RB/FLEX,Braelon Allen,fd,6600,braelon allen,NYJ,RB,classic,00-0039794,auto_exact,high
+138635-39793,TE,George,George Kittle,Kittle,11.559999593098958,15,6600,PHI@SF,SF,PHI,,,,,,TE/FLEX,George Kittle,fd,6600,george kittle,SF,TE,classic,00-0033288,auto_exact,high
+138635-119670,QB,Carson,Carson Beck,Beck,4.75,4,6600,LV@ARI,ARI,LV,,,,,,QB,Carson Beck,fd,6600,carson beck,ARI,QB,classic,00-0041561,auto_exact,high
+138635-63519,QB,Daniel,Daniel Jones,Jones,9.216666539510092,12,6500,NO@ATL,ATL,NO,,,,,,QB,Daniel Jones,fd,6500,daniel jones,ATL,QB,classic,00-0035710,auto_exact,high
+138635-152664,RB,Bucky,Bucky Irving,Irving,17.95384568434495,13,6500,LAR@TB,TB,LAR,O,Personal,,,,RB/FLEX,Bucky Irving,fd,6500,bucky irving,TB,RB,classic,00-0039361,auto_exact,high
+138635-120105,QB,Will,Will Howard,Howard,0.3199999928474426,2,6500,PIT@TEN,PIT,TEN,,,,,,QB,Will Howard,fd,6500,will howard,PIT,QB,classic,00-0040203,auto_exact,high
+138635-63043,WR,DJ,DJ Moore,Moore,11.984615619365986,13,6500,BUF@MIA,BUF,MIA,Q,Knee,,,,WR/FLEX,DJ Moore,fd,6500,dj moore,BUF,WR,classic,00-0034827,auto_exact,high
+138635-103376,RB,Zach,Zach Charbonnet,Charbonnet,11.857142857142858,7,6500,SEA@CAR,SEA,CAR,Q,Concussion,,,,RB/FLEX,Zach Charbonnet,fd,6500,zach charbonnet,SEA,RB,classic,00-0039165,auto_exact,high
+138635-166892,QB,Drew,Drew Allar,Allar,3.890000104904175,2,6500,PIT@TEN,PIT,TEN,,,,,,QB,Drew Allar,fd,6500,drew allar,PIT,QB,classic,00-0041565,auto_exact,high
+138635-104576,QB,Sam,Sam Howell,Howell,0.4000000059604645,2,6400,NYG@DAL,DAL,NYG,,,,,,QB,Sam Howell,fd,6400,sam howell,DAL,QB,classic,00-0037077,auto_exact,high
+138635-24849,QB,Jameis,Jameis Winston,Winston,7.190000261579241,14,6400,NYG@DAL,NYG,DAL,,,,,,QB,Jameis Winston,fd,6400,jameis winston,NYG,QB,classic,00-0031503,auto_exact,high
+138635-40407,QB,Joshua,Joshua Dobbs,Dobbs,0.0399999991059303,2,6400,DET@CHI,DET,CHI,,,,,,QB,Joshua Dobbs,fd,6400,joshua dobbs,DET,QB,classic,00-0033949,auto_exact,high
+138635-29253,WR,Keenan,Keenan Allen,Allen,7.653333536783854,15,6400,PHI@SF,SF,PHI,,,,,,WR/FLEX,Keenan Allen,fd,6400,keenan allen,SF,WR,classic,00-0030279,auto_exact,high
+138635-91750,TE,Trey,Trey McBride,McBride,12.446666463216143,15,6400,LV@ARI,ARI,LV,,,,,,TE/FLEX,Trey McBride,fd,6400,trey mcbride,ARI,TE,classic,00-0037744,auto_exact,high
+138635-104433,RB,Kyren,Kyren Williams,Williams,12.353333536783854,15,6400,LAR@TB,LAR,TB,,,,,,RB/FLEX,Kyren Williams,fd,6400,kyren williams,LA,RB,classic,00-0037840,auto_exact,high
+138635-166092,WR,Luther,Luther Burden III,Burden III,10.940000406901042,15,6300,DET@CHI,CHI,DET,,,,,,WR/FLEX,Luther Burden III,fd,6300,luther burden,CHI,WR,classic,00-0040735,auto_exact,high
+138635-69304,QB,Kyle,Kyle Trask,Trask,,0,6300,NYG@DAL,DAL,NYG,,,,,,QB,Kyle Trask,fd,6300,kyle trask,DAL,QB,classic,00-0036928,auto_exact,high
+138635-154450,QB,Riley,Riley Leonard,Leonard,0.2399999946355819,2,6300,IND@CLE,IND,CLE,,,,,,QB,Riley Leonard,fd,6300,riley leonard,IND,QB,classic,00-0040206,auto_exact,high
+138635-14225,QB,Andy,Andy Dalton,Dalton,14.420000076293944,4,6300,NO@ATL,ATL,NO,,,,,,QB,Andy Dalton,fd,6300,andy dalton,ATL,QB,classic,00-0027973,auto_exact,high
+138635-183240,RB,Cam,Cam Skattebo,Skattebo,11.283332824707031,12,6300,NYG@DAL,NYG,DAL,,,,,,RB/FLEX,Cam Skattebo,fd,6300,cam skattebo,NYG,RB,classic,00-0040715,auto_exact,high
+138635-87260,TE,Isaiah,Isaiah Likely,Likely,12.85999959309896,15,6200,NYG@DAL,NYG,DAL,,,,,,TE/FLEX,Isaiah Likely,fd,6200,isaiah likely,NYG,TE,classic,00-0037838,auto_exact,high
+138635-73048,WR,DK,DK Metcalf,Metcalf,8.366666666666667,15,6200,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,DK Metcalf,fd,6200,dk metcalf,PIT,WR,classic,00-0035640,auto_exact,high
+138635-40442,RB,Aaron,Aaron Jones Sr.,Jones Sr.,10.566666666666666,15,6200,MIN@NYJ,MIN,NYJ,,,,,,RB/FLEX,Aaron Jones Sr.,fd,6200,aaron jones,MIN,RB,classic,00-0033293,auto_exact,high
+138635-102933,QB,Kedon,Kedon Slovis,Slovis,12.286666870117188,3,6200,LV@ARI,ARI,LV,Q,Abdomen,,,,QB,Kedon Slovis,fd,6200,kedon slovis,ARI,QB,classic,00-0039577,auto_exact,high
+138635-44715,QB,Cooper,Cooper Rush,Rush,3.053333282470703,3,6200,PIT@TEN,PIT,TEN,,,,,,QB,Cooper Rush,fd,6200,cooper rush,PIT,QB,classic,00-0033662,auto_exact,high
+138635-154000,WR,Konata,Konata Mumpfield,Mumpfield,5.885714394705636,14,6100,LAR@TB,LAR,TB,,,,,,WR/FLEX,Konata Mumpfield,fd,6100,konata mumpfield,LA,WR,classic,00-0040590,auto_exact,high
+138635-103064,RB,Breece,Breece Hall,Hall,10.28000030517578,10,6100,MIN@NYJ,NYJ,MIN,,,,,,RB/FLEX,Breece Hall,fd,6100,breece hall,NYJ,RB,classic,00-0038120,auto_exact,high
+138635-243753,QB,Jack,Jack Strand,Strand,0.4799999892711639,2,6000,NO@ATL,ATL,NO,,,,,,QB,Jack Strand,fd,6000,jack strand,ATL,QB,classic,00-0041194,auto_exact,high
+138635-152646,QB,Kyle,Kyle McCord,McCord,10.073333104451498,6,6000,BUF@MIA,MIA,BUF,,,,,,QB,Kyle McCord,fd,6000,kyle mccord,MIA,QB,classic,00-0040014,auto_exact,high
+138635-129210,WR,Jordan,Jordan Addison,Addison,7.436363913796165,11,6000,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Jordan Addison,fd,6000,jordan addison,MIN,WR,classic,00-0038994,auto_exact,high
+138635-93382,QB,Aidan,Aidan O'Connell,O'Connell,3.839999914169312,2,6000,LV@ARI,LV,ARI,,,,,,QB,Aidan O'Connell,fd,6000,aidan oconnell,LV,QB,classic,00-0038579,auto_exact,high
+138635-69833,QB,Shane,Shane Buechele,Buechele,3.920000076293945,1,6000,IND@CLE,IND,CLE,,,,,,QB,Shane Buechele,fd,6000,shane buechele,IND,QB,classic,00-0036679,auto_exact,high
+138635-86243,QB,Will,Will Levis,Levis,,0,6000,MIN@NYJ,NYJ,MIN,,,,,,QB,Will Levis,fd,6000,will levis,NYJ,QB,classic,00-0039152,auto_exact,high
+138635-152820,QB,Taylen,Taylen Green,Green,0.0,1,6000,IND@CLE,CLE,IND,,,,,,QB,Taylen Green,fd,6000,taylen green,CLE,QB,classic,00-0041092,auto_exact,high
+138635-91390,QB,Joe,Joe Milton III,Milton III,15.300000508626304,6,6000,PHI@SF,PHI,SF,IR,Ankle,,,,QB,Joe Milton III,fd,6000,joe milton,PHI,QB,classic,00-0039398,auto_exact,high
+138635-103698,QB,Dillon,Dillon Gabriel,Gabriel,7.208000183105469,10,6000,IND@CLE,CLE,IND,,,,,,QB,Dillon Gabriel,fd,6000,dillon gabriel,CLE,QB,classic,00-0040704,auto_exact,high
+138635-90406,QB,Zach,Zach Wilson,Wilson,0.0,1,6000,NO@ATL,NO,ATL,,,,,,QB,Zach Wilson,fd,6000,zach wilson,NO,QB,classic,00-0037013,auto_exact,high
+138635-61798,QB,Gardner,Gardner Minshew II,Minshew II,8.853333155314127,3,6000,LV@ARI,ARI,LV,IR,Elbow,,,,QB,Gardner Minshew II,fd,6000,gardner minshew,ARI,QB,classic,00-0035289,auto_exact,high
+138635-151938,QB,Luke,Luke Altmyer,Altmyer,,0,6000,DET@CHI,DET,CHI,,,,,,QB,Luke Altmyer,fd,6000,luke altmyer,DET,QB,classic,00-0041453,auto_exact,high
+138635-103824,QB,Easton,Easton Stick,Stick,,0,6000,LAR@TB,TB,LAR,,,,,,QB,Easton Stick,fd,6000,easton stick,TB,QB,classic,00-0035282,auto_exact,high
+138635-151966,QB,Jaxson,Jaxson Dart,Dart,13.699999809265137,2,6000,NYG@DAL,NYG,DAL,IR,Knee - meniscus,,,,QB,Jaxson Dart,fd,6000,jaxson dart,NYG,QB,classic,00-0040691,auto_exact,high
+138635-185776,QB,Tyson,Tyson Bagent,Bagent,3.7899999618530273,4,6000,DET@CHI,CHI,DET,,,,,,QB,Tyson Bagent,fd,6000,tyson bagent,CHI,QB,classic,00-0038416,auto_exact,high
+138635-91583,QB,Stetson,Stetson Bennett IV,Bennett IV,0.7099999785423279,2,6000,LAR@TB,LAR,TB,,,,,,QB,Stetson Bennett IV,fd,6000,stetson bennett,LA,QB,classic,00-0039107,auto_exact,high
+138635-90562,RB,Brian,Brian Robinson Jr.,Robinson Jr.,7.574999809265137,8,6000,NO@ATL,ATL,NO,,,,,,RB/FLEX,Brian Robinson Jr.,fd,6000,brian robinson,ATL,RB,classic,00-0037746,auto_exact,high
+138635-22994,QB,Case,Case Keenum,Keenum,13.100000381469728,2,6000,DET@CHI,CHI,DET,,,,,,QB,Case Keenum,fd,6000,case keenum,CHI,QB,classic,00-0028986,auto_exact,high
+138635-90584,QB,Mac,Mac Jones,Jones,2.866666793823242,6,6000,PHI@SF,SF,PHI,,,,,,QB,Mac Jones,fd,6000,mac jones,SF,QB,classic,00-0036972,auto_exact,high
+138635-53729,QB,Mason,Mason Rudolph,Rudolph,6.3125,8,6000,PIT@TEN,PIT,TEN,O,Hamstring,,,,QB,Mason Rudolph,fd,6000,mason rudolph,PIT,QB,classic,00-0034771,auto_exact,high
+138635-185861,RB,Emanuel,Emanuel Wilson,Wilson,10.790908813476562,11,6000,SEA@CAR,SEA,CAR,,,,,,RB/FLEX,Emanuel Wilson,fd,6000,emanuel wilson,SEA,RB,classic,00-0038797,auto_exact,high
+138635-64051,QB,Drew,Drew Lock,Lock,12.476000213623047,5,6000,SEA@CAR,SEA,CAR,IR,Elbow,,,,QB,Drew Lock,fd,6000,drew lock,SEA,QB,classic,00-0035704,auto_exact,high
+138635-41562,QB,Nick,Nick Mullens,Mullens,-0.3000000119209289,1,6000,SEA@CAR,SEA,CAR,,,,,,QB,Nick Mullens,fd,6000,nick mullens,SEA,QB,classic,00-0033319,auto_exact,high
+138635-54879,QB,Deshaun,Deshaun Watson,Watson,16.972000122070312,10,6000,IND@CLE,CLE,IND,IR,Knee - acl,,,,QB,Deshaun Watson,fd,6000,deshaun watson,CLE,QB,classic,00-0033537,auto_exact,high
+138635-208491,QB,Cole,Cole Payton,Payton,0.0,1,6000,PHI@SF,PHI,SF,,,,,,QB,Cole Payton,fd,6000,cole payton,PHI,QB,classic,00-0040891,auto_exact,high
+138635-135811,QB,Jalon,Jalon Daniels,Daniels,7.908000183105469,5,6000,LAR@TB,TB,LAR,,,,,,QB,Jalon Daniels,fd,6000,jalon daniels,TB,QB,classic,00-0041251,auto_exact,high
+138635-187015,QB,Joey,Joey Aguilar,Aguilar,,0,6000,LV@ARI,ARI,LV,,,,,,QB,Joey Aguilar,fd,6000,joey aguilar,ARI,QB,classic,00-0041203,auto_exact,high
+138635-172699,TE,Harold,Harold Fannin Jr.,Fannin Jr.,10.37999979654948,15,6000,IND@CLE,CLE,IND,,,,,,TE/FLEX,Harold Fannin Jr.,fd,6000,harold fannin,CLE,TE,classic,00-0040663,auto_exact,high
+138635-70324,QB,Carson,Carson Wentz,Wentz,5.188000106811524,5,6000,MIN@NYJ,MIN,NYJ,,,,,,QB,Carson Wentz,fd,6000,carson wentz,MIN,QB,classic,00-0032950,auto_exact,high
+138635-90813,QB,Clayton,Clayton Tune,Tune,1.4900000095367432,2,6000,BUF@MIA,BUF,MIA,,,,,,QB,Clayton Tune,fd,6000,clayton tune,BUF,QB,classic,00-0038582,auto_exact,high
+138635-56018,WR,Deebo,Deebo Samuel Sr.,Samuel Sr.,11.55999984741211,10,6000,PHI@SF,SF,PHI,Q,Shoulder,,,,WR/FLEX,Deebo Samuel Sr.,fd,6000,deebo samuel,SF,WR,classic,00-0035719,auto_exact,high
+138635-88797,QB,Michael,Michael Penix Jr.,Penix Jr.,12.53000030517578,10,6000,NO@ATL,ATL,NO,IR,Shoulder - ac joint,,,,QB,Michael Penix Jr.,fd,6000,michael penix,ATL,QB,classic,00-0039917,auto_exact,high
+138635-38628,QB,Mitchell,Mitchell Trubisky,Trubisky,0.0,1,6000,PIT@TEN,TEN,PIT,,,,,,QB,Mitchell Trubisky,fd,6000,mitchell trubisky,TEN,QB,classic,00-0033869,auto_exact,high
+138635-144102,RB,Kyle,Kyle Monangai,Monangai,12.269999694824218,10,6000,DET@CHI,CHI,DET,O,Knee - mcl,,,,RB/FLEX,Kyle Monangai,fd,6000,kyle monangai,CHI,RB,classic,00-0040236,auto_exact,high
+138635-61157,QB,Brett,Brett Rypien,Rypien,0.0,1,6000,LV@ARI,LV,ARI,,,,,,QB,Brett Rypien,fd,6000,brett rypien,LV,QB,classic,00-0034955,auto_exact,high
+138635-86793,QB,Jake,Jake Haener,Haener,0.0,1,6000,NYG@DAL,NYG,DAL,,,,,,QB,Jake Haener,fd,6000,jake haener,NYG,QB,classic,00-0038998,auto_exact,high
+138635-8023,QB,Josh,Josh Johnson,Johnson,4.259999910990397,3,6000,LV@ARI,ARI,LV,,,,,,QB,Josh Johnson,fd,6000,josh johnson,ARI,QB,classic,00-0026300,auto_exact,high
+138635-119641,QB,Brady,Brady Cook,Cook,0.0,1,6000,BUF@MIA,MIA,BUF,,,,,,QB,Brady Cook,fd,6000,brady cook,MIA,QB,classic,00-0040398,auto_exact,high
+138635-154462,QB,Jalen,Jalen Milroe,Milroe,0.0,2,6000,SEA@CAR,SEA,CAR,,,,,,QB,Jalen Milroe,fd,6000,jalen milroe,SEA,QB,classic,00-0040673,auto_exact,high
+138635-53095,QB,Kyle,Kyle Allen,Allen,-0.1399999976158142,5,6000,BUF@MIA,BUF,MIA,,,,,,QB,Kyle Allen,fd,6000,kyle allen,BUF,QB,classic,00-0034577,auto_exact,high
+138635-104306,QB,Kurtis,Kurtis Rourke,Rourke,0.0,1,6000,PHI@SF,SF,PHI,,,,,,QB,Kurtis Rourke,fd,6000,kurtis rourke,SF,QB,classic,00-0040589,auto_exact,high
+138635-92020,QB,Kenny,Kenny Pickett,Pickett,1.172000026702881,5,6000,SEA@CAR,CAR,SEA,,,,,,QB,Kenny Pickett,fd,6000,kenny pickett,CAR,QB,classic,00-0038102,auto_exact,high
+138635-166781,QB,Ty,Ty Simpson,Simpson,0.0,1,6000,LAR@TB,LAR,TB,,,,,,QB,Ty Simpson,fd,6000,ty simpson,LA,QB,classic,00-0041568,auto_exact,high
+138635-69531,QB,Jalen,Jalen Hurts,Hurts,16.60399932861328,5,6000,PHI@SF,PHI,SF,IR,Calf,,,,QB,Jalen Hurts,fd,6000,jalen hurts,PHI,QB,classic,00-0036389,auto_exact,high
+138635-160669,QB,Matthew,Matthew Caldwell,Caldwell,,0,6000,LAR@TB,LAR,TB,IR,Undisclosed,,,,QB,Matthew Caldwell,fd,6000,matthew caldwell,LA,QB,classic,00-0041414,auto_exact,high
+138635-128944,QB,Haynes,Haynes King,King,0.0,1,6000,SEA@CAR,CAR,SEA,,,,,,QB,Haynes King,fd,6000,haynes king,CAR,QB,classic,00-0041149,auto_exact,high
+138635-200653,QB,Max,Max Brosmer,Brosmer,2.319999933242798,1,6000,MIN@NYJ,MIN,NYJ,,,,,,QB,Max Brosmer,fd,6000,max brosmer,MIN,QB,classic,00-0040494,auto_exact,high
+138635-85983,QB,Hendon,Hendon Hooker,Hooker,,0,6000,PIT@TEN,TEN,PIT,,,,,,QB,Hendon Hooker,fd,6000,hendon hooker,TEN,QB,classic,00-0038550,auto_exact,high
+138635-63484,QB,Kyler,Kyler Murray,Murray,12.763333638509115,6,6000,MIN@NYJ,MIN,NYJ,,,,,,QB,Kyler Murray,fd,6000,kyler murray,MIN,QB,classic,00-0035228,auto_exact,high
+138635-152593,WR,Harrison,Harrison Wallace III,Wallace III,9.466666539510092,6,5900,LV@ARI,ARI,LV,,,,,,WR/FLEX,Harrison Wallace III,fd,5900,harrison wallace,ARI,WR,classic,00-0041368,auto_exact,high
+138635-152655,WR,Emeka,Emeka Egbuka,Egbuka,9.13846177321214,13,5900,LAR@TB,TB,LAR,,,,,,WR/FLEX,Emeka Egbuka,fd,5900,emeka egbuka,TB,WR,classic,00-0040129,auto_exact,high
+138635-169410,RB,Quinshon,Quinshon Judkins,Judkins,9.766666412353516,12,5900,IND@CLE,CLE,IND,,,,,,RB/FLEX,Quinshon Judkins,fd,5900,quinshon judkins,CLE,RB,classic,00-0040784,auto_exact,high
+138635-128693,RB,Tank,Tank Bigsby,Bigsby,4.300000054495675,7,5900,PHI@SF,PHI,SF,,,,,,RB/FLEX,Tank Bigsby,fd,5900,tank bigsby,PHI,RB,classic,00-0038555,auto_exact,high
+138635-201547,WR,Jalen,Jalen Coker,Coker,9.914285932268417,14,5900,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,Jalen Coker,fd,5900,jalen coker,CAR,WR,classic,00-0039491,auto_exact,high
+138635-90428,RB,Tyler,Tyler Allgeier,Allgeier,9.77999979654948,15,5800,LV@ARI,ARI,LV,,,,,,RB/FLEX,Tyler Allgeier,fd,5800,tyler allgeier,ARI,RB,classic,00-0037263,auto_exact,high
+138635-183649,WR,KC,KC Concepcion Jr.,Concepcion Jr.,8.586666870117188,15,5800,IND@CLE,CLE,IND,,,,,,WR/FLEX,KC Concepcion Jr.,fd,5800,kc concepcion,CLE,WR,classic,00-0041547,auto_exact,high
+138635-157150,RB,Audric,Audric Estime,Estime,10.337499618530272,8,5800,NO@ATL,NO,ATL,,,,,,RB/FLEX,Audric Estime,fd,5800,audric estime,NO,RB,classic,00-0039373,manual_override,high
+138635-172647,WR,Caleb,Caleb Douglas,Douglas,9.084615267240084,13,5800,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,Caleb Douglas,fd,5800,caleb douglas,MIA,WR,classic,00-0041523,auto_exact,high
+138635-172675,WR,Jordyn,Jordyn Tyson,Tyson,6.949999809265137,8,5800,NO@ATL,NO,ATL,,,,,,WR/FLEX,Jordyn Tyson,fd,5800,jordyn tyson,NO,WR,classic,00-0041029,auto_exact,high
+138635-86875,RB,Jordan,Jordan Mason,Mason,7.436363913796165,11,5800,MIN@NYJ,MIN,NYJ,,,,,,RB/FLEX,Jordan Mason,fd,5800,jordan mason,MIN,RB,classic,00-0037525,auto_exact,high
+138635-168076,RB,Sione,Sione Vaki,Vaki,3.392857142857143,14,5700,DET@CHI,DET,CHI,,,,,,RB/FLEX,Sione Vaki,fd,5700,sione vaki,DET,RB,classic,00-0039364,auto_exact,high
+138635-145558,TE,Dalton,Dalton Kincaid,Kincaid,8.257142748151507,14,5700,BUF@MIA,BUF,MIA,Q,Hip,,,,TE/FLEX,Dalton Kincaid,fd,5700,dalton kincaid,BUF,TE,classic,00-0038933,auto_exact,high
+138635-86229,WR,Jahan,Jahan Dotson,Dotson,6.961538461538462,13,5700,NO@ATL,ATL,NO,,,,,,WR/FLEX,Jahan Dotson,fd,5700,jahan dotson,ATL,WR,classic,00-0037741,auto_exact,high
+138635-166112,RB,Ollie,Ollie Gordon II,Gordon II,11.416666666666666,12,5700,BUF@MIA,MIA,BUF,,,,,,RB/FLEX,Ollie Gordon II,fd,5700,ollie gordon,MIA,RB,classic,00-0040198,auto_exact,high
+138635-172715,WR,Omar,Omar Cooper Jr.,Cooper Jr.,11.157142639160156,7,5700,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Omar Cooper Jr.,fd,5700,omar cooper,NYJ,WR,classic,00-0041511,auto_exact,high
+138635-188171,RB,Jeremiyah,Jeremiyah Love,Love,8.60000010899135,7,5700,LV@ARI,ARI,LV,,,,,,RB/FLEX,Jeremiyah Love,fd,5700,jeremiyah love,ARI,RB,classic,00-0041027,auto_exact,high
+138635-172861,WR,Elic,Elic Ayomanor,Ayomanor,6.333333333333333,15,5700,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,Elic Ayomanor,fd,5700,elic ayomanor,TEN,WR,classic,00-0040170,auto_exact,high
+138635-105646,TE,Sam,Sam LaPorta,LaPorta,7.579999796549479,15,5600,DET@CHI,DET,CHI,,,,,,TE/FLEX,Sam LaPorta,fd,5600,sam laporta,DET,TE,classic,00-0039065,auto_exact,high
+138635-38264,WR,Demarcus,Demarcus Robinson,Robinson,5.433333079020183,6,5600,PHI@SF,SF,PHI,,,,,,WR/FLEX,Demarcus Robinson,fd,5600,demarcus robinson,SF,WR,classic,00-0032775,auto_exact,high
+138635-174486,RB,Dylan,Dylan Sampson,Sampson,7.219999694824219,10,5600,IND@CLE,CLE,IND,,,,,,RB/FLEX,Dylan Sampson,fd,5600,dylan sampson,CLE,RB,classic,00-0040162,auto_exact,high
+138635-92575,RB,Isiah,Isiah Pacheco,Pacheco,8.199999809265137,1,5600,DET@CHI,DET,CHI,Q,Ankle,,,,RB/FLEX,Isiah Pacheco,fd,5600,isiah pacheco,DET,RB,classic,00-0037197,auto_exact,high
+138635-102882,WR,Anthony,Anthony Gould,Gould,3.636363636363636,11,5600,IND@CLE,IND,CLE,,,,,,WR/FLEX,Anthony Gould,fd,5600,anthony gould,IND,WR,classic,00-0039816,auto_exact,high
+138635-201233,WR,Ryan,Ryan Flournoy,Flournoy,6.892857142857143,14,5600,NYG@DAL,DAL,NYG,,,,,,WR/FLEX,Ryan Flournoy,fd,5600,ryan flournoy,DAL,WR,classic,00-0039410,auto_exact,high
+138635-89956,RB,Travis,Travis Etienne Jr.,Etienne Jr.,9.56999969482422,10,5600,NO@ATL,NO,ATL,,,,,,RB/FLEX,Travis Etienne Jr.,fd,5600,travis etienne,NO,RB,classic,00-0036973,auto_exact,high
+138635-183251,WR,Zachariah,Zachariah Branch,Branch,3.2166665395100917,12,5600,NO@ATL,ATL,NO,,,,,,WR/FLEX,Zachariah Branch,fd,5600,zachariah branch,ATL,WR,classic,00-0041044,auto_exact,high
+138635-156740,WR,Malachi,Malachi Fields,Fields,5.753333536783854,15,5500,NYG@DAL,NYG,DAL,,,,,,WR/FLEX,Malachi Fields,fd,5500,malachi fields,NYG,WR,classic,00-0041042,auto_exact,high
+138635-86153,RB,Tyrone,Tyrone Tracy Jr.,Tracy Jr.,4.95,10,5500,NYG@DAL,NYG,DAL,,,,,,RB/FLEX,Tyrone Tracy Jr.,fd,5500,tyrone tracy,NYG,RB,classic,00-0039384,auto_exact,high
+138635-167110,WR,Denzel,Denzel Boston,Boston,7.992857251848493,14,5500,IND@CLE,CLE,IND,,,,,,WR/FLEX,Denzel Boston,fd,5500,denzel boston,CLE,WR,classic,00-0041037,auto_exact,high
+138635-86312,WR,Alec,Alec Pierce,Pierce,4.849999904632568,2,5500,IND@CLE,IND,CLE,IR,Heel,,,,WR/FLEX,Alec Pierce,fd,5500,alec pierce,IND,WR,classic,00-0037664,auto_exact,high
+138635-137530,TE,Tyler,Tyler Warren,Warren,8.438461303710938,13,5500,IND@CLE,IND,CLE,,,,,,TE/FLEX,Tyler Warren,fd,5500,tyler warren,IND,TE,classic,00-0040128,auto_exact,high
+138635-206341,WR,Ted,Ted Hurst III,Hurst III,6.5499997820173,14,5500,LAR@TB,TB,LAR,,,,,,WR/FLEX,Ted Hurst III,fd,5500,ted hurst,TB,WR,classic,00-0041048,auto_exact,high
+138635-72297,RB,Rico,Rico Dowdle,Dowdle,5.038461538461538,13,5500,PIT@TEN,PIT,TEN,,,,,,RB/FLEX,Rico Dowdle,fd,5500,rico dowdle,PIT,RB,classic,00-0036139,auto_exact,high
+138635-86780,RB,Salvon,Salvon Ahmed,Ahmed,4.0,4,5500,DET@CHI,CHI,DET,,,,,,RB/FLEX,Salvon Ahmed,fd,5500,salvon ahmed,CHI,RB,classic,00-0036020,auto_exact,high
+138635-71706,TE,T.J.,T.J. Hockenson,Hockenson,9.307143075125555,14,5400,MIN@NYJ,MIN,NYJ,,,,,,TE/FLEX,T.J. Hockenson,fd,5400,tj hockenson,MIN,TE,classic,00-0035229,auto_exact,high
+138635-183380,WR,Makai,Makai Lemon,Lemon,6.246666463216146,15,5400,PHI@SF,PHI,SF,,,,,,WR/FLEX,Makai Lemon,fd,5400,makai lemon,PHI,WR,classic,00-0040867,auto_exact,high
+138635-79970,WR,Cooper,Cooper Kupp,Kupp,6.146666463216146,15,5400,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Cooper Kupp,fd,5400,cooper kupp,SEA,WR,classic,00-0033908,auto_exact,high
+138635-105648,RB,Tyler,Tyler Goodson,Goodson,3.3857143947056363,7,5400,NYG@DAL,DAL,NYG,,,,,,RB/FLEX,Tyler Goodson,fd,5400,tyler goodson,DAL,RB,classic,00-0037120,auto_exact,high
+138635-158968,RB,Jonathon,Jonathon Brooks,Brooks,5.166666666666667,6,5400,SEA@CAR,CAR,SEA,,,,,,RB/FLEX,Jonathon Brooks,fd,5400,jonathon brooks,CAR,RB,classic,00-0039344,auto_exact,high
+138635-120085,RB,Seth,Seth McGowan,McGowan,4.638461479773889,13,5400,IND@CLE,IND,CLE,,,,,,RB/FLEX,Seth McGowan,fd,5400,seth mcgowan,IND,RB,classic,00-0041125,auto_exact,high
+138635-167636,WR,Germie,Germie Bernard,Bernard,6.028571537562779,14,5400,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Germie Bernard,fd,5400,germie bernard,PIT,WR,classic,00-0041489,auto_exact,high
+138635-157467,WR,Keon,Keon Coleman,Coleman,5.764285496303013,14,5400,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Keon Coleman,fd,5400,keon coleman,BUF,WR,classic,00-0039901,auto_exact,high
+138635-103619,WR,Tre,Tre Tucker,Tucker,9.073333740234377,15,5300,LV@ARI,LV,ARI,,,,,,WR/FLEX,Tre Tucker,fd,5300,tre tucker,LV,WR,classic,00-0038563,auto_exact,high
+138635-171332,WR,Reggie,Reggie Virgil,Virgil,7.742857251848493,7,5300,LV@ARI,ARI,LV,,,,,,WR/FLEX,Reggie Virgil,fd,5300,reggie virgil,ARI,WR,classic,00-0041070,auto_exact,high
+138635-55635,WR,Chris,Chris Godwin Jr.,Godwin Jr.,4.521428516932896,14,5300,LAR@TB,TB,LAR,,,,,,WR/FLEX,Chris Godwin Jr.,fd,5300,chris godwin,TB,WR,classic,00-0033921,auto_exact,high
+138635-154008,RB,Mike,Mike Washington Jr.,Washington Jr.,4.053333282470703,15,5300,LV@ARI,LV,ARI,Q,Concussion,,,,RB/FLEX,Mike Washington Jr.,fd,5300,mike washington,LV,RB,classic,00-0040878,auto_exact,high
+138635-129560,WR,Xavier,Xavier Restrepo,Restrepo,4.337500095367432,8,5300,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,Xavier Restrepo,fd,5300,xavier restrepo,TEN,WR,classic,00-0040522,auto_exact,high
+138635-104012,WR,Ashton,Ashton Dulin,Dulin,2.75,12,5300,IND@CLE,IND,CLE,,,,,,WR/FLEX,Ashton Dulin,fd,5300,ashton dulin,IND,WR,classic,00-0035021,auto_exact,high
+138635-166588,TE,Colston,Colston Loveland,Loveland,6.491666793823242,12,5300,DET@CHI,CHI,DET,,,,,,TE/FLEX,Colston Loveland,fd,5300,colston loveland,CHI,TE,classic,00-0040126,auto_exact,high
+138635-103187,RB,Roschon,Roschon Johnson,Johnson,2.490909056230025,11,5300,DET@CHI,CHI,DET,,,,,,RB/FLEX,Roschon Johnson,fd,5300,roschon johnson,CHI,RB,classic,00-0039021,auto_exact,high
+138635-70603,RB,Devin,Devin Singletary,Singletary,3.9692306518554688,13,5300,NYG@DAL,NYG,DAL,,,,,,RB/FLEX,Devin Singletary,fd,5300,devin singletary,NYG,RB,classic,00-0035250,auto_exact,high
+138635-64555,WR,Calvin,Calvin Ridley,Ridley,4.236363497647372,11,5200,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,Calvin Ridley,fd,5200,calvin ridley,TEN,WR,classic,00-0034837,auto_exact,high
+138635-86080,TE,Kyle,Kyle Pitts Sr.,Pitts Sr.,6.493333435058593,15,5200,NO@ATL,ATL,NO,,,,,,TE/FLEX,Kyle Pitts Sr.,fd,5200,kyle pitts,ATL,TE,classic,00-0036970,auto_exact,high
+138635-151789,WR,Adonai,Adonai Mitchell,Mitchell,7.400000138716265,11,5200,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Adonai Mitchell,fd,5200,adonai mitchell,NYJ,WR,classic,00-0039890,auto_exact,high
+138635-90561,WR,Jerry,Jerry Jeudy,Jeudy,4.466666666666667,15,5200,IND@CLE,CLE,IND,,,,,,WR/FLEX,Jerry Jeudy,fd,5200,jerry jeudy,CLE,WR,classic,00-0036407,auto_exact,high
+138635-137953,TE,AJ,AJ Barner,Barner,6.079999796549479,15,5200,SEA@CAR,SEA,CAR,,,,,,TE/FLEX,AJ Barner,fd,5200,aj barner,SEA,TE,classic,00-0039793,auto_exact,high
+138635-70422,WR,Kalif,Kalif Raymond,Raymond,5.5466664632161455,15,5200,DET@CHI,CHI,DET,,,,,,WR/FLEX,Kalif Raymond,fd,5200,kalif raymond,CHI,WR,classic,00-0032464,auto_exact,high
+138635-41806,WR,Laquon,Laquon Treadwell,Treadwell,3.6800000508626303,15,5200,IND@CLE,IND,CLE,,,,,,WR/FLEX,Laquon Treadwell,fd,5200,laquon treadwell,IND,WR,classic,00-0032951,auto_exact,high
+138635-93107,RB,AJ,AJ Dillon,Dillon,2.4166666666666665,6,5200,PHI@SF,PHI,SF,,,,,,RB/FLEX,AJ Dillon,fd,5200,aj dillon,PHI,RB,classic,00-0036265,auto_exact,high
+138635-167881,RB,Kaelon,Kaelon Black,Black,5.23999989827474,15,5200,PHI@SF,SF,PHI,,,,,,RB/FLEX,Kaelon Black,fd,5200,kaelon black,SF,RB,classic,00-0041052,auto_exact,high
+138635-166896,RB,Kaytron,Kaytron Allen,Allen,2.1538461538461537,13,5200,BUF@MIA,MIA,BUF,,,,,,RB/FLEX,Kaytron Allen,fd,5200,kaytron allen,MIA,RB,classic,00-0041096,auto_exact,high
+138635-103511,WR,Devaughn,Devaughn Vele,Vele,7.560000101725261,15,5100,NO@ATL,NO,ATL,,,,,,WR/FLEX,Devaughn Vele,fd,5100,devaughn vele,NO,WR,classic,00-0039424,auto_exact,high
+138635-183488,WR,Isaac,Isaac TeSlaa,TeSlaa,3.638461479773888,13,5100,DET@CHI,DET,CHI,,,,,,WR/FLEX,Isaac TeSlaa,fd,5100,isaac teslaa,DET,WR,classic,00-0040669,auto_exact,high
+138635-110868,RB,Josh,Josh Williams,Williams,2.5799999237060547,5,5100,LAR@TB,TB,LAR,,,,,,RB/FLEX,Josh Williams,fd,5100,josh williams,TB,RB,classic,00-0040429,auto_exact,high
+138635-170287,WR,Rashid,Rashid Shaheed,Shaheed,3.553846212533804,13,5100,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Rashid Shaheed,fd,5100,rashid shaheed,SEA,WR,classic,00-0037545,auto_exact,high
+138635-89588,TE,Colby,Colby Parkinson,Parkinson,4.376923194298377,13,5100,LAR@TB,LAR,TB,Q,Hip,,,,TE/FLEX,Colby Parkinson,fd,5100,colby parkinson,LA,TE,classic,00-0036244,auto_exact,high
+138635-63050,RB,Ty,Ty Johnson,Johnson,4.030769348144531,13,5100,BUF@MIA,BUF,MIA,,,,,,RB/FLEX,Ty Johnson,fd,5100,ty johnson,BUF,RB,classic,00-0035537,auto_exact,high
+138635-92976,WR,Tutu,Tutu Atwell,Atwell,2.4454545107754795,11,5100,LAR@TB,LAR,TB,,,,,,WR/FLEX,Tutu Atwell,fd,5100,tutu atwell,LA,WR,classic,00-0036849,auto_exact,high
+138635-170825,WR,Chris,Chris Bell,Bell,3.885714394705636,14,5100,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,Chris Bell,fd,5100,chris bell,MIA,WR,classic,00-0041525,auto_exact,high
+138635-120657,RB,Kendre,Kendre Miller,Miller,5.128571646554129,7,5100,NYG@DAL,DAL,NYG,,,,,,RB/FLEX,Kendre Miller,fd,5100,kendre miller,DAL,RB,classic,00-0038551,auto_exact,high
+138635-91101,TE,Tommy,Tommy Tremble,Tremble,6.63999989827474,15,5100,SEA@CAR,CAR,SEA,,,,,,TE/FLEX,Tommy Tremble,fd,5100,tommy tremble,CAR,TE,classic,00-0037005,auto_exact,high
+138635-69777,WR,Darnell,Darnell Mooney,Mooney,3.315384498009315,13,5000,NYG@DAL,NYG,DAL,Q,Knee,,,,WR/FLEX,Darnell Mooney,fd,5000,darnell mooney,NYG,WR,classic,00-0036309,auto_exact,high
+138635-151741,WR,Jack,Jack Bech,Bech,5.337500095367432,8,5000,LV@ARI,LV,ARI,,,,,,WR/FLEX,Jack Bech,fd,5000,jack bech,LV,WR,classic,00-0040729,auto_exact,high
+138635-86244,TE,Pat,Pat Freiermuth,Freiermuth,7.785714285714286,14,5000,PIT@TEN,PIT,TEN,Q,Knee,,,,TE/FLEX,Pat Freiermuth,fd,5000,pat freiermuth,PIT,TE,classic,00-0036894,auto_exact,high
+138635-151806,RB,Raheim,Raheim Sanders,Sanders,5.629999923706055,10,5000,IND@CLE,CLE,IND,,,,,,RB/FLEX,Raheim Sanders,fd,5000,raheim sanders,CLE,RB,classic,00-0040466,auto_exact,high
+138635-12549,D,San Francisco,San Francisco 49ers,49ers,7.933333333333334,15,5000,PHI@SF,SF,PHI,,,,,,DEF,San Francisco 49ers,fd,5000,san francisco 49ers,SF,D,classic,DST_SF,team_defense,high
+138635-64808,TE,Juwan,Juwan Johnson,Johnson,7.0499997820173,14,5000,NO@ATL,NO,ATL,,,,,,TE/FLEX,Juwan Johnson,fd,5000,juwan johnson,NO,TE,classic,00-0036040,auto_exact,high
+138635-152103,RB,Jaylen,Jaylen Wright,Wright,1.978571483067104,14,5000,BUF@MIA,MIA,BUF,,,,,,RB/FLEX,Jaylen Wright,fd,5000,jaylen wright,MIA,RB,classic,00-0039874,auto_exact,high
+138635-226859,WR,Darius,Darius Cooper,Cooper,5.5,13,5000,PHI@SF,PHI,SF,Q,Knee,,,,WR/FLEX,Darius Cooper,fd,5000,darius cooper,PHI,WR,classic,00-0040024,auto_exact,high
+138635-152148,TE,Gunnar,Gunnar Helm,Helm,4.592857360839844,14,5000,PIT@TEN,TEN,PIT,,,,,,TE/FLEX,Gunnar Helm,fd,5000,gunnar helm,TEN,TE,classic,00-0040584,auto_exact,high
+138635-152272,WR,De'Zhaun,De'Zhaun Stribling,Stribling,,0,5000,PHI@SF,SF,PHI,IR,Ankle,,,,WR/FLEX,De'Zhaun Stribling,fd,5000,dezhaun stribling,SF,WR,classic,00-0041035,auto_exact,high
+138635-85842,TE,Brevyn,Brevyn Spann-Ford,Spann-Ford,3.8666666666666663,15,5000,NYG@DAL,DAL,NYG,,,,,,TE/FLEX,Brevyn Spann-Ford,fd,5000,brevyn spann ford,DAL,TE,classic,00-0039530,auto_exact,high
+138635-152520,RB,Will,Will Shipley,Shipley,2.7600000381469725,10,5000,PHI@SF,PHI,SF,Q,Oblique,,,,RB/FLEX,Will Shipley,fd,5000,will shipley,PHI,RB,classic,00-0039746,auto_exact,high
+138635-168054,TE,Mason,Mason Taylor,Taylor,5.6769233116736775,13,4900,MIN@NYJ,NYJ,MIN,,,,,,TE/FLEX,Mason Taylor,fd,4900,mason taylor,NYJ,TE,classic,00-0040736,auto_exact,high
+138635-42104,RB,Alvin,Alvin Kamara,Kamara,6.985714503696987,14,4900,NO@ATL,NO,ATL,,,,,,RB/FLEX,Alvin Kamara,fd,4900,alvin kamara,NO,RB,classic,00-0033906,auto_exact,high
+138635-83074,TE,Dallas,Dallas Goedert,Goedert,6.327272588556463,11,4900,PHI@SF,PHI,SF,,,,,,TE/FLEX,Dallas Goedert,fd,4900,dallas goedert,PHI,TE,classic,00-0034351,auto_exact,high
+138635-120042,WR,Jalen,Jalen McMillan,McMillan,3.299999952316284,4,4900,LAR@TB,TB,LAR,,,,,,WR/FLEX,Jalen McMillan,fd,4900,jalen mcmillan,TB,WR,classic,00-0039855,auto_exact,high
+138635-12540,D,Minnesota,Minnesota Vikings,Vikings,9.666666666666666,15,4900,MIN@NYJ,MIN,NYJ,,,,,,DEF,Minnesota Vikings,fd,4900,minnesota vikings,MIN,D,classic,DST_MIN,team_defense,high
+138635-113096,WR,Xavier,Xavier Smith,Smith,2.644444359673394,9,4900,LAR@TB,LAR,TB,,,,,,WR/FLEX,Xavier Smith,fd,4900,xavier smith,LA,WR,classic,00-0038359,auto_exact,high
+138635-183828,WR,Kevin,Kevin Coleman Jr.,Coleman Jr.,3.8142858232770647,14,4900,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,Kevin Coleman Jr.,fd,4900,kevin coleman,MIA,WR,classic,00-0041529,auto_exact,high
+138635-69213,WR,Michael,Michael Pittman Jr.,Pittman Jr.,2.5,8,4900,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Michael Pittman Jr.,fd,4900,michael pittman,PIT,WR,classic,00-0036252,auto_exact,high
+138635-72412,RB,Khalil,Khalil Herbert,Herbert,2.299999952316284,8,4900,NO@ATL,ATL,NO,,,,,,RB/FLEX,Khalil Herbert,fd,4900,khalil herbert,ATL,RB,classic,00-0036906,auto_exact,high
+138635-138998,TE,Michael,Michael Mayer,Mayer,6.342857360839844,14,4900,LV@ARI,LV,ARI,IR,Knee,,,,TE/FLEX,Michael Mayer,fd,4900,michael mayer,LV,TE,classic,00-0039066,auto_exact,high
+138635-110457,WR,Dontayvion,Dontayvion Wicks,Wicks,7.316666920979817,6,4900,PHI@SF,PHI,SF,IR,Ankle,,,,WR/FLEX,Dontayvion Wicks,fd,4900,dontayvion wicks,PHI,WR,classic,00-0038393,auto_exact,high
+138635-52442,RB,Joe,Joe Mixon,Mixon,2.200000047683716,1,4800,SEA@CAR,SEA,CAR,,,,,,RB/FLEX,Joe Mixon,fd,4800,joe mixon,SEA,RB,classic,00-0033897,auto_exact,high
+138635-12526,D,Buffalo,Buffalo Bills,Bills,5.6,15,4800,BUF@MIA,BUF,MIA,,,,,,DEF,Buffalo Bills,fd,4800,buffalo bills,BUF,D,classic,DST_BUF,team_defense,high
+138635-133477,TE,Darnell,Darnell Washington,Washington,5.035714285714286,14,4800,PIT@TEN,PIT,TEN,,,,,,TE/FLEX,Darnell Washington,fd,4800,darnell washington,PIT,TE,classic,00-0038558,auto_exact,high
+138635-89613,WR,Simi,Simi Fehoko,Fehoko,1.9615384615384612,13,4800,LV@ARI,ARI,LV,,,,,,WR/FLEX,Simi Fehoko,fd,4800,simi fehoko,ARI,WR,classic,00-0036646,auto_exact,high
+138635-184873,TE,Kenyon,Kenyon Sadiq,Sadiq,5.0466664632161455,15,4800,MIN@NYJ,NYJ,MIN,,,,,,TE/FLEX,Kenyon Sadiq,fd,4800,kenyon sadiq,NYJ,TE,classic,00-0041032,auto_exact,high
+138635-128624,WR,Tez,Tez Johnson,Johnson,3.01999994913737,15,4800,LAR@TB,TB,LAR,,,,,,WR/FLEX,Tez Johnson,fd,4800,tez johnson,TB,WR,classic,00-0040237,auto_exact,high
+138635-94864,RB,Jashaun,Jashaun Corbin,Corbin,2.100000063578288,3,4800,NYG@DAL,DAL,NYG,,,,,,RB/FLEX,Jashaun Corbin,fd,4800,jashaun corbin,DAL,RB,classic,00-0037410,auto_exact,high
+138635-92890,WR,Cody,Cody White,White,3.649999936421712,12,4800,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Cody White,fd,4800,cody white,MIN,WR,classic,00-0035891,auto_exact,high
+138635-86811,TE,Cade,Cade Otton,Otton,5.357142857142857,14,4800,LAR@TB,TB,LAR,,,,,,TE/FLEX,Cade Otton,fd,4800,cade otton,TB,TE,classic,00-0038129,auto_exact,high
+138635-112455,WR,Xavier,Xavier Gipson,Gipson,3.850000063578288,6,4800,NYG@DAL,NYG,DAL,,,,,,WR/FLEX,Xavier Gipson,fd,4800,xavier gipson,NYG,WR,classic,00-0038496,auto_exact,high
+138635-134014,WR,Jordan,Jordan Watkins,Watkins,4.85,10,4800,PHI@SF,SF,PHI,,,,,,WR/FLEX,Jordan Watkins,fd,4800,jordan watkins,SF,WR,classic,00-0040172,auto_exact,high
+138635-64585,TE,Dawson,Dawson Knox,Knox,2.128571374075753,14,4700,BUF@MIA,BUF,MIA,,,,,,TE/FLEX,Dawson Knox,fd,4700,dawson knox,BUF,TE,classic,00-0035689,auto_exact,high
+138635-12547,D,Pittsburgh,Pittsburgh Steelers,Steelers,9.066666666666666,15,4700,PIT@TEN,PIT,TEN,,,,,,DEF,Pittsburgh Steelers,fd,4700,pittsburgh steelers,PIT,D,classic,DST_PIT,team_defense,high
+138635-91417,TE,Luke,Luke Schoonmaker,Schoonmaker,1.614285741533552,7,4700,NYG@DAL,DAL,NYG,O,Ankle,,,,TE/FLEX,Luke Schoonmaker,fd,4700,luke schoonmaker,DAL,TE,classic,00-0038547,auto_exact,high
+138635-102696,WR,John,John Metchie III,Metchie III,3.869230710543119,13,4700,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,John Metchie III,fd,4700,john metchie,CAR,WR,classic,00-0037614,auto_exact,high
+138635-87418,WR,Joshua,Joshua Palmer,Palmer,4.283333460489909,6,4700,BUF@MIA,BUF,MIA,IR,Hamstring,,,,WR/FLEX,Joshua Palmer,fd,4700,joshua palmer,BUF,WR,classic,00-0036988,manual_override,high
+138635-112041,WR,Isaiah,Isaiah Williams,Williams,3.657142911638533,14,4700,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Isaiah Williams,fd,4700,isaiah williams,NYJ,WR,classic,00-0039451,auto_exact,high
+138635-60957,WR,KaVontae,KaVontae Turpin,Turpin,3.227272727272727,11,4700,NYG@DAL,DAL,NYG,,,,,,WR/FLEX,KaVontae Turpin,fd,4700,kavontae turpin,DAL,WR,classic,00-0037801,auto_exact,high
+138635-47870,TE,Tyler,Tyler Higbee,Higbee,4.971428462437221,14,4700,LAR@TB,LAR,TB,,,,,,TE/FLEX,Tyler Higbee,fd,4700,tyler higbee,LA,TE,classic,00-0033110,auto_exact,high
+138635-103252,RB,Bam,Bam Knight,Knight,3.729999923706055,10,4700,LV@ARI,ARI,LV,,,,,,RB/FLEX,Bam Knight,fd,4700,bam knight,ARI,RB,classic,00-0037157,auto_exact,high
+138635-137139,WR,Myles,Myles Price,Price,3.1999998826247,13,4700,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Myles Price,fd,4700,myles price,MIN,WR,classic,00-0040506,auto_exact,high
+138635-152522,RB,Phil,Phil Mafah,Mafah,2.0999999046325684,1,4700,NYG@DAL,NYG,DAL,,,,,,RB/FLEX,Phil Mafah,fd,4700,phil mafah,NYG,RB,classic,00-0040021,auto_exact,high
+138635-29780,TE,Zach,Zach Ertz,Ertz,2.279999923706055,5,4600,PHI@SF,PHI,SF,,,,,,TE/FLEX,Zach Ertz,fd,4600,zach ertz,PHI,TE,classic,00-0030061,auto_exact,high
+138635-12529,D,Cleveland,Cleveland Browns,Browns,7.066666666666666,15,4600,IND@CLE,CLE,IND,,,,,,DEF,Cleveland Browns,fd,4600,cleveland browns,CLE,D,classic,DST_CLE,team_defense,high
+138635-103694,RB,Ray,Ray Davis,Davis,0.8866666793823242,15,4600,BUF@MIA,BUF,MIA,,,,,,RB/FLEX,Ray Davis,fd,4600,ray davis,BUF,RB,classic,00-0039875,auto_exact,high
+138635-166253,TE,Sam,Sam Roush,Roush,2.327272761951793,11,4600,DET@CHI,CHI,DET,,,,,,TE/FLEX,Sam Roush,fd,4600,sam roush,CHI,TE,classic,00-0041558,auto_exact,high
+138635-88548,WR,Jalen,Jalen Tolbert,Tolbert,2.789999961853028,10,4600,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,Jalen Tolbert,fd,4600,jalen tolbert,MIA,WR,classic,00-0037666,auto_exact,high
+138635-92677,RB,Zavier,Zavier Scott,Scott,0.0,4,4600,DET@CHI,CHI,DET,IR,Thumb,,,,RB/FLEX,Zavier Scott,fd,4600,zavier scott,CHI,RB,classic,00-0038440,auto_exact,high
+138635-134837,WR,Tory,Tory Horton,Horton,3.237499952316284,8,4600,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Tory Horton,fd,4600,tory horton,SEA,WR,classic,00-0040648,auto_exact,high
+138635-138037,WR,Roman,Roman Wilson,Wilson,5.154545523903587,11,4600,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Roman Wilson,fd,4600,roman wilson,PIT,WR,classic,00-0039739,auto_exact,high
+138635-72515,TE,Ian,Ian Thomas,Thomas,3.75,10,4600,LV@ARI,LV,ARI,Q,Concussion,,,,TE/FLEX,Ian Thomas,fd,4600,ian thomas,LV,TE,classic,00-0034365,auto_exact,high
+138635-139094,WR,Jalin,Jalin Hyatt,Hyatt,1.2800000190734864,5,4600,NYG@DAL,NYG,DAL,,,,,,WR/FLEX,Jalin Hyatt,fd,4600,jalin hyatt,NYG,WR,classic,00-0038938,auto_exact,high
+138635-152537,WR,Tai,Tai Felton,Felton,2.5,11,4600,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Tai Felton,fd,4600,tai felton,MIN,WR,classic,00-0040154,auto_exact,high
+138635-64496,WR,Olamide,Olamide Zaccheaus,Zaccheaus,0.9333333174387614,12,4600,NO@ATL,ATL,NO,,,,,,WR/FLEX,Olamide Zaccheaus,fd,4600,olamide zaccheaus,ATL,WR,classic,00-0035208,auto_exact,high
+138635-71705,TE,Noah,Noah Fant,Fant,4.433333396911621,12,4500,NO@ATL,NO,ATL,,,,,,TE/FLEX,Noah Fant,fd,4500,noah fant,NO,TE,classic,00-0035644,auto_exact,high
+138635-152628,TE,Thomas,Thomas Fidone II,Fidone II,1.1749999523162842,4,4500,NYG@DAL,NYG,DAL,,,,,,TE/FLEX,Thomas Fidone II,fd,4500,thomas fidone,NYG,TE,classic,00-0040225,auto_exact,high
+138635-12544,D,New York,New York Jets,Jets,6.533333333333333,15,4500,MIN@NYJ,NYJ,MIN,,,,,,DEF,New York Jets,fd,4500,new york jets,NYJ,D,classic,DST_NYJ,team_defense,high
+138635-25011,TE,Darren,Darren Waller,Waller,7.25,12,4500,SEA@CAR,CAR,SEA,Q,Knee,,,,TE/FLEX,Darren Waller,fd,4500,darren waller,CAR,TE,classic,00-0031610,auto_exact,high
+138635-90583,WR,Tyrell,Tyrell Shavers,Shavers,1.5,6,4500,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Tyrell Shavers,fd,4500,tyrell shavers,BUF,WR,classic,00-0038679,auto_exact,high
+138635-87515,WR,Tylan,Tylan Wallace,Wallace,1.2199999809265136,10,4500,IND@CLE,CLE,IND,,,,,,WR/FLEX,Tylan Wallace,fd,4500,tylan wallace,CLE,WR,classic,00-0036630,auto_exact,high
+138635-88575,WR,Elijah,Elijah Moore,Moore,1.6875,8,4500,PHI@SF,PHI,SF,,,,,,WR/FLEX,Elijah Moore,fd,4500,elijah moore,PHI,WR,classic,00-0036980,auto_exact,high
+138635-89627,WR,Brycen,Brycen Tremayne,Tremayne,1.1466667175292968,15,4500,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,Brycen Tremayne,fd,4500,brycen tremayne,CAR,WR,classic,00-0038840,auto_exact,high
+138635-200291,TE,Jackson,Jackson Hawes,Hawes,0.4166666666666667,6,4500,BUF@MIA,BUF,MIA,,,,,,TE/FLEX,Jackson Hawes,fd,4500,jackson hawes,BUF,TE,classic,00-0040194,auto_exact,high
+138635-206447,RB,Max,Max Hurleman,Hurleman,3.7666667302449546,6,4500,PIT@TEN,PIT,TEN,,,,,,RB/FLEX,Max Hurleman,fd,4500,max hurleman,PIT,RB,classic,00-0040618,auto_fallback_name_only_position_mismatch,low
+138635-92859,WR,Jalen,Jalen Nailor,Nailor,2.718181783502752,11,4500,LV@ARI,LV,ARI,,,,,,WR/FLEX,Jalen Nailor,fd,4500,jalen nailor,LV,WR,classic,00-0037291,auto_exact,high
+138635-147168,WR,Chris,Chris Blair,Blair,1.3999999653209338,11,4500,NO@ATL,ATL,NO,,,,,,WR/FLEX,Chris Blair,fd,4500,chris blair,ATL,WR,classic,00-0036463,auto_exact,high
+138635-40687,RB,James,James Conner,Conner,9.766666412353516,3,4500,LV@ARI,ARI,LV,IR,Foot,,,,RB/FLEX,James Conner,fd,4500,james conner,ARI,RB,classic,00-0033553,auto_exact,high
+138635-91931,TE,Greg,Greg Dulcich,Dulcich,5.0499997820173,14,4500,BUF@MIA,MIA,BUF,,,,,,TE/FLEX,Greg Dulcich,fd,4500,greg dulcich,MIA,TE,classic,00-0037252,auto_exact,high
+138635-166780,RB,Jam,Jam Miller,Miller,1.1666666666666667,3,4500,NO@ATL,ATL,NO,,,,,,RB/FLEX,Jam Miller,fd,4500,jam miller,ATL,RB,classic,00-0041129,auto_exact,high
+138635-152607,WR,Deion,Deion Burks,Burks,1.114285741533552,14,4400,IND@CLE,IND,CLE,,,,,,WR/FLEX,Deion Burks,fd,4400,deion burks,IND,WR,classic,00-0041132,auto_exact,high
+138635-151777,TE,Eli,Eli Stowers,Stowers,2.257142884390695,7,4400,PHI@SF,PHI,SF,,,,,,TE/FLEX,Eli Stowers,fd,4400,eli stowers,PHI,TE,classic,00-0041483,auto_exact,high
+138635-12551,D,Tampa Bay,Tampa Bay Buccaneers,Buccaneers,8.6,15,4400,LAR@TB,TB,LAR,,,,,,DEF,Tampa Bay Buccaneers,fd,4400,tampa bay buccaneers,TB,D,classic,DST_TB,team_defense,high
+138635-63819,WR,Darius,Darius Slayton,Slayton,0.0,1,4400,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Darius Slayton,fd,4400,darius slayton,MIN,WR,classic,00-0035535,auto_exact,high
+138635-41305,WR,Zay,Zay Jones,Jones,1.1333333651224773,3,4400,LV@ARI,ARI,LV,,,,,,WR/FLEX,Zay Jones,fd,4400,zay jones,ARI,WR,classic,00-0033891,auto_exact,high
+138635-80299,RB,Patrick,Patrick Ricard,Ricard,0.4333333174387614,6,4400,NYG@DAL,NYG,DAL,,,,,,RB/FLEX,Patrick Ricard,fd,4400,patrick ricard,NYG,RB,classic,00-0033376,auto_exact,high
+138635-185827,RB,Jacob,Jacob Saylors,Saylors,0.1785714285714285,14,4400,DET@CHI,DET,CHI,,,,,,RB/FLEX,Jacob Saylors,fd,4400,jacob saylors,DET,RB,classic,00-0038896,auto_exact,high
+138635-93845,WR,Tay,Tay Martin,Martin,0.2583333253860473,12,4400,DET@CHI,DET,CHI,,,,,,WR/FLEX,Tay Martin,fd,4400,tay martin,DET,WR,classic,00-0037524,auto_exact,high
+138635-104165,RB,Lew,Lew Nichols,Nichols,0.5727272900668058,11,4400,PIT@TEN,PIT,TEN,,,,,,RB/FLEX,Lew Nichols,fd,4400,lew nichols,PIT,RB,classic,00-0038409,auto_exact,high
+138635-128810,TE,Theo,Theo Johnson,Johnson,2.3999998910086497,7,4400,NYG@DAL,NYG,DAL,,,,,,TE/FLEX,Theo Johnson,fd,4400,theo johnson,NYG,TE,classic,00-0039847,auto_exact,high
+138635-29501,WR,Brandin,Brandin Cooks,Cooks,2.860000038146973,5,4400,PHI@SF,SF,PHI,,,,,,WR/FLEX,Brandin Cooks,fd,4400,brandin cooks,SF,WR,classic,00-0031236,auto_exact,high
+138635-94087,RB,DeeJay,DeeJay Dallas,Dallas,0.9642857142857144,14,4400,MIN@NYJ,MIN,NYJ,,,,,,RB/FLEX,DeeJay Dallas,fd,4400,deejay dallas,MIN,RB,classic,00-0036425,auto_exact,high
+138635-91046,TE,Brock,Brock Wright,Wright,1.4399999618530273,10,4400,DET@CHI,DET,CHI,,,,,,TE/FLEX,Brock Wright,fd,4400,brock wright,DET,TE,classic,00-0036754,auto_exact,high
+138635-173994,WR,Zavion,Zavion Thomas,Thomas,2.430769260113056,13,4400,DET@CHI,CHI,DET,,,,,,WR/FLEX,Zavion Thomas,fd,4400,zavion thomas,CHI,WR,classic,00-0041051,auto_exact,high
+138635-70661,RB,Velus,Velus Jones Jr.,Jones Jr.,0.699999988079071,8,4300,SEA@CAR,SEA,CAR,,,,,,RB/FLEX,Velus Jones Jr.,fd,4300,velus jones,SEA,RB,classic,00-0037745,auto_exact,high
+138635-60451,TE,Tyler,Tyler Conklin,Conklin,1.1749999523162842,8,4300,DET@CHI,DET,CHI,,,,,,TE/FLEX,Tyler Conklin,fd,4300,tyler conklin,DET,TE,classic,00-0034270,auto_exact,high
+138635-174245,WR,Isaiah,Isaiah Bond,Bond,1.3875000476837158,8,4300,IND@CLE,CLE,IND,,,,,,WR/FLEX,Isaiah Bond,fd,4300,isaiah bond,CLE,WR,classic,00-0040782,auto_exact,high
+138635-12538,D,Los Angeles,Los Angeles Rams,Rams,5.933333333333334,15,4300,LAR@TB,LAR,TB,,,,,,DEF,Los Angeles Rams,fd,4300,los angeles rams,LA,D,classic,DST_LA,team_defense,high
+138635-80353,TE,Robert,Robert Tonyan,Tonyan,0.5199999809265137,5,4300,PIT@TEN,PIT,TEN,,,,,,TE/FLEX,Robert Tonyan,fd,4300,robert tonyan,PIT,TE,classic,00-0033757,auto_exact,high
+138635-193004,WR,Jahdae,Jahdae Walker,Walker,1.2699999809265137,10,4300,DET@CHI,CHI,DET,,,,,,WR/FLEX,Jahdae Walker,fd,4300,jahdae walker,CHI,WR,classic,00-0040277,auto_exact,high
+138635-185863,RB,Hunter,Hunter Luepke,Luepke,0.6428571428571429,14,4300,NYG@DAL,DAL,NYG,,,,,,RB/FLEX,Hunter Luepke,fd,4300,hunter luepke,DAL,RB,classic,00-0038738,auto_exact,high
+138635-154124,TE,Mitchell,Mitchell Evans,Evans,3.6857141767229353,14,4300,SEA@CAR,CAR,SEA,,,,,,TE/FLEX,Mitchell Evans,fd,4300,mitchell evans,CAR,TE,classic,00-0040187,auto_exact,high
+138635-112192,WR,Jonathan,Jonathan Mingo,Mingo,0.8111111323038737,9,4300,NYG@DAL,DAL,NYG,,,,,,WR/FLEX,Jonathan Mingo,fd,4300,jonathan mingo,DAL,WR,classic,00-0039062,auto_exact,high
+138635-92882,TE,Connor,Connor Heyward,Heyward,0.5769230769230769,13,4300,LV@ARI,LV,ARI,,,,,,TE/FLEX,Connor Heyward,fd,4300,connor heyward,LV,TE,classic,00-0037304,auto_fallback_name_only_position_mismatch,low
+138635-114530,WR,Jacob,Jacob Cowing,Cowing,0.6545454372059215,11,4300,PHI@SF,SF,PHI,,,,,,WR/FLEX,Jacob Cowing,fd,4300,jacob cowing,SF,WR,classic,00-0039365,auto_exact,high
+138635-175021,RB,Jordan,Jordan James,James,0.5769230769230769,13,4300,PHI@SF,SF,PHI,,,,,,RB/FLEX,Jordan James,fd,4300,jordan james,SF,RB,classic,00-0040177,auto_exact,high
+138635-69581,WR,Cedrick,Cedrick Wilson Jr.,Wilson Jr.,1.600000023841858,2,4300,DET@CHI,DET,CHI,,,,,,WR/FLEX,Cedrick Wilson Jr.,fd,4300,cedrick wilson,DET,WR,classic,00-0034418,auto_exact,high
+138635-104424,RB,Craig,Craig Reynolds,Reynolds,0.2000000029802322,2,4300,LAR@TB,TB,LAR,,,,,,RB/FLEX,Craig Reynolds,fd,4300,craig reynolds,TB,RB,classic,00-0035567,auto_exact,high
+138635-136172,WR,CJ,CJ Daniels,Daniels,1.2833333015441897,6,4300,LAR@TB,LAR,TB,,,,,,WR/FLEX,CJ Daniels,fd,4300,cj daniels,LA,WR,classic,00-0041399,auto_exact,high
+138635-166898,RB,Nick,Nick Singleton,Singleton,0.4833333492279053,6,4300,PIT@TEN,TEN,PIT,,,,,,RB/FLEX,Nick Singleton,fd,4300,nick singleton,TEN,RB,classic,00-0040886,manual_override,high
+138635-167950,TE,Oscar,Oscar Delp,Delp,0.6916666825612386,12,4200,NO@ATL,NO,ATL,,,,,,TE/FLEX,Oscar Delp,fd,4200,oscar delp,NO,TE,classic,00-0041041,auto_exact,high
+138635-133180,TE,Ben,Ben Yurosek,Yurosek,1.7625000476837158,8,4200,MIN@NYJ,MIN,NYJ,,,,,,TE/FLEX,Ben Yurosek,fd,4200,ben yurosek,MIN,TE,classic,00-0040509,auto_exact,high
+138635-141390,TE,Riley,Riley Nowakowski,Nowakowski,0.0,10,4200,PIT@TEN,PIT,TEN,,,,,,TE/FLEX,Riley Nowakowski,fd,4200,riley nowakowski,PIT,TE,classic,00-0041398,auto_fallback_name_only_position_mismatch,low
+138635-86125,WR,Brandon,Brandon Smith,Smith,1.9666666984558103,3,4200,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Brandon Smith,fd,4200,brandon smith,PIT,WR,classic,00-0036775,auto_exact,high
+138635-79980,TE,Eric,Eric Saubert,Saubert,1.2999999788072374,9,4200,SEA@CAR,SEA,CAR,,,,,,TE/FLEX,Eric Saubert,fd,4200,eric saubert,SEA,TE,classic,00-0033576,auto_exact,high
+138635-90307,TE,Daniel,Daniel Bellinger,Bellinger,1.6733333587646484,15,4200,PIT@TEN,TEN,PIT,,,,,,TE/FLEX,Daniel Bellinger,fd,4200,daniel bellinger,TEN,TE,classic,00-0038115,auto_exact,high
+138635-158916,TE,Bauer,Bauer Sharp,Sharp,1.2416666348775227,12,4200,LAR@TB,TB,LAR,,,,,,TE/FLEX,Bauer Sharp,fd,4200,bauer sharp,TB,TE,classic,00-0041094,auto_exact,high
+138635-88290,WR,Jeshaun,Jeshaun Jones,Jones,1.25,4,4200,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Jeshaun Jones,fd,4200,jeshaun jones,MIN,WR,classic,00-0039710,auto_exact,high
+138635-12550,D,Seattle,Seattle Seahawks,Seahawks,8.4,15,4200,SEA@CAR,SEA,CAR,,,,,,DEF,Seattle Seahawks,fd,4200,seattle seahawks,SEA,D,classic,DST_SEA,team_defense,high
+138635-94481,WR,Deven,Deven Thompkins,Thompkins,1.5333333015441897,3,4200,LV@ARI,LV,ARI,,,,,,WR/FLEX,Deven Thompkins,fd,4200,deven thompkins,LV,WR,classic,00-0037487,auto_exact,high
+138635-93539,RB,Michael,Michael Carter,Carter,1.1666666666666667,3,4200,PIT@TEN,TEN,PIT,,,,,,RB/FLEX,Michael Carter,fd,4200,michael carter,TEN,RB,classic,00-0036924,auto_exact,high
+138635-87432,WR,Cedric,Cedric Tillman,Tillman,0.699999988079071,1,4200,NO@ATL,NO,ATL,,,,,,WR/FLEX,Cedric Tillman,fd,4200,cedric tillman,NO,WR,classic,00-0038979,auto_exact,high
+138635-94625,WR,Jalen,Jalen Reagor,Reagor,0.3666666746139526,3,4200,BUF@MIA,MIA,BUF,Q,Groin,,,,WR/FLEX,Jalen Reagor,fd,4200,jalen reagor,MIA,WR,classic,00-0036387,auto_exact,high
+138635-90533,RB,Jerome,Jerome Ford,Ford,0.8999999761581421,1,4200,LV@ARI,ARI,LV,,,,,,RB/FLEX,Jerome Ford,fd,4200,jerome ford,ARI,RB,classic,00-0037267,auto_exact,high
+138635-40371,TE,Johnny,Johnny Mundt,Mundt,0.949999968210856,6,4200,PHI@SF,PHI,SF,,,,,,TE/FLEX,Johnny Mundt,fd,4200,johnny mundt,PHI,TE,classic,00-0033246,auto_exact,high
+138635-73176,TE,Luke,Luke Farrell,Farrell,1.5800000190734864,10,4200,PHI@SF,SF,PHI,,,,,,TE/FLEX,Luke Farrell,fd,4200,luke farrell,SF,TE,classic,00-0036887,auto_exact,high
+138635-39428,RB,Kyle,Kyle Juszczyk,Juszczyk,3.854545593261719,11,4200,PHI@SF,SF,PHI,,,,,,RB/FLEX,Kyle Juszczyk,fd,4200,kyle juszczyk,SF,RB,classic,00-0029892,auto_exact,high
+138635-201230,RB,Dylan,Dylan Laube,Laube,1.1400000254313152,15,4200,LV@ARI,LV,ARI,,,,,,RB/FLEX,Dylan Laube,fd,4200,dylan laube,LV,RB,classic,00-0039407,auto_exact,high
+138635-160306,RB,Pierre,Pierre Strong Jr.,Strong Jr.,4.25,4,4200,PIT@TEN,PIT,TEN,,,,,,RB/FLEX,Pierre Strong Jr.,fd,4200,pierre strong,PIT,RB,classic,00-0038098,auto_exact,high
+138635-226878,TE,Carter,Carter Runyon,Runyon,0.4000000059604645,2,4200,LV@ARI,LV,ARI,,,,,,TE/FLEX,Carter Runyon,fd,4200,carter runyon,LV,TE,classic,00-0040488,auto_exact,high
+138635-102986,TE,Elijah,Elijah Higgins,Higgins,2.9083334604899087,12,4200,LV@ARI,ARI,LV,,,,,,TE/FLEX,Elijah Higgins,fd,4200,elijah higgins,ARI,TE,classic,00-0039041,auto_exact,high
+138635-87634,TE,Blake,Blake Whiteheart,Whiteheart,1.150000015894572,12,4200,IND@CLE,CLE,IND,,,,,,TE/FLEX,Blake Whiteheart,fd,4200,blake whiteheart,CLE,TE,classic,00-0038710,auto_exact,high
+138635-18009,TE,Chris,Chris Manhertz,Manhertz,0.6333333253860474,3,4200,NYG@DAL,NYG,DAL,,,,,,TE/FLEX,Chris Manhertz,fd,4200,chris manhertz,NYG,TE,classic,00-0031484,auto_exact,high
+138635-167561,WR,Antwane,Antwane Wells Jr.,Wells Jr.,0.0,1,4200,NO@ATL,ATL,NO,,,,,,WR/FLEX,Antwane Wells Jr.,fd,4200,antwane wells,ATL,WR,classic,00-0040438,auto_exact,high
+138635-155293,RB,DJ,DJ Giddens,Giddens,1.5800000190734864,5,4200,IND@CLE,IND,CLE,,,,,,RB/FLEX,DJ Giddens,fd,4200,dj giddens,IND,RB,classic,00-0040179,auto_exact,high
+138635-71351,TE,Charlie,Charlie Woerner,Woerner,1.2538460951585035,13,4200,NO@ATL,ATL,NO,,,,,,TE/FLEX,Charlie Woerner,fd,4200,charlie woerner,ATL,TE,classic,00-0036429,auto_exact,high
+138635-158402,WR,Skyler,Skyler Bell,Bell,0.0,4,4200,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Skyler Bell,fd,4200,skyler bell,BUF,WR,classic,00-0041443,auto_exact,high
+138635-87815,TE,Jeremy,Jeremy Ruckert,Ruckert,3.0428570338657925,7,4200,MIN@NYJ,NYJ,MIN,,,,,,TE/FLEX,Jeremy Ruckert,fd,4200,jeremy ruckert,NYJ,TE,classic,00-0037805,auto_exact,high
+138635-91971,RB,Ronnie,Ronnie Rivers,Rivers,1.5714285714285714,7,4200,LAR@TB,LAR,TB,,,,,,RB/FLEX,Ronnie Rivers,fd,4200,ronnie rivers,LA,RB,classic,00-0037557,auto_exact,high
+138635-27477,WR,Sterling,Sterling Shepard,Shepard,6.066666920979817,3,4200,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Sterling Shepard,fd,4200,sterling shepard,NYJ,WR,classic,00-0032385,auto_exact,high
+138635-128913,WR,Malachi,Malachi Corley,Corley,0.3384615457974947,13,4200,IND@CLE,CLE,IND,,,,,,WR/FLEX,Malachi Corley,fd,4200,malachi corley,CLE,WR,classic,00-0039920,auto_exact,high
+138635-73687,WR,Quez,Quez Watkins,Watkins,3.424999952316284,4,4200,IND@CLE,IND,CLE,,,,,,WR/FLEX,Quez Watkins,fd,4200,quez watkins,IND,WR,classic,00-0036271,auto_exact,high
+138635-85986,TE,James,James Mitchell,Mitchell,3.933333396911621,3,4200,NYG@DAL,DAL,NYG,,,,,,TE/FLEX,James Mitchell,fd,4200,james mitchell,DAL,TE,classic,00-0037282,auto_exact,high
+138635-139284,RB,Frank,Frank Gore Jr.,Gore Jr.,0.3000000119209289,1,4100,BUF@MIA,BUF,MIA,,,,,,RB/FLEX,Frank Gore Jr.,fd,4100,frank gore,BUF,RB,classic,00-0039471,auto_exact,high
+138635-173113,RB,Eli,Eli Heidenreich,Heidenreich,0.0,3,4100,PIT@TEN,PIT,TEN,,,,,,RB/FLEX,Eli Heidenreich,fd,4100,eli heidenreich,PIT,RB,classic,00-0041490,auto_exact,high
+138635-64634,WR,Alex,Alex Bachman,Bachman,0.0,5,4100,LAR@TB,LAR,TB,,,,,,WR/FLEX,Alex Bachman,fd,4100,alex bachman,LA,WR,classic,00-0035602,auto_exact,high
+138635-173241,WR,Barion,Barion Brown,Brown,0.9916666348775228,12,4100,NO@ATL,NO,ATL,D,Knee,,,,WR/FLEX,Barion Brown,fd,4100,barion brown,NO,WR,classic,00-0041099,auto_exact,high
+138635-40126,TE,Austin,Austin Hooper,Hooper,2.1399999618530274,10,4100,NO@ATL,ATL,NO,,,,,,TE/FLEX,Austin Hooper,fd,4100,austin hooper,ATL,TE,classic,00-0032392,auto_exact,high
+138635-93391,TE,Payne,Payne Durham,Durham,0.5166666507720947,6,4100,LAR@TB,TB,LAR,,,,,,TE/FLEX,Payne Durham,fd,4100,payne durham,TB,TE,classic,00-0039050,auto_exact,high
+138635-12527,D,Chicago,Chicago Bears,Bears,7.666666666666667,15,4100,DET@CHI,CHI,DET,,,,,,DEF,Chicago Bears,fd,4100,chicago bears,CHI,D,classic,DST_CHI,team_defense,high
+138635-157975,TE,Keleki,Keleki Latu,Latu,1.1363636363636365,11,4100,BUF@MIA,BUF,MIA,Q,Thumb,,,,TE/FLEX,Keleki Latu,fd,4100,keleki latu,BUF,TE,classic,00-0040363,auto_exact,high
+138635-110978,RB,Evan,Evan Hull,Hull,0.5249999761581421,4,4100,LV@ARI,ARI,LV,,,,,,RB/FLEX,Evan Hull,fd,4100,evan hull,ARI,RB,classic,00-0038397,auto_exact,high
+138635-175504,TE,Max,Max Klare,Klare,2.6399999618530274,5,4100,LAR@TB,LAR,TB,,,,,,TE/FLEX,Max Klare,fd,4100,max klare,LA,TE,classic,00-0041510,auto_exact,high
+138635-208430,WR,Bryce,Bryce Lance,Lance,1.4818181124600498,11,4100,NO@ATL,NO,ATL,,,,,,WR/FLEX,Bryce Lance,fd,4100,bryce lance,NO,WR,classic,00-0041067,auto_exact,high
+138635-86612,TE,Brayden,Brayden Willis,Willis,0.0,11,4100,PHI@SF,SF,PHI,,,,,,TE/FLEX,Brayden Willis,fd,4100,brayden willis,SF,TE,classic,00-0038643,auto_exact,high
+138635-172646,RB,Trevor,Trevor Etienne,Etienne,0.7363636710427024,11,4100,SEA@CAR,CAR,SEA,,,,,,RB/FLEX,Trevor Etienne,fd,4100,trevor etienne,CAR,RB,classic,00-0040644,auto_exact,high
+138635-147049,TE,Drew,Drew Ogletree,Ogletree,0.3727272640575062,11,4100,IND@CLE,IND,CLE,,,,,,TE/FLEX,Drew Ogletree,fd,4100,drew ogletree,IND,TE,classic,00-0037292,manual_override,high
+138635-64147,WR,Britain,Britain Covey,Covey,0.1615384542025052,13,4100,PHI@SF,PHI,SF,,,,,,WR/FLEX,Britain Covey,fd,4100,britain covey,PHI,WR,classic,00-0037132,auto_exact,high
+138635-63186,WR,James,James Proche II,Proche II,1.5833333333333333,6,4100,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,James Proche II,fd,4100,james proche,TEN,WR,classic,00-0036133,auto_exact,high
+138635-86778,TE,Devin,Devin Culp,Culp,3.549999952316284,2,4100,MIN@NYJ,MIN,NYJ,,,,,,TE/FLEX,Devin Culp,fd,4100,devin culp,MIN,TE,classic,00-0039754,auto_exact,high
+138635-169733,TE,Carsen,Carsen Ryan,Ryan,0.8,5,4100,IND@CLE,CLE,IND,,,,,,TE/FLEX,Carsen Ryan,fd,4100,carsen ryan,CLE,TE,classic,00-0041131,auto_exact,high
+138635-157490,TE,Will,Will Kacmarek,Kacmarek,0.9818181991577148,11,4100,BUF@MIA,MIA,BUF,,,,,,TE/FLEX,Will Kacmarek,fd,4100,will kacmarek,MIA,TE,classic,00-0041524,auto_exact,high
+138635-64389,WR,Nick,Nick Westbrook-Ikhine,Westbrook-Ikhine,0.0,5,4100,IND@CLE,IND,CLE,,,,,,WR/FLEX,Nick Westbrook-Ikhine,fd,4100,nick westbrook ikhine,IND,WR,classic,00-0036182,auto_exact,high
+138635-166801,RB,Jaydon,Jaydon Blue,Blue,-0.2000000079472859,3,4100,NO@ATL,NO,ATL,,,,,,RB/FLEX,Jaydon Blue,fd,4100,jaydon blue,NO,RB,classic,00-0040586,auto_exact,high
+138635-69558,WR,Greg,Greg Dortch,Dortch,-0.0866666634877522,15,4100,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Greg Dortch,fd,4100,greg dortch,BUF,WR,classic,00-0035500,auto_exact,high
+138635-173066,RB,CJ,CJ Donaldson,Donaldson,1.5428571701049805,7,4000,NO@ATL,NO,ATL,IR,Knee,,,,RB/FLEX,CJ Donaldson,fd,4000,cj donaldson,NO,RB,classic,00-0041326,auto_exact,high
+138635-96269,RB,Owen,Owen Wright,Wright,0.3000000119209289,2,4000,LV@ARI,LV,ARI,,,,,,RB/FLEX,Owen Wright,fd,4000,owen wright,LV,RB,classic,00-0038458,auto_exact,high
+138635-175126,WR,Chris,Chris Brazzell II,Brazzell II,,0,4000,SEA@CAR,CAR,SEA,IR,Knee,,,,WR/FLEX,Chris Brazzell II,fd,4000,chris brazzell,CAR,WR,classic,00-0041047,auto_exact,high
+138635-110616,TE,Treyton,Treyton Welch,Welch,0.0,3,4000,NO@ATL,NO,ATL,,,,,,TE/FLEX,Treyton Welch,fd,4000,treyton welch,NO,TE,classic,00-0039518,auto_exact,high
+138635-152603,RB,Anthony,Anthony Tyus III,Tyus III,0.7545454718849876,11,4000,SEA@CAR,CAR,SEA,,,,,,RB/FLEX,Anthony Tyus III,fd,4000,anthony tyus,CAR,RB,classic,00-0040394,auto_exact,high
+138635-86047,RB,Malik,Malik Davis,Davis,4.733333163791233,9,4000,NYG@DAL,DAL,NYG,IR,Hip,,,,RB/FLEX,Malik Davis,fd,4000,malik davis,DAL,RB,classic,00-0037563,auto_exact,high
+138635-86055,RB,Dameon,Dameon Pierce,Pierce,8.833333333333334,3,4000,DET@CHI,CHI,DET,,,,,,RB/FLEX,Dameon Pierce,fd,4000,dameon pierce,CHI,RB,classic,00-0037258,auto_exact,high
+138635-138277,WR,Jalen,Jalen Brooks,Brooks,1.7666667302449544,6,4000,LV@ARI,ARI,LV,IR,Wrist,,,,WR/FLEX,Jalen Brooks,fd,4000,jalen brooks,ARI,WR,classic,00-0038640,auto_exact,high
+138635-152631,WR,Samori,Samori Toure,Toure,0.800000011920929,1,4000,IND@CLE,IND,CLE,,,,,,WR/FLEX,Samori Toure,fd,4000,samori toure,IND,WR,classic,00-0037098,auto_exact,high
+138635-129081,RB,Ahmani,Ahmani Marshall,Marshall,,0,4000,SEA@CAR,CAR,SEA,,,,,,RB/FLEX,Ahmani Marshall,fd,4000,ahmani marshall,CAR,RB,classic,00-0040260,auto_exact,high
+138635-166977,WR,Jordan,Jordan Hudson,Hudson,0.0,1,4000,NYG@DAL,DAL,NYG,,,,,,WR/FLEX,Jordan Hudson,fd,4000,jordan hudson,DAL,WR,classic,00-0040934,auto_exact,high
+138635-174148,RB,Carlos,Carlos Washington Jr.,Washington Jr.,0.8333333333333334,3,4000,BUF@MIA,MIA,BUF,,,,,,RB/FLEX,Carlos Washington Jr.,fd,4000,carlos washington,MIA,RB,classic,00-0038930,auto_exact,high
+138635-165962,TE,Nikola,Nikola Kalinic,Kalinic,0.0,2,4000,DET@CHI,CHI,DET,IR,Knee,,,,TE/FLEX,Nikola Kalinic,fd,4000,nikola kalinic,CHI,TE,classic,00-0037031,auto_exact,high
+138635-103506,TE,Nick,Nick Kallerup,Kallerup,0.3000000119209289,4,4000,SEA@CAR,SEA,CAR,,,,,,TE/FLEX,Nick Kallerup,fd,4000,nick kallerup,SEA,TE,classic,00-0040058,auto_exact,high
+138635-129112,WR,Chimere,Chimere Dike,Dike,3.563636432994496,11,4000,PIT@TEN,TEN,PIT,IR,Shoulder,,,,WR/FLEX,Chimere Dike,fd,4000,chimere dike,TEN,WR,classic,00-0040705,auto_exact,high
+138635-152669,TE,Jameson,Jameson Geers,Geers,,0,4000,BUF@MIA,MIA,BUF,,,,,,TE/FLEX,Jameson Geers,fd,4000,jameson geers,MIA,TE,classic,00-0041366,auto_exact,high
+138635-89185,TE,Ben,Ben Sims,Sims,1.5,3,4000,SEA@CAR,SEA,CAR,,,,,,TE/FLEX,Ben Sims,fd,4000,ben sims,SEA,TE,classic,00-0038809,auto_exact,high
+138635-152675,WR,Brady,Brady Boyd,Boyd,,0,4000,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,Brady Boyd,fd,4000,brady boyd,MIA,WR,classic,00-0041205,auto_exact,high
+138635-154730,WR,Dean,Dean Patterson IV,Patterson IV,,0,4000,LAR@TB,TB,LAR,,,,,,WR/FLEX,Dean Patterson IV,fd,4000,dean patterson,TB,WR,classic,00-0041435,auto_exact,high
+138635-68714,TE,Ko,Ko Kieft,Kieft,0.0,4,4000,LAR@TB,TB,LAR,,,,,,TE/FLEX,Ko Kieft,fd,4000,ko kieft,TB,TE,classic,00-0037311,auto_exact,high
+138635-183410,WR,Malik,Malik Benson,Benson,0.1999999965940203,7,4000,LV@ARI,LV,ARI,,,,,,WR/FLEX,Malik Benson,fd,4000,malik benson,LV,WR,classic,00-0040894,auto_exact,high
+138635-79987,WR,David,David Moore,Moore,0.2000000079472859,6,4000,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,David Moore,fd,4000,david moore,CAR,WR,classic,00-0033589,auto_exact,high
+138635-103539,WR,Wan'Dale,Wan'Dale Robinson,Robinson,6.922222137451172,9,4000,PIT@TEN,TEN,PIT,IR,Ankle,,,,WR/FLEX,Wan'Dale Robinson,fd,4000,wandale robinson,TEN,WR,classic,00-0038117,auto_exact,high
+138635-61555,WR,David,David Sills V,Sills V,0.0,2,4000,LAR@TB,TB,LAR,,,,,,WR/FLEX,David Sills V,fd,4000,david sills,TB,WR,classic,00-0035359,auto_exact,high
+138635-68730,TE,Sean,Sean McKeon,McKeon,,0,4000,IND@CLE,IND,CLE,,,,,,TE/FLEX,Sean McKeon,fd,4000,sean mckeon,IND,TE,classic,00-0036032,auto_exact,high
+138635-104577,WR,Gunner,Gunner Olszewski,Olszewski,1.9887499809265137,16,4000,NYG@DAL,NYG,DAL,IR,Achilles,,,,WR/FLEX,Gunner Olszewski,fd,4000,gunner olszewski,NYG,WR,classic,00-0035645,auto_exact,high
+138635-94345,TE,Cole,Cole Turner,Turner,,0,4000,BUF@MIA,MIA,BUF,IR,Undisclosed,,,,TE/FLEX,Cole Turner,fd,4000,cole turner,MIA,TE,classic,00-0037078,auto_exact,high
+138635-112780,WR,Jamari,Jamari Thrash,Thrash,1.962499976158142,8,4000,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,Jamari Thrash,fd,4000,jamari thrash,TEN,WR,classic,00-0039379,auto_exact,high
+138635-54426,TE,Andrew,Andrew Beck,Beck,0.6181818355213512,11,4000,MIN@NYJ,NYJ,MIN,,,,,,TE/FLEX,Andrew Beck,fd,4000,andrew beck,NYJ,TE,classic,00-0034959,manual_override,high
+138635-139417,RB,Anderson,Anderson Castle,Castle,,0,4000,LAR@TB,TB,LAR,,,,,,RB/FLEX,Anderson Castle,fd,4000,anderson castle,TB,RB,classic,00-0041486,auto_exact,high
+138635-135325,TE,Rivaldo,Rivaldo Fairweather,Fairweather,,0,4000,DET@CHI,CHI,DET,,,,,,TE/FLEX,Rivaldo Fairweather,fd,4000,rivaldo fairweather,CHI,TE,classic,00-0040046,auto_exact,high
+138635-157858,TE,Michael,Michael Trigg,Trigg,,0,4000,NYG@DAL,DAL,NYG,,,,,,TE/FLEX,Michael Trigg,fd,4000,michael trigg,DAL,TE,classic,00-0040939,auto_exact,high
+138635-157867,WR,Joseph,Joseph Manjack,Manjack,,0,4000,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Joseph Manjack,fd,4000,joseph manjack,NYJ,WR,classic,00-0041294,auto_exact,high
+138635-151726,TE,Robbie,Robbie Ouzts,Ouzts,0.0,2,4000,SEA@CAR,SEA,CAR,IR,Neck,,,,TE/FLEX,Robbie Ouzts,fd,4000,robbie ouzts,SEA,TE,classic,00-0040649,auto_fallback_name_only_position_mismatch,low
+138635-173230,TE,Josh,Josh Kattus,Kattus,,0,4000,MIN@NYJ,MIN,NYJ,,,,,,TE/FLEX,Josh Kattus,fd,4000,josh kattus,MIN,TE,classic,00-0041246,auto_exact,high
+138635-174263,WR,Emmanuel,Emmanuel Henderson Jr.,Henderson Jr.,,0,4000,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Emmanuel Henderson Jr.,fd,4000,emmanuel henderson,SEA,WR,classic,00-0040895,auto_exact,high
+138635-152756,WR,Will,Will Pauling,Pauling,,0,4000,PHI@SF,SF,PHI,,,,,,WR/FLEX,Will Pauling,fd,4000,will pauling,SF,WR,classic,00-0041361,auto_exact,high
+138635-151737,TE,E.J.,E.J. Jenkins,Jenkins,0.0,3,4000,NO@ATL,ATL,NO,,,,,,TE/FLEX,E.J. Jenkins,fd,4000,ej jenkins,ATL,TE,classic,00-0038498,auto_exact,high
+138635-129219,RB,Israel,Israel Abanikanda,Abanikanda,1.5,1,4000,NYG@DAL,DAL,NYG,,,,,,RB/FLEX,Israel Abanikanda,fd,4000,israel abanikanda,DAL,RB,classic,00-0038389,auto_exact,high
+138635-170184,RB,Julius,Julius Chestnut,Chestnut,0.0,12,4000,PIT@TEN,TEN,PIT,,,,,,RB/FLEX,Julius Chestnut,fd,4000,julius chestnut,TEN,RB,classic,00-0037594,auto_exact,high
+138635-171212,WR,Wesley,Wesley Grimes,Grimes,,0,4000,PHI@SF,SF,PHI,,,,,,WR/FLEX,Wesley Grimes,fd,4000,wesley grimes,SF,WR,classic,00-0041359,auto_exact,high
+138635-171217,RB,Demond,Demond Claiborne,Claiborne,0.7749999761581421,4,4000,MIN@NYJ,MIN,NYJ,IR,Knee,,,,RB/FLEX,Demond Claiborne,fd,4000,demond claiborne,MIN,RB,classic,00-0041104,auto_exact,high
+138635-25813,WR,Phillip,Phillip Dorsett II,Dorsett II,0.0,1,4000,LV@ARI,ARI,LV,,,,,,WR/FLEX,Phillip Dorsett II,fd,4000,phillip dorsett,ARI,WR,classic,00-0032208,auto_exact,high
+138635-167124,TE,Evan,Evan Svoboda,Svoboda,,0,4000,NO@ATL,NO,ATL,,,,,,TE/FLEX,Evan Svoboda,fd,4000,evan svoboda,NO,TE,classic,00-0041384,auto_exact,high
+138635-129240,WR,Tyler,Tyler Scott,Scott,,0,4000,LAR@TB,LAR,TB,,,,,,WR/FLEX,Tyler Scott,fd,4000,tyler scott,LA,WR,classic,00-0038941,auto_exact,high
+138635-95455,WR,D.J.,D.J. Montgomery,Montgomery,,0,4000,IND@CLE,IND,CLE,IR,Abdomen,,,,WR/FLEX,D.J. Montgomery,fd,4000,dj montgomery,IND,WR,classic,00-0035045,auto_exact,high
+138635-91361,RB,Hassan,Hassan Haskins,Haskins,0.7272727272727273,11,4000,IND@CLE,CLE,IND,,,,,,RB/FLEX,Hassan Haskins,fd,4000,hassan haskins,CLE,RB,classic,00-0037617,auto_exact,high
+138635-170208,WR,Kaden,Kaden Davis,Davis,0.0,1,4000,DET@CHI,CHI,DET,,,,,,WR/FLEX,Kaden Davis,fd,4000,kaden davis,CHI,WR,classic,00-0037380,auto_exact,high
+138635-169185,WR,Jamaal,Jamaal Pritchett,Pritchett,0.0,1,4000,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Jamaal Pritchett,fd,4000,jamaal pritchett,NYJ,WR,classic,00-0040405,auto_exact,high
+138635-168171,TE,Jaren,Jaren Kanak,Kanak,,0,4000,PIT@TEN,TEN,PIT,IR,Pectoral,,,,TE/FLEX,Jaren Kanak,fd,4000,jaren kanak,TEN,TE,classic,00-0040901,auto_exact,high
+138635-151799,WR,Jackson,Jackson Meeks,Meeks,1.2999999523162842,1,4000,DET@CHI,DET,CHI,,,,,,WR/FLEX,Jackson Meeks,fd,4000,jackson meeks,DET,WR,classic,00-0040390,auto_fallback_name_only_position_mismatch,low
+138635-12537,D,Las Vegas,Las Vegas Raiders,Raiders,5.6,15,4000,LV@ARI,LV,ARI,,,,,,DEF,Las Vegas Raiders,fd,4000,las vegas raiders,LV,D,classic,DST_LV,team_defense,high
+138635-158983,TE,Ja'Tavion,Ja'Tavion Sanders,Sanders,0.0,2,4000,SEA@CAR,CAR,SEA,,,,,,TE/FLEX,Ja'Tavion Sanders,fd,4000,jatavion sanders,CAR,TE,classic,00-0039356,auto_exact,high
+138635-91401,WR,Ronnie,Ronnie Bell,Bell,4.650000095367432,2,4000,LV@ARI,ARI,LV,,,,,,WR/FLEX,Ronnie Bell,fd,4000,ronnie bell,ARI,WR,classic,00-0038647,auto_exact,high
+138635-52495,WR,Braxton,Braxton Berrios,Berrios,0.0,4,4000,NYG@DAL,NYG,DAL,IR,Foot,,,,WR/FLEX,Braxton Berrios,fd,4000,braxton berrios,NYG,WR,classic,00-0034419,auto_exact,high
+138635-129302,WR,Stephen,Stephen Gosnell,Gosnell,,0,4000,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Stephen Gosnell,fd,4000,stephen gosnell,BUF,WR,classic,00-0040361,auto_exact,high
+138635-168217,RB,Dean,Dean Connors,Connors,0.0,3,4000,LAR@TB,LAR,TB,IR,Hand,,,,RB/FLEX,Dean Connors,fd,4000,dean connors,LA,RB,classic,00-0041415,auto_exact,high
+138635-85306,WR,KhaDarel,KhaDarel Hodge,Hodge,1.125,4,4000,PHI@SF,SF,PHI,,,,,,WR/FLEX,KhaDarel Hodge,fd,4000,khadarel hodge,SF,WR,classic,00-0034854,auto_exact,high
+138635-92479,TE,David,David Martin-Robinson,Martin-Robinson,0.0,2,4000,PIT@TEN,TEN,PIT,IR,Undisclosed,,,,TE/FLEX,David Martin-Robinson,fd,4000,david martin robinson,TEN,TE,classic,00-0039648,auto_exact,high
+138635-87371,RB,Ty,Ty Chandler,Chandler,2.433333396911621,3,4000,NO@ATL,NO,ATL,IR,Knee,,,,RB/FLEX,Ty Chandler,fd,4000,ty chandler,NO,RB,classic,00-0037276,auto_exact,high
+138635-91467,TE,Jake,Jake Tonges,Tonges,7.049999872843425,12,4000,PHI@SF,SF,PHI,IR,Knee - mcl,,,,TE/FLEX,Jake Tonges,fd,4000,jake tonges,SF,TE,classic,00-0037112,auto_exact,high
+138635-185699,WR,Eric,Eric Rivers Jr.,Rivers Jr.,,0,4000,LAR@TB,TB,LAR,,,,,,WR/FLEX,Eric Rivers Jr.,fd,4000,eric rivers,TB,WR,classic,00-0041257,auto_exact,high
+138635-133478,WR,Arian,Arian Smith,Smith,0.0,2,4000,MIN@NYJ,NYJ,MIN,IR,Knee - acl,,,,WR/FLEX,Arian Smith,fd,4000,arian smith,NYJ,WR,classic,00-0040582,auto_exact,high
+138635-225637,TE,Ben,Ben Mann,Mann,0.0,2,4000,NYG@DAL,NYG,DAL,,,,,,TE/FLEX,Ben Mann,fd,4000,ben mann,NYG,TE,classic,00-0041143,auto_fallback_name_only_position_mismatch,low
+138635-151909,WR,Dont'e,Dont'e Thornton Jr.,Thornton Jr.,1.681818181818182,11,4000,LV@ARI,LV,ARI,,,,,,WR/FLEX,Dont'e Thornton Jr.,fd,4000,donte thornton,LV,WR,classic,00-0040581,auto_exact,high
+138635-153957,TE,Zaire,Zaire Mitchell-Paden,Mitchell-Paden,0.0,5,4000,IND@CLE,CLE,IND,,,,,,TE/FLEX,Zaire Mitchell-Paden,fd,4000,zaire mitchell paden,CLE,TE,classic,00-0037340,auto_exact,high
+138635-151914,TE,Moliki,Moliki Matavao,Matavao,2.0,1,4000,NO@ATL,NO,ATL,IR,Knee,,,,TE/FLEX,Moliki Matavao,fd,4000,moliki matavao,NO,TE,classic,00-0040244,auto_exact,high
+138635-151915,TE,Terrance,Terrance Ferguson,Ferguson,5.266666730244954,3,4000,LAR@TB,LAR,TB,IR,Ankle,,,,TE/FLEX,Terrance Ferguson,fd,4000,terrance ferguson,LA,TE,classic,00-0040737,auto_exact,high
+138635-110954,RB,Jordan,Jordan Waters,Waters,,0,4000,LAR@TB,LAR,TB,,,,,,RB/FLEX,Jordan Waters,fd,4000,jordan waters,LA,RB,classic,00-0040601,auto_exact,high
+138635-63855,WR,K.J.,K.J. Osborn,Osborn,0.0,3,4000,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,K.J. Osborn,fd,4000,kj osborn,TEN,WR,classic,00-0036345,auto_exact,high
+138635-90480,TE,Joel,Joel Wilson,Wilson,,0,4000,PIT@TEN,TEN,PIT,,,,,,TE/FLEX,Joel Wilson,fd,4000,joel wilson,TEN,TE,classic,00-0039023,auto_exact,high
+138635-90483,TE,Bernhard,Bernhard Raimann,Raimann,0.0,1,4000,IND@CLE,IND,CLE,O,Hip - labrum,,,,TE/FLEX,Bernhard Raimann,fd,4000,bernhard raimann,IND,TE,classic,00-0037757,auto_fallback_name_only_position_mismatch,low
+138635-110974,WR,Malik,Malik Washington,Washington,7.187272505326704,11,4000,BUF@MIA,MIA,BUF,IR,Knee - acl,,,,WR/FLEX,Malik Washington,fd,4000,malik washington,MIA,WR,classic,00-0039880,auto_exact,high
+138635-110977,TE,Thomas,Thomas Gordon,Gordon,,0,4000,DET@CHI,DET,CHI,,,,,,TE/FLEX,Thomas Gordon,fd,4000,thomas gordon,DET,TE,classic,00-0040697,auto_exact,high
+138635-185728,TE,Patrick,Patrick Murtagh,Murtagh,,0,4000,NO@ATL,NO,ATL,,,,,,TE/FLEX,Patrick Murtagh,fd,4000,patrick murtagh,NO,TE,classic,00-0039231,auto_exact,high
+138635-114054,WR,Dalen,Dalen Cambre,Cambre,0.0,1,4000,NYG@DAL,NYG,DAL,,,,,,WR/FLEX,Dalen Cambre,fd,4000,dalen cambre,NYG,WR,classic,00-0040431,auto_exact,high
+138635-102796,WR,Ricky,Ricky Pearsall,Pearsall,7.659999847412109,10,4000,PHI@SF,SF,PHI,IR,Knee - pcl,,,,WR/FLEX,Ricky Pearsall,fd,4000,ricky pearsall,SF,WR,classic,00-0039916,auto_exact,high
+138635-138643,WR,Jason,Jason Brownlee,Brownlee,0.0,1,4000,LV@ARI,LV,ARI,,,,,,WR/FLEX,Jason Brownlee,fd,4000,jason brownlee,LV,WR,classic,00-0038492,auto_exact,high
+138635-87442,TE,Princeton,Princeton Fant,Fant,,0,4000,NYG@DAL,DAL,NYG,IR,Knee - acl + mcl,,,,TE/FLEX,Princeton Fant,fd,4000,princeton fant,DAL,TE,classic,00-0038735,auto_exact,high
+138635-174494,TE,Miles,Miles Kitselman,Kitselman,,0,4000,DET@CHI,DET,CHI,,,,,,TE/FLEX,Miles Kitselman,fd,4000,miles kitselman,DET,TE,classic,00-0041457,auto_exact,high
+138635-114079,TE,Hayden,Hayden Rucci,Rucci,1.7999999523162842,4,4000,PHI@SF,PHI,SF,,,,,,TE/FLEX,Hayden Rucci,fd,4000,hayden rucci,PHI,TE,classic,00-0039489,auto_exact,high
+138635-80289,WR,Kendrick,Kendrick Bourne,Bourne,5.614285605294364,7,4000,LV@ARI,ARI,LV,IR,Lower leg,,,,WR/FLEX,Kendrick Bourne,fd,4000,kendrick bourne,ARI,WR,classic,00-0033307,auto_exact,high
+138635-151968,TE,Lake,Lake McRee,McRee,,0,4000,LV@ARI,ARI,LV,,,,,,TE/FLEX,Lake McRee,fd,4000,lake mcree,ARI,TE,classic,00-0041263,auto_exact,high
+138635-63907,TE,Josh,Josh Oliver,Oliver,2.033333301544189,3,4000,MIN@NYJ,MIN,NYJ,IR,Biceps,,,,TE/FLEX,Josh Oliver,fd,4000,josh oliver,MIN,TE,classic,00-0035249,auto_exact,high
+138635-112037,WR,Casey,Casey Washington,Washington,2.4799999237060546,5,4000,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,Casey Washington,fd,4000,casey washington,CAR,WR,classic,00-0039394,auto_exact,high
+138635-154020,RB,Al-Jay,Al-Jay Henderson,Henderson,,0,4000,MIN@NYJ,NYJ,MIN,,,,,,RB/FLEX,Al-Jay Henderson,fd,4000,al jay henderson,NYJ,RB,classic,,,
+138635-169381,RB,Jadarian,Jadarian Price,Price,5.899999891008649,7,4000,SEA@CAR,SEA,CAR,IR,Knee - acl,,,,RB/FLEX,Jadarian Price,fd,4000,jadarian price,SEA,RB,classic,00-0041512,auto_exact,high
+138635-87469,TE,Jelani,Jelani Woods,Woods,1.1800000190734865,5,4000,MIN@NYJ,NYJ,MIN,,,,,,TE/FLEX,Jelani Woods,fd,4000,jelani woods,NYJ,TE,classic,00-0037755,auto_exact,high
+138635-102831,TE,Davis,Davis Allen,Allen,3.790000152587891,10,4000,LAR@TB,LAR,TB,IR,Ankle,,,,TE/FLEX,Davis Allen,fd,4000,davis allen,LA,TE,classic,00-0039074,auto_exact,high
+138635-175539,WR,Vinny,Vinny Anthony II,Anthony II,,0,4000,NO@ATL,ATL,NO,,,,,,WR/FLEX,Vinny Anthony II,fd,4000,vinny anthony,ATL,WR,classic,00-0041185,auto_exact,high
+138635-184756,TE,Hayden,Hayden Large,Large,2.0999999046325684,1,4000,DET@CHI,CHI,DET,,,,,,TE/FLEX,Hayden Large,fd,4000,hayden large,CHI,TE,classic,00-0041170,auto_exact,high
+138635-60858,WR,Christian,Christian Kirk,Kirk,6.1769233116736775,13,4000,PHI@SF,SF,PHI,IR,Knee - meniscus,,,,WR/FLEX,Christian Kirk,fd,4000,christian kirk,SF,WR,classic,00-0034775,auto_exact,high
+138635-91578,RB,Zamir,Zamir White,White,0.1666666666666666,3,4000,NO@ATL,NO,ATL,,,,,,RB/FLEX,Zamir White,fd,4000,zamir white,NO,RB,classic,00-0038040,auto_exact,high
+138635-71105,WR,Ben,Ben Skowronek,Skowronek,2.2399999618530275,5,4000,PIT@TEN,PIT,TEN,IR,Calf,,,,WR/FLEX,Ben Skowronek,fd,4000,ben skowronek,PIT,WR,classic,00-0036862,auto_exact,high
+138635-26057,RB,Michael,Michael Burton,Burton,0.0666666676600774,3,4000,IND@CLE,CLE,IND,IR,Calf,,,,RB/FLEX,Michael Burton,fd,4000,michael burton,CLE,RB,classic,00-0031595,auto_exact,high
+138635-152014,WR,JP,JP Richardson,Richardson,,0,4000,DET@CHI,CHI,DET,,,,,,WR/FLEX,JP Richardson,fd,4000,jp richardson,CHI,WR,classic,00-0040275,auto_exact,high
+138635-173518,WR,Qadir,Qadir Ismail,Ismail,0.0,1,4000,DET@CHI,CHI,DET,,,,,,WR/FLEX,Qadir Ismail,fd,4000,qadir ismail,CHI,WR,classic,00-0039843,auto_fallback_name_only_position_mismatch,low
+138635-109008,WR,Jalen,Jalen Cropper,Cropper,0.0,4,4000,NO@ATL,NO,ATL,,,,,,WR/FLEX,Jalen Cropper,fd,4000,jalen cropper,NO,WR,classic,00-0038740,manual_override,high
+138635-243158,WR,Tyren,Tyren Montgomery,Montgomery,0.0,1,4000,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,Tyren Montgomery,fd,4000,tyren montgomery,TEN,WR,classic,00-0040919,auto_exact,high
+138635-160213,RB,Isaiah,Isaiah Davis,Davis,1.0538461391742413,13,4000,MIN@NYJ,NYJ,MIN,,,,,,RB/FLEX,Isaiah Davis,fd,4000,isaiah davis,NYJ,RB,classic,00-0039798,auto_exact,high
+138635-63967,WR,Lucky,Lucky Jackson,Jackson,,0,4000,DET@CHI,DET,CHI,,,,,,WR/FLEX,Lucky Jackson,fd,4000,lucky jackson,DET,WR,classic,00-0038181,auto_exact,high
+138635-169440,WR,Kaden,Kaden Wetjen,Wetjen,0.0,9,4000,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Kaden Wetjen,fd,4000,kaden wetjen,PIT,WR,classic,00-0041397,auto_exact,high
+138635-71143,TE,Kylen,Kylen Granson,Granson,0.0,3,4000,PIT@TEN,TEN,PIT,,,,,,TE/FLEX,Kylen Granson,fd,4000,kylen granson,TEN,TE,classic,00-0036876,auto_exact,high
+138635-208360,RB,Damon,Damon Bankston,Bankston,,0,4000,MIN@NYJ,MIN,NYJ,,,,,,RB/FLEX,Damon Bankston,fd,4000,damon bankston,MIN,RB,classic,00-0041139,auto_exact,high
+138635-133615,WR,Dontae,Dontae Fleming,Fleming,,0,4000,NYG@DAL,NYG,DAL,,,,,,WR/FLEX,Dontae Fleming,fd,4000,dontae fleming,NYG,WR,classic,00-0040498,auto_exact,high
+138635-177644,TE,Justin,Justin Joly,Joly,0.0,1,4000,PIT@TEN,TEN,PIT,,,,,,TE/FLEX,Justin Joly,fd,4000,justin joly,TEN,TE,classic,00-0041077,auto_exact,high
+138635-72182,WR,D'Wayne,D'Wayne Eskridge,Eskridge,0.5636363462968306,11,4000,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,D'Wayne Eskridge,fd,4000,dwayne eskridge,MIN,WR,classic,00-0036620,manual_override,high
+138635-89612,WR,Michael,Michael Wilson,Wilson,10.90888892279731,9,4000,LV@ARI,ARI,LV,IR,Neck,,,,WR/FLEX,Michael Wilson,fd,4000,michael wilson,ARI,WR,classic,00-0038559,auto_exact,high
+138635-86543,WR,Erik,Erik Ezukanma,Ezukanma,,0,4000,PHI@SF,PHI,SF,,,,,,WR/FLEX,Erik Ezukanma,fd,4000,erik ezukanma,PHI,WR,classic,00-0038092,auto_exact,high
+138635-114198,WR,Xavier,Xavier Legette,Legette,1.850000023841858,4,4000,SEA@CAR,CAR,SEA,IR,Knee,,,,WR/FLEX,Xavier Legette,fd,4000,xavier legette,CAR,WR,classic,00-0039342,auto_exact,high
+138635-73247,RB,Kene,Kene Nwangwu,Nwangwu,0.0,10,4000,MIN@NYJ,NYJ,MIN,,,,,,RB/FLEX,Kene Nwangwu,fd,4000,kene nwangwu,NYJ,RB,classic,00-0036842,auto_exact,high
+138635-173606,WR,Dillon,Dillon Bell,Bell,,0,4000,IND@CLE,CLE,IND,,,,,,WR/FLEX,Dillon Bell,fd,4000,dillon bell,CLE,WR,classic,00-0041342,auto_exact,high
+138635-114224,WR,Kyrese,Kyrese Rowan,Rowan,,0,4000,NO@ATL,NO,ATL,,,,,,WR/FLEX,Kyrese Rowan,fd,4000,kyrese rowan,NO,WR,classic,00-0040633,auto_exact,high
+138635-60981,TE,Charlie,Charlie Heck,Heck,,0,4000,DET@CHI,DET,CHI,,,,,,TE/FLEX,Charlie Heck,fd,4000,charlie heck,DET,TE,classic,00-0036195,auto_fallback_name_only_position_mismatch,low
+138635-114231,RB,George,George Holani,Holani,3.388888888888889,9,4000,SEA@CAR,SEA,CAR,IR,Knee - mcl,,,,RB/FLEX,George Holani,fd,4000,george holani,SEA,RB,classic,00-0039299,auto_exact,high
+138635-226875,WR,Ja'seem,Ja'seem Reed,Reed,0.0,1,4000,SEA@CAR,CAR,SEA,,,,,,WR/FLEX,Ja'seem Reed,fd,4000,jaseem reed,CAR,WR,classic,00-0040265,auto_exact,high
+138635-152128,WR,Dominic,Dominic Lovett,Lovett,0.0,1,4000,DET@CHI,DET,CHI,,,,,,WR/FLEX,Dominic Lovett,fd,4000,dominic lovett,DET,WR,classic,00-0040241,auto_exact,high
+138635-138820,RB,De'Von,De'Von Achane,Achane,7.033333460489909,3,4000,BUF@MIA,MIA,BUF,IR,Knee - acl,,,,RB/FLEX,De'Von Achane,fd,4000,devon achane,MIA,RB,classic,00-0039040,auto_exact,high
+138635-71241,WR,Brandon,Brandon Johnson,Johnson,1.399999976158142,1,4000,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Brandon Johnson,fd,4000,brandon johnson,PIT,WR,classic,00-0037382,auto_exact,high
+138635-104008,TE,Stephen,Stephen Carlson,Carlson,2.0,3,4000,DET@CHI,CHI,DET,IR,Knee - acl,,,,TE/FLEX,Stephen Carlson,fd,4000,stephen carlson,CHI,TE,classic,00-0035039,auto_exact,high
+138635-89680,TE,Jake,Jake Ferguson,Ferguson,5.637499809265137,8,4000,NYG@DAL,DAL,NYG,IR,Knee - mcl,,,,TE/FLEX,Jake Ferguson,fd,4000,jake ferguson,DAL,TE,classic,00-0038041,auto_exact,high
+138635-138854,WR,Ke'Shawn,Ke'Shawn Williams,Williams,-0.5,4,4000,LV@ARI,ARI,LV,,,,,,WR/FLEX,Ke'Shawn Williams,fd,4000,keshawn williams,ARI,WR,classic,00-0040534,auto_exact,high
+138635-231015,WR,Cameron,Cameron Dorner,Dorner,,0,4000,PIT@TEN,TEN,PIT,,,,,,WR/FLEX,Cameron Dorner,fd,4000,cameron dorner,TEN,WR,classic,00-0041319,auto_exact,high
+138635-129641,WR,Will,Will Sheppard,Sheppard,,0,4000,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,Will Sheppard,fd,4000,will sheppard,MIA,WR,classic,00-0040753,auto_exact,high
+138635-103020,WR,Puka,Puka Nacua,Nacua,18.450000762939453,8,4000,LAR@TB,LAR,TB,IR,Knee - mcl,,,,WR/FLEX,Puka Nacua,fd,4000,puka nacua,LA,WR,classic,00-0039075,auto_exact,high
+138635-86646,RB,Trey,Trey Sermon,Sermon,0.0,1,4000,NO@ATL,ATL,NO,IR,Undisclosed,,,,RB/FLEX,Trey Sermon,fd,4000,trey sermon,ATL,RB,classic,00-0036984,auto_exact,high
+138635-104054,RB,Sincere,Sincere McCormick,McCormick,,0,4000,SEA@CAR,SEA,CAR,,,,,,RB/FLEX,Sincere McCormick,fd,4000,sincere mccormick,SEA,RB,classic,00-0037509,auto_exact,high
+138635-31360,WR,Odell,Odell Beckham Jr.,Beckham Jr.,0.0,1,4000,MIN@NYJ,MIN,NYJ,,,,,,WR/FLEX,Odell Beckham Jr.,fd,4000,odell beckham,MIN,WR,classic,00-0031235,auto_exact,high
+138635-135812,WR,Quentin,Quentin Skinner,Skinner,3.5,1,4000,PHI@SF,PHI,SF,,,,,,WR/FLEX,Quentin Skinner,fd,4000,quentin skinner,PHI,WR,classic,00-0040406,auto_exact,high
+138635-141956,TE,Beau,Beau Gardner,Gardner,0.0,1,4000,DET@CHI,CHI,DET,,,,,,TE/FLEX,Beau Gardner,fd,4000,beau gardner,CHI,TE,classic,00-0041167,auto_fallback_name_only_position_mismatch,low
+138635-154245,TE,Seydou,Seydou Traore,Traore,0.0,6,4000,BUF@MIA,MIA,BUF,IR,Calf,,,,TE/FLEX,Seydou Traore,fd,4000,seydou traore,MIA,TE,classic,00-0041579,auto_exact,high
+138635-86682,TE,Grant,Grant Calcaterra,Calcaterra,0.3666666746139526,3,4000,PHI@SF,PHI,SF,,,,,,TE/FLEX,Grant Calcaterra,fd,4000,grant calcaterra,PHI,TE,classic,00-0037086,auto_exact,high
+138635-137889,WR,Brennan,Brennan Presley,Presley,0.0,2,4000,LAR@TB,LAR,TB,,,,,,WR/FLEX,Brennan Presley,fd,4000,brennan presley,LA,WR,classic,00-0040597,auto_exact,high
+138635-94888,TE,Messiah,Messiah Swinson,Swinson,,0,4000,SEA@CAR,CAR,SEA,,,,,,TE/FLEX,Messiah Swinson,fd,4000,messiah swinson,CAR,TE,classic,00-0039275,auto_exact,high
+138635-104117,TE,Joshua,Joshua Simon,Simon,,0,4000,SEA@CAR,CAR,SEA,,,,,,TE/FLEX,Joshua Simon,fd,4000,joshua simon,CAR,TE,classic,00-0040552,auto_exact,high
+138635-69302,TE,Feleipe,Feleipe Franks,Franks,0.0,7,4000,SEA@CAR,CAR,SEA,IR,Wrist,,,,TE/FLEX,Feleipe Franks,fd,4000,feleipe franks,CAR,TE,classic,00-0036825,auto_exact,high
+138635-61112,TE,Josiah,Josiah Deguara,Deguara,1.920000076293945,5,4000,PHI@SF,SF,PHI,,,,,,TE/FLEX,Josiah Deguara,fd,4000,josiah deguara,SF,TE,classic,00-0036332,auto_exact,high
+138635-71352,WR,Mecole,Mecole Hardman Jr.,Hardman Jr.,1.6333333651224773,3,4000,IND@CLE,IND,CLE,,,,,,WR/FLEX,Mecole Hardman Jr.,fd,4000,mecole hardman,IND,WR,classic,00-0035140,auto_exact,high
+138635-152258,TE,Elijah,Elijah Arroyo,Arroyo,0.7333333492279053,3,4000,SEA@CAR,SEA,CAR,IR,Shoulder,,,,TE/FLEX,Elijah Arroyo,fd,4000,elijah arroyo,SEA,TE,classic,00-0040739,auto_exact,high
+138635-110274,WR,Bub,Bub Means,Means,,0,4000,LV@ARI,ARI,LV,,,,,,WR/FLEX,Bub Means,fd,4000,bub means,ARI,WR,classic,00-0039386,auto_exact,high
+138635-174801,TE,RJ,RJ Maryland,Maryland,,0,4000,PIT@TEN,PIT,TEN,,,,,,TE/FLEX,RJ Maryland,fd,4000,rj maryland,PIT,TE,classic,00-0040945,auto_exact,high
+138635-156374,TE,Tre,Tre Watson,Watson,,0,4000,BUF@MIA,MIA,BUF,,,,,,TE/FLEX,Tre Watson,fd,4000,tre watson,MIA,TE,classic,00-0040094,auto_exact,high
+138635-142042,RB,Trey,Trey Benson,Benson,7.224999904632568,4,4000,LV@ARI,ARI,LV,IR,Knee,,,,RB/FLEX,Trey Benson,fd,4000,trey benson,ARI,RB,classic,00-0039921,auto_exact,high
+138635-86747,WR,Dylan,Dylan Drummond,Drummond,1.5399999618530271,5,4000,NO@ATL,ATL,NO,,,,,,WR/FLEX,Dylan Drummond,fd,4000,dylan drummond,ATL,WR,classic,00-0038953,auto_exact,high
+138635-29411,TE,Pharaoh,Pharaoh Brown,Brown,0.6000000238418579,2,4000,IND@CLE,IND,CLE,,,,,,TE/FLEX,Pharaoh Brown,fd,4000,pharaoh brown,IND,TE,classic,00-0033439,auto_exact,high
+138635-137966,WR,AJ,AJ Henning,Henning,0.0,1,4000,BUF@MIA,MIA,BUF,,,,,,WR/FLEX,AJ Henning,fd,4000,aj henning,MIA,WR,classic,00-0040302,auto_exact,high
+138635-252655,RB,Grant,Grant Finley,Finley,,0,4000,NYG@DAL,NYG,DAL,,,,,,RB/FLEX,Grant Finley,fd,4000,grant finley,NYG,RB,classic,00-0041585,auto_exact,high
+138635-156400,RB,Roman,Roman Hemby,Hemby,,0,4000,LV@ARI,LV,ARI,,,,,,RB/FLEX,Roman Hemby,fd,4000,roman hemby,LV,RB,classic,00-0040998,auto_exact,high
+138635-90870,WR,Calvin,Calvin Austin III,Austin III,4.866666666666666,15,4000,NYG@DAL,NYG,DAL,IR,Knee,,,,WR/FLEX,Calvin Austin III,fd,4000,calvin austin,NYG,WR,classic,00-0037837,auto_exact,high
+138635-56059,WR,Trent,Trent Sherfield Sr.,Sherfield Sr.,0.0,1,4000,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Trent Sherfield Sr.,fd,4000,trent sherfield,BUF,WR,classic,00-0034487,auto_exact,high
+138635-157438,WR,Jimmy,Jimmy Horn Jr.,Horn Jr.,-2.0,1,4000,IND@CLE,CLE,IND,,,,,,WR/FLEX,Jimmy Horn Jr.,fd,4000,jimmy horn,CLE,WR,classic,00-0040218,auto_exact,high
+138635-57091,WR,Tim,Tim Patrick,Patrick,2.199999968210856,3,4000,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Tim Patrick,fd,4000,tim patrick,NYJ,WR,classic,00-0033375,auto_exact,high
+138635-156426,RB,Brock,Brock Lampe,Lampe,,0,4000,BUF@MIA,BUF,MIA,,,,,,RB/FLEX,Brock Lampe,fd,4000,brock lampe,BUF,RB,classic,00-0040567,auto_exact,high
+138635-133900,WR,Anthony,Anthony Smith,Smith,,0,4000,NYG@DAL,DAL,NYG,,,,,,WR/FLEX,Anthony Smith,fd,4000,anthony smith,DAL,WR,classic,00-0040900,auto_exact,high
+138635-152333,WR,Malik,Malik McClain,McClain,0.0,5,4000,MIN@NYJ,NYJ,MIN,,,,,,WR/FLEX,Malik McClain,fd,4000,malik mcclain,NYJ,WR,classic,00-0041267,auto_exact,high
+138635-170769,WR,Camden,Camden Brown,Brown,0.4800000190734863,5,4000,NYG@DAL,DAL,NYG,IR,Collarbone,,,,WR/FLEX,Camden Brown,fd,4000,camden brown,DAL,WR,classic,00-0040930,auto_exact,high
+138635-71444,RB,Travis,Travis Homer,Homer,0.25,6,4000,PIT@TEN,PIT,TEN,IR,Ankle,,,,RB/FLEX,Travis Homer,fd,4000,travis homer,PIT,RB,classic,00-0035594,auto_exact,high
+138635-103195,WR,Jordan,Jordan Whittington,Whittington,0.3142857210976736,7,4000,LAR@TB,LAR,TB,IR,Back,,,,WR/FLEX,Jordan Whittington,fd,4000,jordan whittington,LA,WR,classic,00-0039751,auto_exact,high
+138635-107293,RB,Tyjae,Tyjae Spears,Spears,3.2714285169328963,7,4000,PIT@TEN,TEN,PIT,IR,Knee,,,,RB/FLEX,Tyjae Spears,fd,4000,tyjae spears,TEN,RB,classic,00-0039032,auto_exact,high
+138635-90912,RB,Kenny,Kenny Gainwell,Gainwell,6.48181845925071,11,4000,LAR@TB,TB,LAR,IR,Shoulder,,,,RB/FLEX,Kenny Gainwell,fd,4000,kenny gainwell,TB,RB,classic,00-0036919,auto_exact,high
+138635-119584,TE,Carson,Carson Towt,Towt,,0,4000,IND@CLE,IND,CLE,IR,Undisclosed,,,,TE/FLEX,Carson Towt,fd,4000,carson towt,IND,TE,classic,00-0040853,auto_exact,high
+138635-71459,RB,Brittain,Brittain Brown,Brown,4.849999904632568,2,4000,DET@CHI,CHI,DET,IR,Undisclosed,,,,RB/FLEX,Brittain Brown,fd,4000,brittain brown,CHI,RB,classic,00-0037329,auto_exact,high
+138635-114469,WR,Tyrone,Tyrone Broden,Broden,,0,4000,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Tyrone Broden,fd,4000,tyrone broden,SEA,WR,classic,00-0040053,auto_exact,high
+138635-87844,TE,Brady,Brady Russell,Russell,0.55,10,4000,SEA@CAR,SEA,CAR,,,,,,TE/FLEX,Brady Russell,fd,4000,brady russell,SEA,TE,classic,00-0038488,auto_fallback_name_only_position_mismatch,low
+138635-152363,TE,Gavin,Gavin Bartholomew,Bartholomew,3.071428571428572,7,4000,MIN@NYJ,MIN,NYJ,IR,Knee - mcl,,,,TE/FLEX,Gavin Bartholomew,fd,4000,gavin bartholomew,MIN,TE,classic,00-0040215,auto_exact,high
+138635-158511,RB,Max,Max Bredeson,Bredeson,0.0,4,4000,MIN@NYJ,MIN,NYJ,,,,,,RB/FLEX,Max Bredeson,fd,4000,max bredeson,MIN,RB,classic,00-0041081,auto_exact,high
+138635-138028,RB,Kalel,Kalel Mullings,Mullings,0.1500000059604644,2,4000,PIT@TEN,TEN,PIT,,,,,,RB/FLEX,Kalel Mullings,fd,4000,kalel mullings,TEN,RB,classic,00-0040205,auto_exact,high
+138635-185138,WR,Jacob,Jacob De Jesus,De Jesus,0.0,1,4000,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Jacob De Jesus,fd,4000,jacob de jesus,SEA,WR,classic,00-0040967,auto_exact,high
+138635-201535,WR,Kameron,Kameron Johnson,Johnson,0.0666666676600774,12,4000,LAR@TB,TB,LAR,IR,Ankle,,,,WR/FLEX,Kameron Johnson,fd,4000,kameron johnson,TB,WR,classic,00-0039589,auto_exact,high
+138635-185153,RB,Davon,Davon Booth,Booth,1.2000000476837158,1,4000,IND@CLE,IND,CLE,,,,,,RB/FLEX,Davon Booth,fd,4000,davon booth,IND,RB,classic,00-0041277,auto_exact,high
+138635-69451,TE,Jack,Jack Stoll,Stoll,0.0,1,4000,LAR@TB,LAR,TB,,,,,,TE/FLEX,Jack Stoll,fd,4000,jack stoll,LA,TE,classic,00-0036741,auto_exact,high
+138635-61273,WR,Scotty,Scotty Miller,Miller,2.1399999618530274,5,4000,DET@CHI,CHI,DET,,,,,,WR/FLEX,Scotty Miller,fd,4000,scotty miller,CHI,WR,classic,00-0035298,manual_override,high
+138635-178011,WR,Xavier,Xavier Guillory,Guillory,,0,4000,IND@CLE,CLE,IND,,,,,,WR/FLEX,Xavier Guillory,fd,4000,xavier guillory,CLE,WR,classic,00-0040099,auto_exact,high
+138635-201561,WR,Cole,Cole Burgess,Burgess,,0,4000,PIT@TEN,PIT,TEN,IR,Undisclosed,,,,WR/FLEX,Cole Burgess,fd,4000,cole burgess,PIT,WR,classic,00-0039626,auto_exact,high
+138635-119642,WR,Ja'Mori,Ja'Mori Maclin,Maclin,,0,4000,BUF@MIA,BUF,MIA,,,,,,WR/FLEX,Ja'Mori Maclin,fd,4000,jamori maclin,BUF,WR,classic,00-0041272,auto_exact,high
+138635-66402,TE,Jack,Jack Driscoll,Driscoll,,0,4000,PIT@TEN,PIT,TEN,IR,Undisclosed,,,,TE/FLEX,Jack Driscoll,fd,4000,jack driscoll,PIT,TE,classic,00-0036396,auto_fallback_name_only_position_mismatch,low
+138635-93026,TE,Teagan,Teagan Quitoriano,Quitoriano,7.900000095367432,2,4000,LV@ARI,ARI,LV,IR,Hamstring,,,,TE/FLEX,Teagan Quitoriano,fd,4000,teagan quitoriano,ARI,TE,classic,00-0037277,auto_exact,high
+138635-192358,TE,Shawn,Shawn Bowman,Bowman,,0,4000,LV@ARI,ARI,LV,,,,,,TE/FLEX,Shawn Bowman,fd,4000,shawn bowman,ARI,TE,classic,00-0039550,auto_exact,high
+138635-139114,RB,Jabari,Jabari Small,Small,0.0,2,4000,DET@CHI,DET,CHI,,,,,,RB/FLEX,Jabari Small,fd,4000,jabari small,DET,RB,classic,00-0039652,auto_exact,high
+138635-169834,WR,Dareke,Dareke Young,Young,0.2363636276938698,11,4000,LV@ARI,LV,ARI,,,,,,WR/FLEX,Dareke Young,fd,4000,dareke young,LV,WR,classic,00-0037093,auto_exact,high
+138635-156523,RB,Carson,Carson Steele,Steele,0.449999988079071,2,4000,PHI@SF,PHI,SF,,,,,,RB/FLEX,Carson Steele,fd,4000,carson steele,PHI,RB,classic,00-0039325,auto_exact,high
+138635-120684,WR,Garrett,Garrett Greene,Greene,,0,4000,LAR@TB,TB,LAR,,,,,,WR/FLEX,Garrett Greene,fd,4000,garrett greene,TB,WR,classic,00-0040419,auto_exact,high
+138635-166770,WR,Kendrick,Kendrick Law,Law,,0,4000,DET@CHI,DET,CHI,IR,Knee - acl,,,,WR/FLEX,Kendrick Law,fd,4000,kendrick law,DET,WR,classic,00-0041446,auto_exact,high
+138635-93055,WR,Isaiah,Isaiah Hodgins,Hodgins,3.75,6,4000,PIT@TEN,PIT,TEN,,,,,,WR/FLEX,Isaiah Hodgins,fd,4000,isaiah hodgins,PIT,WR,classic,00-0036165,auto_exact,high
+138635-157579,TE,Rocco,Rocco Underwood,Underwood,0.0,4,4000,PHI@SF,PHI,SF,,,,,,TE/FLEX,Rocco Underwood,fd,4000,rocco underwood,PHI,TE,classic,00-0040925,auto_fallback_name_only_position_mismatch,low
+138635-23435,TE,Andrew,Andrew DePaola,DePaola,0.0,3,4000,MIN@NYJ,MIN,NYJ,,,,,,TE/FLEX,Andrew DePaola,fd,4000,andrew depaola,MIN,TE,classic,00-0029714,auto_fallback_name_only_position_mismatch,low
+138635-64401,RB,Saquon,Saquon Barkley,Barkley,8.991666793823242,12,4000,PHI@SF,PHI,SF,IR,Neck,,,,RB/FLEX,Saquon Barkley,fd,4000,saquon barkley,PHI,RB,classic,00-0034844,auto_exact,high
+138635-93075,TE,Hunter,Hunter Long,Long,0.9714285986764092,7,4000,LV@ARI,ARI,LV,,,,,,TE/FLEX,Hunter Long,fd,4000,hunter long,ARI,TE,classic,00-0037004,auto_exact,high
+138635-64403,WR,Irvin,Irvin Charles,Charles,0.0,5,4000,SEA@CAR,SEA,CAR,Q,Ribs,,,,WR/FLEX,Irvin Charles,fd,4000,irvin charles,SEA,WR,classic,00-0037156,auto_exact,high
+138635-159649,RB,DJ,DJ Herman,Herman,1.3000000317891438,6,4000,BUF@MIA,MIA,BUF,,,,,,RB/FLEX,DJ Herman,fd,4000,dj herman,MIA,RB,classic,00-0041436,auto_exact,high
+138635-94116,TE,Will,Will Mallory,Mallory,1.5,2,4000,IND@CLE,IND,CLE,IR,Hamstring,,,,TE/FLEX,Will Mallory,fd,4000,will mallory,IND,TE,classic,00-0038394,auto_exact,high
+138635-91047,TE,Cole,Cole Kmet,Kmet,2.8142858232770647,7,4000,DET@CHI,CHI,DET,IR,Knee,,,,TE/FLEX,Cole Kmet,fd,4000,cole kmet,CHI,TE,classic,00-0036290,auto_exact,high
+138635-119718,RB,Chip,Chip Trayanum,Trayanum,,0,4000,MIN@NYJ,NYJ,MIN,IR,Neck,,,,RB/FLEX,Chip Trayanum,fd,4000,chip trayanum,NYJ,RB,classic,00-0041239,auto_exact,high
+138635-119722,WR,Johnny,Johnny Wilson,Wilson,,0,4000,PHI@SF,PHI,SF,IR,Knee,,,,WR/FLEX,Johnny Wilson,fd,4000,johnny wilson,PHI,WR,classic,00-0039236,auto_exact,high
+138635-167849,TE,Zach,Zach Horton,Horton,,0,4000,LAR@TB,LAR,TB,,,,,,TE/FLEX,Zach Horton,fd,4000,zach horton,LA,TE,classic,00-0040387,auto_exact,high
+138635-91055,WR,Kevin,Kevin Austin Jr.,Austin Jr.,0.6000000238418579,2,4000,NO@ATL,NO,ATL,,,,,,WR/FLEX,Kevin Austin Jr.,fd,4000,kevin austin,NO,WR,classic,00-0037231,auto_exact,high
+138635-138164,TE,Patrick,Patrick Gurd,Gurd,,0,4000,LV@ARI,LV,ARI,,,,,,TE/FLEX,Patrick Gurd,fd,4000,patrick gurd,LV,TE,classic,00-0041016,auto_exact,high
+138635-104388,WR,Tom,Tom Kennedy,Kennedy,0.0,5,4000,DET@CHI,DET,CHI,IR,Knee - mcl,,,,WR/FLEX,Tom Kennedy,fd,4000,tom kennedy,DET,WR,classic,00-0035544,auto_exact,high
+138635-70601,TE,Harrison,Harrison Bryant,Bryant,0.0,1,4000,IND@CLE,IND,CLE,,,,,,TE/FLEX,Harrison Bryant,fd,4000,harrison bryant,IND,TE,classic,00-0036232,auto_exact,high
+138635-24533,TE,Mo,Mo Alie-Cox,Alie-Cox,2.775000095367432,4,4000,IND@CLE,IND,CLE,IR,Groin,,,,TE/FLEX,Mo Alie-Cox,fd,4000,mo alie cox,IND,TE,classic,00-0033217,auto_exact,high
+138635-152540,TE,CJ,CJ Dippre,Dippre,,0,4000,LAR@TB,TB,LAR,,,,,,TE/FLEX,CJ Dippre,fd,4000,cj dippre,TB,TE,classic,00-0040566,auto_exact,high
+138635-93150,WR,Jake,Jake Bobo,Bobo,1.9000000272478377,7,4000,SEA@CAR,SEA,CAR,IR,Knee,,,,WR/FLEX,Jake Bobo,fd,4000,jake bobo,SEA,WR,classic,00-0038752,auto_exact,high
+138635-138220,WR,Montorie,Montorie Foster Jr.,Foster Jr.,0.0,2,4000,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Montorie Foster Jr.,fd,4000,montorie foster,SEA,WR,classic,00-0040621,auto_exact,high
+138635-138221,WR,Ricky,Ricky White III,White III,,0,4000,SEA@CAR,SEA,CAR,,,,,,WR/FLEX,Ricky White III,fd,4000,ricky white,SEA,WR,classic,00-0040653,auto_exact,high
+138635-155629,TE,Khalil,Khalil Dinkins,Dinkins,,0,4000,PHI@SF,SF,PHI,,,,,,TE/FLEX,Khalil Dinkins,fd,4000,khalil dinkins,SF,TE,classic,00-0041357,auto_exact,high
+138635-96254,TE,Nick,Nick Muse,Muse,0.8999999761581421,8,4000,NO@ATL,ATL,NO,,,,,,TE/FLEX,Nick Muse,fd,4000,nick muse,ATL,TE,classic,00-0037317,auto_exact,high
+138635-12532,D,Detroit,Detroit Lions,Lions,6.666666666666667,15,3900,DET@CHI,DET,CHI,,,,,,DEF,Detroit Lions,fd,3900,detroit lions,DET,D,classic,DST_DET,team_defense,high
+138635-12553,D,Carolina,Carolina Panthers,Panthers,6.466666666666667,15,3800,SEA@CAR,CAR,SEA,,,,,,DEF,Carolina Panthers,fd,3800,carolina panthers,CAR,D,classic,DST_CAR,team_defense,high
+138635-12543,D,New York,New York Giants,Giants,6.066666666666666,15,3700,NYG@DAL,NYG,DAL,,,,,,DEF,New York Giants,fd,3700,new york giants,NYG,D,classic,DST_NYG,team_defense,high
+138635-12535,D,Indianapolis,Indianapolis Colts,Colts,4.666666666666667,15,3600,IND@CLE,IND,CLE,,,,,,DEF,Indianapolis Colts,fd,3600,indianapolis colts,IND,D,classic,DST_IND,team_defense,high
+138635-12545,D,Philadelphia,Philadelphia Eagles,Eagles,4.066666666666666,15,3500,PHI@SF,PHI,SF,,,,,,DEF,Philadelphia Eagles,fd,3500,philadelphia eagles,PHI,D,classic,DST_PHI,team_defense,high
+138635-12530,D,Dallas,Dallas Cowboys,Cowboys,2.8,15,3400,NYG@DAL,DAL,NYG,,,,,,DEF,Dallas Cowboys,fd,3400,dallas cowboys,DAL,D,classic,DST_DAL,team_defense,high
+138635-12534,D,Tennessee,Tennessee Titans,Titans,3.933333333333333,15,3300,PIT@TEN,TEN,PIT,,,,,,DEF,Tennessee Titans,fd,3300,tennessee titans,TEN,D,classic,DST_TEN,team_defense,high
+138635-12542,D,New Orleans,New Orleans Saints,Saints,5.466666666666667,15,3200,NO@ATL,NO,ATL,,,,,,DEF,New Orleans Saints,fd,3200,new orleans saints,NO,D,classic,DST_NO,team_defense,high
+138635-12546,D,Arizona,Arizona Cardinals,Cardinals,3.0,15,3100,LV@ARI,ARI,LV,,,,,,DEF,Arizona Cardinals,fd,3100,arizona cardinals,ARI,D,classic,DST_ARI,team_defense,high
+138635-12525,D,Atlanta,Atlanta Falcons,Falcons,4.4,15,3000,NO@ATL,ATL,NO,,,,,,DEF,Atlanta Falcons,fd,3000,atlanta falcons,ATL,D,classic,DST_ATL,team_defense,high
+138635-12539,D,Miami,Miami Dolphins,Dolphins,3.2666666666666666,15,3000,BUF@MIA,MIA,BUF,,,,,,DEF,Miami Dolphins,fd,3000,miami dolphins,MIA,D,classic,DST_MIA,team_defense,high
