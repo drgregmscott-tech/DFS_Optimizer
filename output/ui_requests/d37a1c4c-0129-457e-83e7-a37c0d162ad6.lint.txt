@@ -1,0 +1,8 @@
+Construction lint (informational only -- never blocks a build; see WK3_CONSTRUCTION_RULE_AUDIT.md):
+[construction_lint] showdown: 20 lineups, pool=final_projections_dk_dk_showdown_wk16_NYG_DET_28Dec2026.csv
+               rule severity                                    evidence  lineups share
+      SD3_cpt_k_dst     warn                  Supported (DST) / Weak (K)        5   25%
+    SD5_two_kickers     info                           Weak (CI spans 0)        3   15%
+SD7_split_cpt_heavy backstop         Supported (mild, -1.2 to -1.6 cash)        6   30%
+  SD8_low_owned_cpt     info Supported on realized own; modeled own weak        6   30%
+     SD_stack_depth backstop                           Weak-to-Supported        4   20%

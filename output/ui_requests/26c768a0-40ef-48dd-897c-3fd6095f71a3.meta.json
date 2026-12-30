@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "595e58dad7541eb0145e61ade080c3cb329bc023",
+  "site": "dk",
+  "slate_id": "dk_classic_wk16_main_27Dec2026",
+  "contest": "se",
+  "score_mode": "payout",
+  "target_pct": null,
+  "n_pick": 5,
+  "max_shared": 8,
+  "n_pick_source": "cli",
+  "confirm_sims": 2000,
+  "max_exposure": 1.0,
+  "salary_cap": 50000,
+  "contest_size": 8000,
+  "contest_size_source": "cli",
+  "field_n": 20000,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 601,
+    "baseline": 19
+  },
+  "n_extra_duplicates_dropped": 1,
+  "field_summary": {
+    "own_mae": 0.5451152340492883,
+    "own_max_err_pp": 13.936747616189741,
+    "stack_k_max_err_pp": 2.4534000000000002,
+    "bring_back_pct": 61.88,
+    "dst_vs_skill_pct": 4.78,
+    "unweighted_own_mae": 0.5451152340492883,
+    "unweighted_own_max_err_pp": 13.936747616189741,
+    "unweighted_stack_k_max_err_pp": 2.4534000000000002,
+    "mean_salary": 49841.485,
+    "n_unique_lineups": 19937,
+    "field_n": 20000,
+    "unique_frac": 0.99685,
+    "fallback_fired": true
+  },
+  "field_calibration": {
+    "accepted": [
+      3078,
+      4004,
+      3335,
+      2309,
+      1092
+    ],
+    "batches": [
+      1,
+      2,
+      3,
+      4,
+      4
+    ],
+    "fallback_iteration": 4,
+    "top5_player_errors_weighted_pp": [
+      {
+        "name": "Brock Bowers",
+        "target": 26.62325238381026,
+        "field": 40.56,
+        "err": 13.936747616189741
+      },
+      {
+        "name": "Chris Olave",
+        "target": 24.906575681679424,
+        "field": 36.115,
+        "err": 11.208424318320578
+      },
+      {
+        "name": "Christian McCaffrey",
+        "target": 17.26618389617031,
+        "field": 26.674999999999997,
+        "err": 9.408816103829686
+      },
+      {
+        "name": "Chuba Hubbard",
+        "target": 18.55210197319416,
+        "field": 27.810000000000002,
+        "err": 9.257898026805844
+      },
+      {
+        "name": "Tetairoa McMillan",
+        "target": 15.99624890112344,
+        "field": 22.93,
+        "err": 6.933751098876559
+      }
+    ],
+    "top5_player_errors_unweighted_pp": [
+      {
+        "name": "Brock Bowers",
+        "target": 26.62325238381026,
+        "field": 40.56,
+        "err": 13.936747616189741
+      },
+      {
+        "name": "Chris Olave",
+        "target": 24.906575681679424,
+        "field": 36.115,
+        "err": 11.208424318320578
+      },
+      {
+        "name": "Christian McCaffrey",
+        "target": 17.26618389617031,
+        "field": 26.674999999999997,
+        "err": 9.408816103829686
+      },
+      {
+        "name": "Chuba Hubbard",
+        "target": 18.55210197319416,
+        "field": 27.810000000000002,
+        "err": 9.257898026805844
+      },
+      {
+        "name": "Tetairoa McMillan",
+        "target": 15.99624890112344,
+        "field": 22.93,
+        "err": 6.933751098876559
+      }
+    ]
+  },
+  "field_weights": {},
+  "field_min_salary": 49700,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": true,
+    "iteration": 4,
+    "best_iteration": 3,
+    "accepted_at_stop": 1092,
+    "message": "Field calibration stopped early (iteration 4, only 1092 lineups passed the salary window). The field was built from the best earlier calibration (iteration 3). Field-vs-ownership errors are in the field summary."
+  },
+  "warnings": [
+    "Field calibration stopped early (iteration 4, only 1092 lineups passed the salary window). The field was built from the best earlier calibration (iteration 3). Field-vs-ownership errors are in the field summary."
+  ],
+  "timings_s": {
+    "field": 183.73,
+    "sims": 9.48,
+    "scoring": 9.9,
+    "select": 0.09,
+    "confirm": 3.71,
+    "total": 207.46
+  },
+  "waived_checks": [
+    "S5 max player ownership error 5.77 pp vs 2.0 bar (Gibbs 28.1% target, ~22% field), waived by the owner on 2026-12-09. Cause: the real salary window cannot reach the top chalk players' ownership; the bound is unchanged.",
+    "S8 cold run 10.5 min vs 10 min bar: minor miss, noted."
+  ],
+  "weighted_field": false,
+  "assumptions": [
+    "site = DK classic (cap $50,000)",
+    "field ownership = estimated_ownership_pct from final_projections (v2 model)",
+    "field = 20k-lineup sample with salary floor $49,700 and the real stack-k mix, ownership/stack calibrated, no resampling with replacement",
+    "duplicates scaled to contest_size (a default placeholder unless --contest-size is given); equity split = 1/(1 + expected dups) on GPP top-1% tiers (disabled for flat multipliers)",
+    "metric = dup-adjusted top-1% equity (default), tiered proxy payout EV (--score-mode payout), or exact step-function cash probability (3x/5x/10x multipliers)",
+    "sim correlation is not recalibrated (step 3)",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $49,700 (default is the real-contest fit)"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 16.0,
+    "coverage_top1_baseline_pct": 11.450000000000001,
+    "pick1_proxy_ev": 2.5080999999999998,
+    "pick1_target_hit_pct": null,
+    "paired_top1_pick1_vs_baseline1_pp": -0.05,
+    "paired_top1_se": 0.5591556827385101
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "26c768a0-40ef-48dd-897c-3fd6095f71a3",
+  "n_lineups": 5,
+  "step1_summary": {
+    "slate_id": "dk_classic_wk16_main_27Dec2026",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 601,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 16,
+    "stack_search": "any",
+    "stack_search_effective": "any",
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.84,
+      "candidate_solve": 24.88,
+      "total": 51.19
+    },
+    "git_head": "595e58dad7541eb0145e61ade080c3cb329bc023"
+  }
+}
