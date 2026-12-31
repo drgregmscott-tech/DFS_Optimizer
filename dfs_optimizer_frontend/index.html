@@ -1237,6 +1237,156 @@
     width: 100%;
   }
 
+  /* ---------------- Raw Multi-Slate Upload & Build Polling ---------------- */
+
+  .raw-upload-block {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .raw-dropzone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    background: var(--ink-raised);
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+
+  .raw-dropzone.dragover {
+    border-color: var(--amber);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  .raw-queue-wrap {
+    margin-top: 10px;
+    overflow-x: auto;
+  }
+
+  .raw-queue-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .raw-queue-table th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .raw-queue-table td {
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+  }
+
+  .raw-queue-table select,
+  .raw-queue-table input[type="text"] {
+    background: var(--ink-raised);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--bone);
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  .raw-queue-table input[type="text"] {
+    width: 100%;
+    min-width: 240px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+  }
+
+  .raw-queue-table input[type="text"].invalid {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+
+  .raw-queue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .raw-build-btn {
+    background: var(--amber);
+    color: #111317;
+    border: 1px solid var(--amber);
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 7px 14px;
+    cursor: pointer;
+  }
+
+  .raw-build-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .raw-build-progress {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel-2);
+    font-size: 12px;
+  }
+
+  .raw-build-progress-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .raw-build-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+  }
+
+  .raw-status-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-right: 6px;
+  }
+
+  .raw-status-badge.pending {
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--amber);
+  }
+
+  .raw-status-badge.ready {
+    background: rgba(63, 191, 127, 0.18);
+    color: var(--good);
+  }
+
+  .raw-status-badge.error {
+    background: rgba(239, 68, 68, 0.18);
+    color: var(--bad);
+  }
+
   /* ---------------- Icon buttons (lock/exclude) ---------------- */
 
   .icon-btn {
@@ -2233,6 +2383,48 @@ in this browser's localStorage.</p>
         <button class="slate-delete-btn" id="btnSlateDelete" title="Delete this slate (removes from this browser and cloud)">Delete</button>
       </div>
       <div class="hint">Accepts either <code>final_projections_&#123;site&#125;_&#123;slate_id&#125;.csv</code> (to build lineups) or an already-built <code>lineup_*.csv</code> (to view). The name field is pre-filled with the real <code>--slate-id</code> from the filename — leave it as-is unless you have a reason to change it, since this exact value is what "Build Lineups" sends to the real solver. Persists across reloads and syncs to cloud.</div>
+
+      <div class="raw-upload-block" id="rawUploadBlock">
+        <span class="field-label">Upload Raw DK/FD Salary CSVs (Auto-Build Pipeline)</span>
+        <div class="raw-dropzone" id="rawDropzone">
+          <button type="button" class="upload-btn" id="btnRawSalaries">Choose Raw CSV(s)…</button>
+          <input type="file" id="fileRawSalaries" accept=".csv" multiple style="display:none">
+          <span class="pool-status" id="rawUploadStatus">Drop or select 1 or more DK/FD salary exports — commits all in 1 batch to trigger a single GitHub Actions build.</span>
+        </div>
+
+        <div class="raw-queue-wrap" id="rawBatchQueueWrap" style="display:none;">
+          <table class="raw-queue-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Site</th>
+                <th>Format</th>
+                <th>Slate ID (editable)</th>
+                <th>Rows</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rawBatchQueueBody"></tbody>
+          </table>
+          <div class="raw-queue-actions">
+            <button type="button" class="raw-build-btn" id="btnRawUploadAll">Upload All &amp; Build (0)</button>
+            <button type="button" class="secondary-btn" id="btnRawClearQueue" style="padding:6px 10px; font-size:12px;">Clear</button>
+            <span class="pool-status" id="rawQueueNote"></span>
+          </div>
+        </div>
+
+        <div class="raw-build-progress" id="rawBuildProgressWrap" style="display:none;">
+          <div class="raw-build-progress-head">
+            <span id="rawBuildSummary">Waiting for build…</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <a id="rawBuildRunLink" href="#" target="_blank" rel="noopener" style="display:none; color:var(--amber); font-size:11px;">View CI Run &#8599;</a>
+              <span id="rawBuildElapsed" style="color:var(--dim); font-size:11px; font-family:'Roboto Mono',monospace;"></span>
+              <button type="button" class="secondary-btn" id="btnRawStopPoll" style="padding:3px 8px; font-size:11px;">Stop Polling</button>
+            </div>
+          </div>
+          <div class="raw-build-list" id="rawBuildList"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -4081,6 +4273,592 @@ in this browser's localStorage.</p>
     var sid = document.getElementById("activeSlateSelect").value || state.activeSlateId[site] || null;
     loadActiveSlate(site, sid, { manual: true });
   });
+
+  // ---------------- Raw Multi-Slate Batch Upload & Build Polling ----------------
+  var RAW_MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var RAW_MAX_BATCH = 12;
+  var RAW_POLL_INTERVAL_MS = 10000;
+  var RAW_POLL_TIMEOUT_MS = 18 * 60 * 1000;
+  var rawQueue = [];
+  var rawPollTimer = null;
+  var rawElapsedTimer = null;
+  var rawPollState = null;
+
+  function parseCsvRowLine(line) {
+    var out = [];
+    var cur = "";
+    var inQuotes = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      if (inQuotes) {
+        if (ch === '"') {
+          if (i + 1 < line.length && line.charAt(i + 1) === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cur += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseCsvHeaderAndRows(csvText, maxRows) {
+    var clean = String(csvText || "").replace(/^\uFEFF/, "");
+    var lines = clean.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+    var headerIdx = -1;
+    var detectedSite = null;
+    var headers = [];
+    for (var i = 0; i < Math.min(15, lines.length); i++) {
+      var cols = parseCsvRowLine(lines[i]);
+      var low = cols.map(function (c) { return c.toLowerCase(); });
+      if (
+        low.indexOf("salary") !== -1 &&
+        low.indexOf("position") !== -1 &&
+        low.indexOf("teamabbrev") !== -1 &&
+        (low.indexOf("name") !== -1 || low.indexOf("name + id") !== -1)
+      ) {
+        headerIdx = i;
+        detectedSite = "dk";
+        headers = cols;
+        break;
+      }
+      if (
+        low.indexOf("salary") !== -1 &&
+        low.indexOf("position") !== -1 &&
+        low.indexOf("team") !== -1 &&
+        (low.indexOf("nickname") !== -1 || low.indexOf("first name") !== -1)
+      ) {
+        headerIdx = i;
+        detectedSite = "fd";
+        headers = cols;
+        break;
+      }
+    }
+    if (headerIdx === -1) {
+      return { ok: false, error: "Unrecognized DK/FD raw salary CSV headers." };
+    }
+    var rows = [];
+    var limit = Math.min(lines.length, headerIdx + 1 + (maxRows || 250));
+    for (var r = headerIdx + 1; r < limit; r++) {
+      rows.push(parseCsvRowLine(lines[r]));
+    }
+    return {
+      ok: true,
+      site: detectedSite,
+      headers: headers,
+      rows: rows,
+      totalRows: Math.max(0, lines.length - headerIdx - 1),
+      cleanedCsv: clean,
+    };
+  }
+
+  function formatDDMonYYYY(year, month1, day) {
+    var dd = (day < 10 ? "0" : "") + String(day);
+    var mon = RAW_MONTH_NAMES[month1 - 1] || "Jan";
+    return dd + mon + String(year);
+  }
+
+  function defaultWeekGuess() {
+    var maxWk = 0;
+    ["dk", "fd"].forEach(function (s) {
+      (state.activeSlates[s] || []).forEach(function (item) {
+        if (item.week && item.week > maxWk) maxWk = item.week;
+      });
+    });
+    return maxWk || 1;
+  }
+
+  function upcomingSundayTag() {
+    var d = new Date();
+    var add = (7 - d.getDay()) % 7;
+    d.setDate(d.getDate() + add);
+    return formatDDMonYYYY(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+
+  function isValidRawSlateIdClient(slateId, site) {
+    var m = /^(dk|fd)_(classic|showdown)_[A-Za-z0-9_-]{1,50}$/.exec(String(slateId || ""));
+    if (!m) return false;
+    return !site || m[1] === site;
+  }
+
+  function inspectRawSalaryFile(filename, csvText) {
+    var parsed = parseCsvHeaderAndRows(csvText, 250);
+    if (!parsed.ok) return parsed;
+
+    var site = parsed.site;
+    var lowHeaders = parsed.headers.map(function (h) { return h.toLowerCase(); });
+    var rpIdx = lowHeaders.indexOf("roster position");
+    var giIdx = lowHeaders.indexOf("game info");
+    var gameIdx = lowHeaders.indexOf("game");
+    var teamIdx = lowHeaders.indexOf(site === "dk" ? "teamabbrev" : "team");
+
+    var teams = {};
+    var matchups = {};
+    var kickDates = {};
+    var kickTimes = {};
+    var hasCpt = false;
+    var hasMvpCol = lowHeaders.indexOf("mvp 1.5x salary") !== -1;
+
+    parsed.rows.forEach(function (cols) {
+      if (rpIdx !== -1 && cols[rpIdx] && cols[rpIdx].toUpperCase() === "CPT") hasCpt = true;
+      if (teamIdx !== -1 && cols[teamIdx]) teams[cols[teamIdx].toUpperCase()] = true;
+      var gVal = giIdx !== -1 ? (cols[giIdx] || "") : (gameIdx !== -1 ? (cols[gameIdx] || "") : "");
+      var mm = /\b([A-Z]{2,3})@([A-Z]{2,3})\b/.exec(gVal.toUpperCase());
+      if (mm) matchups[mm[1] + "_" + mm[2]] = true;
+      var dm = /(\d{2})\/(\d{2})\/(\d{4})/.exec(gVal);
+      if (dm) kickDates[dm[3] + dm[1] + dm[2]] = { y: parseInt(dm[3], 10), m: parseInt(dm[1], 10), d: parseInt(dm[2], 10) };
+      var tm = /(\d{1,2}:\d{2}\s*(?:AM|PM))/i.exec(gVal);
+      if (tm) kickTimes[tm[1].replace(/\s+/g, "").toUpperCase()] = true;
+    });
+
+    var teamCount = Object.keys(teams).length;
+    var format = (hasCpt || hasMvpCol || (teamCount === 2 && parsed.totalRows > 0)) ? "showdown" : "classic";
+
+    // Preserve exact stem if user uploaded an already-canonical NFL filename
+    var stem = String(filename || "").replace(/\.csv$/i, "").trim();
+    var canonicalMatch = /^(dk|fd)_(classic|showdown)_([A-Za-z0-9_-]{1,50})$/i.exec(stem);
+    var proposedId;
+    if (canonicalMatch) {
+      site = canonicalMatch[1].toLowerCase();
+      format = canonicalMatch[2].toLowerCase();
+      proposedId = site + "_" + format + "_" + canonicalMatch[3];
+    } else {
+      var wm = /(?:^|[_-])(?:wk|week|w)(\d{1,2})(?=$|[_-])/i.exec(stem);
+      var wk = wm ? parseInt(wm[1], 10) : defaultWeekGuess();
+
+      var dateTag = "";
+      var fnDate = /(\d{2})(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(20\d{2})/i.exec(stem);
+      if (fnDate) {
+        var mIdx = RAW_MONTH_NAMES.map(function (n) { return n.toLowerCase(); }).indexOf(fnDate[2].toLowerCase());
+        dateTag = formatDDMonYYYY(parseInt(fnDate[3], 10), mIdx + 1, parseInt(fnDate[1], 10));
+      } else {
+        var kdKeys = Object.keys(kickDates).sort();
+        if (kdKeys.length > 0) {
+          var kd = kickDates[kdKeys[0]];
+          dateTag = formatDDMonYYYY(kd.y, kd.m, kd.d);
+        } else {
+          dateTag = upcomingSundayTag();
+        }
+      }
+
+      var tag = "main";
+      if (format === "showdown") {
+        var mk = Object.keys(matchups);
+        tag = mk.length > 0 ? mk[0] : "SD";
+      } else {
+        var stemLow = stem.toLowerCase();
+        if (stemLow.indexOf("early") !== -1) tag = "early";
+        else if (stemLow.indexOf("afternoon") !== -1) tag = "afternoon";
+        else if (stemLow.indexOf("primetime") !== -1) tag = "primetime";
+        else if (stemLow.indexOf("main") !== -1) tag = "main";
+        else {
+          var kt = Object.keys(kickTimes);
+          if (kt.length > 0 && kt.every(function (t) { return /^0?1:\d{2}PM$/.test(t); })) tag = "early";
+          else if (kt.length > 0 && kt.every(function (t) { return /^0?4:\d{2}PM$/.test(t); })) tag = "afternoon";
+        }
+      }
+
+      proposedId = site + "_" + format + "_wk" + wk + "_" + tag + "_" + dateTag;
+    }
+
+    return {
+      ok: true,
+      filename: filename,
+      site: site,
+      format: format,
+      slate_id: proposedId.slice(0, 64),
+      rows: parsed.totalRows,
+      csv: parsed.cleanedCsv,
+    };
+  }
+
+  function escapeAttr(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function updateRawQueueValidation() {
+    var seen = {};
+    var invalidCount = 0;
+    rawQueue.forEach(function (item) {
+      var id = String(item.slate_id || "").trim();
+      var ok = isValidRawSlateIdClient(id, item.site) && !seen[id];
+      if (seen[id]) ok = false;
+      seen[id] = true;
+      item._valid = ok;
+      if (!ok) invalidCount++;
+    });
+
+    var uploadBtn = document.getElementById("btnRawUploadAll");
+    var noteEl = document.getElementById("rawQueueNote");
+    if (uploadBtn) {
+      uploadBtn.textContent = "Upload All & Build (" + rawQueue.length + ")";
+      uploadBtn.disabled = rawQueue.length === 0 || invalidCount > 0 || !cloudConfigured();
+    }
+    if (noteEl) {
+      if (!cloudConfigured()) {
+        noteEl.textContent = "Configure Worker URL & Token in Settings first.";
+        noteEl.style.color = "var(--bad)";
+      } else if (invalidCount > 0) {
+        noteEl.textContent = invalidCount + " row(s) have invalid or duplicate slate_id (must start with {site}_{format}_).";
+        noteEl.style.color = "var(--bad)";
+      } else {
+        noteEl.textContent = "Ready — commits atomically as 1 GitHub commit (1 CI run).";
+        noteEl.style.color = "var(--good)";
+      }
+    }
+  }
+
+  function renderRawQueue() {
+    var wrap = document.getElementById("rawBatchQueueWrap");
+    var tbody = document.getElementById("rawBatchQueueBody");
+    if (!wrap || !tbody) return;
+    if (rawQueue.length === 0) {
+      wrap.style.display = "none";
+      tbody.innerHTML = "";
+      return;
+    }
+    wrap.style.display = "block";
+    updateRawQueueValidation();
+    tbody.innerHTML = rawQueue.map(function (item, idx) {
+      return (
+        '<tr>' +
+          '<td title="' + escapeAttr(item.filename) + '" style="max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeAttr(item.filename) + '</td>' +
+          '<td><select data-raw-site="' + idx + '">' +
+            '<option value="dk"' + (item.site === "dk" ? " selected" : "") + '>DK</option>' +
+            '<option value="fd"' + (item.site === "fd" ? " selected" : "") + '>FD</option>' +
+          '</select></td>' +
+          '<td><select data-raw-fmt="' + idx + '">' +
+            '<option value="classic"' + (item.format === "classic" ? " selected" : "") + '>classic</option>' +
+            '<option value="showdown"' + (item.format === "showdown" ? " selected" : "") + '>showdown</option>' +
+          '</select></td>' +
+          '<td><input type="text" maxlength="64" data-raw-id="' + idx + '" value="' + escapeAttr(item.slate_id) + '" class="' + (item._valid ? "" : "invalid") + '"></td>' +
+          '<td style="text-align:right; font-family:\'Roboto Mono\',monospace; color:var(--dim);">' + item.rows + '</td>' +
+          '<td><button type="button" class="icon-btn" data-raw-rm="' + idx + '" title="Remove">&#215;</button></td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    tbody.querySelectorAll("[data-raw-site]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var i = parseInt(this.getAttribute("data-raw-site"), 10);
+        var item = rawQueue[i];
+        if (!item) return;
+        item.site = this.value;
+        item.slate_id = String(item.slate_id || "").replace(/^(dk|fd)_/i, item.site + "_");
+        renderRawQueue();
+      });
+    });
+    tbody.querySelectorAll("[data-raw-fmt]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var i = parseInt(this.getAttribute("data-raw-fmt"), 10);
+        var item = rawQueue[i];
+        if (!item) return;
+        item.format = this.value;
+        item.slate_id = String(item.slate_id || "").replace(/^(dk|fd)_(classic|showdown)_/i, item.site + "_" + item.format + "_");
+        renderRawQueue();
+      });
+    });
+    tbody.querySelectorAll("[data-raw-id]").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        var i = parseInt(this.getAttribute("data-raw-id"), 10);
+        if (!rawQueue[i]) return;
+        rawQueue[i].slate_id = this.value.trim();
+        updateRawQueueValidation();
+        this.className = rawQueue[i]._valid ? "" : "invalid";
+      });
+    });
+    tbody.querySelectorAll("[data-raw-rm]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var i = parseInt(this.getAttribute("data-raw-rm"), 10);
+        rawQueue.splice(i, 1);
+        renderRawQueue();
+      });
+    });
+  }
+
+  function addRawSalaryFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var statusEl = document.getElementById("rawUploadStatus");
+    var errors = [];
+    var remaining = files.length;
+
+    files.forEach(function (file) {
+      if (rawQueue.length >= RAW_MAX_BATCH) {
+        errors.push(file.name + ": batch limit (" + RAW_MAX_BATCH + ") reached");
+        remaining--;
+        if (remaining === 0) finishAdd();
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var info = inspectRawSalaryFile(file.name, String(ev.target.result || ""));
+        if (!info.ok) {
+          errors.push(file.name + ": " + info.error);
+        } else {
+          var dupIdx = -1;
+          for (var i = 0; i < rawQueue.length; i++) {
+            if (rawQueue[i].slate_id === info.slate_id) { dupIdx = i; break; }
+          }
+          if (dupIdx !== -1) rawQueue[dupIdx] = info;
+          else rawQueue.push(info);
+        }
+        remaining--;
+        if (remaining === 0) finishAdd();
+      };
+      reader.onerror = function () {
+        errors.push(file.name + ": failed to read file");
+        remaining--;
+        if (remaining === 0) finishAdd();
+      };
+      reader.readAsText(file);
+    });
+
+    function finishAdd() {
+      renderRawQueue();
+      if (statusEl) {
+        if (errors.length) {
+          statusEl.textContent = "Loaded with " + errors.length + " skipped: " + errors[0];
+          statusEl.style.color = "var(--bad)";
+        } else {
+          statusEl.textContent = "Staged " + rawQueue.length + " raw CSV(s). Review slate IDs and click Upload All & Build.";
+          statusEl.style.color = "var(--good)";
+        }
+      }
+    }
+  }
+
+  function stopRawBuildPolling(note) {
+    if (rawPollTimer) { clearTimeout(rawPollTimer); rawPollTimer = null; }
+    if (rawElapsedTimer) { clearInterval(rawElapsedTimer); rawElapsedTimer = null; }
+    var stopBtn = document.getElementById("btnRawStopPoll");
+    if (stopBtn) stopBtn.style.display = "none";
+    if (note) {
+      var sumEl = document.getElementById("rawBuildSummary");
+      if (sumEl) sumEl.textContent = note;
+    }
+  }
+
+  function renderRawBuildProgress() {
+    var wrap = document.getElementById("rawBuildProgressWrap");
+    var listEl = document.getElementById("rawBuildList");
+    var sumEl = document.getElementById("rawBuildSummary");
+    var linkEl = document.getElementById("rawBuildRunLink");
+    if (!wrap || !listEl || !rawPollState) return;
+    wrap.style.display = "block";
+    var readyCount = rawPollState.targets.filter(function (t) { return t.ready; }).length;
+    var total = rawPollState.targets.length;
+    if (sumEl) {
+      if (readyCount === total && total > 0) {
+        sumEl.textContent = "✓ Build complete — all " + total + " slate(s) ready!";
+        sumEl.style.color = "var(--good)";
+      } else {
+        var runTxt = "";
+        if (rawPollState.latestRun) {
+          runTxt = " · CI: " + (rawPollState.latestRun.conclusion || rawPollState.latestRun.status || "running");
+        }
+        sumEl.textContent = "Building " + readyCount + "/" + total + " slate(s)…" + runTxt;
+        sumEl.style.color = "var(--amber)";
+      }
+    }
+    if (linkEl) {
+      if (rawPollState.latestRun && rawPollState.latestRun.html_url) {
+        linkEl.href = rawPollState.latestRun.html_url;
+        linkEl.style.display = "inline";
+      } else {
+        linkEl.style.display = "none";
+      }
+    }
+    listEl.innerHTML = rawPollState.targets.map(function (t) {
+      var cls = t.ready ? "ready" : "pending";
+      var label = t.ready ? "✓ READY" : "⏳ BUILDING";
+      return '<div><span class="raw-status-badge ' + cls + '">' + label + '</span>' + escapeAttr(t.site.toUpperCase() + " · " + t.slate_id) + '</div>';
+    }).join("");
+  }
+
+  function startRawBuildPolling(uploadedFiles, sinceIso) {
+    stopRawBuildPolling();
+    rawPollState = {
+      since: sinceIso,
+      startedAtMs: Date.now(),
+      autoLoadedSiteSlate: false,
+      latestRun: null,
+      targets: uploadedFiles.map(function (f) {
+        return { site: f.site, slate_id: f.slate_id, ready: false };
+      }),
+    };
+    var stopBtn = document.getElementById("btnRawStopPoll");
+    if (stopBtn) stopBtn.style.display = "inline-block";
+    renderRawBuildProgress();
+
+    var elapsedEl = document.getElementById("rawBuildElapsed");
+    rawElapsedTimer = setInterval(function () {
+      if (!rawPollState || !elapsedEl) return;
+      var sec = Math.floor((Date.now() - rawPollState.startedAtMs) / 1000);
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      elapsedEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    }, 1000);
+
+    function tick() {
+      if (!rawPollState) return;
+      if (Date.now() - rawPollState.startedAtMs > RAW_POLL_TIMEOUT_MS) {
+        stopRawBuildPolling("Polling timed out after 18m — check GitHub Actions directly.");
+        return;
+      }
+      var targetsStr = rawPollState.targets.map(function (t) { return t.site + ":" + t.slate_id; }).join(",");
+      fetch(workerUrl("get_build_status", { targets: targetsStr, since: rawPollState.since }), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!rawPollState || !d || !d.ok) return;
+          rawPollState.latestRun = d.latestRun || null;
+          if (Array.isArray(d.targets)) {
+            rawPollState.targets = rawPollState.targets.map(function (t) {
+              var hit = d.targets.find(function (x) { return x.site === t.site && x.slate_id === t.slate_id; });
+              return hit ? { site: t.site, slate_id: t.slate_id, ready: !!hit.ready } : t;
+            });
+          }
+          renderRawBuildProgress();
+
+          if (d.allReady) {
+            var preferred = rawPollState.targets.find(function (t) { return t.site === state.activeSite; }) || rawPollState.targets[0];
+            stopRawBuildPolling("✓ Build complete — all " + rawPollState.targets.length + " slate(s) ready!");
+            if (preferred) {
+              loadActiveSlate(preferred.site, preferred.slate_id, { manual: true });
+            }
+            return;
+          }
+          if (d.latestRun && d.latestRun.status === "completed" && d.latestRun.conclusion && d.latestRun.conclusion !== "success") {
+            var runCreatedMs = new Date(d.latestRun.created_at || 0).getTime();
+            var sinceMs = new Date(rawPollState.since || 0).getTime();
+            if (!isNaN(runCreatedMs) && !isNaN(sinceMs) && runCreatedMs >= sinceMs - 10000) {
+              stopRawBuildPolling("Build failed (" + d.latestRun.conclusion + ") — click View CI Run for logs.");
+              return;
+            }
+          }
+          rawPollTimer = setTimeout(tick, RAW_POLL_INTERVAL_MS);
+        })
+        .catch(function () {
+          if (rawPollState) rawPollTimer = setTimeout(tick, RAW_POLL_INTERVAL_MS);
+        });
+    }
+    rawPollTimer = setTimeout(tick, 4000);
+  }
+
+  function submitRawSalaryBatch() {
+    if (!cloudConfigured()) {
+      setSlateStatus("Configure Worker URL & Token in Settings first.", false);
+      return;
+    }
+    updateRawQueueValidation();
+    if (!rawQueue.length || rawQueue.some(function (i) { return !i._valid; })) return;
+
+    var uploadBtn = document.getElementById("btnRawUploadAll");
+    var statusEl = document.getElementById("rawUploadStatus");
+    if (uploadBtn) { uploadBtn.disabled = true; uploadBtn.textContent = "Uploading batch…"; }
+    if (statusEl) { statusEl.textContent = "Committing " + rawQueue.length + " CSV(s) to GitHub…"; statusEl.style.color = "var(--dim)"; }
+
+    var payloadFiles = rawQueue.map(function (i) {
+      return {
+        site: i.site,
+        slate_id: i.slate_id.trim(),
+        filename: i.filename,
+        csv: i.csv,
+      };
+    });
+
+    fetch(workerUrl("upload_raw_salaries_batch"), {
+      method: "POST",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ files: payloadFiles }),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }, function () { return { status: r.status, data: {} }; }); })
+      .then(function (res) {
+        var d = res.data || {};
+        if (!d.ok) {
+          if (statusEl) { statusEl.textContent = "Upload failed: " + (d.error || ("HTTP " + res.status)); statusEl.style.color = "var(--bad)"; }
+          renderRawQueue();
+          return;
+        }
+        var uploaded = Array.isArray(d.files) && d.files.length ? d.files : payloadFiles;
+        rawQueue = [];
+        renderRawQueue();
+        if (statusEl) {
+          statusEl.textContent = "Committed " + uploaded.length + " CSV(s) in 1 commit (" + String(d.commit_sha || "").slice(0, 7) + ") — build_slate.yml triggered.";
+          statusEl.style.color = "var(--good)";
+        }
+        startRawBuildPolling(uploaded, d.uploadedAt || new Date().toISOString());
+      })
+      .catch(function (err) {
+        if (statusEl) { statusEl.textContent = "Upload error: " + err.message; statusEl.style.color = "var(--bad)"; }
+        renderRawQueue();
+      });
+  }
+
+  (function wireRawUploadControls() {
+    var btnPick = document.getElementById("btnRawSalaries");
+    var fileInp = document.getElementById("fileRawSalaries");
+    var dropzone = document.getElementById("rawDropzone");
+    var btnUpload = document.getElementById("btnRawUploadAll");
+    var btnClear = document.getElementById("btnRawClearQueue");
+    var btnStop = document.getElementById("btnRawStopPoll");
+
+    if (btnPick && fileInp) {
+      btnPick.addEventListener("click", function () { fileInp.click(); });
+      fileInp.addEventListener("change", function () {
+        if (this.files && this.files.length) addRawSalaryFiles(this.files);
+        this.value = "";
+      });
+    }
+    if (dropzone) {
+      ["dragenter", "dragover"].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("dragover");
+        });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          addRawSalaryFiles(e.dataTransfer.files);
+        }
+      });
+    }
+    if (btnUpload) btnUpload.addEventListener("click", submitRawSalaryBatch);
+    if (btnClear) btnClear.addEventListener("click", function () {
+      rawQueue = [];
+      renderRawQueue();
+      var statusEl = document.getElementById("rawUploadStatus");
+      if (statusEl) { statusEl.textContent = "Queue cleared."; statusEl.style.color = "var(--dim)"; }
+    });
+    if (btnStop) btnStop.addEventListener("click", function () {
+      stopRawBuildPolling("Polling stopped (build continues in GitHub Actions).");
+    });
+  })();
 
   // "Pull Latest Projections" now reloads projections + Cheat Sheet +
   // Pivots in one get_active_slate call; the legacy pull_latest path is

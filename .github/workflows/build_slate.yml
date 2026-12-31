@@ -1,0 +1,172 @@
+# Event-driven full NFL multi-slate pipeline.
+#
+# Triggers automatically whenever one or more top-level raw DK/FD salary CSVs
+# are pushed to data/raw_salaries/ on main (from the Tue-Sat local watcher,
+# one-click batch shortcut, GitHub Desktop, or the frontend batch upload button).
+# Also supports manual workflow_dispatch for forced rebuilds.
+
+name: Build Slate Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/raw_salaries/*.csv"
+  workflow_dispatch:
+    inputs:
+      slates:
+        description: "Optional comma-separated slate_ids or filenames; blank auto-detects"
+        required: false
+        default: ""
+      week:
+        description: "Optional NFL week number (e.g. 17)"
+        required: false
+        default: ""
+      season:
+        description: "Optional NFL season year (e.g. 2026)"
+        required: false
+        default: ""
+      skip_stats:
+        description: "Skip nflverse ingest_historical.py refresh"
+        required: false
+        type: boolean
+        default: false
+      force_vegas:
+        description: "Force fresh Vegas odds pull even if recent"
+        required: false
+        type: boolean
+        default: false
+      force_props:
+        description: "Force fresh props pull ignoring freshness/lead window"
+        required: false
+        type: boolean
+        default: false
+      no_field_blueprint:
+        description: "Skip field_blueprint*.py generation"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-slate
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  SPARSE_CHECKOUT_PATTERNS: |
+    /*
+    !/archive/
+
+jobs:
+  build_slate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: ${{ env.SPARSE_CHECKOUT_PATTERNS }}
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Write API keys from secrets
+        run: |
+          mkdir -p config
+          echo "ODDS_API_KEY=${{ secrets.ODDS_API_KEY }}" > config/api_keys.env
+          echo "ODDS_API_KEY_PROPS=${{ secrets.ODDS_API_KEY_PROPS }}" >> config/api_keys.env
+          echo "PROPLINE_API_KEY=${{ secrets.PROPLINE_API_KEY }}" >> config/api_keys.env
+
+      - name: Detect changed top-level raw salary CSV(s)
+        id: changed
+        if: github.event_name == 'push'
+        run: |
+          if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            FILES=$(git diff --name-only --diff-filter=ACMR HEAD~1 HEAD -- 'data/raw_salaries/*.csv' | grep -E '^data/raw_salaries/[^/]+\.csv$' | tr '\n' ' ' || true)
+          else
+            FILES=""
+          fi
+          echo "files=$FILES" >> "$GITHUB_OUTPUT"
+          if [ -z "$FILES" ]; then
+            echo "has_files=false" >> "$GITHUB_OUTPUT"
+            echo "No top-level raw salary CSV additions/modifications detected."
+          else
+            echo "has_files=true" >> "$GITHUB_OUTPUT"
+            echo "Changed raw salary files: $FILES"
+          fi
+
+      - name: Run NFL slate pipeline
+        if: github.event_name != 'push' || steps.changed.outputs.has_files == 'true'
+        run: |
+          ARGS="--summary-md $GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            ARGS="$ARGS --changed-files ${{ steps.changed.outputs.files }}"
+          else
+            if [ -n "${{ inputs.slates }}" ]; then
+              ARGS="$ARGS --slates ${{ inputs.slates }}"
+            fi
+            if [ -n "${{ inputs.week }}" ]; then
+              ARGS="$ARGS --week ${{ inputs.week }}"
+            fi
+            if [ -n "${{ inputs.season }}" ]; then
+              ARGS="$ARGS --season ${{ inputs.season }}"
+            fi
+            if [ "${{ inputs.skip_stats }}" = "true" ]; then
+              ARGS="$ARGS --skip-stats"
+            fi
+            if [ "${{ inputs.force_vegas }}" = "true" ]; then
+              ARGS="$ARGS --force-vegas"
+            fi
+            if [ "${{ inputs.force_props }}" = "true" ]; then
+              ARGS="$ARGS --force-props"
+            fi
+            if [ "${{ inputs.no_field_blueprint }}" = "true" ]; then
+              ARGS="$ARGS --no-field-blueprint"
+            fi
+          fi
+          python3 scripts/run_slate_pipeline.py $ARGS
+
+      - name: Commit and push slate outputs
+        if: github.event_name != 'push' || steps.changed.outputs.has_files == 'true'
+        run: |
+          git config user.name "dfs-optimizer-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git config core.autocrlf false
+          git add data/current_slate.json
+          git add data/salaries_*.csv 2>/dev/null || true
+          git add data/*.parquet 2>/dev/null || true
+          git add data/props/ 2>/dev/null || true
+          git add data/ownership_public/ 2>/dev/null || true
+          git add data/projections_public/ 2>/dev/null || true
+          git add data/ecr_archive/ 2>/dev/null || true
+          git add data/final_projections_archive/ 2>/dev/null || true
+          [ -d output ] && git add output/
+          [ -d logs ] && git add logs/
+          if git diff --cached --quiet; then
+            echo "No slate outputs to commit."
+            exit 0
+          fi
+          git commit -m "Automated slate build [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${{ github.ref_name }}" && \
+              git push origin HEAD:"${{ github.ref_name }}" && break
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::build_slate git push failed after 3 attempts"
+              exit 1
+            fi
+            echo "Push attempt $attempt failed, retrying in 5s..."
+            sleep 5
+          done

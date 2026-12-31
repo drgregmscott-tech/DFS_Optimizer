@@ -70,3 +70,6 @@ analysis/
 data/projection_stack_fd.json
 data/qb_cheap_restack_coef.json
 data/role_change_adjust_dk.json
+
+# Local raw-salary auto-push watcher log
+logs/local_push_watcher.log

@@ -25,10 +25,15 @@
  *   GET  /?action=list_active_slates&token=<TOK>[&site=dk|fd]
  *   GET  /?action=get_active_slate&token=<TOK>&site=dk|fd[&slate_id=<id>]
  *   POST /?action=upload_projections&token=<TOK>&site=dk|fd&slate_id=<id>
+ *   POST /?action=upload_raw_salaries&token=<TOK>&site=dk|fd&slate_id=<id>
+ *   POST /?action=upload_raw_salaries_batch&token=<TOK>
+ *   GET  /?action=get_build_status&token=<TOK>&targets=dk:sid1,fd:sid2[&since=<ISO>]
  */
 
 const POLL_PENDING_RETRY_HINT_MS = 4000; // suggested to the client, not enforced server-side
-const MAX_UPLOAD_CSV_BYTES = 5 * 1024 * 1024; // 5 MB safety guard
+const MAX_UPLOAD_CSV_BYTES = 5 * 1024 * 1024; // 5 MB safety guard per CSV
+const MAX_BATCH_FILES = 12;
+const MAX_BATCH_TOTAL_BYTES = 12 * 1024 * 1024; // 12 MB safety guard per batch
 
 function auth(request, env) {
   const url = new URL(request.url);
@@ -656,6 +661,409 @@ async function handleUploadProjections(request, url, env) {
 }
 
 // ---------------------------------------------------------------------
+// Raw DK/FD Salary CSV Upload (single + atomic Git Data API batch)
+// Commits WITHOUT [skip ci] so .github/workflows/build_slate.yml runs.
+// ---------------------------------------------------------------------
+
+function validRawSlateId(slateId, site) {
+  if (typeof slateId !== "string") return false;
+  const m = /^(dk|fd)_(classic|showdown)_[A-Za-z0-9_-]{1,50}$/.exec(slateId);
+  if (!m) return false;
+  return !site || m[1] === site;
+}
+
+function validateRawSalaryCsv(site, csvText) {
+  const cleanedCsv = String(csvText || "").replace(/^\uFEFF/, "");
+  if (!cleanedCsv.trim()) {
+    return { ok: false, error: "Uploaded raw salary CSV is empty." };
+  }
+  const byteLen = new TextEncoder().encode(cleanedCsv).byteLength;
+  if (byteLen > MAX_UPLOAD_CSV_BYTES) {
+    return { ok: false, error: "Uploaded raw salary CSV exceeds 5 MB limit." };
+  }
+  const lines = cleanedCsv.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) {
+    return { ok: false, error: "Uploaded CSV must contain a header row and at least one player row." };
+  }
+
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(15, lines.length); i++) {
+    const cols = lines[i]
+      .split(",")
+      .map((c) => c.trim().replace(/^["']|["']$/g, "").toLowerCase());
+    if (site === "dk") {
+      if (
+        cols.includes("salary") &&
+        cols.includes("position") &&
+        cols.includes("teamabbrev") &&
+        (cols.includes("name") || cols.includes("name + id"))
+      ) {
+        headerIdx = i;
+        break;
+      }
+    } else if (
+      cols.includes("salary") &&
+      cols.includes("position") &&
+      cols.includes("team") &&
+      (cols.includes("nickname") || cols.includes("first name"))
+    ) {
+      headerIdx = i;
+      break;
+    }
+  }
+
+  if (headerIdx === -1) {
+    return {
+      ok: false,
+      error:
+        site === "dk"
+          ? "Could not find DraftKings raw salary headers (Position, Name/Name + ID, Salary, TeamAbbrev)."
+          : "Could not find FanDuel raw salary headers (Position, Nickname/First Name, Salary, Team).",
+    };
+  }
+
+  return {
+    ok: true,
+    headerIdx,
+    rows: Math.max(0, lines.length - headerIdx - 1),
+    byteLen,
+    cleanedCsv,
+  };
+}
+
+// Atomically commits N files to main using GitHub's Git Data API so N uploaded
+// CSVs create exactly 1 commit and fire exactly 1 build_slate.yml run.
+async function commitFilesAtomic(env, files, message) {
+  const base = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}`;
+  const hdrs = { ...ghHeaders(env), "Content-Type": "application/json" };
+
+  let lastErr = null;
+  for (let attempt = 1; attempt <= GITHUB_WRITE_RETRY_ATTEMPTS; attempt++) {
+    const refRes = await fetch(`${base}/git/ref/heads/main`, { headers: ghHeaders(env) });
+    if (!refRes.ok) {
+      throw new Error(`Git ref lookup failed (status ${refRes.status}): ${await refRes.text()}`);
+    }
+    const refData = await refRes.json();
+    const headSha = refData.object && refData.object.sha;
+    if (!headSha) throw new Error("Git ref lookup returned no HEAD SHA.");
+
+    const commitGetRes = await fetch(`${base}/git/commits/${headSha}`, { headers: ghHeaders(env) });
+    if (!commitGetRes.ok) {
+      throw new Error(`Git commit lookup failed (status ${commitGetRes.status}): ${await commitGetRes.text()}`);
+    }
+    const commitData = await commitGetRes.json();
+    const baseTreeSha = commitData.tree && commitData.tree.sha;
+    if (!baseTreeSha) throw new Error("Git commit lookup returned no tree SHA.");
+
+    const blobResults = await Promise.all(
+      files.map(async (f) => {
+        const bRes = await fetch(`${base}/git/blobs`, {
+          method: "POST",
+          headers: hdrs,
+          body: JSON.stringify({
+            content: utf8ToBase64(f.content),
+            encoding: "base64",
+          }),
+        });
+        if (!bRes.ok) {
+          throw new Error(`Git blob create failed for ${f.path} (status ${bRes.status}): ${await bRes.text()}`);
+        }
+        const bData = await bRes.json();
+        return { path: f.path, mode: "100644", type: "blob", sha: bData.sha };
+      }),
+    );
+
+    const treeRes = await fetch(`${base}/git/trees`, {
+      method: "POST",
+      headers: hdrs,
+      body: JSON.stringify({
+        base_tree: baseTreeSha,
+        tree: blobResults,
+      }),
+    });
+    if (!treeRes.ok) {
+      throw new Error(`Git tree create failed (status ${treeRes.status}): ${await treeRes.text()}`);
+    }
+    const newTreeSha = (await treeRes.json()).sha;
+
+    const newCommitRes = await fetch(`${base}/git/commits`, {
+      method: "POST",
+      headers: hdrs,
+      body: JSON.stringify({
+        message,
+        tree: newTreeSha,
+        parents: [headSha],
+      }),
+    });
+    if (!newCommitRes.ok) {
+      throw new Error(`Git commit create failed (status ${newCommitRes.status}): ${await newCommitRes.text()}`);
+    }
+    const newCommitSha = (await newCommitRes.json()).sha;
+
+    const patchRes = await fetch(`${base}/git/refs/heads/main`, {
+      method: "PATCH",
+      headers: hdrs,
+      body: JSON.stringify({ sha: newCommitSha }),
+    });
+    if (patchRes.ok) {
+      return newCommitSha;
+    }
+    const errText = await patchRes.text();
+    if ((patchRes.status === 409 || patchRes.status === 422) && attempt < GITHUB_WRITE_RETRY_ATTEMPTS) {
+      lastErr = `ref PATCH ${patchRes.status} on attempt ${attempt}: ${errText}`;
+      continue;
+    }
+    throw new Error(`Git ref update failed (status ${patchRes.status}): ${errText}`);
+  }
+  throw new Error(`Atomic commit failed after ${GITHUB_WRITE_RETRY_ATTEMPTS} attempts (${lastErr})`);
+}
+
+async function handleUploadRawSalaries(request, url, env) {
+  const site = url.searchParams.get("site");
+  const slateId = url.searchParams.get("slate_id");
+  if (!validSite(site) || !validRawSlateId(slateId, site)) {
+    return json(
+      { error: "site must be dk/fd and slate_id must match {site}_{classic|showdown}_<id> (max 64 chars)." },
+      400,
+    );
+  }
+  if (missingGitHubEnv(env)) {
+    return json({ error: "Worker is missing required secrets/env vars." }, 500);
+  }
+
+  let csvText = "";
+  let rawFilename = url.searchParams.get("filename") || "";
+  const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
+
+  if (contentType.startsWith("text/")) {
+    csvText = await request.text();
+  } else {
+    let body;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return json({ error: "Request body must be JSON with a csv string (or text/csv)." }, 400);
+    }
+    if (!body || typeof body.csv !== "string") {
+      return json({ error: "Body must include a csv string." }, 400);
+    }
+    csvText = body.csv;
+    if (typeof body.filename === "string") rawFilename = body.filename;
+  }
+
+  const check = validateRawSalaryCsv(site, csvText);
+  if (!check.ok) {
+    return json({ error: check.error }, 400);
+  }
+
+  const filename = `${slateId}.csv`;
+  const path = `data/raw_salaries/${filename}`;
+  const safeFilename = rawFilename.replace(/[^a-zA-Z0-9._ -]/g, "").slice(0, 80).trim();
+  // Deliberately omit [skip ci] so .github/workflows/build_slate.yml fires on push.
+  const commitMsg = `UI raw salary upload: ${slateId}${safeFilename && safeFilename !== filename ? ` (${safeFilename})` : ""}`;
+
+  try {
+    await putRepoFile(env, path, check.cleanedCsv, commitMsg);
+  } catch (err) {
+    return json({ error: `Upload raw salary CSV failed: ${err.message}` }, 502);
+  }
+
+  const format = slateFormat(slateId);
+  return json({
+    ok: true,
+    site,
+    slate_id: slateId,
+    format,
+    label: formatSlateLabel(slateId, format),
+    path,
+    filename,
+    rows: check.rows,
+    uploadedAt: new Date().toISOString(),
+  });
+}
+
+async function handleUploadRawSalariesBatch(request, url, env) {
+  if (missingGitHubEnv(env)) {
+    return json({ error: "Worker is missing required secrets/env vars." }, 500);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "Request body must be JSON with a 'files' array." }, 400);
+  }
+  if (!body || !Array.isArray(body.files) || body.files.length === 0) {
+    return json({ error: "Body must include a non-empty 'files' array." }, 400);
+  }
+  if (body.files.length > MAX_BATCH_FILES) {
+    return json({ error: `Batch upload is limited to ${MAX_BATCH_FILES} files per request.` }, 400);
+  }
+
+  const seenIds = new Set();
+  let totalBytes = 0;
+  const validated = [];
+
+  for (let i = 0; i < body.files.length; i++) {
+    const item = body.files[i];
+    if (!item || typeof item !== "object") {
+      return json({ error: `Invalid file entry at index ${i}.` }, 400);
+    }
+    const site = String(item.site || "").toLowerCase();
+    const slateId = String(item.slate_id || "").trim();
+    if (!validSite(site)) {
+      return json({ error: `File #${i + 1}: site must be 'dk' or 'fd'.` }, 400);
+    }
+    if (!validRawSlateId(slateId, site)) {
+      return json(
+        { error: `File #${i + 1}: slate_id '${slateId}' must match ${site}_{classic|showdown}_<id> (max 64 chars).` },
+        400,
+      );
+    }
+    if (seenIds.has(slateId)) {
+      return json({ error: `Duplicate slate_id in batch: '${slateId}'.` }, 400);
+    }
+    seenIds.add(slateId);
+
+    const check = validateRawSalaryCsv(site, item.csv);
+    if (!check.ok) {
+      return json({ error: `${slateId}: ${check.error}` }, 400);
+    }
+    totalBytes += check.byteLen;
+    if (totalBytes > MAX_BATCH_TOTAL_BYTES) {
+      return json({ error: "Total batch upload size exceeds 12 MB limit." }, 400);
+    }
+
+    const format = slateFormat(slateId);
+    validated.push({
+      site,
+      slate_id: slateId,
+      format,
+      label: formatSlateLabel(slateId, format),
+      path: `data/raw_salaries/${slateId}.csv`,
+      rows: check.rows,
+      content: check.cleanedCsv,
+    });
+  }
+
+  const idList = validated.map((v) => v.slate_id).join(", ");
+  // Deliberately omit [skip ci] so .github/workflows/build_slate.yml fires once for the entire batch.
+  const commitMsg = `UI raw salary batch upload (${validated.length}): ${idList}`;
+
+  let commitSha;
+  try {
+    commitSha = await commitFilesAtomic(
+      env,
+      validated.map((v) => ({ path: v.path, content: v.content })),
+      commitMsg,
+    );
+  } catch (err) {
+    return json({ error: `Batch upload failed: ${err.message}` }, 502);
+  }
+
+  return json({
+    ok: true,
+    commit_sha: commitSha,
+    uploadedAt: new Date().toISOString(),
+    count: validated.length,
+    files: validated.map(({ content, ...meta }) => meta),
+  });
+}
+
+async function handleGetBuildStatus(url, env) {
+  if (missingGitHubEnv(env)) {
+    return json({ error: "Worker is missing required secrets/env vars." }, 500);
+  }
+  const since = url.searchParams.get("since") || "";
+  const targetsParam = url.searchParams.get("targets") || "";
+  const isSingle = !targetsParam;
+  const parsedTargets = [];
+
+  if (targetsParam) {
+    const rawItems = targetsParam.split(",").map((s) => s.trim()).filter(Boolean);
+    if (rawItems.length === 0 || rawItems.length > MAX_BATCH_FILES) {
+      return json({ error: `targets must contain 1-${MAX_BATCH_FILES} 'site:slate_id' entries.` }, 400);
+    }
+    for (const item of rawItems) {
+      const idx = item.indexOf(":");
+      if (idx === -1) {
+        return json({ error: `Invalid target '${item}' (expected site:slate_id).` }, 400);
+      }
+      const site = item.slice(0, idx).toLowerCase();
+      const slateId = item.slice(idx + 1);
+      if (!validSite(site) || !validSlateId(slateId)) {
+        return json({ error: `Invalid target '${item}'.` }, 400);
+      }
+      parsedTargets.push({ site, slate_id: slateId });
+    }
+  } else {
+    const site = url.searchParams.get("site");
+    const slateId = url.searchParams.get("slate_id");
+    if (!validSite(site) || !validSlateId(slateId)) {
+      return json({ error: "Provide either targets=site:slate_id,... or both site and slate_id." }, 400);
+    }
+    parsedTargets.push({ site, slate_id: slateId });
+  }
+
+  const sinceMs = since ? new Date(since).getTime() : NaN;
+  const targetResults = await Promise.all(
+    parsedTargets.map(async (t) => {
+      const path = `output/final_projections_${t.site}_${t.slate_id}.csv`;
+      const projectionsUpdatedAt = await fetchRepoFileLastCommitDate(env, path);
+      const projMs = projectionsUpdatedAt ? new Date(projectionsUpdatedAt).getTime() : NaN;
+      const ready = !isNaN(sinceMs) && !isNaN(projMs) && projMs > sinceMs;
+      return {
+        site: t.site,
+        slate_id: t.slate_id,
+        projectionsUpdatedAt,
+        ready,
+      };
+    }),
+  );
+
+  // Best-effort lookup of build_slate.yml runs (ignored cleanly if PAT lacks Actions read scope).
+  let latestRun = null;
+  try {
+    const runsUrl = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/workflows/build_slate.yml/runs?per_page=3`;
+    const res = await fetch(runsUrl, { headers: ghHeaders(env) });
+    if (res.ok) {
+      const data = await res.json();
+      const runs = Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
+      if (runs.length > 0) {
+        const r = runs[0];
+        latestRun = {
+          id: r.id,
+          status: r.status,
+          conclusion: r.conclusion,
+          created_at: r.created_at,
+          updated_at: r.updated_at,
+          html_url: r.html_url,
+        };
+      }
+    }
+  } catch (e) {
+    latestRun = null;
+  }
+
+  const readyCount = targetResults.filter((r) => r.ready).length;
+  const payload = {
+    ok: true,
+    allReady: targetResults.length > 0 && readyCount === targetResults.length,
+    readyCount,
+    totalCount: targetResults.length,
+    targets: targetResults,
+    latestRun,
+  };
+  if (isSingle && targetResults.length === 1) {
+    payload.site = targetResults[0].site;
+    payload.slate_id = targetResults[0].slate_id;
+    payload.projectionsUpdatedAt = targetResults[0].projectionsUpdatedAt;
+    payload.ready = targetResults[0].ready;
+  }
+  return json(payload);
+}
+
+// ---------------------------------------------------------------------
 // Legacy Cloud Slates, Helpers & Presets
 // ---------------------------------------------------------------------
 
@@ -1132,7 +1540,7 @@ export default {
     const url = new URL(request.url);
     const action = url.searchParams.get("action");
 
-    const postActions = ["save_slate", "save_presets", "upload_projections"];
+    const postActions = ["save_slate", "save_presets", "upload_projections", "upload_raw_salaries", "upload_raw_salaries_batch"];
     const deleteActions = ["delete_slate"];
     const methodOk =
       request.method === "GET" ||
@@ -1152,6 +1560,9 @@ export default {
     if (action === "list_active_slates") return handleListActiveSlates(url, env);
     if (action === "get_active_slate") return handleGetActiveSlate(url, env);
     if (action === "upload_projections") return handleUploadProjections(request, url, env);
+    if (action === "upload_raw_salaries") return handleUploadRawSalaries(request, url, env);
+    if (action === "upload_raw_salaries_batch") return handleUploadRawSalariesBatch(request, url, env);
+    if (action === "get_build_status") return handleGetBuildStatus(url, env);
     if (action === "save_slate") return handleSaveSlate(request, url, env);
     if (action === "load_slate") return handleLoadSlate(url, env);
     if (action === "load_pivots") return handleLoadPivots(url, env);
@@ -1163,9 +1574,9 @@ export default {
     if (action === "delete_slate") return handleDeleteSlate(url, env);
     if (action === "get_presets") return handleGetPresets(env);
     if (action === "save_presets") return handleSavePresets(request, env);
-    if (action === "ping") return json({ ok: true, build: "nfl-phase3-v1" });
+    if (action === "ping") return json({ ok: true, build: "nfl-phase3-v2-batch-raw-upload" });
     return json({
-      error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'load_field_blueprint', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
+      error: "action must be 'dispatch', 'poll', 'dispatch_sims', 'poll_sims', 'list_active_slates', 'get_active_slate', 'upload_projections', 'upload_raw_salaries', 'upload_raw_salaries_batch', 'get_build_status', 'save_slate', 'load_slate', 'load_pivots', 'load_cheat_sheet', 'load_field_blueprint', 'check_freshness', 'pull_latest_projections', 'list_slates', 'delete_slate', 'get_presets', 'save_presets', or 'ping'.",
     }, 400);
   },
 };
