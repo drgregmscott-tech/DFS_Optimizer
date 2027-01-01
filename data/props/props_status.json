@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2027-01-01T00:12:46Z",
+  "updated_at_utc": "2027-01-01T11:08:09Z",
   "provider_used": "propline",
   "quota_remaining": null,
   "slates": {
@@ -230,35 +230,35 @@
     },
     "dk_showdown_wk17_KC_LAC_02Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 49h; pulls start 10h out",
+      "reason": "lock in 38h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-01T00:12:46Z"
+      "updated_at_utc": "2027-01-01T11:08:09Z"
     },
     "dk_classic_wk17_main_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 66h; pulls start 10h out",
+      "reason": "lock in 55h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-01T00:12:46Z"
+      "updated_at_utc": "2027-01-01T11:08:09Z"
     },
     "fd_classic_wk17_main_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 66h; pulls start 10h out",
+      "reason": "lock in 55h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-01T00:12:46Z"
+      "updated_at_utc": "2027-01-01T11:08:09Z"
     },
     "dk_classic_wk17_early_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 66h; pulls start 10h out",
+      "reason": "lock in 55h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-01T00:12:46Z"
+      "updated_at_utc": "2027-01-01T11:08:09Z"
     },
     "dk_showdown_wk17_BAL_CIN_31Dec2026": {
       "status": "fresh",
@@ -284,6 +284,30 @@
         "pinnacle",
         "thescorebet"
       ]
+    },
+    "dk_showdown_wk17_DEN_NE_03Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 62h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T11:08:09Z"
+    },
+    "dk_showdown_wk17_HOU_GB_04Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 86h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T11:08:09Z"
+    },
+    "dk_showdown_wk17_WAS_JAX_02Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 34h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T11:08:09Z"
     }
   }
 }

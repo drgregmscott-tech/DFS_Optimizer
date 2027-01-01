@@ -48,6 +48,30 @@
       "season": 2026,
       "week": 17,
       "lock_time_utc": "2027-01-03T18:00:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk17_DEN_NE_03Jan2027",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 17,
+      "lock_time_utc": "2027-01-04T01:20:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk17_HOU_GB_04Jan2027",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 17,
+      "lock_time_utc": "2027-01-05T01:15:00Z"
+    },
+    {
+      "slate_id": "dk_showdown_wk17_WAS_JAX_02Jan2027",
+      "site": "dk",
+      "format": "showdown",
+      "season": 2026,
+      "week": 17,
+      "lock_time_utc": "2027-01-02T21:30:00Z"
     }
   ]
 }
