@@ -1,146 +1,146 @@
 position,rank,overall_rank,player_id,player_name,team,opponent,salary,final_projection,estimated_ownership_pct,confidence,composite_score,top_factors,rationale,badge,is_bonus,role_security,role_tier,risk_tier,setup_score,conf_basis,cpt_salary,cpt_projection,cpt_ownership_pct,value_per_k,matchup_tier,env_tier,history_trend,setup_tier,tag_bar,value_grade
-RB,1,1,00-0036875,Rhamondre Stevenson,NE,DEN,9200,15.85835122158593,58.311082144581135,10,1.181,"matchup, game environment, history, usage, value, range, captain","• Matchup: DEN allows 0.88x league-avg rushing pts (below average), 1.22x receiving pts (smash spot) to RBs
+RB,1,1,00-0036875,Rhamondre Stevenson,NE,DEN,9200,16.086669479373015,57.68833781784351,10,1.223,"matchup, game environment, history, usage, value, range, captain","• Matchup: DEN allows 0.88x league-avg rushing pts (below average), 1.22x receiving pts (smash spot) to RBs
 • Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
 • History: 14.0 pts/game season avg, 15 games (in line with average)
-• Usage: 20.1 touches projected (14.2 carries + 5.8 targets, 63% of RB carries); 19.3 touches/game last 3 (actual), 67% of snaps last 3 games (solid role; questionable)
-• Value: 1.72 pts/$1K (cheap for this slate)
-• Range: 4.5–32.2 pts (3.5x ceiling; moderate bust risk; under half his average in 4 of 12 games)
-• Captain: $13,800, 23.8 pts, 19.4% owned as CPT — most-owned captain tonight; RB captain is fine; the builds don't require a partner",,False,81.7,solid role,moderate bust risk,,0.944,13800,23.78752683237889,19.439978206715757,1.72,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (18.1);neu:Solid role (82);neu:Moderate bust risk;pos:1.7 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
-WR,1,2,00-0040134,Pat Bryant,DEN,NE,9800,15.592908780647203,50.00473215630865,10,0.99,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): NE allows 1.03x league-avg (neutral); teammates at WR2/3: 1.16x (smash spot)
+• Usage: 20.2 touches projected (14.4 carries + 5.8 targets, 63% of RB carries); 19.3 touches/game last 3 (actual), 67% of snaps last 3 games (solid role; questionable)
+• Value: 1.75 pts/$1K (cheap for this slate)
+• Range: 4.5–32.1 pts (3.5x ceiling; moderate bust risk; under half his average in 4 of 12 games)
+• Captain: $13,800, 24.1 pts, 19.0% owned as CPT — most-owned captain tonight; RB captain is fine; the builds don't require a partner",,False,81.9,solid role,moderate bust risk,,0.945,13800,24.13000421905952,19.029782124338844,1.75,neutral,low-scoring,,,neu:Neutral matchup;neg:Low-scoring env (18.1);neu:Solid role (82);neu:Moderate bust risk;pos:1.7 pts/$1K (cheap for this slate);pos:Value grade 10/10,10.0
+WR,1,2,00-0040134,Pat Bryant,DEN,NE,9800,15.666326949371866,48.09779020718875,10,1.05,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): NE allows 1.03x league-avg (neutral); teammates at WR2/3: 1.16x (smash spot)
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 15.2 pts/game season avg, 11 games (in line with average)
 • Usage: 7.5 targets projected (23% of team targets); 8.7 targets/game last 3 (actual), 58% of snaps last 3 games (solid role; usage trending up)
-• Value: 1.59 pts/$1K (cheap for this slate)
-• Range: 3.9–32.8 pts (3.3x ceiling; moderate bust risk; under half his average in 1 of 8 games)
-• Captain: $14,700, 23.4 pts, 12.6% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,70.4,solid role,moderate bust risk,,0.884,14700,23.389363170970807,12.63015744019446,1.59,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.6);neu:Solid role (70);neu:Moderate bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
-RB,2,3,00-0041496,Jonah Coleman,DEN,NE,8800,13.464919248683358,40.69815605881996,9,0.839,"matchup, game environment, history, usage, value, range, captain","• Matchup: NE allows 1.11x league-avg rushing pts (favorable), 0.90x receiving pts (below average) to RBs
+• Value: 1.60 pts/$1K (cheap for this slate)
+• Range: 3.9–33.2 pts (3.4x ceiling; moderate bust risk; under half his average in 1 of 8 games)
+• Captain: $14,700, 23.5 pts, 13.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,70.3,solid role,moderate bust risk,,0.884,14700,23.4994904240578,13.677578029758076,1.6,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.6);neu:Solid role (70);neu:Moderate bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 9/10,9.0
+RB,2,3,00-0041496,Jonah Coleman,DEN,NE,8800,13.1735039554918,47.623267463863606,9,0.688,"matchup, game environment, history, usage, value, range, captain","• Matchup: NE allows 1.11x league-avg rushing pts (favorable), 0.90x receiving pts (below average) to RBs
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 15.4 pts/game season avg, 11 games (in line with average)
-• Usage: 16.4 touches projected (13.6 carries + 2.7 targets, 62% of RB carries); 14.0 touches/game last 3 (actual), 69% of snaps last 3 games (solid role; usage dipping)
-• Value: 1.53 pts/$1K (fair for this slate)
-• Range: 2.5–29.4 pts (3.3x ceiling; low bust risk; under half his average in 1 of 8 games)
-• Captain: $13,200, 20.2 pts, 11.6% owned as CPT; RB captain is fine; the builds don't require a partner",,False,83.3,solid role,low bust risk,,0.871,13200,20.19737887302504,11.613711167511168,1.53,favorable,middling,,,pos:Favorable matchup;neu:Middling env (20.6);neu:Solid role (83);pos:Low bust risk;neu:1.5 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
-QB,1,4,00-0039732,Bo Nix,DEN,NE,9600,15.09574206751958,45.28508209627076,9,0.601,"matchup, game environment, history, usage, value, range, captain","• Matchup: NE allows 0.98x league-avg to QBs (neutral)
+• Usage: 16.2 touches projected (13.5 carries + 2.7 targets, 62% of RB carries); 14.0 touches/game last 3 (actual), 69% of snaps last 3 games (solid role; usage dipping)
+• Value: 1.50 pts/$1K (fair for this slate)
+• Range: 2.5–28.1 pts (3.2x ceiling; low bust risk; under half his average in 1 of 8 games)
+• Captain: $13,200, 19.8 pts, 9.3% owned as CPT; RB captain is fine; the builds don't require a partner",,False,82.8,solid role,low bust risk,,0.832,13200,19.7602559332377,9.320996085856164,1.5,favorable,middling,,,pos:Favorable matchup;neu:Middling env (20.6);neu:Solid role (83);pos:Low bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
+QB,1,4,00-0039732,Bo Nix,DEN,NE,9600,15.10622238369671,42.36768903057842,9,0.582,"matchup, game environment, history, usage, value, range, captain","• Matchup: NE allows 0.98x league-avg to QBs (neutral)
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 16.3 pts/game season avg, 15 games (in line with average)
 • Usage: 34.7 pass att + 3.0 rush att projected; 41.7 pass att/game last 3 (actual), 95% of snaps last 3 games (locked-in role)
 • Value: 1.57 pts/$1K (cheap for this slate)
-• Range: 5.5–27.4 pts (2.9x ceiling; low bust risk; under half his average in 3 of 12 games)
-• Captain: $14,400, 22.6 pts, 12.0% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,95.1,locked-in role,low bust risk,,0.819,14400,22.643613101279367,11.953960666985552,1.57,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.6);pos:Locked-in role (95);pos:Low bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 8/10,8.0
-TE,1,5,00-0036422,Adam Trautman,DEN,NE,1600,3.358633579308823,18.64830159506637,8,0.812,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): NE allows 0.71x league-avg (tough; small numbers, swings a lot); teammates at TE1: 0.92x (below average)
+• Range: 5.6–27.0 pts (2.8x ceiling; low bust risk; under half his average in 3 of 12 games)
+• Captain: $14,400, 22.7 pts, 11.0% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,95.0,locked-in role,low bust risk,,0.819,14400,22.659333575545062,11.033805487157396,1.57,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.6);pos:Locked-in role (95);pos:Low bust risk;pos:1.6 pts/$1K (cheap for this slate);pos:Value grade 8/10,8.0
+TE,1,5,00-0036422,Adam Trautman,DEN,NE,1600,3.276636632724842,16.35317610639731,8,0.765,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): NE allows 0.71x league-avg (tough; small numbers, swings a lot); teammates at TE1: 0.92x (below average)
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 2.4 pts/game season avg, 11 games (in line with average)
 • Usage: 2.0 targets projected (6% of team targets); 2.7 targets/game last 3 (actual), 59% of snaps last 3 games (punt-level role)
-• Value: 2.10 pts/$1K (cheap for this slate)
-• Range: 0.0–8.3 pts (very high bust risk; under half his average in 7 of 12 games)
-• Captain: $2,400, 5.0 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",Boom/Bust Dart,False,32.9,punt-level role,very high bust risk,,0.732,2400,5.037950368963235,0.7281730872701818,2.1,tough,middling,,,neg:Tough matchup;neu:Middling env (20.6);neg:Punt-level role (33);neg:Very high bust risk;pos:2.1 pts/$1K (cheap for this slate);pos:Value grade 9/10;pos:GPP leverage (19% own),9.0
-K,1,6,00-0040200,Andy Borregales,NE,DEN,5000,7.98420644,19.10037916300623,7,0.394,"game environment, history, kicker usage, value, range, captain","• Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
-• History: 7.3 pts/game season avg (in line with average)
-• Kicker usage: 2.0 FG attempts + 0.7 extra-point attempts per game, last 3 games; wind 8 mph
-• Value: 1.60 pts/$1K (cheap for this slate)
-• Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $7,500, 12.0 pts, 1.9% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.7,7500,11.97630966,1.901591261024063,1.6,,low-scoring,,,neg:Low-scoring env (18.1);pos:1.6 pts/$1K (cheap for this slate),
-TE,2,7,00-0033090,Hunter Henry,NE,DEN,5800,8.807355259901987,31.36392135400079,7,0.393,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DEN allows 1.22x league-avg (smash spot); teammates at TE2/3: 1.26x (smash spot; small numbers, swings a lot)
+• Value: 2.05 pts/$1K (cheap for this slate)
+• Range: 0.0–8.2 pts (very high bust risk; under half his average in 7 of 12 games)
+• Captain: $2,400, 4.9 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",Boom/Bust Dart,False,32.9,punt-level role,very high bust risk,,0.771,2400,4.914954949087264,0.7128081653286881,2.05,tough,middling,,,neg:Tough matchup;neu:Middling env (20.6);neg:Punt-level role (33);neg:Very high bust risk;pos:2.0 pts/$1K (cheap for this slate);pos:Value grade 9/10;pos:GPP leverage (16% own),9.0
+TE,2,6,00-0033090,Hunter Henry,NE,DEN,5800,8.889917901340644,39.18389562152026,7,0.431,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): DEN allows 1.22x league-avg (smash spot); teammates at TE2/3: 1.26x (smash spot; small numbers, swings a lot)
 • Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
 • History: 8.7 pts/game season avg, 15 games (in line with average)
 • Usage: 4.9 targets projected (17% of team targets); 5.0 targets/game last 3 (actual), 62% of snaps last 3 games (partial role)
-• Value: 1.52 pts/$1K (fair for this slate)
-• Range: 2.1–17.9 pts (3.1x ceiling; elevated bust risk; under half his average in 2 of 12 games)
-• Captain: $8,700, 13.2 pts, 7.3% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",Solid Value,False,51.1,partial role,elevated bust risk,,0.655,8700,13.21103288985298,7.270019182044865,1.52,smash spot,low-scoring,,,pos:Smash spot matchup;neg:Low-scoring env (18.1);warn:Partial role (51);warn:Elevated bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 7/10,7.0
-RB,3,8,00-0040730,RJ Harvey,DEN,NE,8400,11.86154769205649,28.826494620592207,6,0.368,"matchup, game environment, history, usage, value, range, captain","• Matchup: NE allows 1.11x league-avg rushing pts (favorable), 0.90x receiving pts (below average) to RBs
+• Value: 1.53 pts/$1K (fair for this slate)
+• Range: 2.1–18.3 pts (3.1x ceiling; elevated bust risk; under half his average in 2 of 12 games)
+• Captain: $8,700, 13.3 pts, 5.5% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",Solid Value,False,51.2,partial role,elevated bust risk,,0.693,8700,13.334876852010964,5.470082001850926,1.53,smash spot,low-scoring,,,pos:Smash spot matchup;neg:Low-scoring env (18.1);warn:Partial role (51);warn:Elevated bust risk;neu:1.5 pts/$1K (fair for this slate);pos:Value grade 8/10,8.0
+K,1,7,00-0040200,Andy Borregales,NE,DEN,5000,7.9954,19.12556047620975,7,0.401,"game environment, history, kicker usage, value, range, captain","• Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
+• History: 7.3 pts/game season avg (in line with average)
+• Kicker usage: 2.0 FG attempts + 0.7 extra-point attempts per game, last 3 games; wind 7 mph
+• Value: 1.60 pts/$1K (cheap for this slate)
+• Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
+• Captain: $7,500, 12.0 pts, 3.2% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.662,7500,11.9931,3.151262691092682,1.6,,low-scoring,,,neg:Low-scoring env (18.1);pos:1.6 pts/$1K (cheap for this slate),
+WR,2,8,00-0033555,Mack Hollins,NE,DEN,6400,9.396873786180974,33.21894180308922,6,0.385,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DEN allows 0.90x league-avg (below average); teammates at WR2/3: 0.87x (below average)
+• Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
+• History: 8.3 pts/game season avg, 10 games (in line with average)
+• Usage: 6.0 targets projected (20% of team targets); 7.0 targets/game last 3 (actual), 79% of snaps last 3 games (solid role; missed recent time; usage trending up)
+• Value: 1.47 pts/$1K (fair for this slate)
+• Range: 2.3–19.7 pts (3.1x ceiling; moderate bust risk; under half his average in 1 of 8 games)
+• Captain: $9,600, 14.1 pts, 3.5% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,68.2,solid role,moderate bust risk,,0.613,9600,14.09531067927146,3.5134137229486218,1.47,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);neu:Solid role (68);neu:Moderate bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+RB,3,9,00-0040730,RJ Harvey,DEN,NE,8400,11.987759443975747,30.318338575864,6,0.385,"matchup, game environment, history, usage, value, range, captain","• Matchup: NE allows 1.11x league-avg rushing pts (favorable), 0.90x receiving pts (below average) to RBs
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 12.5 pts/game season avg, 10 games (in line with average)
 • Usage: 10.9 touches projected (6.0 carries + 4.9 targets, 28% of RB carries); 11.7 touches/game last 3 (actual), 30% of snaps last 3 games (part-time role; usage trending up)
-• Value: 1.41 pts/$1K (fair for this slate)
-• Range: 3.3–24.2 pts (2.9x ceiling; elevated bust risk; under half his average in 1 of 7 games)
-• Captain: $12,600, 17.8 pts, 7.3% owned as CPT; RB captain is fine; the builds don't require a partner",Fragile Chalk,False,38.8,part-time role,elevated bust risk,,0.592,12600,17.792321538084735,7.270019182044865,1.41,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.6);warn:Part-time role (39);warn:Elevated bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-WR,2,9,00-0033555,Mack Hollins,NE,DEN,6400,9.2148394542842,33.90291594828005,6,0.313,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR1 = top target earner this slate): DEN allows 0.90x league-avg (below average); teammates at WR2/3: 0.87x (below average)
-• Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
-• History: 8.3 pts/game season avg, 10 games (in line with average)
-• Usage: 6.0 targets projected (21% of team targets); 7.0 targets/game last 3 (actual), 79% of snaps last 3 games (solid role; missed recent time; usage trending up)
-• Value: 1.44 pts/$1K (fair for this slate)
-• Range: 2.2–19.5 pts (3.0x ceiling; moderate bust risk; under half his average in 1 of 8 games)
-• Captain: $9,600, 13.8 pts, 0.7% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,68.7,solid role,moderate bust risk,,0.575,9600,13.8222591814263,0.7281730872701818,1.44,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);neu:Solid role (69);neu:Moderate bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
-WR,3,10,00-0039868,Troy Franklin,DEN,NE,2800,4.133864340814704,16.812532641448882,6,0.353,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): NE allows 1.16x league-avg (smash spot); teammates at WR1: 1.03x (neutral)
-• Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
-• History: 3.2 pts/game season avg, 14 games (in line with average)
-• Usage: 2.5 targets projected (8% of team targets); 3.0 targets/game last 3 (actual), 34% of snaps last 3 games (punt-level role; usage trending up)
-• Value: 1.48 pts/$1K (fair for this slate)
-• Range: 0.0–10.0 pts (3.6x ceiling; high bust risk; under half his average in 4 of 12 games)
-• Captain: $4,200, 6.2 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",Boom/Bust Dart,False,30.0,punt-level role,high bust risk,,0.536,4200,6.200796511222055,0.7281730872701818,1.48,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.6);neg:Punt-level role (30);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 7/10;pos:GPP leverage (17% own),7.0
-K,2,11,00-0032569,Wil Lutz,DEN,NE,5400,8.08037162,27.05887048092549,5,0.148,"game environment, history, kicker usage, value, range, captain","• Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
+• Value: 1.43 pts/$1K (fair for this slate)
+• Range: 3.4–24.2 pts (2.9x ceiling; elevated bust risk; under half his average in 1 of 7 games)
+• Captain: $12,600, 18.0 pts, 6.7% owned as CPT; RB captain is fine; the builds don't require a partner",Fragile Chalk,False,38.8,part-time role,elevated bust risk,,0.592,12600,17.981639165963625,6.723020070927772,1.43,neutral,middling,,,neu:Neutral matchup;neu:Middling env (20.6);warn:Part-time role (39);warn:Elevated bust risk;neu:1.4 pts/$1K (fair for this slate);neu:Value grade 6/10,6.0
+K,2,10,00-0032569,Wil Lutz,DEN,NE,5400,8.0917,27.09454400796381,5,0.154,"game environment, history, kicker usage, value, range, captain","• Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 8.8 pts/game season avg (in line with average)
-• Kicker usage: 2.7 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 8 mph
+• Kicker usage: 2.7 FG attempts + 1.7 extra-point attempts per game, last 3 games; wind 7 mph
 • Value: 1.50 pts/$1K (fair for this slate)
 • Range: 2.0–15.0 pts (the model gives every kicker the same band; kicker scoring follows game flow, not a player-specific role)
-• Captain: $8,100, 12.1 pts, 2.1% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.51,8100,12.120557429999998,2.143850323533791,1.5,,middling,,,neu:Middling env (20.6);neu:1.5 pts/$1K (fair for this slate),
-WR,4,12,00-0036613,Jaylen Waddle,DEN,NE,7800,9.58007532656915,21.610517552617456,5,-0.015,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): NE allows 1.16x league-avg (smash spot); teammates at WR1: 1.03x (neutral)
+• Captain: $8,100, 12.1 pts, 2.3% owned as CPT; not a recommended captain (a kicker was the best captain in 1 of 49 games studied; the builds penalize it)",,False,,kicker,,,0.51,8100,12.13755,2.324150949644539,1.5,,middling,,,neu:Middling env (20.6);neu:1.5 pts/$1K (fair for this slate),
+WR,3,11,00-0039868,Troy Franklin,DEN,NE,2800,4.167898794383344,14.312818334939928,5,0.332,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): NE allows 1.16x league-avg (smash spot); teammates at WR1: 1.03x (neutral)
+• Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
+• History: 3.2 pts/game season avg, 14 games (in line with average)
+• Usage: 2.6 targets projected (8% of team targets); 3.0 targets/game last 3 (actual), 34% of snaps last 3 games (punt-level role; usage trending up)
+• Value: 1.49 pts/$1K (fair for this slate)
+• Range: 0.0–9.7 pts (3.5x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $4,200, 6.3 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",Boom/Bust Dart,False,30.0,punt-level role,high bust risk,,0.498,4200,6.251848191575016,0.7128081653286881,1.49,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.6);neg:Punt-level role (30);neg:High bust risk;neu:1.5 pts/$1K (fair for this slate);neu:Value grade 7/10;pos:GPP leverage (14% own),7.0
+WR,4,12,00-0036613,Jaylen Waddle,DEN,NE,7800,9.432851882629812,19.548153049611685,5,-0.078,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): NE allows 1.16x league-avg (smash spot); teammates at WR1: 1.03x (neutral)
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 9.7 pts/game season avg, 15 games (in line with average)
 • Usage: 5.8 targets projected (18% of team targets); 6.7 targets/game last 3 (actual), 54% of snaps last 3 games (partial role; usage trending up)
-• Value: 1.23 pts/$1K (fair for this slate)
-• Range: 2.1–21.1 pts (2.7x ceiling; elevated bust risk; under half his average in 2 of 12 games)
-• Captain: $11,700, 14.4 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,49.9,partial role,elevated bust risk,,0.462,11700,14.370112989853723,0.7281730872701818,1.23,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.6);warn:Partial role (50);warn:Elevated bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 4/10,4.0
-QB,2,13,00-0038476,Tommy DeVito,NE,DEN,9000,11.32206796709912,22.41437596507073,4,-0.166,"matchup, game environment, history, usage, value, range, captain","• Matchup: DEN allows 1.06x league-avg to QBs (favorable)
+• Value: 1.21 pts/$1K (pricey for this slate)
+• Range: 2.1–20.5 pts (2.6x ceiling; elevated bust risk; under half his average in 2 of 12 games)
+• Captain: $11,700, 14.1 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,49.9,partial role,elevated bust risk,,0.462,11700,14.149277823944718,0.7128081653286881,1.21,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.6);warn:Partial role (50);warn:Elevated bust risk;neg:1.2 pts/$1K (pricey for this slate);neu:Value grade 4/10,4.0
+QB,2,13,00-0038476,Tommy DeVito,NE,DEN,9000,11.461840374752477,22.840827666420324,5,-0.103,"matchup, game environment, history, usage, value, range, captain","• Matchup: DEN allows 1.06x league-avg to QBs (favorable)
 • Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
 • History: 9.0 pts/game season avg, 8 games (in line with average)
 • Usage: 30.3 pass att + 2.0 rush att projected; 27.3 pass att/game last 3 (actual), 93% of snaps last 3 games (solid role; questionable)
-• Value: 1.26 pts/$1K (fair for this slate)
-• Range: 3.7–20.8 pts (2.3x ceiling; elevated bust risk; under half his average in 2 of 5 games)
-• Captain: $13,500, 17.0 pts, 0.7% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,68.6,solid role,elevated bust risk,,0.423,13500,16.98310195064868,0.7281730872701818,1.26,favorable,low-scoring,,,pos:Favorable matchup;neg:Low-scoring env (18.1);neu:Solid role (69);warn:Elevated bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
-WR,5,14,00-0037816,Romeo Doubs,NE,DEN,4800,6.008244047777599,13.749950517427388,4,-0.146,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DEN allows 0.87x league-avg (below average); teammates at WR1: 0.90x (below average)
+• Value: 1.27 pts/$1K (fair for this slate)
+• Range: 3.5–21.3 pts (2.4x ceiling; elevated bust risk; under half his average in 2 of 5 games)
+• Captain: $13,500, 17.2 pts, 5.9% owned as CPT; QB captain is a sound build; his RB or TE has been the better first partner than his WR1",,False,68.7,solid role,elevated bust risk,,0.461,13500,17.192760562128715,5.901836492487535,1.27,favorable,low-scoring,,,pos:Favorable matchup;neg:Low-scoring env (18.1);neu:Solid role (69);warn:Elevated bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
+WR,5,14,00-0037816,Romeo Doubs,NE,DEN,4800,5.951056767432786,11.39576591029592,3,-0.171,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DEN allows 0.87x league-avg (below average); teammates at WR1: 0.90x (below average)
 • Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
 • History: 7.9 pts/game season avg, 10 games (in line with average)
 • Usage: 3.6 targets projected (12% of team targets); 4.0 targets/game last 3 (actual), 38% of snaps last 3 games (punt-level role; usage trending down)
-• Value: 1.25 pts/$1K (fair for this slate)
-• Range: 1.0–13.5 pts (2.8x ceiling; very high bust risk; under half his average in 3 of 7 games)
-• Captain: $7,200, 9.0 pts, 0.7% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,22.9,punt-level role,very high bust risk,,0.37,7200,9.0123660716664,0.7281730872701818,1.25,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);neg:Punt-level role (23);neg:Very high bust risk;neu:1.3 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
-TE,3,15,00-0041395,Eli Raridon,NE,DEN,4400,5.221239019076416,10.037553326393295,3,-0.373,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): DEN allows 1.26x league-avg (smash spot; small numbers, swings a lot); teammates at TE1: 1.22x (smash spot)
+• Value: 1.24 pts/$1K (fair for this slate)
+• Range: 1.0–13.3 pts (2.8x ceiling; very high bust risk; under half his average in 3 of 7 games)
+• Captain: $7,200, 8.9 pts, 0.7% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,22.9,punt-level role,very high bust risk,,0.332,7200,8.92658515114918,0.7128081653286881,1.24,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);neg:Punt-level role (23);neg:Very high bust risk;neu:1.2 pts/$1K (fair for this slate);neu:Value grade 5/10,5.0
+TE,3,15,00-0041395,Eli Raridon,NE,DEN,4400,5.268763755099797,10.050786507365876,3,-0.321,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE2/3 = other TEs this slate): DEN allows 1.26x league-avg (smash spot; small numbers, swings a lot); teammates at TE1: 1.22x (smash spot)
 • Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
 • History: 6.6 pts/game season avg, 12 games (in line with average)
 • Usage: 3.0 targets projected (10% of team targets); 4.3 targets/game last 3 (actual), 62% of snaps last 3 games (part-time role; missed recent time; usage trending up)
-• Value: 1.19 pts/$1K (pricey for this slate)
-• Range: 0.4–11.4 pts (2.6x ceiling; very high bust risk; under half his average in 4 of 11 games)
-• Captain: $6,600, 7.8 pts, 3.0% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,28.4,part-time role,very high bust risk,,0.305,6600,7.831858528614624,2.9901177149009857,1.19,smash spot,low-scoring,,,pos:Smash spot matchup;neg:Low-scoring env (18.1);warn:Part-time role (28);neg:Very high bust risk;neg:1.2 pts/$1K (pricey for this slate);neu:Value grade 4/10,4.0
-TE,4,16,00-0033881,Evan Engram,DEN,NE,3000,3.3750683658429788,5.750299218117948,2,-0.458,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): NE allows 0.92x league-avg (below average); teammates at TE2/3: 0.71x (tough; small numbers, swings a lot)
+• Value: 1.20 pts/$1K (pricey for this slate)
+• Range: 0.4–11.7 pts (2.7x ceiling; very high bust risk; under half his average in 4 of 11 games)
+• Captain: $6,600, 7.9 pts, 0.7% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,28.4,part-time role,very high bust risk,,0.305,6600,7.903145632649695,0.7128081653286881,1.2,smash spot,low-scoring,,,pos:Smash spot matchup;neg:Low-scoring env (18.1);warn:Part-time role (28);neg:Very high bust risk;neg:1.2 pts/$1K (pricey for this slate);neu:Value grade 4/10,4.0
+TE,4,16,00-0033881,Evan Engram,DEN,NE,3000,3.3110431476537467,5.757880223939331,2,-0.534,"matchup, game environment, history, usage, value, range, captain","• Matchup (TE1 = top target earner this slate): NE allows 0.92x league-avg (below average); teammates at TE2/3: 0.71x (tough; small numbers, swings a lot)
 • Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
 • History: 4.5 pts/game season avg, 15 games (in line with average)
 • Usage: 2.3 targets projected (7% of team targets); 3.0 targets/game last 3 (actual), 46% of snaps last 3 games (punt-level role; usage trending up)
-• Value: 1.13 pts/$1K (pricey for this slate)
-• Range: 0.0–8.3 pts (2.8x ceiling; very high bust risk; under half his average in 5 of 12 games)
-• Captain: $4,500, 5.1 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,30.0,punt-level role,very high bust risk,,0.27,4500,5.062602548764469,0.7281730872701818,1.13,below average,middling,,,neg:Below average matchup;neu:Middling env (20.6);neg:Punt-level role (30);neg:Very high bust risk;neg:1.1 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-RB,4,17,00-0040556,Corey Kiner,NE,DEN,3200,3.10713676263776,1.791417054157969,2,-0.733,"matchup, game environment, history, usage, value, range, captain","• Matchup: DEN allows 0.88x league-avg rushing pts (below average), 1.22x receiving pts (smash spot) to RBs
+• Value: 1.10 pts/$1K (pricey for this slate)
+• Range: 0.0–8.0 pts (2.7x ceiling; very high bust risk; under half his average in 5 of 12 games)
+• Captain: $4,500, 5.0 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,30.0,punt-level role,very high bust risk,,0.27,4500,4.96656472148062,0.7128081653286881,1.1,below average,middling,,,neg:Below average matchup;neu:Middling env (20.6);neg:Punt-level role (30);neg:Very high bust risk;neg:1.1 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
+WR,6,17,00-0034348,Courtland Sutton,DEN,NE,3600,3.615156023462862,1.7937787996256325,2,-0.722,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): NE allows 1.16x league-avg (smash spot); teammates at WR1: 1.03x (neutral)
+• Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
+• History: 5.1 pts/game season avg, 14 games (in line with average)
+• Usage: 2.7 targets projected (8% of team targets); 3.7 targets/game last 3 (actual), 63% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
+• Value: 1.00 pts/$1K (pricey for this slate)
+• Range: 0.0–8.8 pts (2.4x ceiling; very high bust risk; under half his average in 4 of 12 games)
+• Captain: $5,400, 5.4 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,24.8,punt-level role,very high bust risk,,0.221,5400,5.422734035194293,0.7128081653286881,1.0,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.6);neg:Punt-level role (25);neg:Very high bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
+RB,4,18,00-0040556,Corey Kiner,NE,DEN,3200,3.122771955111156,1.7937787996256325,2,-0.735,"matchup, game environment, history, usage, value, range, captain","• Matchup: DEN allows 0.88x league-avg rushing pts (below average), 1.22x receiving pts (smash spot) to RBs
 • Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
 • History: 3.0 pts/game season avg, 15 games (in line with average)
 • Usage: 6.9 touches projected (6.9 carries + 0.0 targets, 30% of RB carries); 6.3 touches/game last 3 (actual), 28% of snaps last 3 games (part-time role)
-• Value: 0.97 pts/$1K (pricey for this slate)
+• Value: 0.98 pts/$1K (pricey for this slate)
 • Range: 0.2–8.1 pts (2.5x ceiling; very high bust risk; under half his average in 5 of 12 games)
-• Captain: $4,800, 4.7 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,30.1,part-time role,very high bust risk,,0.232,4800,4.66070514395664,0.7281730872701818,0.97,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);warn:Part-time role (30);neg:Very high bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-WR,6,18,00-0038621,DeMario Douglas,NE,DEN,6800,6.583964749990739,1.791417054157969,1,-0.733,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DEN allows 0.87x league-avg (below average); teammates at WR1: 0.90x (below average)
-• Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
-• History: 8.8 pts/game season avg, 15 games (in line with average)
-• Usage: 3.9 targets projected (13% of team targets); 3.0 targets/game last 3 (actual), 59% of snaps last 3 games (part-time role; usage trending down)
-• Value: 0.97 pts/$1K (pricey for this slate)
-• Range: 1.1–14.5 pts (2.1x ceiling; high bust risk; under half his average in 4 of 12 games)
-• Captain: $10,200, 9.9 pts, 0.7% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,26.7,part-time role,high bust risk,,0.187,10200,9.875947124986109,0.7281730872701818,0.97,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);warn:Part-time role (27);neg:High bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
-DST,1,19,DST_DEN,Broncos,DEN,NE,5200,8.348803211499998,23.66741073144912,1,-1.425,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.17x vs 0.83x; relative to tonight's other defense only)
+• Captain: $4,800, 4.7 pts, 0.7% owned as CPT; RB captain is fine; the builds don't require a partner",,False,30.1,part-time role,very high bust risk,,0.193,4800,4.684157932666734,0.7128081653286881,0.98,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);warn:Part-time role (30);neg:Very high bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,1,19,DST_DEN,Broncos,DEN,NE,5200,8.348803211499998,21.58685076951018,1,-1.432,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the better defensive spot of the two (1.17x vs 0.83x; relative to tonight's other defense only)
 • Game environment: opponent NE implied 18.1 (plus; league average is 22.3), game total 38.6 (very low)
 • History: 7.1 pts/game season avg (in line with average)
 • Upside setup: strong — NE implied only 18.1, 4.2 below the league average; low game total 38.6; NE allows sacks on 7.8% of dropbacks; NE QB throws interceptions on 2.5% of attempts
 • Value: 1.61 pts/$1K (cheap for this slate)
 • Range: about 4–13 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $7,800, 12.5 pts, 8.1% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no NE skill players, so it rarely makes a build",,False,,,,3.0,0.174,7800,12.523204817249995,8.090186921477898,1.61,,plus,,strong,pos:Plus env (opp 18.1);pos:Setup strong;pos:1.6 pts/$1K (cheap for this slate),
-WR,7,20,00-0034348,Courtland Sutton,DEN,NE,3600,3.551659754902748,1.791417054157969,1,-0.797,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): NE allows 1.16x league-avg (smash spot); teammates at WR1: 1.03x (neutral)
-• Game environment: DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low), favored by 2.5
-• History: 5.1 pts/game season avg, 14 games (in line with average)
-• Usage: 2.7 targets projected (8% of team targets); 3.7 targets/game last 3 (actual), 63% of snaps last 3 games (punt-level role; missed recent time; usage trending down)
-• Value: 0.99 pts/$1K (pricey for this slate)
-• Range: 0.0–8.4 pts (2.3x ceiling; very high bust risk; under half his average in 4 of 12 games)
-• Captain: $5,400, 5.3 pts, 0.7% owned as CPT; fine as captain, but needs Bo Nix in the FLEX (the builds enforce it)",,False,24.8,punt-level role,very high bust risk,,0.145,5400,5.327489632354122,0.7281730872701818,0.99,smash spot,middling,,,pos:Smash spot matchup;neu:Middling env (20.6);neg:Punt-level role (25);neg:Very high bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 3/10,3.0
-DST,2,21,DST_NE,Patriots,NE,DEN,4000,5.9246579815,13.57774508488566,1,-1.547,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.83x vs 1.17x; relative to tonight's other defense only)
+• Captain: $7,800, 12.5 pts, 6.2% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no NE skill players, so it rarely makes a build",,False,,,,3.0,0.174,7800,12.523204817249995,6.180576264873384,1.61,,plus,,strong,pos:Plus env (opp 18.1);pos:Setup strong;pos:1.6 pts/$1K (cheap for this slate),
+WR,7,20,00-0038621,DeMario Douglas,NE,DEN,6800,6.625926129160765,1.7937787996256325,1,-0.739,"matchup, game environment, history, usage, value, range, captain","• Matchup (WR2/3 = other WRs this slate): DEN allows 0.87x league-avg (below average); teammates at WR1: 0.90x (below average)
+• Game environment: NE implied 18.1 (low-scoring; league average is 22.3), game total 38.6 (very low), underdog by 2.5
+• History: 8.8 pts/game season avg, 15 games (in line with average)
+• Usage: 3.9 targets projected (13% of team targets); 3.0 targets/game last 3 (actual), 59% of snaps last 3 games (part-time role; usage trending down)
+• Value: 0.97 pts/$1K (pricey for this slate)
+• Range: 1.1–14.4 pts (2.1x ceiling; high bust risk; under half his average in 4 of 12 games)
+• Captain: $10,200, 9.9 pts, 0.7% owned as CPT; fine as captain, but needs Tommy DeVito in the FLEX (the builds enforce it)",,False,26.8,part-time role,high bust risk,,0.149,10200,9.938889193741147,0.7128081653286881,0.97,below average,low-scoring,,,neg:Below average matchup;neg:Low-scoring env (18.1);warn:Part-time role (27);neg:High bust risk;neg:1.0 pts/$1K (pricey for this slate);neg:Value grade 2/10,2.0
+DST,2,21,DST_NE,Patriots,NE,DEN,4000,5.9246579815,12.971494678568742,1,-1.559,"matchup, game environment, history, upside setup, value, range, captain","• Matchup: model rates this the weaker defensive spot of the two (0.83x vs 1.17x; relative to tonight's other defense only)
 • Game environment: opponent DEN implied 20.6 (middling; league average is 22.3), game total 38.6 (very low)
 • History: 5.7 pts/game season avg (in line with average)
 • Upside setup: neutral — low game total 38.6; DEN rarely sacked (4.5% of dropbacks, works against)
 • Value: 1.48 pts/$1K (fair for this slate)
 • Range: about 2–10 pts in a typical game (DST projections miss by about 4.3 pts on average); a defensive or return TD or a safety is what pushes it higher, and those aren't modeled
-• Captain: $6,000, 8.9 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DEN skill players, so it rarely makes a build",,False,,,,0.0,0.096,6000,8.88698697225,1.3180351865622888,1.48,,middling,,neutral,neu:Middling env (opp 20.6);neu:Setup neutral;neu:1.5 pts/$1K (fair for this slate),
+• Captain: $6,000, 8.9 pts, 1.3% owned as CPT; not a captain option (best captain in 0 of 49 games; the builds exclude it). As a FLEX it only fits lineups with no DEN skill players, so it rarely makes a build",,False,,,,0.0,0.096,6000,8.88698697225,1.2902237937606245,1.48,,middling,,neutral,neu:Middling env (opp 20.6);neu:Setup neutral;neu:1.5 pts/$1K (fair for this slate),
