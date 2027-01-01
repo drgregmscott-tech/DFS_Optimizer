@@ -1,33 +1,8 @@
 {
-  "updated_at_utc": "2026-12-29T00:11:59Z",
+  "updated_at_utc": "2027-01-01T00:02:10Z",
   "provider_used": "propline",
-  "quota_remaining": null,
+  "quota_remaining": 999.0,
   "slates": {
-    "dk_showdown_wk15_DET_MIN_20Dec2026": {
-      "status": "fresh",
-      "reason": "snapshot is 20 min old",
-      "provider": "propline",
-      "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2026-12-21T00:22:06Z",
-      "pulled_at_utc": "2026-12-21T00:02:35Z",
-      "n_games": 1,
-      "n_players": 35,
-      "n_books": 11,
-      "books": [
-        "betmgm",
-        "betonlineag",
-        "betrivers",
-        "betway",
-        "bovada",
-        "draftkings",
-        "fanatics",
-        "fanduel",
-        "hardrock",
-        "pinnacle",
-        "thescorebet"
-      ]
-    },
     "dk_showdown_wk15_NE_KC_21Dec2026": {
       "status": "fresh",
       "reason": "snapshot is 10 min old",
@@ -38,81 +13,6 @@
       "pulled_at_utc": "2026-12-22T00:02:12Z",
       "n_games": 1,
       "n_players": 32,
-      "n_books": 11,
-      "books": [
-        "betmgm",
-        "betonlineag",
-        "betrivers",
-        "betway",
-        "bovada",
-        "draftkings",
-        "fanatics",
-        "fanduel",
-        "hardrock",
-        "pinnacle",
-        "thescorebet"
-      ]
-    },
-    "dk_classic_wk15_main_20Dec2026": {
-      "status": "fresh",
-      "reason": "snapshot is 20 min old",
-      "provider": "propline",
-      "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T17:02:26Z",
-      "pulled_at_utc": "2026-12-20T16:42:16Z",
-      "n_games": 11,
-      "n_players": 408,
-      "n_books": 11,
-      "books": [
-        "betmgm",
-        "betonlineag",
-        "betrivers",
-        "betway",
-        "bovada",
-        "draftkings",
-        "fanatics",
-        "fanduel",
-        "hardrock",
-        "pinnacle",
-        "thescorebet"
-      ]
-    },
-    "fd_classic_wk15_main_20Dec2026": {
-      "status": "fresh",
-      "reason": "snapshot is 20 min old",
-      "provider": "propline",
-      "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T17:02:26Z",
-      "pulled_at_utc": "2026-12-20T16:42:16Z",
-      "n_games": 11,
-      "n_players": 408,
-      "n_books": 11,
-      "books": [
-        "betmgm",
-        "betonlineag",
-        "betrivers",
-        "betway",
-        "bovada",
-        "draftkings",
-        "fanatics",
-        "fanduel",
-        "hardrock",
-        "pinnacle",
-        "thescorebet"
-      ]
-    },
-    "dk_classic_wk15_early_20Dec2026": {
-      "status": "fresh",
-      "reason": "snapshot is 20 min old",
-      "provider": "propline",
-      "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2026-12-20T17:02:26Z",
-      "pulled_at_utc": "2026-12-20T16:42:16Z",
-      "n_games": 8,
-      "n_players": 296,
       "n_books": 11,
       "books": [
         "betmgm",
@@ -338,6 +238,63 @@
       "pulled_at_utc": "2026-12-29T00:02:14Z",
       "n_games": 1,
       "n_players": 38,
+      "n_books": 11,
+      "books": [
+        "betmgm",
+        "betonlineag",
+        "betrivers",
+        "betway",
+        "bovada",
+        "draftkings",
+        "fanatics",
+        "fanduel",
+        "hardrock",
+        "pinnacle",
+        "thescorebet"
+      ]
+    },
+    "dk_showdown_wk17_KC_LAC_02Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 49h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T00:02:10Z"
+    },
+    "dk_classic_wk17_main_03Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 66h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T00:02:10Z"
+    },
+    "fd_classic_wk17_main_03Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 66h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T00:02:10Z"
+    },
+    "dk_classic_wk17_early_03Jan2027": {
+      "status": "skipped_not_due",
+      "reason": "lock in 66h; pulls start 10h out",
+      "provider": null,
+      "est_cost": 0,
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-01T00:02:10Z"
+    },
+    "dk_showdown_wk17_BAL_CIN_31Dec2026": {
+      "status": "ok",
+      "reason": "",
+      "provider": "propline",
+      "est_cost": 0,
+      "quota_remaining": 999.0,
+      "updated_at_utc": "2027-01-01T00:02:10Z",
+      "pulled_at_utc": "2027-01-01T00:02:16Z",
+      "n_games": 1,
+      "n_players": 32,
       "n_books": 11,
       "books": [
         "betmgm",
