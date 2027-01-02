@@ -1,0 +1,279 @@
+{
+  "status": "ok",
+  "fail_reasons": [],
+  "git_head": "b398ec67bb8f4bbb85980589c33ef56a82738623",
+  "site": "dk",
+  "slate_id": "dk_showdown_wk17_WAS_JAX_02Jan2027",
+  "format": "showdown",
+  "roster_size": 6,
+  "contest": "se",
+  "n_pick": 20,
+  "n_pick_source": "cli",
+  "max_shared": 5,
+  "max_exposure": 1.0,
+  "contest_size": 1700,
+  "contest_size_source": "cli",
+  "field_n": 1700,
+  "paid_frac": 0.22,
+  "n_sims": 10000,
+  "seeds": {
+    "candidate": 20103,
+    "scoring": 20104,
+    "field": 20105,
+    "confirm": 20106
+  },
+  "n_candidates": {
+    "sim": 302,
+    "baseline": 4
+  },
+  "n_extra_duplicates_dropped": 16,
+  "sd_rules": {
+    "require_cpt_qb": true,
+    "cheap_tier_penalty": 1.0,
+    "cheap_tier_range": [
+      600.0,
+      1000.0
+    ],
+    "stack_cap": 2,
+    "stack_cap_penalty": 0.0,
+    "qb_partner_bonus": 0.75,
+    "exclude_cpt_positions": [
+      "DST"
+    ],
+    "k_cpt_penalty": 1.0,
+    "heavy_side_cpt_penalty": 1.25,
+    "exclude_skill_vs_opp_dst": true,
+    "locked_ids": [],
+    "lock_roles": {},
+    "excluded_ids": [],
+    "excluded_row_roles": {
+      "00-0041182": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0037742": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039893": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036259": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040718": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041106": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041176": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041084": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041178": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036626": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0032268": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041317": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036841": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0033955": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0041117": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040234": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036628": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040238": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039355": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0040164": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0036590": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0035659": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039686": [
+        "CPT",
+        "FLEX"
+      ],
+      "00-0039910": [
+        "CPT"
+      ],
+      "00-0034960": [
+        "CPT"
+      ],
+      "DST_JAX": [
+        "CPT"
+      ],
+      "00-0038606": [
+        "FLEX"
+      ],
+      "00-0031588": [
+        "FLEX"
+      ],
+      "00-0041040": [
+        "FLEX"
+      ]
+    },
+    "stack_mode": "none (Showdown: sd-* rules only)"
+  },
+  "field_summary": {
+    "n_lineups": 1700,
+    "cpt_own_mae": 0.42144777377107945,
+    "cpt_own_max_err_pp": 1.9265772625374975,
+    "flex_own_mae": 1.5815790474821607,
+    "flex_own_max_err_pp": 8.114580847804156,
+    "cpt_team_split": {
+      "1": 0.029411764705882353,
+      "2": 0.14882352941176472,
+      "3": 0.32235294117647056,
+      "4": 0.34294117647058825,
+      "5": 0.1564705882352941
+    },
+    "unique_fraction": 0.7182352941176471,
+    "n_unique_lineups": 1221,
+    "top_lineup_share": 0.005294117647058823,
+    "salary_q10": 48500.0,
+    "salary_q50": 49100.0,
+    "salary_q90": 49800.0,
+    "salary_min": 48500.0,
+    "salary_max": 50000.0,
+    "fallback_fired": true,
+    "field_n": 1700
+  },
+  "field_min_salary": 48500,
+  "field_cache": "miss",
+  "field_fallback": {
+    "fired": true,
+    "iteration": 7,
+    "best_iteration": 5,
+    "message": "Field calibration stopped early (iteration 7); the field was built from the best earlier calibration (iteration 5). Field-vs-ownership errors are in the field summary."
+  },
+  "warnings": [
+    "Field calibration stopped early (iteration 7); the field was built from the best earlier calibration (iteration 5). Field-vs-ownership errors are in the field summary."
+  ],
+  "timings_s": {
+    "field": 0.93,
+    "sims": 0.58,
+    "scoring": 1.16,
+    "select": 0.03,
+    "confirm": 1.16,
+    "total": 4.31
+  },
+  "waived_checks": [
+    "Field top-lineup share ~0.33x real on 21/22 DK Showdown slates (analysis/sims_showdown/RESULTS.md); duplicates under-counted for chalk lineups. Waived by Greg 2026-12-10.",
+    "Sim field salary use is about $500 below real fields (median $49,200 vs $49,700); the $48,500 floor was fit on Wk1-2 only.",
+    "Our Showdown ownership under-owns the chalk (top-5 CPT -3.4 pp, FLEX -6.1 pp on the logged slates), and the field inherits it.",
+    "Kickers are coupled to own-team offensive scoring (v2, rho=0.28); correlation parameters still come from Classic and are not refit for single games."
+  ],
+  "assumptions": [
+    "field ownership = estimated_ownership_pct from final_projections (CPT and FLEX rows, v2 model), DK only",
+    "field = Showdown lineups (1 CPT + 5 FLEX, cap $50,000, both teams), ownership-calibrated, accumulated batches, no resampling with replacement; salary floor $48,500",
+    "duplicates scaled to contest_size (default SE 6,000 / 3-max 9,000 unless --contest-size is given); equity split = 1/(1 + expected dups)",
+    "metric = dup-adjusted top-1% equity; sim_roi/cash_pct use an assumed Showdown 15%-rake curve (22.5% paid), not real payout data",
+    "CPT points = exactly 1.5 x the same player's FLEX draw; kickers are right-skewed draws coupled to own-team offense (rho 0.28)",
+    "stacking = the sd-* rules only (no QB+N stack, no bring-back); the rule values used are listed in the meta",
+    "sim correlation is the Classic fit, not recalibrated for single games",
+    "candidate pool = step-1 sim candidates plus any extra lineups",
+    "RESULTS UNPROVEN AGAINST REAL CONTESTS: selection from sims, not validation of the sims",
+    "field salary floor = $48,500"
+  ],
+  "sim_audit": {
+    "max_mean_err": 2.881870653226315e-08,
+    "corr_k_own_qb": 0.24297944502807994,
+    "corr_qb_wr1": 0.35370712431461965,
+    "k_model": "offense-coupled (rho=0.28) + Gamma(4,1) residual, remapped to exact mean/sigma (v2)"
+  },
+  "pick_cpt_positions": [
+    "WR",
+    "WR",
+    "RB",
+    "WR",
+    "RB",
+    "WR",
+    "WR",
+    "QB",
+    "RB",
+    "WR",
+    "RB",
+    "WR",
+    "WR",
+    "WR",
+    "RB",
+    "WR",
+    "WR",
+    "WR",
+    "TE",
+    "WR"
+  ],
+  "confirm_summary": {
+    "coverage_top1_picks_pct": 34.54,
+    "coverage_top1_baseline_pct": 3.62,
+    "paired_top1_pick1_vs_baseline1_pp": 2.42,
+    "paired_top1_se": 0.18280509229826455
+  },
+  "caveat": "Unproven against real contests",
+  "request_id": "1a47dd2d-8ec2-477e-a197-1909860f974d",
+  "n_lineups": 20,
+  "step1_summary": {
+    "slate_id": "dk_showdown_wk17_WAS_JAX_02Jan2027",
+    "n_draws": 600,
+    "seed": 20103,
+    "n_unique_candidates": 302,
+    "n_infeasible_draws": 0,
+    "n_eligible_teams": 2,
+    "stack_search": null,
+    "stack_search_effective": null,
+    "status": "ok",
+    "fail_reasons": [],
+    "timings_s": {
+      "sim": 0.07,
+      "candidate_solve": 6.41,
+      "total": 9.9
+    },
+    "git_head": "b398ec67bb8f4bbb85980589c33ef56a82738623"
+  }
+}
