@@ -1,7 +1,7 @@
 team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
 HOU,recv,0.9947,recent,38.99,33.31,0.8544,5.68
 HOU,pass,1.0,exclusive,39.09,34.91,0.8931,4.18
-GB,rush,1.0,recent,26.94,28.33,1.0515,1.39
-HOU,rush,1.0,recent,28.64,27.18,0.949,1.46
+GB,rush,1.0,recent,26.94,28.32,1.0512,1.38
+HOU,rush,1.0,recent,28.64,27.19,0.9493,1.45
 GB,recv,1.0,recent,33.72,32.5,0.9637,1.22
 GB,pass,1.0,exclusive,33.74,33.44,0.9912,0.3

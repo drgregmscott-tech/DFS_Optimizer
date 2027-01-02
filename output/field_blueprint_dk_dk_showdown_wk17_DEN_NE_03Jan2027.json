@@ -18,7 +18,7 @@
       "team": "NE",
       "salary": 13800,
       "proj": 24.13,
-      "p10": 7.0,
+      "p10": 6.9,
       "p90": 48.3,
       "cpt_own_pct": 21.0,
       "flex_own_pct": 60.6,
@@ -35,7 +35,7 @@
       "position": "QB",
       "team": "DEN",
       "salary": 14400,
-      "proj": 22.66,
+      "proj": 22.65,
       "p10": 8.1,
       "p90": 40.7,
       "cpt_own_pct": 14.3,
@@ -164,7 +164,7 @@
     "team": "NE",
     "salary": 13800,
     "proj": 24.13,
-    "p10": 7.0,
+    "p10": 6.9,
     "p90": 48.3,
     "cpt_own_pct": 21.0,
     "flex_own_pct": 60.6,
@@ -178,8 +178,8 @@
     "headline": "FADE RHAMONDRE STEVENSON AT CPT (Lane A)",
     "reason": "Best Fade (+26.8% OOS ROI) vs. Best Keep-CPT Swap (-13.4% OOS ROI) vs. Cash Skeleton (-14.1% OOS ROI).",
     "action_hint": "Exclude Rhamondre Stevenson:CPT (keep FLEX open or full fade) or target Jaylen Waddle CPT (4-2 (DEN CPT), $300 left).",
-    "cash_oos_roi": -14.13,
-    "best_lane_a_oos_roi": 26.77,
+    "cash_oos_roi": -14.06,
+    "best_lane_a_oos_roi": 26.83,
     "best_lane_b_oos_roi": -13.4
   },
   "chalk_skeletons": [
@@ -194,9 +194,9 @@
         "salary_left": 0,
         "proj_sum": 80.66,
         "own_sum": 222.0,
-        "sim_roi": -14.13,
-        "top1_pct": 0.97,
-        "cash_pct": 33.55,
+        "sim_roi": -14.06,
+        "top1_pct": 1.0,
+        "cash_pct": 33.58,
         "dup_exp": 21.0
       },
       "crowd": {
@@ -245,7 +245,7 @@
           "salary": 9600,
           "final_projection": 15.1,
           "field_own": 52.3,
-          "win_share": 58.2,
+          "win_share": 58.3,
           "rs": 95.0,
           "tag": "GOOD CHALK (KEEP)"
         },
@@ -304,9 +304,9 @@
         "salary_left": 600,
         "proj_sum": 80.31,
         "own_sum": 228.4,
-        "sim_roi": -21.91,
+        "sim_roi": -21.83,
         "top1_pct": 0.62,
-        "cash_pct": 31.55,
+        "cash_pct": 31.57,
         "dup_exp": 28.0
       },
       "crowd": {
@@ -355,7 +355,7 @@
           "salary": 9600,
           "final_projection": 15.1,
           "field_own": 52.3,
-          "win_share": 58.2,
+          "win_share": 58.3,
           "rs": 95.0,
           "tag": "GOOD CHALK (KEEP)"
         },
@@ -412,11 +412,11 @@
       "sim_metrics": {
         "salary": 49700,
         "salary_left": 300,
-        "proj_sum": 80.09,
+        "proj_sum": 80.08,
         "own_sum": 227.3,
-        "sim_roi": -12.52,
-        "top1_pct": 1.43,
-        "cash_pct": 33.42,
+        "sim_roi": -12.57,
+        "top1_pct": 1.4,
+        "cash_pct": 33.38,
         "dup_exp": 15.0
       },
       "crowd": {
@@ -465,7 +465,7 @@
           "salary": 9600,
           "final_projection": 15.1,
           "field_own": 52.3,
-          "win_share": 58.2,
+          "win_share": 58.3,
           "rs": 95.0,
           "tag": "GOOD CHALK (KEEP)"
         },
@@ -522,9 +522,9 @@
       "sim_metrics": {
         "salary": 49600,
         "salary_left": 400,
-        "proj_sum": 79.82,
+        "proj_sum": 79.81,
         "own_sum": 230.0,
-        "sim_roi": -30.19,
+        "sim_roi": -30.12,
         "top1_pct": 0.38,
         "cash_pct": 27.5,
         "dup_exp": 16.0
@@ -545,7 +545,7 @@
           "position": "QB",
           "team": "DEN",
           "salary": 14400,
-          "final_projection": 22.66,
+          "final_projection": 22.65,
           "field_own": 14.3,
           "win_share": 10.8,
           "rs": 95.0,
@@ -665,7 +665,7 @@
       "position": "QB",
       "team": "DEN",
       "salary": 14400,
-      "proj": 22.66,
+      "proj": 22.65,
       "field_own_pct": 14.3,
       "win_share_pct": 10.8,
       "win_edge_pp": -3.5,
@@ -699,7 +699,7 @@
       "salary": 9600,
       "proj": 15.1,
       "field_own_pct": 52.3,
-      "win_share_pct": 58.2,
+      "win_share_pct": 58.3,
       "win_edge_pp": 5.9,
       "top1_mult": 1.11,
       "role_security": 95.0,
@@ -877,12 +877,12 @@
       "team_split": "4-2 (DEN CPT)",
       "salary": 49700,
       "salary_left": 300,
-      "proj_sum": 73.53,
+      "proj_sum": 73.52,
       "own_sum": 202.7,
-      "sim_roi": 26.77,
+      "sim_roi": 26.83,
       "top1_pct": 2.15,
       "bust_top1_pct": 0.8,
-      "cash_pct": 19.32,
+      "cash_pct": 19.35,
       "dup_exp": 0.0,
       "crowd": {
         "avg_shared": 2.03,
@@ -944,7 +944,7 @@
           "salary": 9600,
           "final_projection": 15.1,
           "field_own": 52.3,
-          "win_share": 58.2,
+          "win_share": 58.3,
           "rs": 95.0,
           "tag": "GOOD CHALK (KEEP)"
         },
@@ -988,9 +988,9 @@
       "team_split": "4-2 (DEN CPT)",
       "salary": 50000,
       "salary_left": 0,
-      "proj_sum": 76.72,
+      "proj_sum": 76.71,
       "own_sum": 214.7,
-      "sim_roi": 36.67,
+      "sim_roi": 36.69,
       "top1_pct": 2.3,
       "bust_top1_pct": 1.0,
       "cash_pct": 24.95,
@@ -1055,7 +1055,7 @@
           "salary": 9600,
           "final_projection": 15.1,
           "field_own": 52.3,
-          "win_share": 58.2,
+          "win_share": 58.3,
           "rs": 95.0,
           "tag": "GOOD CHALK (KEEP)"
         },
@@ -1101,7 +1101,7 @@
       "salary_left": 700,
       "proj_sum": 76.21,
       "own_sum": 199.0,
-      "sim_roi": -3.1,
+      "sim_roi": -3.22,
       "top1_pct": 1.23,
       "bust_top1_pct": 0.9,
       "cash_pct": 24.5,
@@ -1152,7 +1152,7 @@
           "salary": 9600,
           "final_projection": 15.1,
           "field_own": 52.3,
-          "win_share": 58.2,
+          "win_share": 58.3,
           "rs": 95.0,
           "tag": "GOOD CHALK (KEEP)"
         },
@@ -1218,8 +1218,8 @@
           "in_co_occ_pct": 6.4,
           "salary_left": 2000,
           "proj_delta": -7.57,
-          "sim_roi": -20.78,
-          "sim_roi_delta": -6.65,
+          "sim_roi": -20.74,
+          "sim_roi_delta": -6.68,
           "top1_pct": 0.78,
           "dup_exp": 0.0,
           "crowd": {
@@ -1239,8 +1239,8 @@
           "in_co_occ_pct": 4.6,
           "salary_left": 2600,
           "proj_delta": -9.93,
-          "sim_roi": -34.38,
-          "sim_roi_delta": -20.25,
+          "sim_roi": -34.39,
+          "sim_roi_delta": -20.33,
           "top1_pct": 0.65,
           "dup_exp": 0.0,
           "crowd": {
@@ -1270,7 +1270,7 @@
           "salary_left": 1800,
           "proj_delta": -8.18,
           "sim_roi": -13.4,
-          "sim_roi_delta": 0.73,
+          "sim_roi_delta": 0.66,
           "top1_pct": 1.15,
           "dup_exp": 0.0,
           "crowd": {
@@ -1290,9 +1290,9 @@
           "in_co_occ_pct": 6.4,
           "salary_left": 1200,
           "proj_delta": -5.82,
-          "sim_roi": -21.62,
-          "sim_roi_delta": -7.49,
-          "top1_pct": 1.12,
+          "sim_roi": -21.78,
+          "sim_roi_delta": -7.72,
+          "top1_pct": 1.1,
           "dup_exp": 1.0,
           "crowd": {
             "avg_shared": 1.77,
@@ -1319,9 +1319,9 @@
           "out_co_occ_pct": 21.6,
           "in_co_occ_pct": 0.4,
           "salary_left": 2600,
-          "proj_delta": -10.58,
-          "sim_roi": -14.03,
-          "sim_roi_delta": 0.1,
+          "proj_delta": -10.57,
+          "sim_roi": -14.13,
+          "sim_roi_delta": -0.07,
           "top1_pct": 1.38,
           "dup_exp": 0.0,
           "crowd": {
@@ -1341,8 +1341,8 @@
           "in_co_occ_pct": 6.4,
           "salary_left": 1000,
           "proj_delta": -5.28,
-          "sim_roi": -30.94,
-          "sim_roi_delta": -16.81,
+          "sim_roi": -30.95,
+          "sim_roi_delta": -16.89,
           "top1_pct": 0.62,
           "dup_exp": 3.0,
           "crowd": {
@@ -1371,7 +1371,7 @@
         "field_own_pct": 14.9,
         "win_share_pct": 16.5,
         "bust_win_share_pct": 20.9,
-        "bust_gain_pp": 4.38,
+        "bust_gain_pp": 4.4,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1383,7 +1383,7 @@
         "field_own_pct": 11.8,
         "win_share_pct": 11.8,
         "bust_win_share_pct": 16.0,
-        "bust_gain_pp": 4.18,
+        "bust_gain_pp": 4.19,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1395,7 +1395,7 @@
         "field_own_pct": 14.3,
         "win_share_pct": 10.8,
         "bust_win_share_pct": 14.9,
-        "bust_gain_pp": 4.1,
+        "bust_gain_pp": 4.11,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1406,7 +1406,7 @@
         "salary": 12600,
         "field_own_pct": 6.5,
         "win_share_pct": 7.1,
-        "bust_win_share_pct": 9.6,
+        "bust_win_share_pct": 9.5,
         "bust_gain_pp": 2.44,
         "angle": "Opp Team Script Spike"
       },
@@ -1445,7 +1445,7 @@
         "field_own_pct": 21.2,
         "win_share_pct": 22.8,
         "bust_win_share_pct": 27.8,
-        "bust_gain_pp": 5.0,
+        "bust_gain_pp": 4.99,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1457,7 +1457,7 @@
         "field_own_pct": 31.5,
         "win_share_pct": 32.2,
         "bust_win_share_pct": 37.2,
-        "bust_gain_pp": 4.93,
+        "bust_gain_pp": 4.95,
         "angle": "Same-Team Pass Pivot"
       },
       {
@@ -1467,9 +1467,9 @@
         "team": "DEN",
         "salary": 9600,
         "field_own_pct": 52.3,
-        "win_share_pct": 58.2,
+        "win_share_pct": 58.3,
         "bust_win_share_pct": 62.3,
-        "bust_gain_pp": 4.07,
+        "bust_gain_pp": 4.08,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1481,7 +1481,7 @@
         "field_own_pct": 48.2,
         "win_share_pct": 46.2,
         "bust_win_share_pct": 50.2,
-        "bust_gain_pp": 3.98,
+        "bust_gain_pp": 3.99,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1493,7 +1493,7 @@
         "field_own_pct": 32.6,
         "win_share_pct": 34.5,
         "bust_win_share_pct": 38.3,
-        "bust_gain_pp": 3.81,
+        "bust_gain_pp": 3.8,
         "angle": "Opp Team Script Spike"
       },
       {
@@ -1517,7 +1517,7 @@
         "field_own_pct": 38.0,
         "win_share_pct": 36.2,
         "bust_win_share_pct": 38.4,
-        "bust_gain_pp": 2.16,
+        "bust_gain_pp": 2.15,
         "angle": "Same-Team Pass Pivot"
       },
       {
@@ -1529,7 +1529,7 @@
         "field_own_pct": 7.6,
         "win_share_pct": 6.3,
         "bust_win_share_pct": 7.6,
-        "bust_gain_pp": 1.33,
+        "bust_gain_pp": 1.34,
         "angle": "Same-Team Pass Pivot"
       }
     ]
@@ -1658,7 +1658,7 @@
         "team": "NE",
         "salary": 13800,
         "proj": 24.13,
-        "p10": 7.0,
+        "p10": 6.9,
         "p90": 48.3,
         "cpt_own_pct": 21.0,
         "flex_own_pct": 60.6,
@@ -1672,8 +1672,8 @@
         "headline": "FADE RHAMONDRE STEVENSON AT CPT (Lane A)",
         "reason": "Best Fade (+26.8% OOS ROI) vs. Best Keep-CPT Swap (-13.4% OOS ROI) vs. Cash Skeleton (-14.1% OOS ROI).",
         "action_hint": "Exclude Rhamondre Stevenson:CPT (keep FLEX open or full fade) or target Jaylen Waddle CPT (4-2 (DEN CPT), $300 left).",
-        "cash_oos_roi": -14.13,
-        "best_lane_a_oos_roi": 26.77,
+        "cash_oos_roi": -14.06,
+        "best_lane_a_oos_roi": 26.83,
         "best_lane_b_oos_roi": -13.4
       },
       "chalk_skeletons": [
@@ -1688,9 +1688,9 @@
             "salary_left": 0,
             "proj_sum": 80.66,
             "own_sum": 222.0,
-            "sim_roi": -14.13,
-            "top1_pct": 0.97,
-            "cash_pct": 33.55,
+            "sim_roi": -14.06,
+            "top1_pct": 1.0,
+            "cash_pct": 33.58,
             "dup_exp": 21.0
           },
           "crowd": {
@@ -1739,7 +1739,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -1798,9 +1798,9 @@
             "salary_left": 600,
             "proj_sum": 80.31,
             "own_sum": 228.4,
-            "sim_roi": -21.91,
+            "sim_roi": -21.83,
             "top1_pct": 0.62,
-            "cash_pct": 31.55,
+            "cash_pct": 31.57,
             "dup_exp": 28.0
           },
           "crowd": {
@@ -1849,7 +1849,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -1906,11 +1906,11 @@
           "sim_metrics": {
             "salary": 49700,
             "salary_left": 300,
-            "proj_sum": 80.09,
+            "proj_sum": 80.08,
             "own_sum": 227.3,
-            "sim_roi": -12.52,
-            "top1_pct": 1.43,
-            "cash_pct": 33.42,
+            "sim_roi": -12.57,
+            "top1_pct": 1.4,
+            "cash_pct": 33.38,
             "dup_exp": 15.0
           },
           "crowd": {
@@ -1959,7 +1959,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -2016,9 +2016,9 @@
           "sim_metrics": {
             "salary": 49600,
             "salary_left": 400,
-            "proj_sum": 79.82,
+            "proj_sum": 79.81,
             "own_sum": 230.0,
-            "sim_roi": -30.19,
+            "sim_roi": -30.12,
             "top1_pct": 0.38,
             "cash_pct": 27.5,
             "dup_exp": 16.0
@@ -2039,7 +2039,7 @@
               "position": "QB",
               "team": "DEN",
               "salary": 14400,
-              "final_projection": 22.66,
+              "final_projection": 22.65,
               "field_own": 14.3,
               "win_share": 10.8,
               "rs": 95.0,
@@ -2159,7 +2159,7 @@
           "position": "QB",
           "team": "DEN",
           "salary": 14400,
-          "proj": 22.66,
+          "proj": 22.65,
           "field_own_pct": 14.3,
           "win_share_pct": 10.8,
           "win_edge_pp": -3.5,
@@ -2193,7 +2193,7 @@
           "salary": 9600,
           "proj": 15.1,
           "field_own_pct": 52.3,
-          "win_share_pct": 58.2,
+          "win_share_pct": 58.3,
           "win_edge_pp": 5.9,
           "top1_mult": 1.11,
           "role_security": 95.0,
@@ -2371,12 +2371,12 @@
           "team_split": "4-2 (DEN CPT)",
           "salary": 49700,
           "salary_left": 300,
-          "proj_sum": 73.53,
+          "proj_sum": 73.52,
           "own_sum": 202.7,
-          "sim_roi": 26.77,
+          "sim_roi": 26.83,
           "top1_pct": 2.15,
           "bust_top1_pct": 0.8,
-          "cash_pct": 19.32,
+          "cash_pct": 19.35,
           "dup_exp": 0.0,
           "crowd": {
             "avg_shared": 2.03,
@@ -2438,7 +2438,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -2482,9 +2482,9 @@
           "team_split": "4-2 (DEN CPT)",
           "salary": 50000,
           "salary_left": 0,
-          "proj_sum": 76.72,
+          "proj_sum": 76.71,
           "own_sum": 214.7,
-          "sim_roi": 36.67,
+          "sim_roi": 36.69,
           "top1_pct": 2.3,
           "bust_top1_pct": 1.0,
           "cash_pct": 24.95,
@@ -2549,7 +2549,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -2595,7 +2595,7 @@
           "salary_left": 700,
           "proj_sum": 76.21,
           "own_sum": 199.0,
-          "sim_roi": -3.1,
+          "sim_roi": -3.22,
           "top1_pct": 1.23,
           "bust_top1_pct": 0.9,
           "cash_pct": 24.5,
@@ -2646,7 +2646,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -2712,8 +2712,8 @@
               "in_co_occ_pct": 6.4,
               "salary_left": 2000,
               "proj_delta": -7.57,
-              "sim_roi": -20.78,
-              "sim_roi_delta": -6.65,
+              "sim_roi": -20.74,
+              "sim_roi_delta": -6.68,
               "top1_pct": 0.78,
               "dup_exp": 0.0,
               "crowd": {
@@ -2733,8 +2733,8 @@
               "in_co_occ_pct": 4.6,
               "salary_left": 2600,
               "proj_delta": -9.93,
-              "sim_roi": -34.38,
-              "sim_roi_delta": -20.25,
+              "sim_roi": -34.39,
+              "sim_roi_delta": -20.33,
               "top1_pct": 0.65,
               "dup_exp": 0.0,
               "crowd": {
@@ -2764,7 +2764,7 @@
               "salary_left": 1800,
               "proj_delta": -8.18,
               "sim_roi": -13.4,
-              "sim_roi_delta": 0.73,
+              "sim_roi_delta": 0.66,
               "top1_pct": 1.15,
               "dup_exp": 0.0,
               "crowd": {
@@ -2784,9 +2784,9 @@
               "in_co_occ_pct": 6.4,
               "salary_left": 1200,
               "proj_delta": -5.82,
-              "sim_roi": -21.62,
-              "sim_roi_delta": -7.49,
-              "top1_pct": 1.12,
+              "sim_roi": -21.78,
+              "sim_roi_delta": -7.72,
+              "top1_pct": 1.1,
               "dup_exp": 1.0,
               "crowd": {
                 "avg_shared": 1.77,
@@ -2813,9 +2813,9 @@
               "out_co_occ_pct": 21.6,
               "in_co_occ_pct": 0.4,
               "salary_left": 2600,
-              "proj_delta": -10.58,
-              "sim_roi": -14.03,
-              "sim_roi_delta": 0.1,
+              "proj_delta": -10.57,
+              "sim_roi": -14.13,
+              "sim_roi_delta": -0.07,
               "top1_pct": 1.38,
               "dup_exp": 0.0,
               "crowd": {
@@ -2835,8 +2835,8 @@
               "in_co_occ_pct": 6.4,
               "salary_left": 1000,
               "proj_delta": -5.28,
-              "sim_roi": -30.94,
-              "sim_roi_delta": -16.81,
+              "sim_roi": -30.95,
+              "sim_roi_delta": -16.89,
               "top1_pct": 0.62,
               "dup_exp": 3.0,
               "crowd": {
@@ -2865,7 +2865,7 @@
             "field_own_pct": 14.9,
             "win_share_pct": 16.5,
             "bust_win_share_pct": 20.9,
-            "bust_gain_pp": 4.38,
+            "bust_gain_pp": 4.4,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -2877,7 +2877,7 @@
             "field_own_pct": 11.8,
             "win_share_pct": 11.8,
             "bust_win_share_pct": 16.0,
-            "bust_gain_pp": 4.18,
+            "bust_gain_pp": 4.19,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -2889,7 +2889,7 @@
             "field_own_pct": 14.3,
             "win_share_pct": 10.8,
             "bust_win_share_pct": 14.9,
-            "bust_gain_pp": 4.1,
+            "bust_gain_pp": 4.11,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -2900,7 +2900,7 @@
             "salary": 12600,
             "field_own_pct": 6.5,
             "win_share_pct": 7.1,
-            "bust_win_share_pct": 9.6,
+            "bust_win_share_pct": 9.5,
             "bust_gain_pp": 2.44,
             "angle": "Opp Team Script Spike"
           },
@@ -2939,7 +2939,7 @@
             "field_own_pct": 21.2,
             "win_share_pct": 22.8,
             "bust_win_share_pct": 27.8,
-            "bust_gain_pp": 5.0,
+            "bust_gain_pp": 4.99,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -2951,7 +2951,7 @@
             "field_own_pct": 31.5,
             "win_share_pct": 32.2,
             "bust_win_share_pct": 37.2,
-            "bust_gain_pp": 4.93,
+            "bust_gain_pp": 4.95,
             "angle": "Same-Team Pass Pivot"
           },
           {
@@ -2961,9 +2961,9 @@
             "team": "DEN",
             "salary": 9600,
             "field_own_pct": 52.3,
-            "win_share_pct": 58.2,
+            "win_share_pct": 58.3,
             "bust_win_share_pct": 62.3,
-            "bust_gain_pp": 4.07,
+            "bust_gain_pp": 4.08,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -2975,7 +2975,7 @@
             "field_own_pct": 48.2,
             "win_share_pct": 46.2,
             "bust_win_share_pct": 50.2,
-            "bust_gain_pp": 3.98,
+            "bust_gain_pp": 3.99,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -2987,7 +2987,7 @@
             "field_own_pct": 32.6,
             "win_share_pct": 34.5,
             "bust_win_share_pct": 38.3,
-            "bust_gain_pp": 3.81,
+            "bust_gain_pp": 3.8,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -3011,7 +3011,7 @@
             "field_own_pct": 38.0,
             "win_share_pct": 36.2,
             "bust_win_share_pct": 38.4,
-            "bust_gain_pp": 2.16,
+            "bust_gain_pp": 2.15,
             "angle": "Same-Team Pass Pivot"
           },
           {
@@ -3023,7 +3023,7 @@
             "field_own_pct": 7.6,
             "win_share_pct": 6.3,
             "bust_win_share_pct": 7.6,
-            "bust_gain_pp": 1.33,
+            "bust_gain_pp": 1.34,
             "angle": "Same-Team Pass Pivot"
           }
         ]
@@ -3038,7 +3038,7 @@
         "position": "QB",
         "team": "DEN",
         "salary": 14400,
-        "proj": 22.66,
+        "proj": 22.65,
         "p10": 8.1,
         "p90": 40.7,
         "cpt_own_pct": 14.3,
@@ -3049,13 +3049,13 @@
         "cash_cpt_score": 1.34
       },
       "lane_recommendation": {
-        "recommended_lane": "SPLIT",
-        "headline": "CLOSE CALL -- COMPETE BOTH LANES IN SIM ENGINE",
-        "reason": "Best Fade (-3.1% OOS ROI) vs. Best Keep-CPT Swap (-14.1% OOS ROI) vs. Cash Skeleton (-30.2% OOS ROI).",
-        "action_hint": "Exclude Overowned Leaks/Enablers only (leave CPT open and min-salary $0) so Sim Engine competes both lanes.",
-        "cash_oos_roi": -30.19,
-        "best_lane_a_oos_roi": -3.1,
-        "best_lane_b_oos_roi": -14.07
+        "recommended_lane": "LANE_A",
+        "headline": "FADE BO NIX AT CPT (Lane A)",
+        "reason": "Best Fade (+16.3% OOS ROI) vs. Best Keep-CPT Swap (-14.1% OOS ROI) vs. Cash Skeleton (-30.1% OOS ROI).",
+        "action_hint": "Exclude Bo Nix:CPT (keep FLEX open or full fade) or target Mack Hollins CPT (3-3 (NE CPT), $0 left).",
+        "cash_oos_roi": -30.12,
+        "best_lane_a_oos_roi": 16.34,
+        "best_lane_b_oos_roi": -14.05
       },
       "chalk_skeletons": [
         {
@@ -3067,9 +3067,9 @@
           "sim_metrics": {
             "salary": 49600,
             "salary_left": 400,
-            "proj_sum": 79.82,
+            "proj_sum": 79.81,
             "own_sum": 230.0,
-            "sim_roi": -30.19,
+            "sim_roi": -30.12,
             "top1_pct": 0.38,
             "cash_pct": 27.5,
             "dup_exp": 16.0
@@ -3090,7 +3090,7 @@
               "position": "QB",
               "team": "DEN",
               "salary": 14400,
-              "final_projection": 22.66,
+              "final_projection": 22.65,
               "field_own": 14.3,
               "win_share": 10.8,
               "rs": 95.0,
@@ -3179,9 +3179,9 @@
             "salary_left": 600,
             "proj_sum": 80.31,
             "own_sum": 228.4,
-            "sim_roi": -21.91,
+            "sim_roi": -21.83,
             "top1_pct": 0.62,
-            "cash_pct": 31.55,
+            "cash_pct": 31.57,
             "dup_exp": 28.0
           },
           "crowd": {
@@ -3230,7 +3230,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -3287,11 +3287,11 @@
           "sim_metrics": {
             "salary": 49700,
             "salary_left": 300,
-            "proj_sum": 80.09,
+            "proj_sum": 80.08,
             "own_sum": 227.3,
-            "sim_roi": -12.52,
-            "top1_pct": 1.43,
-            "cash_pct": 33.42,
+            "sim_roi": -12.57,
+            "top1_pct": 1.4,
+            "cash_pct": 33.38,
             "dup_exp": 15.0
           },
           "crowd": {
@@ -3340,7 +3340,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -3399,7 +3399,7 @@
             "salary_left": 0,
             "proj_sum": 78.14,
             "own_sum": 216.5,
-            "sim_roi": -37.79,
+            "sim_roi": -37.74,
             "top1_pct": 0.3,
             "cash_pct": 25.02,
             "dup_exp": 2.0
@@ -3420,7 +3420,7 @@
               "position": "QB",
               "team": "DEN",
               "salary": 14400,
-              "final_projection": 22.66,
+              "final_projection": 22.65,
               "field_own": 14.3,
               "win_share": 10.8,
               "rs": 95.0,
@@ -3508,7 +3508,7 @@
           "position": "QB",
           "team": "DEN",
           "salary": 14400,
-          "proj": 22.66,
+          "proj": 22.65,
           "field_own_pct": 14.3,
           "win_share_pct": 10.8,
           "win_edge_pp": -3.5,
@@ -3574,7 +3574,7 @@
           "salary": 9600,
           "proj": 15.1,
           "field_own_pct": 52.3,
-          "win_share_pct": 58.2,
+          "win_share_pct": 58.3,
           "win_edge_pp": 5.9,
           "top1_mult": 1.11,
           "role_security": 95.0,
@@ -3743,117 +3743,6 @@
       ],
       "pivot_lane_a_cash_cpt_fades": [
         {
-          "cpt_idx": 1,
-          "cpt_name": "Pat Bryant",
-          "cpt_pos": "WR",
-          "cpt_team": "DEN",
-          "cpt_own_pct": 14.9,
-          "recipe": "3-3 Shootout Script + $ Left",
-          "team_split": "3-3 (DEN CPT)",
-          "salary": 49300,
-          "salary_left": 700,
-          "proj_sum": 76.21,
-          "own_sum": 199.0,
-          "sim_roi": -3.1,
-          "top1_pct": 1.23,
-          "bust_top1_pct": 0.2,
-          "cash_pct": 24.5,
-          "dup_exp": 0.0,
-          "crowd": {
-            "avg_shared": 1.99,
-            "max_overlap": 5,
-            "pct_field_ge4": 5.47,
-            "pct_field_ge5": 0.25,
-            "exact_field_hits": 0
-          },
-          "roster": [
-            {
-              "roster_slot": "CPT",
-              "roster_role": "CPT",
-              "player_id": "00-0040134",
-              "player_name": "Pat Bryant",
-              "position": "WR",
-              "team": "DEN",
-              "salary": 14700,
-              "final_projection": 23.46,
-              "field_own": 14.9,
-              "win_share": 16.5,
-              "rs": 70.0,
-              "tag": "GOOD CHALK (KEEP)"
-            },
-            {
-              "roster_slot": "FLEX1",
-              "roster_role": "FLEX",
-              "player_id": "00-0036875",
-              "player_name": "Rhamondre Stevenson",
-              "position": "RB",
-              "team": "NE",
-              "salary": 9200,
-              "final_projection": 16.09,
-              "field_own": 60.6,
-              "win_share": 58.4,
-              "rs": 82.0,
-              "tag": "OVEROWNED LEAK (PIVOT)"
-            },
-            {
-              "roster_slot": "FLEX2",
-              "roster_role": "FLEX",
-              "player_id": "00-0039732",
-              "player_name": "Bo Nix",
-              "position": "QB",
-              "team": "DEN",
-              "salary": 9600,
-              "final_projection": 15.1,
-              "field_own": 52.3,
-              "win_share": 58.2,
-              "rs": 95.0,
-              "tag": "GOOD CHALK (KEEP)"
-            },
-            {
-              "roster_slot": "FLEX3",
-              "roster_role": "FLEX",
-              "player_id": "00-0033555",
-              "player_name": "Mack Hollins",
-              "position": "WR",
-              "team": "NE",
-              "salary": 6400,
-              "final_projection": 9.19,
-              "field_own": 31.5,
-              "win_share": 32.2,
-              "rs": 68.0,
-              "tag": "NEUTRAL CHALK"
-            },
-            {
-              "roster_slot": "FLEX4",
-              "roster_role": "FLEX",
-              "player_id": "00-0033090",
-              "player_name": "Hunter Henry",
-              "position": "TE",
-              "team": "NE",
-              "salary": 5800,
-              "final_projection": 8.84,
-              "field_own": 38.0,
-              "win_share": 36.2,
-              "rs": 51.0,
-              "tag": "NEUTRAL CHALK"
-            },
-            {
-              "roster_slot": "FLEX5",
-              "roster_role": "FLEX",
-              "player_id": "00-0034348",
-              "player_name": "Courtland Sutton",
-              "position": "WR",
-              "team": "DEN",
-              "salary": 3600,
-              "final_projection": 3.53,
-              "field_own": 1.6,
-              "win_share": 1.8,
-              "rs": 25.0,
-              "tag": "LOW-OWN PIECE"
-            }
-          ]
-        },
-        {
           "cpt_idx": 10,
           "cpt_name": "Mack Hollins",
           "cpt_pos": "WR",
@@ -3863,9 +3752,9 @@
           "team_split": "3-3 (NE CPT)",
           "salary": 50000,
           "salary_left": 0,
-          "proj_sum": 73.75,
+          "proj_sum": 73.74,
           "own_sum": 193.3,
-          "sim_roi": 18.44,
+          "sim_roi": 16.34,
           "top1_pct": 1.62,
           "bust_top1_pct": 1.7,
           "cash_pct": 18.32,
@@ -3965,6 +3854,117 @@
           ]
         },
         {
+          "cpt_idx": 1,
+          "cpt_name": "Pat Bryant",
+          "cpt_pos": "WR",
+          "cpt_team": "DEN",
+          "cpt_own_pct": 14.9,
+          "recipe": "3-3 Shootout Script + $ Left",
+          "team_split": "3-3 (DEN CPT)",
+          "salary": 49300,
+          "salary_left": 700,
+          "proj_sum": 76.21,
+          "own_sum": 199.0,
+          "sim_roi": -3.22,
+          "top1_pct": 1.23,
+          "bust_top1_pct": 0.2,
+          "cash_pct": 24.5,
+          "dup_exp": 0.0,
+          "crowd": {
+            "avg_shared": 1.99,
+            "max_overlap": 5,
+            "pct_field_ge4": 5.47,
+            "pct_field_ge5": 0.25,
+            "exact_field_hits": 0
+          },
+          "roster": [
+            {
+              "roster_slot": "CPT",
+              "roster_role": "CPT",
+              "player_id": "00-0040134",
+              "player_name": "Pat Bryant",
+              "position": "WR",
+              "team": "DEN",
+              "salary": 14700,
+              "final_projection": 23.46,
+              "field_own": 14.9,
+              "win_share": 16.5,
+              "rs": 70.0,
+              "tag": "GOOD CHALK (KEEP)"
+            },
+            {
+              "roster_slot": "FLEX1",
+              "roster_role": "FLEX",
+              "player_id": "00-0036875",
+              "player_name": "Rhamondre Stevenson",
+              "position": "RB",
+              "team": "NE",
+              "salary": 9200,
+              "final_projection": 16.09,
+              "field_own": 60.6,
+              "win_share": 58.4,
+              "rs": 82.0,
+              "tag": "OVEROWNED LEAK (PIVOT)"
+            },
+            {
+              "roster_slot": "FLEX2",
+              "roster_role": "FLEX",
+              "player_id": "00-0039732",
+              "player_name": "Bo Nix",
+              "position": "QB",
+              "team": "DEN",
+              "salary": 9600,
+              "final_projection": 15.1,
+              "field_own": 52.3,
+              "win_share": 58.3,
+              "rs": 95.0,
+              "tag": "GOOD CHALK (KEEP)"
+            },
+            {
+              "roster_slot": "FLEX3",
+              "roster_role": "FLEX",
+              "player_id": "00-0033555",
+              "player_name": "Mack Hollins",
+              "position": "WR",
+              "team": "NE",
+              "salary": 6400,
+              "final_projection": 9.19,
+              "field_own": 31.5,
+              "win_share": 32.2,
+              "rs": 68.0,
+              "tag": "NEUTRAL CHALK"
+            },
+            {
+              "roster_slot": "FLEX4",
+              "roster_role": "FLEX",
+              "player_id": "00-0033090",
+              "player_name": "Hunter Henry",
+              "position": "TE",
+              "team": "NE",
+              "salary": 5800,
+              "final_projection": 8.84,
+              "field_own": 38.0,
+              "win_share": 36.2,
+              "rs": 51.0,
+              "tag": "NEUTRAL CHALK"
+            },
+            {
+              "roster_slot": "FLEX5",
+              "roster_role": "FLEX",
+              "player_id": "00-0034348",
+              "player_name": "Courtland Sutton",
+              "position": "WR",
+              "team": "DEN",
+              "salary": 3600,
+              "final_projection": 3.53,
+              "field_own": 1.6,
+              "win_share": 1.8,
+              "rs": 25.0,
+              "tag": "LOW-OWN PIECE"
+            }
+          ]
+        },
+        {
           "cpt_idx": 4,
           "cpt_name": "RJ Harvey",
           "cpt_pos": "RB",
@@ -3976,7 +3976,7 @@
           "salary_left": 200,
           "proj_sum": 73.85,
           "own_sum": 202.5,
-          "sim_roi": -3.95,
+          "sim_roi": -3.98,
           "top1_pct": 1.7,
           "bust_top1_pct": 0.8,
           "cash_pct": 20.8,
@@ -4027,7 +4027,7 @@
               "salary": 9600,
               "final_projection": 15.1,
               "field_own": 52.3,
-              "win_share": 58.2,
+              "win_share": 58.3,
               "rs": 95.0,
               "tag": "GOOD CHALK (KEEP)"
             },
@@ -4093,8 +4093,8 @@
               "in_co_occ_pct": 5.5,
               "salary_left": 3200,
               "proj_delta": -10.42,
-              "sim_roi": -14.07,
-              "sim_roi_delta": 16.12,
+              "sim_roi": -14.05,
+              "sim_roi_delta": 16.07,
               "top1_pct": 1.35,
               "dup_exp": 0.0,
               "crowd": {
@@ -4114,8 +4114,8 @@
               "in_co_occ_pct": 6.4,
               "salary_left": 2000,
               "proj_delta": -8.55,
-              "sim_roi": -35.09,
-              "sim_roi_delta": -4.9,
+              "sim_roi": -35.13,
+              "sim_roi_delta": -5.01,
               "top1_pct": 0.83,
               "dup_exp": 0.0,
               "crowd": {
@@ -4144,8 +4144,8 @@
               "in_co_occ_pct": 5.5,
               "salary_left": 2200,
               "proj_delta": -8.14,
-              "sim_roi": -14.44,
-              "sim_roi_delta": 15.75,
+              "sim_roi": -14.29,
+              "sim_roi_delta": 15.83,
               "top1_pct": 1.07,
               "dup_exp": 0.0,
               "crowd": {
@@ -4165,8 +4165,8 @@
               "in_co_occ_pct": 0.4,
               "salary_left": 3200,
               "proj_delta": -11.07,
-              "sim_roi": -46.22,
-              "sim_roi_delta": -16.03,
+              "sim_roi": -45.86,
+              "sim_roi_delta": -15.74,
               "top1_pct": 0.7,
               "dup_exp": 0.0,
               "crowd": {
@@ -4195,8 +4195,8 @@
               "in_co_occ_pct": 5.5,
               "salary_left": 2800,
               "proj_delta": -7.69,
-              "sim_roi": -18.83,
-              "sim_roi_delta": 11.36,
+              "sim_roi": -18.86,
+              "sim_roi_delta": 11.26,
               "top1_pct": 0.83,
               "dup_exp": 0.0,
               "crowd": {
@@ -4216,9 +4216,9 @@
               "in_co_occ_pct": 6.4,
               "salary_left": 1600,
               "proj_delta": -5.82,
-              "sim_roi": -38.86,
-              "sim_roi_delta": -8.67,
-              "top1_pct": 0.55,
+              "sim_roi": -38.63,
+              "sim_roi_delta": -8.51,
+              "top1_pct": 0.57,
               "dup_exp": 0.0,
               "crowd": {
                 "avg_shared": 1.85,
@@ -4234,8 +4234,8 @@
       "pivot_lane_c_cash_cpt_bust": {
         "cash_cpt_name": "Bo Nix",
         "bust_pct": 25.0,
-        "cash_cpt_bust_cutoff_pts": 14.88,
-        "cash_cpt_sim_mean": 22.66,
+        "cash_cpt_bust_cutoff_pts": 14.89,
+        "cash_cpt_sim_mean": 22.65,
         "top_pivot_cpts": [
           {
             "player_name": "Rhamondre Stevenson",
@@ -4245,8 +4245,8 @@
             "salary": 13800,
             "field_own_pct": 21.0,
             "win_share_pct": 21.8,
-            "bust_win_share_pct": 29.7,
-            "bust_gain_pp": 7.89,
+            "bust_win_share_pct": 29.8,
+            "bust_gain_pp": 7.91,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -4256,7 +4256,7 @@
             "team": "DEN",
             "salary": 7800,
             "field_own_pct": 5.2,
-            "win_share_pct": 6.6,
+            "win_share_pct": 6.7,
             "bust_win_share_pct": 9.7,
             "bust_gain_pp": 3.07,
             "angle": "Alt Script Pivot"
@@ -4282,7 +4282,7 @@
             "field_own_pct": 11.8,
             "win_share_pct": 11.8,
             "bust_win_share_pct": 12.9,
-            "bust_gain_pp": 1.1,
+            "bust_gain_pp": 1.09,
             "angle": "Same-Team RB (TD steals)"
           },
           {
@@ -4320,7 +4320,7 @@
             "field_own_pct": 26.3,
             "win_share_pct": 23.9,
             "bust_win_share_pct": 30.8,
-            "bust_gain_pp": 6.84,
+            "bust_gain_pp": 6.85,
             "angle": "Opp Team Script Spike"
           },
           {
@@ -4332,7 +4332,7 @@
             "field_own_pct": 48.2,
             "win_share_pct": 46.2,
             "bust_win_share_pct": 52.6,
-            "bust_gain_pp": 6.35,
+            "bust_gain_pp": 6.34,
             "angle": "Same-Team RB (TD steals)"
           },
           {
@@ -4344,7 +4344,7 @@
             "field_own_pct": 19.2,
             "win_share_pct": 23.1,
             "bust_win_share_pct": 28.5,
-            "bust_gain_pp": 5.4,
+            "bust_gain_pp": 5.41,
             "angle": "Alt Script Pivot"
           },
           {
@@ -4355,7 +4355,7 @@
             "salary": 6400,
             "field_own_pct": 31.5,
             "win_share_pct": 32.2,
-            "bust_win_share_pct": 36.7,
+            "bust_win_share_pct": 36.6,
             "bust_gain_pp": 4.41,
             "angle": "Opp Team Script Spike"
           },
@@ -4368,20 +4368,8 @@
             "field_own_pct": 38.0,
             "win_share_pct": 36.2,
             "bust_win_share_pct": 40.5,
-            "bust_gain_pp": 4.24,
+            "bust_gain_pp": 4.26,
             "angle": "Opp Team Script Spike"
-          },
-          {
-            "player_name": "Patriots",
-            "roster_role": "FLEX",
-            "position": "DST",
-            "team": "NE",
-            "salary": 4000,
-            "field_own_pct": 10.6,
-            "win_share_pct": 13.5,
-            "bust_win_share_pct": 17.4,
-            "bust_gain_pp": 3.88,
-            "angle": "Opp DST (Cash-CPT Shutdown)"
           },
           {
             "player_name": "RJ Harvey",
@@ -4392,8 +4380,20 @@
             "field_own_pct": 32.6,
             "win_share_pct": 34.5,
             "bust_win_share_pct": 38.3,
-            "bust_gain_pp": 3.87,
+            "bust_gain_pp": 3.88,
             "angle": "Same-Team RB (TD steals)"
+          },
+          {
+            "player_name": "Patriots",
+            "roster_role": "FLEX",
+            "position": "DST",
+            "team": "NE",
+            "salary": 4000,
+            "field_own_pct": 10.6,
+            "win_share_pct": 13.5,
+            "bust_win_share_pct": 17.4,
+            "bust_gain_pp": 3.87,
+            "angle": "Opp DST (Cash-CPT Shutdown)"
           },
           {
             "player_name": "Andy Borregales",
@@ -4404,7 +4404,7 @@
             "field_own_pct": 17.0,
             "win_share_pct": 19.7,
             "bust_win_share_pct": 23.1,
-            "bust_gain_pp": 3.38,
+            "bust_gain_pp": 3.37,
             "angle": "Opp Team Script Spike"
           }
         ]
@@ -4412,10 +4412,10 @@
     }
   },
   "timings_s": {
-    "field": 1.26,
+    "field": 1.27,
     "sims_2x": 0.66,
-    "xray_base": 0.36,
-    "views": 16.42,
-    "total": 18.74
+    "xray_base": 0.39,
+    "views": 16.48,
+    "total": 18.85
   }
 }
