@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2027-01-02T12:45:26Z",
+  "updated_at_utc": "2027-01-02T20:12:07Z",
   "provider_used": "propline",
-  "quota_remaining": 999.0,
+  "quota_remaining": 968.0,
   "slates": {
     "dk_showdown_wk16_HOU_PHI_24Dec2026": {
       "status": "fresh",
@@ -229,36 +229,53 @@
       ]
     },
     "dk_showdown_wk17_KC_LAC_02Jan2027": {
-      "status": "skipped_not_due",
-      "reason": "lock in 12h; pulls start 10h out",
-      "provider": null,
+      "status": "ok",
+      "reason": "",
+      "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T12:45:26Z"
+      "quota_remaining": 968.0,
+      "updated_at_utc": "2027-01-02T20:12:07Z",
+      "pulled_at_utc": "2027-01-02T20:12:12Z",
+      "n_games": 1,
+      "n_players": 31,
+      "n_books": 11,
+      "books": [
+        "betmgm",
+        "betonlineag",
+        "betrivers",
+        "betway",
+        "bovada",
+        "draftkings",
+        "fanatics",
+        "fanduel",
+        "hardrock",
+        "pinnacle",
+        "thescorebet"
+      ]
     },
     "dk_classic_wk17_main_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 29h; pulls start 10h out",
+      "reason": "lock in 22h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T12:45:26Z"
+      "updated_at_utc": "2027-01-02T20:12:07Z"
     },
     "fd_classic_wk17_main_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 29h; pulls start 10h out",
+      "reason": "lock in 22h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T12:45:26Z"
+      "updated_at_utc": "2027-01-02T20:12:07Z"
     },
     "dk_classic_wk17_early_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 29h; pulls start 10h out",
+      "reason": "lock in 22h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T12:45:26Z"
+      "updated_at_utc": "2027-01-02T20:12:07Z"
     },
     "dk_showdown_wk17_BAL_CIN_31Dec2026": {
       "status": "fresh",
@@ -287,30 +304,30 @@
     },
     "dk_showdown_wk17_DEN_NE_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 37h; pulls start 10h out",
+      "reason": "lock in 29h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T12:45:26Z"
+      "updated_at_utc": "2027-01-02T20:12:07Z"
     },
     "dk_showdown_wk17_HOU_GB_04Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 60h; pulls start 10h out",
+      "reason": "lock in 53h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T12:45:26Z"
+      "updated_at_utc": "2027-01-02T20:12:07Z"
     },
     "dk_showdown_wk17_WAS_JAX_02Jan2027": {
       "status": "ok",
       "reason": "",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 999.0,
-      "updated_at_utc": "2027-01-02T12:45:26Z",
-      "pulled_at_utc": "2027-01-02T12:45:29Z",
+      "quota_remaining": 968.0,
+      "updated_at_utc": "2027-01-02T20:12:07Z",
+      "pulled_at_utc": "2027-01-02T20:12:12Z",
       "n_games": 1,
-      "n_players": 39,
+      "n_players": 37,
       "n_books": 11,
       "books": [
         "betmgm",
