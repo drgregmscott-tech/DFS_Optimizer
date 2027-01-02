@@ -1,7 +1,7 @@
 {
-  "updated_at_utc": "2027-01-02T20:12:07Z",
+  "updated_at_utc": "2027-01-02T20:31:52Z",
   "provider_used": "propline",
-  "quota_remaining": 968.0,
+  "quota_remaining": null,
   "slates": {
     "dk_showdown_wk16_HOU_PHI_24Dec2026": {
       "status": "fresh",
@@ -229,12 +229,12 @@
       ]
     },
     "dk_showdown_wk17_KC_LAC_02Jan2027": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 968.0,
-      "updated_at_utc": "2027-01-02T20:12:07Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-02T20:31:52Z",
       "pulled_at_utc": "2027-01-02T20:12:12Z",
       "n_games": 1,
       "n_players": 31,
@@ -255,27 +255,27 @@
     },
     "dk_classic_wk17_main_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 22h; pulls start 10h out",
+      "reason": "lock in 21h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T20:12:07Z"
+      "updated_at_utc": "2027-01-02T20:31:52Z"
     },
     "fd_classic_wk17_main_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 22h; pulls start 10h out",
+      "reason": "lock in 21h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T20:12:07Z"
+      "updated_at_utc": "2027-01-02T20:31:52Z"
     },
     "dk_classic_wk17_early_03Jan2027": {
       "status": "skipped_not_due",
-      "reason": "lock in 22h; pulls start 10h out",
+      "reason": "lock in 21h; pulls start 10h out",
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T20:12:07Z"
+      "updated_at_utc": "2027-01-02T20:31:52Z"
     },
     "dk_showdown_wk17_BAL_CIN_31Dec2026": {
       "status": "fresh",
@@ -308,7 +308,7 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T20:12:07Z"
+      "updated_at_utc": "2027-01-02T20:31:52Z"
     },
     "dk_showdown_wk17_HOU_GB_04Jan2027": {
       "status": "skipped_not_due",
@@ -316,15 +316,15 @@
       "provider": null,
       "est_cost": 0,
       "quota_remaining": null,
-      "updated_at_utc": "2027-01-02T20:12:07Z"
+      "updated_at_utc": "2027-01-02T20:31:52Z"
     },
     "dk_showdown_wk17_WAS_JAX_02Jan2027": {
-      "status": "ok",
-      "reason": "",
+      "status": "fresh",
+      "reason": "snapshot is 20 min old",
       "provider": "propline",
       "est_cost": 0,
-      "quota_remaining": 968.0,
-      "updated_at_utc": "2027-01-02T20:12:07Z",
+      "quota_remaining": null,
+      "updated_at_utc": "2027-01-02T20:31:52Z",
       "pulled_at_utc": "2027-01-02T20:12:12Z",
       "n_games": 1,
       "n_players": 37,
