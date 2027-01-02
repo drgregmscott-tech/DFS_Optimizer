@@ -1,7 +1,7 @@
 team,component,pool_share,share_basis,raw_sum,target,scale,abs_delta
-WAS,pass,1.0,exclusive,18.43,30.46,1.6526,12.03
-WAS,recv,1.0,recent,22.21,29.27,1.3179,7.06
-JAX,rush,0.9816,recent,39.46,30.07,0.762,9.39
-WAS,rush,1.0,recent,32.61,25.71,0.7883,6.9
-JAX,recv,0.9643,recent,33.77,29.76,0.8814,4.01
-JAX,pass,1.0,exclusive,30.48,31.86,1.0451,1.38
+WAS,pass,1.0,exclusive,18.43,30.39,1.6487,11.96
+WAS,recv,1.0,recent,22.21,29.21,1.315,7.0
+JAX,rush,0.9816,recent,39.46,30.06,0.7618,9.4
+WAS,rush,1.0,recent,32.62,25.79,0.7905,6.83
+JAX,recv,0.9643,recent,33.77,29.7,0.8796,4.07
+JAX,pass,1.0,exclusive,30.48,31.79,1.0428,1.31
